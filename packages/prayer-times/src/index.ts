@@ -52,6 +52,10 @@ export const nightRuleMatters = ({ latitude }: Pick<Place, 'latitude'>): boolean
 const SHIA = ['fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib', 'midnight'] as const;
 const SUNNI = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type PrayerName = (typeof SHIA)[number] | (typeof SUNNI)[number];
+export const PRAYER_NAMES: readonly PrayerName[] = [...new Set([...SHIA, ...SUNNI])];
+/** Those that a method has. */
+export const prayerNames = (method: PrayerMethod): readonly PrayerName[] =>
+  METHODS[method].shia ? SHIA : SUNNI;
 
 export interface PrayerTime {
   readonly name: PrayerName;
@@ -115,7 +119,7 @@ export function prayerTimes(
     isha: today.isha.getTime(),
     midnight: Math.round((today.sunset.getTime() + night / 2) / 60_000) * 60_000,
   };
-  const names: readonly PrayerName[] = shia ? SHIA : SUNNI;
+  const names = prayerNames(method);
   if (names.some((name) => Number.isNaN(times[name]))) return [];
   return names.map((name) => ({
     name,
