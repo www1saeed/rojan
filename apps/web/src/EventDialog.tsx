@@ -6,7 +6,9 @@ import {
   type PersonalOccurrence,
   type Problem,
 } from '@rojan/event-engine';
+import { EXPANDED_YEARS } from '@rojan/ical';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { saveCalendarFile } from './calendar-file';
 import { useApp } from './context';
 import { DateInput } from './DateInput';
 import {
@@ -32,7 +34,7 @@ interface Props {
 
 /** Creates or edits an event. For a series, it first asks what to change. */
 export function EventDialog({ day, occurrence, onClose }: Props) {
-  const { l10n, change } = useApp();
+  const { l10n, change, personal, today } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const [scope, setScope] = useState<'ask' | 'one' | 'all'>(
     occurrence?.event.recurrence ? 'ask' : 'all',
@@ -56,6 +58,17 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
         ? { events: { put: [withoutStep(occurrence)] } }
         : { events: { remove: [event.id] } };
     void store(next, l10n.text('event.deleted', { title: event.title }));
+  };
+
+  const [exported, setExported] = useState('');
+  const exportEvent = () => {
+    if (!occurrence) return;
+    const data = { ...personal.data, events: [occurrence.event] };
+    const { written, expanded } = saveCalendarFile(data, today);
+    if (written === 0) setExported(l10n.text('exchange.nothing'));
+    else if (expanded > 0) {
+      setExported(l10n.text('exchange.expandedOne', { years: EXPANDED_YEARS }));
+    }
   };
 
   return (
@@ -83,6 +96,12 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           <button type="button" onClick={() => setScope('all')}>
             {l10n.text('event.series.editAll')}
           </button>
+          <button type="button" onClick={exportEvent}>
+            {l10n.text('exchange.exportOne')}
+          </button>
+          <p role="status" className="hint">
+            {exported}
+          </p>
           <button type="button" className="danger" onClick={() => remove('one')}>
             {l10n.text('event.series.deleteOne')}
           </button>
@@ -102,6 +121,7 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           onSave={(next, title) => void store(next, l10n.text('event.saved', { title }))}
           onClose={onClose}
           {...(occurrence ? { onDelete: () => remove(scope) } : {})}
+          {...(occurrence && !occurrence.event.recurrence ? { onExport: exportEvent } : {})}
         />
       )}
     </dialog>
@@ -125,10 +145,12 @@ function EventForm(props: {
   onEdit: () => void;
   onSave: (change: PersonalChange, title: string) => void;
   onDelete?: () => void;
+  /** Saves the stored event, without changes made in the form. */
+  onExport?: () => void;
   onClose: () => void;
 }) {
   const { l10n, settings, personal, selected } = useApp();
-  const { day = selected, occurrence, single, onEdit, onSave, onDelete, onClose } = props;
+  const { day = selected, occurrence, single, onEdit, onSave, onDelete, onExport, onClose } = props;
   const [initial] = useState<EventDraft>(() => {
     const options = {
       calendar: settings.primary,
@@ -307,6 +329,11 @@ function EventForm(props: {
         <button type="button" onClick={onClose}>
           {l10n.text('event.cancel')}
         </button>
+        {onExport && (
+          <button type="button" onClick={onExport}>
+            {l10n.text('exchange.exportOne')}
+          </button>
+        )}
         {onDelete && (
           <button type="button" className="danger" onClick={onDelete}>
             {l10n.text('event.delete')}

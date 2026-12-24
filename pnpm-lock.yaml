@@ -230,6 +230,9 @@ importers:
       '@rojan/event-engine':
         specifier: workspace:*
         version: link:../../packages/event-engine
+      '@rojan/ical':
+        specifier: workspace:*
+        version: link:../../packages/ical
       '@rojan/localization':
         specifier: workspace:*
         version: link:../../packages/localization
@@ -317,6 +320,28 @@ importers:
         specifier: workspace:*
         version: link:../calendar-core
     devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)(terser@5.51.4)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5)(terser@5.51.4))
+
+  packages/ical:
+    dependencies:
+      '@rojan/calendar-core':
+        specifier: workspace:*
+        version: link:../calendar-core
+      '@rojan/event-engine':
+        specifier: workspace:*
+        version: link:../event-engine
+    devDependencies:
+      ical.js:
+        specifier: 2.2.1
+        version: 2.2.1
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1868,6 +1893,9 @@ packages:
   hookified@3.3.1:
     resolution: {integrity: sha512-ORUEDMQ9CkwDKKg4hAwMiCQ4famgD9kSsVzpfsDlyviBRWJ1As3M9yaJvpIH702Ru7MJGFnOLeabeHKxwqE/5A==}
     engines: {node: '>=22.18.0'}
+
+  ical.js@2.2.1:
+    resolution: {integrity: sha512-yK/UlPbEs316igb/tjRgbFA8ZV75rCsBJp/hWOatpyaPNlgw0dGDmU+FoicOcwX4xXkeXOkYiOmCqNPFpNPkQg==}
 
   idb@7.1.1:
     resolution: {integrity: sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ==}
@@ -4436,6 +4464,8 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@3.3.1: {}
+
+  ical.js@2.2.1: {}
 
   idb@7.1.1: {}
 

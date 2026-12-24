@@ -167,6 +167,19 @@ const en = {
   'reminder.add': 'Add reminder',
   'reminder.remove': 'Remove',
   'problem.reminder': 'Please enter a time for each reminder.',
+  'exchange.title': 'Other calendars',
+  'exchange.hint':
+    'Calendar files (.ics) work with Google Calendar, Apple Calendar, Outlook and others.',
+  'exchange.what': 'Export',
+  'exchange.all': 'All events',
+  'exchange.export': 'Save calendar file',
+  'exchange.exportOne': 'Save as calendar file',
+  'exchange.contents': 'Contains {events} events with their reminders, unencrypted.',
+  'exchange.nothing': 'Nothing to save: there are no dates from today on.',
+  'exchange.expandedOne':
+    'Saved as single events for the next {years} years, because other calendars do not understand this repetition. Export it again later.',
+  'exchange.expanded':
+    '{count} repeating events have no rule that other calendars understand. They are written as single events for the next {years} years; export again later.',
   'backup.title': 'Backup',
   'backup.hint': 'Your events exist only in this browser. Save a backup regularly.',
   'backup.safari':
@@ -370,6 +383,19 @@ const de: Record<MessageKey, string> = {
   'reminder.add': 'Erinnerung hinzufügen',
   'reminder.remove': 'Entfernen',
   'problem.reminder': 'Bitte gib für jede Erinnerung eine Uhrzeit an.',
+  'exchange.title': 'Andere Kalender',
+  'exchange.hint':
+    'Kalenderdateien (.ics) funktionieren mit Google Kalender, Apple Kalender, Outlook und anderen.',
+  'exchange.what': 'Exportieren',
+  'exchange.all': 'Alle Termine',
+  'exchange.export': 'Kalenderdatei speichern',
+  'exchange.exportOne': 'Als Kalenderdatei speichern',
+  'exchange.contents': 'Enthält {events} Termine mit ihren Erinnerungen, unverschlüsselt.',
+  'exchange.nothing': 'Nichts zu speichern: Ab heute gibt es keine Termine mehr.',
+  'exchange.expandedOne':
+    'Als Einzeltermine für die nächsten {years} Jahre gespeichert, weil andere Kalender diese Wiederholung nicht verstehen. Exportiere später erneut.',
+  'exchange.expanded':
+    'Für {count} Serien gibt es keine Regel, die andere Kalender verstehen. Sie werden als Einzeltermine für die nächsten {years} Jahre geschrieben; exportiere später erneut.',
   'backup.title': 'Sicherung',
   'backup.hint': 'Deine Termine liegen nur in diesem Browser. Speichere regelmäßig eine Sicherung.',
   'backup.safari':
@@ -569,6 +595,19 @@ const fa: Record<MessageKey, string> = {
   'reminder.add': 'افزودن یادآوری',
   'reminder.remove': 'برداشتن',
   'problem.reminder': 'لطفاً برای هر یادآوری ساعتی وارد کنید.',
+  'exchange.title': 'تقویم‌های دیگر',
+  'exchange.hint':
+    'پرونده‌های تقویم (‎.ics) با تقویم گوگل، اپل، اوت‌لوک و دیگر برنامه‌ها کار می‌کنند.',
+  'exchange.what': 'برون‌بری',
+  'exchange.all': 'همهٔ رویدادها',
+  'exchange.export': 'ذخیرهٔ پروندهٔ تقویم',
+  'exchange.exportOne': 'ذخیره به‌صورت پروندهٔ تقویم',
+  'exchange.contents': 'شامل {events} رویداد با یادآوری‌هایشان، بدون رمزگذاری.',
+  'exchange.nothing': 'چیزی برای ذخیره نیست: از امروز به بعد تاریخی نمانده است.',
+  'exchange.expandedOne':
+    'برای {years} سال آینده به‌صورت رویدادهای تکی ذخیره شد، چون تقویم‌های دیگر این تکرار را نمی‌فهمند. بعداً دوباره برون‌بری کنید.',
+  'exchange.expanded':
+    'برای {count} رویداد تکراری قاعده‌ای نیست که تقویم‌های دیگر بفهمند. آن‌ها برای {years} سال آینده تک‌تک نوشته می‌شوند؛ بعداً دوباره برون‌بری کنید.',
   'backup.title': 'پشتیبان‌گیری',
   'backup.hint': 'رویدادهای شما فقط در همین مرورگر هستند. مرتب از آن‌ها پشتیبان بگیرید.',
   'backup.safari':

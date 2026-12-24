@@ -4,6 +4,7 @@ import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
 import { useApp } from '../context';
+import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
 import { DIGIT_STYLES, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
 
@@ -133,6 +134,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
         <ReminderStatus />
       </section>
       <BackupPanel onSettings={onChange} />
+      <ExchangePanel />
       <CalendarDataStatus />
     </div>
   );

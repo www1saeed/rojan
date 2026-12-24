@@ -162,9 +162,19 @@ export function occurrencesBetween(
   );
 }
 
+/** Start day of a step, removed or not; undefined if it is skipped or beyond the range. */
+export function startOfStep(
+  engine: CalendarEngine,
+  event: PersonalEvent,
+  step: number,
+): DayNumber | undefined {
+  const start = isoToDay(engine, event.startDate);
+  if (!event.recurrence) return step === 0 ? start : undefined;
+  const day = dayOfStep(engine, event.recurrence, start, step);
+  return day !== undefined && day <= engine.range.last ? day : undefined;
+}
+
 /** Start day of the first step, removed or not. It differs from startDate after a correction. */
 export function firstDayOf(engine: CalendarEngine, event: PersonalEvent): DayNumber {
-  const start = isoToDay(engine, event.startDate);
-  const day = event.recurrence && dayOfStep(engine, event.recurrence, start, 0);
-  return day ?? start;
+  return startOfStep(engine, event, 0) ?? isoToDay(engine, event.startDate);
 }

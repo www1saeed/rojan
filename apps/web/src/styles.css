@@ -436,6 +436,14 @@ dialog::backdrop {
 .reminder-status {
   margin-top: 0.5rem;
 }
+.exchange {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+.exchange > .setting {
+  justify-self: stretch;
+}
 .weekdays {
   display: flex;
   flex-wrap: wrap;
