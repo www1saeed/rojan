@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.6.0 (2026-12-24)
 
 - The occasions of a year can be filtered by group, and to those that are officially confirmed.
 - 109 more occasions from the official calendars. Days of professions and industries are a group of
