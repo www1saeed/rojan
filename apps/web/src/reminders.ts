@@ -69,11 +69,12 @@ export function useReminders({ log, events, ready, zone, describe }: Options): R
           await showNotification(occurrence.event.title, {
             body: describe(occurrence),
             icon: './icon-192.png',
-            tag: reminder.eventId,
+            // One tag per reminder: a notification that replaces another one makes no sound.
+            tag: `${reminder.eventId}:${reminder.at}`,
           });
         }
       } catch {
-        // Storage or notifications are not available; the next check tries again.
+        // The storage is not available; the next check tries again.
       }
       if (stopped) return;
       const [next] = remindersBetween(engine, events, now, now + CHECK_INTERVAL, zone);
