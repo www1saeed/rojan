@@ -1,7 +1,7 @@
 import { civilDateAt, type DayNumber } from '@rojan/calendar-core';
 import { useSyncExternalStore } from 'react';
 import { engine } from './calendar';
-import type { Settings } from './settings';
+import { viewerZone, type Settings } from './settings';
 
 const listen = (target: EventTarget, types: string[], callback: () => void) => {
   for (const type of types) target.addEventListener(type, callback);
@@ -27,6 +27,10 @@ export const useToday = (timeZone: Settings['timeZone']): DayNumber =>
   useSyncExternalStore(subscribeClock, () =>
     engine.toDayNumber(civilDateAt(new Date(), timeZone === 'system' ? undefined : timeZone)),
   );
+
+/** The chosen time zone, or the one of the device; that can change while the app is open. */
+export const useZone = (settings: Settings): string =>
+  useSyncExternalStore(subscribeClock, () => viewerZone(settings));
 
 export const VIEWS = [
   'month',

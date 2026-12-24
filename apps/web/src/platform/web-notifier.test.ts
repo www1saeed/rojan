@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { showNotification } from './notifications';
+import { webNotifier } from './web-notifier';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -22,18 +22,18 @@ function browser(registration: object | undefined) {
 it('uses the service worker once it is active', async () => {
   const show = vi.fn(() => Promise.resolve());
   const plain = browser({ active: {}, showNotification: show });
-  await showNotification('A', {});
+  await webNotifier.show('A', {});
   expect(show).toHaveBeenCalledWith('A', {});
   expect(plain).not.toHaveBeenCalled();
 });
 
 it('uses a plain notification while the service worker is not active yet', async () => {
   const plain = browser({ active: null, showNotification: () => Promise.reject(new TypeError()) });
-  await showNotification('A', {});
+  await webNotifier.show('A', {});
   expect(plain).toHaveBeenCalledWith('A');
 });
 
 it('does not fail if the browser refuses a notification', async () => {
   browser({ active: {}, showNotification: () => Promise.reject(new TypeError()) });
-  await expect(showNotification('A', {})).resolves.toBeUndefined();
+  await expect(webNotifier.show('A', {})).resolves.toBeUndefined();
 });

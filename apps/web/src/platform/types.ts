@@ -1,7 +1,31 @@
-import type { CalendarEngine } from '@rojan/calendar-core';
+import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
 import type { PersonalDataRepository } from '@rojan/event-engine';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
+import type { PlannedReminder } from './planned';
+
+export type NotificationState = NotificationPermission | 'unsupported';
+
+export interface Notifier {
+  state(): NotificationState;
+  /** Calls back when the state may have changed. */
+  subscribe(listener: () => void): () => void;
+  /** Asks the user, once. */
+  request(): Promise<void>;
+  /** Shows a notification now. Never fails. */
+  show(title: string, options: NotificationOptions): Promise<void>;
+  /**
+   * Hands over the coming reminders, so that they appear even when the app is closed, and the recent
+   * ones to learn which of them the system never showed. Missing where that is impossible; then the
+   * app calls "show" while it is open.
+   */
+  plan?(
+    reminders: readonly PlannedReminder[],
+    channel: string,
+  ): Promise<readonly PlannedReminder[]>;
+  /** Calls back with the day of a planned reminder that the user tapped. */
+  onOpen?(listener: (day: DayNumber) => void): () => void;
+}
 
 /**
  * What differs between the website and the Android app. "@platform" stands for one of the two
@@ -15,7 +39,9 @@ export interface Platform {
     readonly storageFailed: MessageKey;
     readonly settingsFailed: MessageKey;
     readonly backup: readonly MessageKey[];
+    readonly reminders: Record<'limit' | 'denied' | 'unsupported', MessageKey>;
   };
+  readonly notifier: Notifier;
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

@@ -19,11 +19,18 @@ import {
   type PersonalOccurrence,
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
-import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import brand from '../../../config/brand.json';
-import { useOnline, useToday, useView, VIEWS, type View } from './browser-state';
+import { useOnline, useToday, useView, useZone, VIEWS, type View } from './browser-state';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { EventDialog } from './EventDialog';
@@ -38,7 +45,6 @@ import {
   defaultSettings,
   digitsFor,
   switchLanguage,
-  viewerZone,
   type Settings,
   occasionGroup,
 } from './settings';
@@ -128,7 +134,7 @@ export function App() {
     [groups],
   );
 
-  const zone = viewerZone(settings);
+  const zone = useZone(settings);
   const { events, categories: ownCategories } = personal.data;
   const personalEvents = useCallback(
     (first: DayNumber, last = first) => occurrencesBetween(engine, events, first, last, zone),
@@ -148,7 +154,16 @@ export function App() {
     ready: personal.status === 'ready',
     zone,
     describe,
+    channel: l10n.text('reminders.title'),
   });
+  useEffect(
+    () =>
+      platform.notifier.onOpen?.((day) => {
+        setChosen(clampDay(day));
+        window.location.hash = 'day';
+      }),
+    [],
+  );
 
   const change = async (next: PersonalChange, text: string): Promise<boolean> => {
     try {

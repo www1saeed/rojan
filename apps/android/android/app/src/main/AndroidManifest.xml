@@ -4,6 +4,11 @@
 
     <!-- The app contains everything it needs. Without this permission it cannot send anything. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Reminders at the minute. A calendar may use this without asking; Android 12 has the other one. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
 
     <application
         android:allowBackup="true"

@@ -227,6 +227,9 @@ importers:
       '@capacitor/core':
         specifier: 9.1.0
         version: 9.1.0
+      '@capacitor/local-notifications':
+        specifier: 9.0.0
+        version: 9.0.0(@capacitor/core@9.1.0)
     devDependencies:
       '@capacitor/cli':
         specifier: 9.1.0
@@ -240,6 +243,9 @@ importers:
       '@capacitor/core':
         specifier: 9.1.0
         version: 9.1.0
+      '@capacitor/local-notifications':
+        specifier: 9.0.0
+        version: 9.0.0(@capacitor/core@9.1.0)
       '@fontsource-variable/vazirmatn':
         specifier: 5.3.1
         version: 5.3.1
@@ -946,6 +952,11 @@ packages:
 
   '@capacitor/core@9.1.0':
     resolution: {integrity: sha512-vX7+XBqmgvg3y2ouMonbKV22lix8+L0kVMKzKL/Hb/UZ+iM9Nsku3UuTc/acin2G2StFMD9Q38qWkFhCfn67cw==}
+
+  '@capacitor/local-notifications@9.0.0':
+    resolution: {integrity: sha512-yWewzHPjC/RK6Uw/plFL94p5mUCS9is3SdEhBXnqBnq7VPyzzTq+IhUR28iFeEWNpQFMuvuN0rQF4WKBuMTeNw==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -4016,6 +4027,10 @@ snapshots:
   '@capacitor/core@9.1.0':
     dependencies:
       tslib: 2.9.1
+
+  '@capacitor/local-notifications@9.0.0(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0)':
     dependencies:

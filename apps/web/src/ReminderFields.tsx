@@ -3,7 +3,7 @@ import { DAY_MINUTES, MAX_REMINDERS } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
 import { useApp } from './context';
 import { newReminder, type EventDraft, type ReminderDraft } from './event-draft';
-import { requestNotifications } from './notifications';
+import { platform } from '@platform';
 import { IconButton } from './IconButton';
 import { ReminderStatus } from './ReminderStatus';
 import { TimeInput } from './TimeInput';
@@ -92,7 +92,7 @@ export function ReminderFields(props: {
             type="button"
             onClick={() => {
               set({ reminders: [...reminders, newReminder()] });
-              void requestNotifications();
+              void platform.notifier.request();
             }}
           >
             <BellPlus size={18} aria-hidden="true" />

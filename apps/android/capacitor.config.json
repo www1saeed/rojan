@@ -4,6 +4,7 @@
   "webDir": "../web/dist-android",
   "loggingBehavior": "debug",
   "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_notification", "iconColor": "#0f766e" },
     "SystemBars": { "initialViewportFitValueHint": "cover" }
   }
 }
