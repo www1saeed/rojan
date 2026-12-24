@@ -1,0 +1,494 @@
+/* Each calendar keeps one colour throughout: saffron, lapis and turquoise. Red means holiday. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f4f6f9, #0e1726);
+  --surface: light-dark(#ffffff, #172338);
+  --line: light-dark(#d5dce6, #2c3b55);
+  --text: light-dark(#14233b, #e8eef7);
+  --muted: light-dark(#55637a, #a5b3c9);
+  --lapis: light-dark(#23508f, #8fb8f5);
+  --saffron: light-dark(#8a5a00, #f2b94b);
+  --turquoise: light-dark(#0b6e67, #5fd0c5);
+  --red: light-dark(#b3203a, #ff8f9f);
+  --strong: light-dark(#17325c, #cfe0fa);
+  --on-strong: light-dark(#ffffff, #0e1726);
+  font-family: 'Vazirmatn Variable', system-ui, sans-serif;
+  line-height: 1.5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+#root {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 1rem clamp(0.75rem, 3vw, 2rem) 3rem;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.25;
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1rem;
+}
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: var(--lapis);
+}
+:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+}
+[data-calendar='solar-hijri'] {
+  color: var(--saffron);
+}
+[data-calendar='gregorian'] {
+  color: var(--lapis);
+}
+[data-calendar='lunar-hijri'] {
+  color: var(--turquoise);
+}
+
+button,
+select,
+input,
+.button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: var(--muted);
+}
+input[type='checkbox'] {
+  min-height: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--strong);
+}
+.button {
+  display: inline-block;
+  background: var(--strong);
+  color: var(--on-strong);
+  text-decoration: none;
+}
+.chip {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.error {
+  color: var(--red);
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.panel {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.brand {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.brand img {
+  border-radius: 0.5rem;
+}
+.app-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.app-header nav a {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.app-header nav a:hover {
+  background: var(--surface);
+}
+.app-header nav a[aria-current] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+
+/* Period */
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.period-spans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.period-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* Browsers mirror these characters in right-to-left text by themselves. */
+.arrow {
+  display: inline-block;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* Month */
+.month-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+.month {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+.month th {
+  padding: 0.5rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.month td {
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.month td + td {
+  border-inline-start: 1px solid var(--line);
+}
+.month button {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.25rem;
+  width: 100%;
+  height: 5.75rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: start;
+}
+.month button:hover {
+  background: var(--ground);
+}
+.month button:focus-visible {
+  outline-offset: -3px;
+}
+.month [aria-selected='true'] button {
+  box-shadow: inset 0 0 0 2px var(--strong);
+}
+.day-primary {
+  justify-self: start;
+  min-width: 2.1rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 2.1rem;
+}
+.month [data-red] .day-primary,
+.week [data-red] {
+  color: var(--red);
+}
+.month [aria-current] .day-primary {
+  border-radius: 1.05rem;
+  background: var(--strong);
+  color: var(--on-strong);
+  text-align: center;
+}
+.month [data-outside] .day-primary {
+  font-weight: 300;
+}
+.month [data-outside] {
+  background: var(--ground);
+}
+.day-secondary {
+  display: grid;
+  align-content: start;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: end;
+}
+.day-title {
+  grid-column: 1 / -1;
+  align-self: end;
+  overflow: hidden;
+  color: var(--red);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Details */
+.dates {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.dates dt {
+  font-size: 0.8rem;
+}
+.dates dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.dates > :first-child dd {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.week-number {
+  margin-inline-start: 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.holiday-title {
+  color: var(--red);
+}
+
+/* Week */
+.week {
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+.week li[data-selected] {
+  box-shadow: inset 0 0 0 2px var(--strong);
+}
+.week > li {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.5rem;
+}
+.week > li + li {
+  border-top: 1px solid var(--line);
+}
+.week button {
+  display: grid;
+  border-color: transparent;
+  background: none;
+  text-align: start;
+}
+.week button strong {
+  font-size: 1.15rem;
+}
+.week button[aria-current] {
+  border-color: var(--strong);
+}
+.week-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+/* Occasions */
+.occasion-month {
+  margin-top: 1.5rem;
+}
+.occasion-month li {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.occasion-month li a {
+  display: flex;
+  gap: 0.75rem;
+}
+.occasion-month li[data-past] a {
+  color: var(--muted);
+}
+
+/* Converter and settings */
+.converter {
+  max-width: 44rem;
+}
+.converter [aria-live] {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.fields label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.setting legend {
+  padding: 0;
+}
+.setting label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding-block: 0.25rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+}
+.sources {
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (max-width: 56rem) {
+  .month-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 40rem) {
+  .month button {
+    grid-template-columns: 1fr;
+    height: 4.6rem;
+    padding: 0.2rem;
+    text-align: center;
+  }
+  .day-primary {
+    justify-self: center;
+    font-size: 1.15rem;
+    line-height: 1.8rem;
+  }
+  .day-secondary {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+  .day-title {
+    display: none;
+  }
+  .month [data-holiday] {
+    box-shadow: inset 0 -3px 0 var(--red);
+  }
+  .week > li,
+  .occasion-month li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .week > li > div {
+    padding-inline-start: 0.8rem;
+  }
+}

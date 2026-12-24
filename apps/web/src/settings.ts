@@ -1,0 +1,87 @@
+import { CALENDAR_KINDS, type CalendarKind, type Weekday } from '@rojan/calendar-core';
+import { EVENT_CATEGORIES, type EventCategory } from '@rojan/calendar-data';
+import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
+
+export const TIME_ZONES = ['system', 'Asia/Tehran'] as const;
+export const DIGIT_STYLES: readonly DigitStyle[] = ['latin', 'persian'];
+export const WEEK_STARTS: readonly Weekday[] = [6, 0, 1];
+
+export interface Settings {
+  readonly locale: Locale;
+  readonly primary: CalendarKind;
+  /** Calendars shown next to the main one. */
+  readonly secondary: readonly CalendarKind[];
+  readonly digits: DigitStyle;
+  readonly weekStart: Weekday;
+  readonly timeZone: (typeof TIME_ZONES)[number];
+  readonly categories: readonly EventCategory[];
+}
+
+export function defaultSettings(locale: Locale): Settings {
+  const persian = locale === 'fa';
+  return {
+    locale,
+    primary: persian ? 'solar-hijri' : 'gregorian',
+    secondary: CALENDAR_KINDS,
+    digits: persian ? 'persian' : 'latin',
+    weekStart: persian ? 6 : 1,
+    timeZone: 'system',
+    categories: EVENT_CATEGORIES,
+  };
+}
+
+/** Accepts stored data of any shape and replaces everything invalid with the default. */
+export function parseSettings(value: unknown, defaults: Settings): Settings {
+  const stored = (typeof value === 'object' && value !== null ? value : {}) as Record<
+    string,
+    unknown
+  >;
+  const one = <T>(key: keyof Settings, allowed: readonly T[], fallback: T): T =>
+    allowed.includes(stored[key] as T) ? (stored[key] as T) : fallback;
+  const many = <T>(key: keyof Settings, allowed: readonly T[], fallback: readonly T[]) => {
+    const list = stored[key];
+    return Array.isArray(list) ? allowed.filter((item) => list.includes(item)) : fallback;
+  };
+  return {
+    locale: one('locale', LOCALES, defaults.locale),
+    primary: one('primary', CALENDAR_KINDS, defaults.primary),
+    secondary: many('secondary', CALENDAR_KINDS, defaults.secondary),
+    digits: one('digits', DIGIT_STYLES, defaults.digits),
+    weekStart: one('weekStart', WEEK_STARTS, defaults.weekStart),
+    timeZone: one('timeZone', TIME_ZONES, defaults.timeZone),
+    categories: many('categories', EVENT_CATEGORIES, defaults.categories),
+  };
+}
+
+export interface SettingsRepository {
+  load(defaults: Settings): Settings;
+  /** Returns whether the settings were stored. */
+  save(settings: Settings): boolean;
+}
+
+/**
+ * Settings are read synchronously before the first render, so that language and text direction do
+ * not flicker. Personal events will use IndexedDB instead.
+ */
+export function createLocalSettingsRepository(
+  storage: () => Pick<Storage, 'getItem' | 'setItem'>,
+  key = 'rojan.settings',
+): SettingsRepository {
+  return {
+    load(defaults) {
+      try {
+        return parseSettings(JSON.parse(storage().getItem(key) ?? 'null'), defaults);
+      } catch {
+        return defaults;
+      }
+    },
+    save(settings) {
+      try {
+        storage().setItem(key, JSON.stringify(settings));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}

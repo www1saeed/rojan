@@ -1,0 +1,169 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const NOW = new Date('2026-12-24T12:00:00Z');
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+});
+
+const setting = (page: Page, name: string) =>
+  page
+    .getByRole('combobox', { name, exact: true })
+    .or(page.getByRole('textbox', { name, exact: true }))
+    .or(page.getByRole('checkbox', { name, exact: true }));
+
+test('shows today in all three calendars and labels the calculated lunar date', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('December 2026');
+  const details = page.getByRole('region', { name: 'Selected day' });
+  await expect(details).toContainText('24 December 2026');
+  await expect(details).toContainText('3 Dey 1405');
+  await expect(details).toContainText('14 Rajab 1448');
+  await expect(details).toContainText('Calculated');
+});
+
+test('navigates by buttons, lists and keyboard', async ({ page }) => {
+  await page.goto('./');
+  const heading = page.getByRole('heading', { level: 1 });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(heading).toHaveText('January 2027');
+  await page.getByRole('button', { name: 'Today' }).click();
+  await page.getByRole('button', { name: /^Thursday, 24 December 2026/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  await expect(heading).toHaveText('January 2027');
+  await expect(page.getByRole('button', { name: /^Friday, 1 January 2027/ })).toBeFocused();
+  await setting(page, 'Year').selectOption('2030');
+  await setting(page, 'Month').selectOption('February');
+  await expect(heading).toHaveText('February 2030');
+  await expect(page.getByRole('region', { name: 'Selected day' })).toContainText(
+    'There is no holiday data for this period',
+  );
+});
+
+test('stays usable at both ends of the supported range in every calendar', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const calendar of ['solar-hijri', 'gregorian', 'lunar-hijri']) {
+    await page.goto('./#settings');
+    await setting(page, 'Main calendar').selectOption(calendar);
+    for (const edge of ['first', 'last'] as const) {
+      await page.goto('./#month');
+      const years = setting(page, 'Year').locator('option');
+      const year = await years.nth(edge === 'first' ? 0 : -1).getAttribute('value');
+      await setting(page, 'Year').selectOption(year);
+      await setting(page, 'Month').selectOption(edge === 'first' ? '1' : '12');
+      await page.getByRole('button', { name: edge === 'first' ? 'Previous' : 'Next' }).click();
+      for (const view of ['week', 'day', 'occasions', 'converter', 'month']) {
+        await page.goto(`./#${view}`);
+        await expect(page.getByRole('heading').first()).toBeVisible();
+      }
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('switches language, direction, calendar and digits independently, and remembers them', async ({
+  page,
+}) => {
+  await page.goto('./#settings');
+  await setting(page, 'Main calendar').selectOption('solar-hijri');
+  await setting(page, 'Digits').selectOption('persian');
+  await setting(page, 'Language').selectOption('de');
+  await page.goto('./#month');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dey ۱۴۰۵');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dey ۱۴۰۵');
+  await page.goto('./#settings');
+  await setting(page, 'Sprache').selectOption('fa');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.goto('./#month');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
+  await page.getByRole('button', { name: /^پنجشنبه، ۳ دی ۱۴۰۵/ }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('button', { name: /^جمعه، ۴ دی ۱۴۰۵/ })).toBeFocused();
+});
+
+test('converts dates and rejects days that do not exist', async ({ page }) => {
+  await page.goto('./#converter');
+  await setting(page, 'Calendar').selectOption('solar-hijri');
+  await setting(page, 'Day').fill('۳۰');
+  await setting(page, 'Month').selectOption('Esfand');
+  await setting(page, 'Year').fill('1403');
+  await expect(page.getByText('20 March 2025')).toBeVisible();
+  await setting(page, 'Year').fill('1404');
+  await expect(page.getByText('This date does not exist in the selected calendar.')).toBeVisible();
+  await setting(page, 'Year').fill('900');
+  await setting(page, 'Day').fill('1');
+  await expect(page.getByText('This date is outside the supported range.')).toBeVisible();
+});
+
+test('lists the occasions of a year and hides categories on request', async ({ page }) => {
+  await page.goto('./#occasions');
+  await expect(page.getByText('Ashura', { exact: true })).toBeVisible();
+  // 2026 begins before the data does, so both notes apply.
+  await expect(page.getByText('are not officially confirmed')).toBeVisible();
+  await expect(page.getByText('There is no holiday data for this period')).toBeVisible();
+  await page.goto('./#settings');
+  await setting(page, 'Religious holidays').uncheck();
+  await page.goto('./#occasions');
+  await expect(page.getByText('Ashura', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Victory of the 1979 Revolution')).toHaveCount(0);
+  await expect(page.getByText('Nowruz', { exact: true })).toBeVisible();
+});
+
+test('works offline after the first visit', async ({ page, context }) => {
+  await page.goto('./');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('December 2026');
+  await expect(page.getByText('Offline', { exact: true })).toBeVisible();
+  await page.goto('./#converter');
+  await expect(page.getByRole('heading', { name: 'Convert a date' })).toBeVisible();
+});
+
+test('sends nothing to other hosts', async ({ page }) => {
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    if (!request.url().startsWith('http://localhost:4173/')) foreign.push(request.url());
+  });
+  await page.goto('./');
+  await page.goto('./#settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(foreign).toEqual([]);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const locale of ['en-GB', 'fa-IR']) {
+    test.describe(`${colorScheme} ${locale}`, () => {
+      test.use({ colorScheme, locale });
+      test('has no detectable accessibility problems and does not scroll sideways', async ({
+        page,
+      }) => {
+        for (const width of [1280, 360]) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const view of ['month', 'week', 'day', 'occasions', 'converter', 'settings']) {
+            await page.goto(`./#${view}`);
+            const { violations } = await new AxeBuilder({ page }).analyze();
+            const found = violations.map(
+              ({ id, nodes }) => `${view} ${width} ${id}: ${nodes[0]?.html}`,
+            );
+            expect(found).toEqual([]);
+            const overflow = await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(overflow, `${view} at ${width}px`).toBe(0);
+          }
+        }
+      });
+    });
+  }
+}

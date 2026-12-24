@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["region", "events"],
+  "properties": {
+    "region": {
+      "type": "string",
+      "minLength": 1
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "rule", "category", "isHoliday", "isOfficial", "sourceIds"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fa", "en", "de"],
+            "properties": {
+              "fa": {
+                "type": "string",
+                "minLength": 1
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "de": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "rule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["calendar", "month", "day"],
+            "properties": {
+              "calendar": {
+                "enum": ["solar-hijri", "gregorian", "lunar-hijri"]
+              },
+              "month": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "day": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 31
+                  },
+                  {
+                    "const": "last"
+                  }
+                ]
+              }
+            }
+          },
+          "category": {
+            "enum": ["national", "religious"]
+          },
+          "isHoliday": {
+            "type": "boolean"
+          },
+          "isOfficial": {
+            "type": "boolean",
+            "description": "True only if a source with primary authority confirms the entry."
+          },
+          "sourceIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

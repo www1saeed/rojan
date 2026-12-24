@@ -1,0 +1,77 @@
+import { createCalendarEngine, type CalendarKind } from '@rojan/calendar-core';
+import { describe, expect, it } from 'vitest';
+import { bundledData, createBundledEngine, createEventCalendar } from '../src/index';
+
+const engine = createBundledEngine();
+const calendar = createEventCalendar(engine, bundledData);
+const day = (kind: CalendarKind, year: number, month: number, d: number) =>
+  engine.toDayNumber({ calendar: kind, year, month, day: d });
+const ids = (dayNumber: number) => calendar.on(dayNumber).map(({ event }) => event.id);
+
+describe('event calendar', () => {
+  it('resolves solar rules without any uncertainty', () => {
+    const [nowruz] = calendar.on(day('gregorian', 2026, 3, 21));
+    expect(nowruz?.event.id).toBe('ir-nowruz-1');
+    expect(nowruz?.dateStatus).toBeUndefined();
+  });
+
+  it('passes the status of a lunar date on to the occasion', () => {
+    const [ashura] = calendar.on(day('lunar-hijri', 1448, 1, 10));
+    expect(ashura?.event.id).toBe('ir-ashura');
+    expect(ashura?.dateStatus).toBe('calculated');
+  });
+
+  it('places "last" on the final day of a month of either length', () => {
+    for (const year of [1448, 1449]) {
+      const length = engine.monthLength('lunar-hijri', year, 2);
+      expect(ids(day('lunar-hijri', year, 2, length))).toContain('ir-imam-reza-martyrdom');
+      expect(ids(day('lunar-hijri', year, 2, length - 1))).not.toContain('ir-imam-reza-martyrdom');
+    }
+  });
+
+  it('follows an announced month instead of the calculation', () => {
+    const start = day('lunar-hijri', 1448, 10, 1) + 1;
+    const { year, month, day: d } = engine.fromDayNumber(start, 'gregorian');
+    // Synthetic record: Shawwal starts one day later than calculated.
+    const announced = createCalendarEngine({
+      lunarMonths: [
+        {
+          year: 1448,
+          month: 10,
+          start: { year, month, day: d },
+          length: 29,
+          status: 'official',
+          sourceId: 'synthetic',
+        },
+      ],
+    });
+    const eid = createEventCalendar(announced, bundledData)
+      .between(start - 5, start + 5)
+      .find(({ event }) => event.id === 'ir-eid-al-fitr');
+    expect(eid).toMatchObject({ day: start, dateStatus: 'official' });
+  });
+
+  it('finds every occasion at least once in a covered year', () => {
+    const found = calendar.between(
+      day('solar-hijri', 1405, 1, 1),
+      day('solar-hijri', 1405, 12, 29),
+    );
+    expect(new Set(found.map(({ event }) => event.id)).size).toBe(bundledData.events.length);
+  });
+
+  it('reports years without data instead of implying that they have no holidays', () => {
+    expect(calendar.covers(day('solar-hijri', 1405, 1, 1))).toBe(true);
+    expect(calendar.covers(day('solar-hijri', 1404, 12, 29))).toBe(false);
+    expect(calendar.covers(day('solar-hijri', 1407, 1, 1))).toBe(false);
+    expect(calendar.on(day('solar-hijri', 1407, 1, 1))).toEqual([]);
+  });
+
+  it('claims nothing as official without a primary source', () => {
+    const primary = new Set(
+      bundledData.sources.filter((s) => s.authority === 'primary').map((s) => s.id),
+    );
+    for (const event of bundledData.events.filter((e) => e.isOfficial)) {
+      expect(event.sourceIds.some((id) => primary.has(id))).toBe(true);
+    }
+  });
+});

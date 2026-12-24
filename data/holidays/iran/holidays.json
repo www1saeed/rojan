@@ -1,0 +1,464 @@
+{
+  "region": "IR",
+  "events": [
+    {
+      "id": "ir-nowruz-1",
+      "title": {
+        "fa": "نوروز",
+        "en": "Nowruz",
+        "de": "Nouruz"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-nowruz-2",
+      "title": {
+        "fa": "تعطیلات نوروز",
+        "en": "Nowruz holiday",
+        "de": "Nouruz-Feiertag"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 2
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-nowruz-3",
+      "title": {
+        "fa": "تعطیلات نوروز",
+        "en": "Nowruz holiday",
+        "de": "Nouruz-Feiertag"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 3
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-nowruz-4",
+      "title": {
+        "fa": "تعطیلات نوروز",
+        "en": "Nowruz holiday",
+        "de": "Nouruz-Feiertag"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 4
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-islamic-republic-day",
+      "title": {
+        "fa": "روز جمهوری اسلامی",
+        "en": "Islamic Republic Day",
+        "de": "Tag der Islamischen Republik"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 12
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-nature-day",
+      "title": {
+        "fa": "روز طبیعت (سیزده‌به‌در)",
+        "en": "Nature Day (Sizdah Bedar)",
+        "de": "Tag der Natur (Sizdah Bedar)"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-khomeini-death",
+      "title": {
+        "fa": "درگذشت روح‌الله خمینی",
+        "en": "Death of Ruhollah Khomeini",
+        "de": "Todestag von Ruhollah Chomeini"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-khordad-15",
+      "title": {
+        "fa": "قیام ۱۵ خرداد",
+        "en": "15 Khordad uprising",
+        "de": "Aufstand vom 15. Chordad"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 15
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-revolution-day",
+      "title": {
+        "fa": "پیروزی انقلاب ۱۳۵۷",
+        "en": "Victory of the 1979 Revolution",
+        "de": "Sieg der Revolution von 1979"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 22
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-oil-nationalisation",
+      "title": {
+        "fa": "ملی شدن صنعت نفت",
+        "en": "Nationalisation of the oil industry",
+        "de": "Verstaatlichung der Ölindustrie"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 29
+      },
+      "category": "national",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-tasua",
+      "title": {
+        "fa": "تاسوعا",
+        "en": "Tasua",
+        "de": "Tasua"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 1,
+        "day": 9
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-ashura",
+      "title": {
+        "fa": "عاشورا",
+        "en": "Ashura",
+        "de": "Aschura"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 1,
+        "day": 10
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-arbaeen",
+      "title": {
+        "fa": "اربعین",
+        "en": "Arbaeen",
+        "de": "Arbain"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 2,
+        "day": 20
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-safar-28",
+      "title": {
+        "fa": "رحلت پیامبر اسلام و شهادت امام حسن مجتبی",
+        "en": "Death of the Prophet Muhammad; martyrdom of Imam Hasan",
+        "de": "Tod des Propheten Mohammed; Martyrium von Imam Hasan"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 2,
+        "day": 28
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-imam-reza-martyrdom",
+      "title": {
+        "fa": "شهادت امام رضا",
+        "en": "Martyrdom of Imam Reza",
+        "de": "Martyrium von Imam Reza"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 2,
+        "day": "last"
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-imam-askari-martyrdom",
+      "title": {
+        "fa": "شهادت امام حسن عسکری",
+        "en": "Martyrdom of Imam Hasan al-Askari",
+        "de": "Martyrium von Imam Hasan al-Askari"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 3,
+        "day": 8
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-prophet-birthday",
+      "title": {
+        "fa": "میلاد پیامبر اسلام و امام جعفر صادق",
+        "en": "Birth of the Prophet Muhammad and Imam Jafar al-Sadiq",
+        "de": "Geburt des Propheten Mohammed und von Imam Dschafar as-Sadiq"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 3,
+        "day": 17
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-fatima-martyrdom",
+      "title": {
+        "fa": "شهادت فاطمه زهرا",
+        "en": "Martyrdom of Fatima al-Zahra",
+        "de": "Martyrium von Fatima az-Zahra"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 6,
+        "day": 3
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-imam-ali-birthday",
+      "title": {
+        "fa": "ولادت امام علی",
+        "en": "Birth of Imam Ali",
+        "de": "Geburt von Imam Ali"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 13
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-mabath",
+      "title": {
+        "fa": "مبعث پیامبر اسلام",
+        "en": "Mab’ath, calling of the Prophet",
+        "de": "Mabath, Berufung des Propheten"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 27
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-mid-shaban",
+      "title": {
+        "fa": "ولادت امام مهدی (نیمه شعبان)",
+        "en": "Birth of Imam Mahdi (Mid-Sha’ban)",
+        "de": "Geburt von Imam Mahdi (Mitte Schaban)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-imam-ali-martyrdom",
+      "title": {
+        "fa": "شهادت امام علی",
+        "en": "Martyrdom of Imam Ali",
+        "de": "Martyrium von Imam Ali"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 21
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-eid-al-fitr",
+      "title": {
+        "fa": "عید فطر",
+        "en": "Eid al-Fitr",
+        "de": "Fest des Fastenbrechens"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 10,
+        "day": 1
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-eid-al-fitr-2",
+      "title": {
+        "fa": "تعطیلی عید فطر",
+        "en": "Eid al-Fitr holiday",
+        "de": "Feiertag zum Fastenbrechen"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 10,
+        "day": 2
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-imam-sadiq-martyrdom",
+      "title": {
+        "fa": "شهادت امام جعفر صادق",
+        "en": "Martyrdom of Imam Jafar al-Sadiq",
+        "de": "Martyrium von Imam Dschafar as-Sadiq"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 10,
+        "day": 25
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-eid-al-adha",
+      "title": {
+        "fa": "عید قربان",
+        "en": "Eid al-Adha",
+        "de": "Opferfest"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 10
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    },
+    {
+      "id": "ir-eid-al-ghadir",
+      "title": {
+        "fa": "عید غدیر خم",
+        "en": "Eid al-Ghadir",
+        "de": "Ghadir-Fest"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 18
+      },
+      "category": "religious",
+      "isHoliday": true,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-holidays", "wikipedia-en-holidays"]
+    }
+  ]
+}

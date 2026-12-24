@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rojan-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "apps/web/node_modules/vite/bin/vite.js",
+        "preview",
+        "apps/web",
+        "--port",
+        "4180"
+      ],
+      "port": 4180
+    }
+  ]
+}
