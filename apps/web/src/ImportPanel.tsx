@@ -6,7 +6,7 @@ import {
   type ReadCalendar,
   type SkipReason,
 } from '@rojan/ical';
-import { useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { engine } from './calendar';
 import { useApp } from './context';
 import { decodeCalendarFile } from './decode';
@@ -14,64 +14,74 @@ import { platform } from '@platform';
 import { askForReminders } from './notification-state';
 import { viewerZone } from './settings';
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+export const MAX_CALENDAR_FILE = 10 * 1024 * 1024;
 const LISTED = 20;
+
+type Result =
+  | { readonly name: string; readonly calendar: ReadCalendar }
+  | { readonly problem: FileProblem | 'encoding' | 'unexpected' };
 
 /** Reads a calendar file and shows what would happen before anything changes. */
 export function ImportPanel() {
-  const { l10n, settings, personal } = useApp();
-  const [opened, setOpened] = useState<{ name: string; calendar: ReadCalendar } | null>(null);
-  const [problem, setProblem] = useState<FileProblem | 'encoding' | 'unexpected' | null>(null);
+  const { l10n, settings, personal, incoming, incomingShown } = useApp();
+  const top = useRef<HTMLLabelElement>(null);
+  const [result, setResult] = useState<Result | null>(null);
 
-  const open = async (file: File) => {
-    setOpened(null);
-    setProblem(null);
-    if (file.size > MAX_FILE_SIZE) {
-      setProblem('too-large');
-      return;
-    }
+  const read = async (file: File | null): Promise<Result> => {
     try {
+      if (!file) return { problem: 'unexpected' };
+      if (file.size > MAX_CALENDAR_FILE) return { problem: 'too-large' };
       const text = decodeCalendarFile(new Uint8Array(await file.arrayBuffer()));
-      if (text === undefined) {
-        setProblem('encoding');
-        return;
-      }
-      const result = readCalendar(text, {
+      if (text === undefined) return { problem: 'encoding' };
+      const found = readCalendar(text, {
         engine,
         zone: viewerZone(settings),
         now: Date.now(),
         untitled: l10n.text('import.untitled'),
       });
-      if ('problem' in result) setProblem(result.problem);
-      else setOpened({ name: file.name, calendar: result.calendar });
+      return 'problem' in found ? found : { name: file.name, calendar: found.calendar };
     } catch {
       // For example, the file was moved or deleted after it was chosen.
-      setProblem('unexpected');
+      return { problem: 'unexpected' };
     }
   };
 
+  const ready = personal.status === 'ready';
+  const readIncoming = useEffectEvent((file: File | null) =>
+    read(file).then((next) => {
+      incomingShown();
+      setResult(next);
+      top.current?.scrollIntoView();
+    }),
+  );
+  useEffect(() => {
+    if (incoming && ready) void readIncoming(incoming.file);
+  }, [incoming, ready]);
+
   return (
     <>
-      <label className="file button-like">
+      <label ref={top} className="file button-like">
         <FolderOpen size={18} aria-hidden="true" />
         {l10n.text('import.open')}
         <input
           className="visually-hidden"
           type="file"
           accept={platform.files.accept?.calendar}
-          disabled={personal.status !== 'ready'}
+          disabled={!ready}
           onChange={(e) => {
             const file = e.target.files?.[0];
             // Allow choosing the same file again.
             e.target.value = '';
-            if (file) void open(file);
+            if (!file) return;
+            setResult(null);
+            void read(file).then(setResult);
           }}
         />
       </label>
       <p role="alert" className="error">
-        {problem && l10n.text(`import.problem.${problem}`)}
+        {result && 'problem' in result && l10n.text(`import.problem.${result.problem}`)}
       </p>
-      {opened && <Preview {...opened} onClose={() => setOpened(null)} />}
+      {result && 'calendar' in result && <Preview {...result} onClose={() => setResult(null)} />}
     </>
   );
 }

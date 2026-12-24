@@ -34,6 +34,7 @@ import { useOnline, useToday, useView, useZone, VIEWS, type View } from './brows
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { EventDialog } from './EventDialog';
+import { MAX_CALENDAR_FILE } from './ImportPanel';
 import { PeriodNavigation } from './PeriodNavigation';
 import { Footer } from './Footer';
 import { IconButton } from './IconButton';
@@ -166,6 +167,16 @@ export function App() {
     [],
   );
 
+  const [incoming, setIncoming] = useState<AppState['incoming']>();
+  useEffect(
+    () =>
+      platform.files.onIncoming?.((file) => {
+        setIncoming({ file });
+        window.location.hash = 'settings';
+      }, MAX_CALENDAR_FILE),
+    [],
+  );
+
   const loading = personal.status === 'loading';
   useEffect(() => {
     if (loading || !platform.widget) return;
@@ -201,6 +212,8 @@ export function App() {
     personal,
     personalEvents,
     category: (id) => ownCategories.find((category) => category.id === id),
+    incoming,
+    incomingShown: () => setIncoming(undefined),
     change,
     createEvent: (day) => setDialog({ day }),
     openEvent: (occurrence) => setDialog({ occurrence }),

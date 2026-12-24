@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app';
-import { registerPlugin } from '@capacitor/core';
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import {
   createSqliteReminderLog,
   createSqliteRepository,
@@ -16,6 +16,8 @@ const database = registerPlugin<SqlDatabase>('Database');
 interface FilesPlugin {
   save(file: TextFile): Promise<{ saved: boolean }>;
   share(file: TextFile): Promise<void>;
+  take(options: { most: number }): Promise<{ name?: string; data?: string }>;
+  addListener(event: 'incoming', listener: () => void): Promise<PluginListenerHandle>;
 }
 const files = registerPlugin<FilesPlugin>('Files');
 
@@ -42,6 +44,15 @@ export const platform: Platform = {
   files: {
     save: async (file) => void (await files.save(file)),
     share: (file) => files.share(file),
+    onIncoming(listener, most) {
+      const take = async () => {
+        const { name = '', data } = await files.take({ most });
+        if (data === undefined) return;
+        listener(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], name));
+      };
+      const handle = files.addListener('incoming', () => void take().catch(() => listener(null)));
+      return () => void handle.then((h) => h.remove());
+    },
   },
   widget: {
     update: (content) => widget.update({ content: JSON.stringify(content) }),

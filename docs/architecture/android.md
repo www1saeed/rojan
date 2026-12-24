@@ -21,7 +21,9 @@ Android would treat the app as a different one.
   while the device was off or the app was stopped appears inside the app when it is opened. If the time zone changes, all-day reminders follow when the app is opened.
   Without permission for notifications, reminders appear inside the app, as on the website.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
-  the app needs no permission for storage. Opening uses the file field of the page. Backups are the same
+  the app needs no permission for storage. Opening uses the file field of the page.
+  Another app can hand over a calendar file as well; the page shows the same preview, and nothing is stored
+  before the user agrees. Backups are the same
   as on the website and work in both directions; this is how events move from the browser to the app.
 - **Widget:** the app writes finished texts for the next 400 days to a private file
   (`apps/web/src/widget.ts`); `RojanWidget.java` only picks the day and the event. So there is one
