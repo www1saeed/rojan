@@ -19,7 +19,14 @@ import {
   type PersonalOccurrence,
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
-import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import brand from '../../../config/brand.json';
@@ -148,7 +155,16 @@ export function App() {
     ready: personal.status === 'ready',
     zone,
     describe,
+    channel: l10n.text('reminders.title'),
   });
+  useEffect(
+    () =>
+      platform.notifier.onOpen?.((day) => {
+        setChosen(clampDay(day));
+        window.location.hash = 'day';
+      }),
+    [],
+  );
 
   const change = async (next: PersonalChange, text: string): Promise<boolean> => {
     try {

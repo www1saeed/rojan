@@ -5,6 +5,7 @@ import {
   createSqliteRepository,
   type SqlDatabase,
 } from '../storage/sqlite';
+import { androidNotifier } from './android-notifier';
 import { goBack } from './back';
 import type { Platform } from './types';
 
@@ -17,7 +18,13 @@ export const platform: Platform = {
     storageFailed: 'storage.failed.app',
     settingsFailed: 'app.storage.app',
     backup: ['backup.hint.app'],
+    reminders: {
+      limit: 'reminders.limit.app',
+      denied: 'reminders.denied.app',
+      unsupported: 'reminders.denied.app',
+    },
   },
+  notifier: androidNotifier,
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),
     reminders: createSqliteReminderLog(database, DATABASE),

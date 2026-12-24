@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sunrise of the logo. Android uses only the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="260"
+    android:viewportHeight="260">
+    <group android:translateX="-126" android:translateY="-138">
+        <path
+            android:pathData="M146,344h220M154,284l17,5M174,236l15,11M210,201l8,16M256,189v18M302,201l-8,16M338,236l-15,11M358,284l-17,5"
+            android:strokeColor="#ffffff"
+            android:strokeLineCap="round"
+            android:strokeWidth="20" />
+        <path
+            android:fillColor="#ffffff"
+            android:pathData="M194,316a62,62 0 0 1 124,0z" />
+    </group>
+</vector>

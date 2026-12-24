@@ -6,12 +6,16 @@ import {
 } from '@rojan/event-engine';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { engine } from './calendar';
-import { showNotification } from './notifications';
+import { platform } from '@platform';
+import { useNotificationState } from './notification-state';
 import type { OpenReminder, ReminderLog } from './storage/reminder-log';
 
 const CHECK_INTERVAL = 30_000;
 /** Older reminders only appear in the app, for example after a night without it. */
 const NOTIFY_WITHIN = 60 * 60_000;
+/** What the system is told in advance. Android allows 500 alarms per app. */
+const PLAN_AHEAD = 366 * 86_400_000;
+const PLAN_MOST = 200;
 
 interface Options {
   readonly log: ReminderLog;
@@ -20,6 +24,8 @@ interface Options {
   readonly ready: boolean;
   readonly zone: string;
   readonly describe: (occurrence: PersonalOccurrence) => string;
+  /** What the system calls this kind of notification in its settings. */
+  readonly channel: string;
 }
 
 export interface Reminders {
@@ -27,8 +33,11 @@ export interface Reminders {
   dismiss(eventIds: readonly string[]): void;
 }
 
-/** Reminds while the app is open. A web app without a server cannot do so when it is closed. */
-export function useReminders({ log, events, ready, zone, describe }: Options): Reminders {
+/**
+ * Reminds while the app is open. A web app without a server cannot do more; where the system can take
+ * over, it gets the coming reminders in advance.
+ */
+export function useReminders({ log, events, ready, zone, describe, channel }: Options): Reminders {
   const [stored, setStored] = useState<readonly OpenReminder[]>([]);
 
   useEffect(() => {
@@ -66,7 +75,7 @@ export function useReminders({ log, events, ready, zone, describe }: Options): R
         for (const reminder of due) {
           const occurrence = find(reminder);
           if (!occurrence || now - reminder.at > NOTIFY_WITHIN) continue;
-          await showNotification(occurrence.event.title, {
+          await platform.notifier.show(occurrence.event.title, {
             body: describe(occurrence),
             icon: './icon-192.png',
             // One tag per reminder: a notification that replaces another one makes no sound.
@@ -94,13 +103,37 @@ export function useReminders({ log, events, ready, zone, describe }: Options): R
     };
   }, [log, events, ready, zone, find, describe]);
 
+  const state = useNotificationState();
+  useEffect(() => {
+    if (!ready || !platform.notifier.plan || state !== 'granted') return;
+    const plan = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      const coming = remindersBetween(engine, events, now, now + PLAN_AHEAD, zone)
+        .slice(0, PLAN_MOST)
+        .map(({ occurrence, at }) => ({
+          title: occurrence.event.title,
+          body: describe(occurrence),
+          at,
+          day: occurrence.firstDay,
+        }));
+      platform.notifier.plan?.(coming, channel).catch(() => undefined);
+    };
+    plan();
+    // Coming back is the time to plan further ahead, and for the time zone the user is in now.
+    document.addEventListener('visibilitychange', plan);
+    return () => document.removeEventListener('visibilitychange', plan);
+  }, [events, ready, zone, describe, channel, state]);
+
+  // The system has shown these already.
+  const shownBySystem = platform.notifier.plan !== undefined && state === 'granted';
   const open = useMemo(
     () =>
-      [...stored]
+      (shownBySystem ? [] : [...stored])
         .sort((a, b) => a.at - b.at)
         // Deleted and moved events need no reminder any more.
         .flatMap((reminder) => find(reminder) ?? []),
-    [stored, find],
+    [stored, find, shownBySystem],
   );
   const dismiss = useCallback(
     (ids: readonly string[]) => void log.dismiss(ids).catch(() => undefined),

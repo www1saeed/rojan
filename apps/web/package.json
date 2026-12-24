@@ -15,6 +15,7 @@
   "dependencies": {
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.1.0",
+    "@capacitor/local-notifications": "9.0.0",
     "@fontsource-variable/vazirmatn": "5.3.1",
     "@rojan/calendar-core": "workspace:*",
     "@rojan/calendar-data": "workspace:*",

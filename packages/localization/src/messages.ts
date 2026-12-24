@@ -165,9 +165,13 @@ const en = {
   'reminders.open': 'Open',
   'reminders.done': 'Done',
   'reminders.allDone': 'All done',
+  'reminders.limit.app':
+    'Android reminds you even when Rojan is closed. On some devices, battery saving can delay or stop reminders.',
   'reminders.limit':
     'Rojan reminds you only while it is open. Missed reminders appear the next time you open it.',
   'reminders.allow': 'Allow notifications',
+  'reminders.denied.app':
+    'Notifications are off in the settings of Android. Reminders appear only inside Rojan.',
   'reminders.denied':
     'Notifications are blocked in the browser. Reminders appear only inside Rojan.',
   'reminders.unsupported':
@@ -428,9 +432,13 @@ const de: Record<MessageKey, string> = {
   'reminders.open': 'Öffnen',
   'reminders.done': 'Erledigt',
   'reminders.allDone': 'Alle erledigt',
+  'reminders.limit.app':
+    'Android erinnert dich auch, wenn Rojan geschlossen ist. Auf manchen Geräten kann der Energiesparmodus Erinnerungen verzögern oder verhindern.',
   'reminders.limit':
     'Rojan erinnert nur, solange es geöffnet ist. Verpasste Erinnerungen erscheinen beim nächsten Öffnen.',
   'reminders.allow': 'Benachrichtigungen erlauben',
+  'reminders.denied.app':
+    'Benachrichtigungen sind in den Android-Einstellungen ausgeschaltet. Erinnerungen erscheinen nur in Rojan.',
   'reminders.denied':
     'Benachrichtigungen sind im Browser blockiert. Erinnerungen erscheinen nur in Rojan.',
   'reminders.unsupported':
@@ -688,9 +696,13 @@ const fa: Record<MessageKey, string> = {
   'reminders.open': 'بازکردن',
   'reminders.done': 'انجام شد',
   'reminders.allDone': 'همه انجام شد',
+  'reminders.limit.app':
+    'اندروید حتی وقتی روژان بسته است یادآوری می‌کند. در برخی دستگاه‌ها صرفه‌جویی باتری ممکن است یادآوری‌ها را دیر یا متوقف کند.',
   'reminders.limit':
     'روژان فقط تا وقتی باز است یادآوری می‌کند. یادآوری‌های ازدست‌رفته بار بعد که آن را باز کنید نشان داده می‌شوند.',
   'reminders.allow': 'اجازه به اعلان‌ها',
+  'reminders.denied.app':
+    'اعلان‌ها در تنظیمات اندروید خاموش است. یادآوری‌ها فقط درون روژان نشان داده می‌شوند.',
   'reminders.denied':
     'اعلان‌ها در مرورگر مسدود شده‌اند. یادآوری‌ها فقط درون روژان نشان داده می‌شوند.',
   'reminders.unsupported':
