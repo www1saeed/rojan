@@ -97,6 +97,28 @@ test('hides the tooltip of a pressed button and shows focused fields above the b
   }
 });
 
+test('links the place of an event to a map or to its address', async ({ page }) => {
+  await page.goto('./#day');
+  for (const [title, location] of [
+    ['Tea', 'میدان آزادی، تهران'],
+    ['Call', 'https://meet.example.org/abc'],
+  ] as const) {
+    await page.getByRole('button', { name: 'New event' }).click();
+    await page.getByRole('textbox', { name: 'Title' }).fill(title);
+    await page.getByRole('textbox', { name: 'Location' }).fill(location);
+    await page.getByRole('button', { name: 'Save' }).click();
+  }
+  const map = page.getByRole('link', { name: /^Show in map/ });
+  await expect(map).toHaveAttribute(
+    'href',
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('میدان آزادی، تهران')}`,
+  );
+  await expect(page.getByRole('link', { name: /^Open link/ })).toHaveAttribute(
+    'href',
+    'https://meet.example.org/abc',
+  );
+});
+
 test('repeats on several weekdays', async ({ page }) => {
   await page.goto('./');
   await newEvent(page, 'Course', async () => {

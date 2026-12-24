@@ -31,6 +31,7 @@ const widget = registerPlugin<WidgetPlugin>('Widget');
 /** LocationPlugin.java */
 interface LocationPlugin {
   locate(): Promise<{ latitude: number; longitude: number }>;
+  openMap(options: { place: string }): Promise<void>;
 }
 const location = registerPlugin<LocationPlugin>('Location');
 
@@ -65,6 +66,7 @@ export const platform: Platform = {
     add: () => widget.add(),
   },
   locate: () => location.locate(),
+  openMap: (place) => location.openMap({ place }),
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),
     reminders: createSqliteReminderLog(database, DATABASE),

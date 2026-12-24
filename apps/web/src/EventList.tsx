@@ -1,6 +1,7 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalOccurrence } from '@rojan/event-engine';
 import { useApp } from './context';
+import { PlaceLink } from './PlaceLink';
 
 /** Events on one day; each opens the form. */
 export function EventList(props: { day: DayNumber; occurrences: readonly PersonalOccurrence[] }) {
@@ -31,6 +32,7 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
               <bdi>{event.title}</bdi>
               {found && <span className="hint">{found.name}</span>}
             </button>
+            {event.location && <PlaceLink location={event.location} />}
           </li>
         );
       })}
