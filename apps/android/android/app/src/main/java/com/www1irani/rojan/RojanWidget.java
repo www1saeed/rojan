@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -36,15 +37,20 @@ public class RojanWidget extends AppWidgetProvider {
     private static final int OCCASIONS_FROM = 110;
     private static final int EVENT_FROM = 140;
 
+    /** The app writes on another thread than the one on which the widget is drawn. */
+    private static final Object LOCK = new Object();
+
     static void store(Context context, String content) throws IOException {
-        AtomicFile file = file(context);
-        FileOutputStream out = file.startWrite();
-        try {
-            out.write(content.getBytes(StandardCharsets.UTF_8));
-            file.finishWrite(out);
-        } catch (IOException error) {
-            file.failWrite(out);
-            throw error;
+        synchronized (LOCK) {
+            AtomicFile file = file(context);
+            FileOutputStream out = file.startWrite();
+            try {
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+                file.finishWrite(out);
+            } catch (IOException error) {
+                file.failWrite(out);
+                throw error;
+            }
         }
         refresh(context);
     }
@@ -84,15 +90,23 @@ public class RojanWidget extends AppWidgetProvider {
 
         JSONObject content = null;
         try {
-            content = new JSONObject(new String(file(context).readFully(), StandardCharsets.UTF_8));
-        } catch (IOException | JSONException error) {
+            byte[] stored;
+            synchronized (LOCK) {
+                stored = file(context).readFully();
+            }
+            content = new JSONObject(new String(stored, StandardCharsets.UTF_8));
+            // Fail here rather than below.
+            zone(content);
+            LocalDate.parse(content.optString("first"));
+        } catch (IOException | JSONException | DateTimeException error) {
             // The app was never opened, or the file is damaged: ask to open the app.
+            content = null;
         }
         long now = System.currentTimeMillis();
         ZoneId zone = zone(content);
         LocalDate today = LocalDate.now(zone);
         JSONObject day = day(content, today);
-        JSONObject event = event(content, now);
+        JSONObject event = event(content, today, now);
 
         for (int id : ids) {
             int height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, Integer.MAX_VALUE);
@@ -122,14 +136,44 @@ public class RojanWidget extends AppWidgetProvider {
         return days == null || index < 0 || index >= days.length() ? null : days.optJSONObject((int) index);
     }
 
-    /** The first one that has not ended; the app has sorted them by their start. */
-    private static JSONObject event(JSONObject content, long now) {
+    /**
+     * What has a time today comes first, then what starts today, then what comes next, and last what
+     * has been going on for days. Within these, the app has sorted by the start.
+     */
+    private static JSONObject event(JSONObject content, LocalDate today, long now) {
         JSONArray events = content == null ? null : content.optJSONArray("events");
-        for (int i = 0; events != null && i < events.length(); i++) {
+        if (events == null || !sameZone(content)) return null;
+        JSONObject best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (int i = 0; i < events.length(); i++) {
             JSONObject event = events.optJSONObject(i);
-            if (event != null && event.optLong("until") > now) return event;
+            if (event == null || event.optLong("until") <= now) continue;
+            int order = event.optString("day").compareTo(today.toString());
+            int rank = order < 0 ? 3 : order > 0 ? 2 : event.optString("time").isEmpty() ? 1 : 0;
+            if (rank < bestRank) {
+                best = event;
+                bestRank = rank;
+            }
         }
-        return null;
+        return best;
+    }
+
+    /**
+     * The times of events are texts for one zone. After a journey, the app has to be opened first.
+     * Compares the rules, because the page and Android know some zones by different names.
+     */
+    private static boolean sameZone(JSONObject content) {
+        try {
+            return ZoneId.of(content.optString("eventZone")).getRules().equals(zone(content).getRules());
+        } catch (DateTimeException error) {
+            return false;
+        }
+    }
+
+    /** The app knows more about events than this file does. */
+    private static boolean needsApp(JSONObject content) {
+        JSONArray events = content.optJSONArray("events");
+        return content.optBoolean("moreEvents") || (events != null && events.length() > 0 && !sameZone(content));
     }
 
     private static RemoteViews views(Context context, JSONObject content, JSONObject day, JSONObject event, LocalDate today, int height) {
@@ -155,7 +199,8 @@ public class RojanWidget extends AppWidgetProvider {
         show(views, R.id.widget_date, day.optString("date"), rtl);
         show(views, R.id.widget_others, height < OTHERS_FROM ? "" : day.optString("others"), rtl);
         show(views, R.id.widget_occasions, height < OCCASIONS_FROM ? "" : day.optString("occasions"), rtl);
-        show(views, R.id.widget_event, event == null || height < EVENT_FROM ? "" : line(content, event, today), rtl);
+        String next = event != null ? line(content, event, today) : needsApp(content) ? content.optString("expired") : "";
+        show(views, R.id.widget_event, height < EVENT_FROM ? "" : next, rtl);
         return views;
     }
 

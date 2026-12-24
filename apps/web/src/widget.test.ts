@@ -75,6 +75,23 @@ describe('widget', () => {
     );
   });
 
+  it('does not prepare every occurrence of a frequent event', () => {
+    const daily = event({
+      recurrence: {
+        frequency: 'daily',
+        interval: 1,
+        calendar: 'gregorian',
+        anchor: { year: 2026, month: 12, day: 25 },
+        missingDay: 'last-valid-day',
+        removed: [],
+      },
+    });
+    const result = content({ widgetEvent: true }, [daily]);
+    expect(result.events).toHaveLength(100);
+    expect(result).toMatchObject({ moreEvents: true, eventZone: 'Asia/Tehran' });
+    expect(content({ widgetEvent: true }, [event({})]).moreEvents).toBe(false);
+  });
+
   it('ends with the range of the calendars', () => {
     const last = engine.toDayNumber({ calendar: 'solar-hijri', year: 1500, month: 12, day: 1 });
     expect(content({}, [], last).days.length).toBeLessThan(40);
