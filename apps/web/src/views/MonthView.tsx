@@ -113,7 +113,7 @@ export function MonthView() {
                     <span className="day-lines" aria-hidden="true">
                       {shown.map(({ key, title, color }) => (
                         <span key={key} data-color={color ?? 'none'}>
-                          {title}
+                          <bdi>{title}</bdi>
                         </span>
                       ))}
                       {lines.length > shown.length && (

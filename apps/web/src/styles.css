@@ -652,6 +652,13 @@ button + .hint {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A title in the other direction is cut off at its own end, not at its start. */
+.day-lines bdi {
+  display: block;
+  overflow: hidden;
+  text-align: match-parent;
+  text-overflow: ellipsis;
+}
 .day-lines [data-color]:not([data-color='holiday']) {
   padding-inline: 0.35rem 0.2rem;
   border-inline-start: 3px solid var(--event);
