@@ -16,8 +16,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      // Local runs use the installed Edge, so that no browser download is needed.
-      use: { ...devices['Desktop Chrome'], ...(process.env.CI ? {} : { channel: 'msedge' }) },
+      // Local runs use the installed Edge, so that no browser download is needed. CI needs the full
+      // Chromium, because the default headless shell always denies notifications.
+      use: { ...devices['Desktop Chrome'], channel: process.env.CI ? 'chromium' : 'msedge' },
     },
   ],
   webServer: {

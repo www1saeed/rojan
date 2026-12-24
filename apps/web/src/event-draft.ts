@@ -223,6 +223,15 @@ const RULE_FIELDS = [
   'otherWeekdays',
 ] as const;
 
+/** The parts of the form that decide on which days a series falls. */
+const ruleOf = (draft: EventDraft): string =>
+  JSON.stringify(
+    RULE_FIELDS.map((field) =>
+      // The order in which the weekdays were ticked does not matter.
+      field === 'otherWeekdays' ? [...draft.otherWeekdays].sort() : draft[field],
+    ),
+  );
+
 export interface BuildOptions {
   readonly id: string;
   readonly now: string;
@@ -247,8 +256,7 @@ export function buildEvent(
   if (start === undefined || end === undefined) return { problem: 'date' };
 
   const sameRule =
-    original?.event.recurrence !== undefined &&
-    RULE_FIELDS.every((f) => JSON.stringify(draft[f]) === JSON.stringify(original.draft[f]));
+    original?.event.recurrence !== undefined && ruleOf(draft) === ruleOf(original.draft);
 
   let recurrence: unknown;
   if (draft.frequency !== 'never') {
