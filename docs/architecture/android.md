@@ -37,6 +37,18 @@ Android would treat the app as a different one.
   device, `MissedReminders.java` shows what was due while it was off. What was due while the app was stopped
   by force appears when it is opened: from Android 15 on as a notification, before that inside the app. If the time zone changes, all-day reminders follow when the app is opened.
   Without permission for notifications, reminders appear inside the app, as on the website.
+- **Prayer times:** `apps/web/src/prayer-alerts.ts` plans 60 days with finished texts, and a last one that asks
+  to open the app. `PrayerAlerts.java` gives Android only the next alarm; each one sets the one after it. The
+  plan, the azan file and what was put off are in the storage that is readable before the first unlock, and
+  not in cloud backups, because the plan contains the place. After a forced stop, nothing appears until the
+  app is opened.
+- **Alarm:** `AlarmService.java` rings as a foreground service of the type `systemExempted`, which Android allows
+  to apps with exact alarms. It stops after 5 minutes, an azan at its end. During a phone call it only
+  vibrates. Without the permission for notifications it does not ring, because nobody could stop it. The
+  azan is a file of the user; a recording for everyone needs clear rights first.
+- **Whole screen:** Google Play lets only apps for alarms and calls use `USE_FULL_SCREEN_INTENT` from the
+  start and asks for a declaration. Without it, the alarm is a notification with sound, and the settings of
+  Rojan lead to the switch of Android.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
   the app needs no permission for storage. Opening uses the file field of the page.
   Another app can hand over a calendar file as well; the page shows the same preview, and nothing is stored

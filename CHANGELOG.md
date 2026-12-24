@@ -2,10 +2,12 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.11.0 (2026-12-24)
 
 - Android: a notification at each prayer time you choose, and a notice up to an hour before. The app has to be
   opened once in 60 days; it reminds you in time.
+- Android: instead of a notification, an alarm can ring until you stop it, also with an azan from an audio file
+  of your own.
 
 ## App 0.10.0 (2026-12-24)
 
