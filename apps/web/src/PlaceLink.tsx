@@ -12,7 +12,7 @@ export function PlaceLink({ location }: { location: string }) {
   const Icon = online ? ExternalLink : MapPin;
   return (
     <a
-      className="button icon-button"
+      className="button-like icon-button"
       href={
         online
           ? place
