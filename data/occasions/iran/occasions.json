@@ -4067,6 +4067,23 @@
       "sourceIds": ["persian-holidays", "official-calendar-1406"]
     },
     {
+      "id": "ir-qadr-night-19-ramadan",
+      "title": {
+        "fa": "شب قدر (شب نوزدهم رمضان)",
+        "en": "Qadr Night (eve of 19 Ramadan)",
+        "de": "Nacht der Bestimmung (Nacht zum 19. Ramadan)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 18
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": true,
+      "sourceIds": ["official-calendar-1406"]
+    },
+    {
       "id": "ir-wounding-of-imam-ali",
       "title": {
         "fa": "ضربت خوردن امام علی",
@@ -4084,55 +4101,38 @@
       "sourceIds": ["persian-holidays", "wikipedia-fa-days", "official-calendar-1406"]
     },
     {
-      "id": "ir-qadr-night-19-ramadan",
-      "title": {
-        "fa": "شب قدر (نوزدهم رمضان)",
-        "en": "Qadr Night (19 Ramadan)",
-        "de": "Nacht der Bestimmung (19. Ramadan)"
-      },
-      "rule": {
-        "calendar": "lunar-hijri",
-        "month": 9,
-        "day": 19
-      },
-      "category": "religious",
-      "isHoliday": false,
-      "isOfficial": false,
-      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
-    },
-    {
       "id": "ir-qadr-night-21-ramadan",
       "title": {
-        "fa": "شب قدر (بیست‌ویکم رمضان)",
-        "en": "Qadr Night (21 Ramadan)",
-        "de": "Nacht der Bestimmung (21. Ramadan)"
+        "fa": "شب قدر (شب بیست‌ویکم رمضان)",
+        "en": "Qadr Night (eve of 21 Ramadan)",
+        "de": "Nacht der Bestimmung (Nacht zum 21. Ramadan)"
       },
       "rule": {
         "calendar": "lunar-hijri",
         "month": 9,
-        "day": 21
+        "day": 20
       },
       "category": "religious",
       "isHoliday": false,
-      "isOfficial": false,
-      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+      "isOfficial": true,
+      "sourceIds": ["official-calendar-1406"]
     },
     {
       "id": "ir-qadr-night-23-ramadan",
       "title": {
-        "fa": "شب قدر (بیست‌وسوم رمضان)",
-        "en": "Qadr Night (23 Ramadan)",
-        "de": "Nacht der Bestimmung (23. Ramadan)"
+        "fa": "شب قدر (شب بیست‌وسوم رمضان)",
+        "en": "Qadr Night (eve of 23 Ramadan)",
+        "de": "Nacht der Bestimmung (Nacht zum 23. Ramadan)"
       },
       "rule": {
         "calendar": "lunar-hijri",
         "month": 9,
-        "day": 23
+        "day": 22
       },
       "category": "religious",
       "isHoliday": false,
-      "isOfficial": false,
-      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+      "isOfficial": true,
+      "sourceIds": ["official-calendar-1406"]
     },
     {
       "id": "ir-pahlavani-culture-and-zurkhaneh-sports-day",

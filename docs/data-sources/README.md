@@ -27,11 +27,11 @@ and could not compare it with the original. It states no terms of use, so only f
   still labelled as calculated.
 - Ramadan and Shawwal are provisional, because in Iran a sighting of the moon can still move them. That
   is our caution; the document says nothing about it.
+- The nights of Qadr are on 18, 20 and 22 Ramadan, as in the calendar: the days on whose evening they
+  begin. The secondary sources have them on 19, 21 and 23.
 
 Known differences that are **not** resolved:
 
-- The nights of Qadr are listed on 18, 20 and 22 Ramadan, the days on whose evening they begin. The app
-  has them on 19, 21 and 23.
 - 9 Esfand is a holiday for two reasons: the day after Eid al-Fitr, and an anniversary of 1404. Whether
   the second one makes 9 Esfand a holiday in other years is open.
 - The calendar has a "Day of Villages" on 15 Mehr and a "Day of Nomads" on 29 Ordibehesht. The app has

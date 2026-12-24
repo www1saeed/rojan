@@ -93,6 +93,13 @@ describe('event calendar', () => {
     expect(engine.fromDayNumber(newYear, 'lunar-hijri')).toMatchObject({ month: 10, day: 12 });
   });
 
+  it('shows the nights of Qadr on the day on whose evening they begin', () => {
+    for (const d of [18, 20, 22]) {
+      expect(ids(day('lunar-hijri', 1449, 9, d))).toContain(`ir-qadr-night-${d + 1}-ramadan`);
+      expect(ids(day('lunar-hijri', 1449, 9, d + 1)).join()).not.toContain('qadr');
+    }
+  });
+
   it('marks months that depend on a sighting of the moon as provisional', () => {
     const status = (year: number, month: number) =>
       engine.fromDayNumber(day('lunar-hijri', year, month, 1), 'lunar-hijri').status;
