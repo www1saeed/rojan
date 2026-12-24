@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { engine } from './calendar';
 import { platform } from '@platform';
 import { useNotificationState } from './notification-state';
+import type { PlannedReminder } from './platform/planned';
 import type { OpenReminder, ReminderLog } from './storage/reminder-log';
 
 const CHECK_INTERVAL = 30_000;
@@ -16,6 +17,7 @@ const NOTIFY_WITHIN = 60 * 60_000;
 /** What the system is told in advance. Android allows 500 alarms per app. */
 const PLAN_AHEAD = 366 * 86_400_000;
 const PLAN_MOST = 200;
+const WEEK = 7 * 86_400_000;
 
 interface Options {
   readonly log: ReminderLog;
@@ -104,20 +106,23 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
   }, [log, events, ready, zone, find, describe]);
 
   const state = useNotificationState();
+  /** What the system should have shown, but did not. */
+  const [missed, setMissed] = useState<readonly PlannedReminder[]>([]);
   useEffect(() => {
     if (!ready || !platform.notifier.plan || state !== 'granted') return;
     const plan = () => {
       if (document.visibilityState === 'hidden') return;
       const now = Date.now();
-      const coming = remindersBetween(engine, events, now, now + PLAN_AHEAD, zone)
-        .slice(0, PLAN_MOST)
-        .map(({ occurrence, at }) => ({
-          title: occurrence.event.title,
-          body: describe(occurrence),
-          at,
-          day: occurrence.firstDay,
-        }));
-      platform.notifier.plan?.(coming, channel).catch(() => undefined);
+      const recent = remindersBetween(engine, events, now - WEEK, now, zone);
+      const coming = remindersBetween(engine, events, now, now + PLAN_AHEAD, zone);
+      const reminders = [...recent, ...coming.slice(0, PLAN_MOST)].map(({ occurrence, at }) => ({
+        eventId: occurrence.event.id,
+        title: occurrence.event.title,
+        body: describe(occurrence),
+        at,
+        day: occurrence.firstDay,
+      }));
+      platform.notifier.plan?.(reminders, channel).then(setMissed, () => undefined);
     };
     plan();
     // Coming back is the time to plan further ahead, and for the time zone the user is in now.
@@ -125,15 +130,18 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
     return () => document.removeEventListener('visibilitychange', plan);
   }, [events, ready, zone, describe, channel, state]);
 
-  // The system has shown these already.
   const shownBySystem = platform.notifier.plan !== undefined && state === 'granted';
   const open = useMemo(
     () =>
-      (shownBySystem ? [] : [...stored])
+      stored
+        .filter(
+          ({ eventId, at }) =>
+            !shownBySystem || missed.some((r) => r.eventId === eventId && r.at === at),
+        )
         .sort((a, b) => a.at - b.at)
         // Deleted and moved events need no reminder any more.
         .flatMap((reminder) => find(reminder) ?? []),
-    [stored, find, shownBySystem],
+    [stored, find, shownBySystem, missed],
   );
   const dismiss = useCallback(
     (ids: readonly string[]) => void log.dismiss(ids).catch(() => undefined),

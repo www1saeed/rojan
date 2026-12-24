@@ -15,10 +15,14 @@ export interface Notifier {
   /** Shows a notification now. Never fails. */
   show(title: string, options: NotificationOptions): Promise<void>;
   /**
-   * Hands over all coming reminders, so that they appear even when the app is closed. Missing where
-   * that is impossible; then the app calls "show" while it is open.
+   * Hands over the coming reminders, so that they appear even when the app is closed, and the recent
+   * ones to learn which of them the system never showed. Missing where that is impossible; then the
+   * app calls "show" while it is open.
    */
-  plan?(reminders: readonly PlannedReminder[], channel: string): Promise<void>;
+  plan?(
+    reminders: readonly PlannedReminder[],
+    channel: string,
+  ): Promise<readonly PlannedReminder[]>;
   /** Calls back with the day of a planned reminder that the user tapped. */
   onOpen?(listener: (day: DayNumber) => void): () => void;
 }
