@@ -175,6 +175,19 @@ test('lists the occasions of a year and shows or hides groups on request', async
   await expect(page.getByText('World Water Day')).toBeVisible();
 });
 
+test('searches the occasions of the year in any language', async ({ page }) => {
+  await page.goto('./#occasions');
+  const search = page.getByRole('searchbox', { name: 'Search occasions' });
+  await search.fill('یلدا');
+  await expect(page.getByText('Yalda Night')).toBeVisible();
+  await expect(page.getByText('Found: 1')).toBeVisible();
+  await expect(page.locator('.occasion-month')).toHaveCount(1);
+  await search.fill('Water Day');
+  await expect(page.getByText('Hidden groups are not searched')).toBeVisible();
+  await search.clear();
+  await expect(page.getByText('Saadi Day')).toBeVisible();
+});
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./');
   await page.evaluate(async () => {

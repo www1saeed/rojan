@@ -1,22 +1,44 @@
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { engine } from '../calendar';
 import { useApp } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
+import { occasionFilter } from '../search';
 
 /** All occasions of a year of the main calendar. */
 export function OccasionsView() {
   const { l10n, settings, selected, today, select, occasions } = useApp();
   const { primary } = settings;
+  const [query, setQuery] = useState('');
+  const matches = useMemo(() => occasionFilter(query), [query]);
   const { year } = engine.fromDayNumber(selected, primary);
   const months = Array.from({ length: 12 }, (_, i) => {
     const first = engine.toDayNumber({ calendar: primary, year, month: i + 1, day: 1 });
     const last = first + engine.monthLength(primary, year, i + 1) - 1;
-    return { month: i + 1, first, last, found: occasions(first, last) };
+    const found = occasions(first, last).filter(({ event }) => matches(event));
+    return { month: i + 1, first, last, found };
   });
-  const isEmpty = months.every(({ found }) => found.length === 0);
+  const count = months.reduce((sum, { found }) => sum + found.length, 0);
+  const searching = query.trim() !== '';
   return (
     <>
+      <label className="search">
+        <Search size={18} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          placeholder={l10n.text('occasions.search')}
+          aria-label={l10n.text('occasions.search')}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      <p role="status" className={searching && count > 0 ? 'hint' : 'visually-hidden'}>
+        {searching && count > 0 && l10n.text('occasions.found', { count })}
+      </p>
       <OccasionNote first={months[0]!.first} last={months[11]!.last} />
-      {isEmpty && <p>{l10n.text('occasions.none')}</p>}
+      {count === 0 && (
+        <p role="status">{l10n.text(searching ? 'occasions.notFound' : 'occasions.none')}</p>
+      )}
       {months
         .filter(({ found }) => found.length > 0)
         .map(({ month, found }) => (

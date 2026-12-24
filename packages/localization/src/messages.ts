@@ -34,6 +34,9 @@ const en = {
   'day.holiday': 'Public holiday',
   'day.none': 'No occasions on this day.',
   'occasions.none': 'No occasions in this period.',
+  'occasions.search': 'Search occasions',
+  'occasions.found': 'Found: {count}',
+  'occasions.notFound': 'Nothing found this year. Hidden groups are not searched.',
   'occasions.uncovered':
     'There is no holiday data for this period. The data covers {first}–{last} (Solar Hijri).',
   'occasions.unconfirmed':
@@ -281,6 +284,10 @@ const de: Record<MessageKey, string> = {
   'day.holiday': 'Feiertag',
   'day.none': 'Keine Anlässe an diesem Tag.',
   'occasions.none': 'Keine Anlässe in diesem Zeitraum.',
+  'occasions.search': 'Anlässe suchen',
+  'occasions.found': 'Gefunden: {count}',
+  'occasions.notFound':
+    'In diesem Jahr nichts gefunden. Ausgeblendete Gruppen werden nicht durchsucht.',
   'occasions.uncovered':
     'Für diesen Zeitraum gibt es keine Feiertagsdaten. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
   'occasions.unconfirmed':
@@ -530,6 +537,9 @@ const fa: Record<MessageKey, string> = {
   'day.holiday': 'تعطیل رسمی',
   'day.none': 'مناسبتی برای این روز ثبت نشده است.',
   'occasions.none': 'در این بازه مناسبتی نیست.',
+  'occasions.search': 'جست‌وجوی مناسبت‌ها',
+  'occasions.found': '{count} مورد پیدا شد',
+  'occasions.notFound': 'در این سال چیزی پیدا نشد. گروه‌های پنهان جست‌وجو نمی‌شوند.',
   'occasions.uncovered':
     'برای این بازه داده تعطیلات موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
   'occasions.unconfirmed': 'مناسبت‌ها از منابع ثانویه گرفته شده و به‌طور رسمی تأیید نشده‌اند.',
