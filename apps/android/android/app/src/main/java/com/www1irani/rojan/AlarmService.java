@@ -55,7 +55,7 @@ public class AlarmService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable timeOut = () -> finish(true);
-    private final Runnable afterCall = () -> makeNoise("azan".equals(alert.optString("kind")));
+    private final Runnable afterCall = this::makeNoise;
     private JSONObject alert;
     private JSONObject plan;
     private MediaPlayer player;
@@ -123,11 +123,12 @@ public class AlarmService extends Service {
         awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rojan:alarm");
         awake.acquire(longest + MINUTE);
         handler.postDelayed(timeOut, longest);
-        makeNoise(azan);
+        makeNoise();
         return START_NOT_STICKY;
     }
 
-    private void makeNoise(boolean azan) {
+    private void makeNoise() {
+        boolean azan = "azan".equals(alert.optString("kind"));
         AudioManager audio = getSystemService(AudioManager.class);
         boolean calling = audio.getMode() != AudioManager.MODE_NORMAL;
         if (!azan || calling) vibrate();
