@@ -58,6 +58,18 @@ describe('event form', () => {
     expect(changed.recurrence?.removed).toEqual([]);
   });
 
+  it('keeps removed occurrences if a weekday is unticked and ticked again', () => {
+    const weekly = { ...draft, frequency: 'weekly', otherWeekdays: [1, 3] } as const;
+    const event = value(buildEvent(weekly, build));
+    const series = { ...event, recurrence: { ...event.recurrence!, removed: [2] } };
+    const same = draftOf(series, options);
+    const original = { event: series, draft: same };
+    const again = value(buildEvent({ ...same, otherWeekdays: [3, 1] }, { ...build, original }));
+    expect(again.recurrence).toEqual(series.recurrence);
+    const fewer = value(buildEvent({ ...same, otherWeekdays: [3] }, { ...build, original }));
+    expect(fewer.recurrence?.removed).toEqual([]);
+  });
+
   it('always includes the weekday of the start', () => {
     const weekly = { ...draft, frequency: 'weekly', otherWeekdays: [1] } as const;
     // 30 Esfand 1403 is a Thursday.
