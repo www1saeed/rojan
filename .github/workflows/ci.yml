@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         # Independent checks run side by side. "test" includes the calendar reference tests.
-        task: [lint, 'format:check', typecheck, test, 'data:validate']
+        task: [lint, 'format:check', typecheck, test, 'data:validate', 'test:package']
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
