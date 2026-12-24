@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         // a calendar file or a tapped reminder, is done by then.
         if (savedInstanceState != null) setIntent(new Intent(Intent.ACTION_MAIN));
         registerPlugin(DatabasePlugin.class);
+        registerPlugin(DeviceCalendarPlugin.class);
         registerPlugin(FilesPlugin.class);
         registerPlugin(LocationPlugin.class);
         registerPlugin(WidgetPlugin.class);

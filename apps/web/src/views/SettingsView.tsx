@@ -7,6 +7,7 @@ import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
 import { Choice } from '../Choice';
 import { useApp } from '../context';
+import { DeviceCalendarPanel } from '../DeviceCalendarPanel';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
 import { PrayerPanel } from '../PrayerPanel';
@@ -151,6 +152,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
               <p className="hint">{l10n.text('widget.event.hint')}</p>
             </section>
           )}
+          <DeviceCalendarPanel />
           <BackupPanel onSettings={onChange} />
           <ExchangePanel />
         </div>

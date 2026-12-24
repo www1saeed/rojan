@@ -2,15 +2,15 @@ import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
 import { direction } from '@rojan/localization';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { engine, isRestDay, moveMonths } from '../calendar';
-import { useApp } from '../context';
+import { eventColor } from '../device-occurrence';
+import { useApp, usePersonalEvents } from '../context';
 
 export function MonthView() {
-  const { l10n, l10nFor, settings, selected, today, select, occasions, personalEvents, category } =
-    useApp();
+  const { l10n, l10nFor, settings, selected, today, select, occasions, category } = useApp();
   const { primary, weekStart } = settings;
   const { year, month } = engine.fromDayNumber(selected, primary);
   const weeks = engine.monthWeeks(primary, year, month, weekStart);
-  const events = personalEvents(weeks[0]![0]!, weeks.at(-1)![6]!);
+  const events = usePersonalEvents(weeks[0]![0]!, weeks.at(-1)![6]!);
   const secondary = CALENDAR_KINDS.filter((c) => c !== primary && settings.secondary.includes(c));
 
   const selectedButton = useRef<HTMLButtonElement>(null);
@@ -72,15 +72,21 @@ export function MonthView() {
               const occasionLines = (isHoliday: boolean, color: string) =>
                 found
                   .filter(({ event }) => event.isHoliday === isHoliday)
-                  .map(({ event }) => ({ key: event.id, title: event.title[l10n.locale], color }));
+                  .map(({ event }) => ({
+                    key: event.id,
+                    title: event.title[l10n.locale],
+                    color,
+                    style: undefined,
+                  }));
               // Two lines fit into a cell; the rest is summed up. Own events come before occasions
               // that are not holidays, because those are on most days.
               const lines = [
                 ...occasionLines(true, 'holiday'),
-                ...own.map(({ event, step }) => ({
-                  key: `${event.id}-${step}`,
-                  title: event.title,
-                  color: category(event.categoryId)?.color,
+                ...own.map((occurrence) => ({
+                  key: `${occurrence.event.id}-${occurrence.step}`,
+                  title: occurrence.event.title,
+                  color: category(occurrence.event.categoryId)?.color,
+                  style: eventColor(occurrence),
                 })),
                 ...occasionLines(false, 'occasion'),
               ];
@@ -118,8 +124,8 @@ export function MonthView() {
                       ))}
                     </span>
                     <span className="day-lines" aria-hidden="true">
-                      {shown.map(({ key, title, color }) => (
-                        <span key={key} data-color={color ?? 'none'}>
+                      {shown.map(({ key, title, color, style }) => (
+                        <span key={key} data-color={color ?? 'none'} style={style}>
                           <bdi>{title}</bdi>
                         </span>
                       ))}

@@ -34,6 +34,8 @@ import brand from '../../../config/brand.json';
 import { useOnline, useToday, useView, useZone, VIEWS, type View } from './browser-state';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
+import { useDeviceEvents } from './device-calendars';
+import { byTime, isFromDevice } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
 import { PeriodNavigation } from './PeriodNavigation';
@@ -142,9 +144,17 @@ export function App() {
 
   const zone = useZone(settings);
   const { events, categories: ownCategories } = personal.data;
+  const { occurrences: deviceEvents, need: needEvents } = useDeviceEvents(
+    zone,
+    l10n.text('device.untitled'),
+  );
   const personalEvents = useCallback(
-    (first: DayNumber, last = first) => occurrencesBetween(engine, events, first, last, zone),
-    [events, zone],
+    (first: DayNumber, last = first) => {
+      const own = occurrencesBetween(engine, events, first, last, zone);
+      const others = deviceEvents.filter((o) => o.firstDay <= last && o.lastDay >= first);
+      return others.length > 0 ? [...own, ...others].sort(byTime) : own;
+    },
+    [events, deviceEvents, zone],
   );
 
   const describe = useCallback(
@@ -215,12 +225,20 @@ export function App() {
     occasions,
     personal,
     personalEvents,
+    needEvents,
     category: (id) => ownCategories.find((category) => category.id === id),
     incoming,
     incomingShown: () => setIncoming(undefined),
     change,
     createEvent: (day) => setDialog({ day }),
-    openEvent: (occurrence) => setDialog({ occurrence }),
+    openEvent: (occurrence) => {
+      if (!isFromDevice(occurrence)) setDialog({ occurrence });
+      else {
+        platform.deviceCalendars
+          ?.open(occurrence.device)
+          .catch(() => setMessage({ text: l10n.text('device.open.failed') }));
+      }
+    },
   };
   const hasPeriod = view !== 'converter' && view !== 'settings';
 

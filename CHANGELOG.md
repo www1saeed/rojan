@@ -8,6 +8,8 @@ App, data and schema versions are independent of each other.
   settings; the method of the Institute of Geophysics in Tehran is preset.
 - The place of an event opens in a map: on Android in an installed map app, on the website in Google Maps.
   Web addresses, for example of an online meeting, open directly.
+- Android: Rojan can show the calendars of the phone, for example those of a Google account, next to your own
+  events. It does not copy or change them.
 
 ## App 0.9.0 (2026-12-24)
 

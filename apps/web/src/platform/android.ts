@@ -7,7 +7,7 @@ import {
 } from '../storage/sqlite';
 import { androidNotifier } from './android-notifier';
 import { goBack } from './back';
-import type { Platform, TextFile } from './types';
+import type { DeviceCalendar, DeviceEvent, Platform, TextFile } from './types';
 
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
@@ -34,6 +34,19 @@ interface LocationPlugin {
   openMap(options: { place: string }): Promise<void>;
 }
 const location = registerPlugin<LocationPlugin>('Location');
+
+/** DeviceCalendarPlugin.java */
+interface DeviceCalendarPlugin {
+  list(options: { ask: boolean }): Promise<{ calendars: DeviceCalendar[] }>;
+  events(options: {
+    calendars: readonly string[];
+    from: number;
+    to: number;
+  }): Promise<{ events: DeviceEvent[] }>;
+  open(event: DeviceEvent): Promise<void>;
+  addListener(event: 'changed', listener: () => void): Promise<PluginListenerHandle>;
+}
+const deviceCalendar = registerPlugin<DeviceCalendarPlugin>('DeviceCalendar');
 
 export const platform: Platform = {
   showsOffline: false,
@@ -67,6 +80,16 @@ export const platform: Platform = {
   },
   locate: () => location.locate(),
   openMap: (place) => location.openMap({ place }),
+  deviceCalendars: {
+    list: async (ask) => (await deviceCalendar.list({ ask })).calendars,
+    events: async (calendars, from, to) =>
+      (await deviceCalendar.events({ calendars, from, to })).events,
+    open: (event) => deviceCalendar.open(event),
+    onChange(listener) {
+      const handle = deviceCalendar.addListener('changed', listener);
+      return () => void handle.then((h) => h.remove());
+    },
+  },
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),
     reminders: createSqliteReminderLog(database, DATABASE),

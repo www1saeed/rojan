@@ -50,6 +50,35 @@ export interface Files {
   readonly accept?: Record<'backup' | 'calendar', string>;
 }
 
+export interface DeviceCalendar {
+  readonly id: string;
+  readonly name: string;
+  readonly account: string;
+}
+
+/** One occurrence of an event of another app. */
+export interface DeviceEvent {
+  readonly eventId: string;
+  /** Milliseconds since 1970; for all-day events, midnight in UTC. */
+  readonly begin: number;
+  readonly end: number;
+  readonly allDay: boolean;
+  readonly title: string;
+  readonly location: string;
+  /** "#rrggbb" */
+  readonly color: string;
+}
+
+export interface DeviceCalendars {
+  /** Rejects without permission. Asks for it only if "ask" is set. */
+  list(ask: boolean): Promise<readonly DeviceCalendar[]>;
+  events(calendars: readonly string[], from: number, to: number): Promise<readonly DeviceEvent[]>;
+  /** Shows the event in the app that the user has for calendars. */
+  open(event: DeviceEvent): Promise<void>;
+  /** Calls back when another app has changed something. */
+  onChange(listener: () => void): () => void;
+}
+
 /**
  * What differs between the website and the Android app. "@platform" stands for one of the two
  * implementations; Vite picks it when it builds.
@@ -76,6 +105,8 @@ export interface Platform {
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;
   /** Shows a place in the map app of the user. Missing where a link to a website does. */
   openMap?(place: string): Promise<void>;
+  /** The calendars of other apps, if the device shares them. */
+  readonly deviceCalendars?: DeviceCalendars;
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

@@ -13,6 +13,9 @@
     <!-- For prayer times, only when the user asks for it. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- To show the calendars of other apps, only when the user asks for it. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -1,17 +1,17 @@
 import { ChevronDown, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { engine } from '../calendar';
-import { useApp } from '../context';
+import { useApp, usePersonalEvents } from '../context';
 import { EventList } from '../EventList';
 
 const PAGE = 90;
 
 /** The user's events from the selected day on. */
 export function AgendaView() {
-  const { l10n, settings, selected, personalEvents, createEvent } = useApp();
+  const { l10n, settings, selected, createEvent } = useApp();
   const [days, setDays] = useState(PAGE);
   const last = Math.min(selected + days - 1, engine.range.last);
-  const found = personalEvents(selected, last);
+  const found = usePersonalEvents(selected, last);
   // An event that is already under way is listed on the first day.
   const starts = [...new Set(found.map((o) => Math.max(o.firstDay, selected)))].sort(
     (a, b) => a - b,

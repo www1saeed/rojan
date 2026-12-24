@@ -115,6 +115,18 @@ const en = {
   'prayer.rule.hint':
     'In summer, it does not get fully dark far in the north. The rule sets how early Fajr and how late Isha can be.',
   'prayer.sources': 'Cities:',
+  'device.untitled': 'No title',
+  'device.title': 'Calendars of this phone',
+  'device.ask': 'Show calendars of this phone',
+  'device.hint':
+    'For example your Google Calendar. Rojan only shows the events; nothing is copied or sent.',
+  'device.denied':
+    'Allow access to the calendar in the settings of Android, under the permissions of Rojan.',
+  'device.none': 'There are no calendars on this phone.',
+  'device.shown':
+    'Rojan shows these events and does not change them. Tap one to open it in your calendar app. They are not part of backups, and their reminders come from the other app.',
+  'device.label': 'Phone',
+  'device.open.failed': 'No calendar app was found.',
   'settings.privacy': 'Settings stay on this device. Nothing is sent to a server.',
   'data.title': 'Calendar data',
   'data.version': 'Data version',
@@ -431,6 +443,18 @@ const de: Record<MessageKey, string> = {
   'prayer.rule.hint':
     'Im Sommer wird es weit im Norden nicht ganz dunkel. Die Regel legt fest, wie früh das Morgen- und wie spät das Nachtgebet sein kann.',
   'prayer.sources': 'Städte:',
+  'device.untitled': 'Ohne Titel',
+  'device.title': 'Kalender dieses Handys',
+  'device.ask': 'Kalender dieses Handys anzeigen',
+  'device.hint':
+    'Zum Beispiel dein Google Kalender. Rojan zeigt die Termine nur an; nichts wird kopiert oder gesendet.',
+  'device.denied':
+    'Erlaube den Zugriff auf den Kalender in den Android-Einstellungen, bei den Berechtigungen von Rojan.',
+  'device.none': 'Auf diesem Handy gibt es keine Kalender.',
+  'device.shown':
+    'Rojan zeigt diese Termine und ändert sie nicht. Tippe auf einen, um ihn in deiner Kalender-App zu öffnen. Sie sind nicht Teil von Sicherungen, und an sie erinnert die andere App.',
+  'device.label': 'Handy',
+  'device.open.failed': 'Es wurde keine Kalender-App gefunden.',
   'settings.privacy':
     'Einstellungen bleiben auf diesem Gerät. Es wird nichts an einen Server gesendet.',
   'data.title': 'Kalenderdaten',
@@ -747,6 +771,17 @@ const fa: Record<MessageKey, string> = {
   'prayer.rule.hint':
     'در تابستان، در عرض‌های شمالی هوا کاملاً تاریک نمی‌شود. این قاعده تعیین می‌کند اذان صبح چقدر زود و اذان عشا چقدر دیر باشد.',
   'prayer.sources': 'شهرها:',
+  'device.untitled': 'بدون عنوان',
+  'device.title': 'تقویم‌های این گوشی',
+  'device.ask': 'نمایش تقویم‌های این گوشی',
+  'device.hint':
+    'مثلاً تقویم گوگل شما. روژان رویدادها را فقط نمایش می‌دهد؛ چیزی کپی یا فرستاده نمی‌شود.',
+  'device.denied': 'دسترسی به تقویم را در تنظیمات اندروید، بخش مجوزهای روژان، فعال کنید.',
+  'device.none': 'هیچ تقویمی روی این گوشی نیست.',
+  'device.shown':
+    'روژان این رویدادها را نمایش می‌دهد و تغییری در آن‌ها نمی‌دهد. برای باز کردن رویداد در برنامه تقویم خود، روی آن بزنید. این رویدادها در پشتیبان‌ها نیستند و یادآوری آن‌ها با همان برنامه است.',
+  'device.label': 'گوشی',
+  'device.open.failed': 'برنامه تقویمی پیدا نشد.',
   'settings.privacy': 'تنظیمات روی همین دستگاه می‌ماند و چیزی به سرور فرستاده نمی‌شود.',
   'data.title': 'داده‌های تقویم',
   'data.version': 'نسخه داده‌ها',

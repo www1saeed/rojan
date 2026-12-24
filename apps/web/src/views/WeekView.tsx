@@ -1,14 +1,14 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { engine, isRestDay } from '../calendar';
-import { useApp } from '../context';
+import { useApp, usePersonalEvents } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
 import { EventList } from '../EventList';
 
 export function WeekView() {
-  const { l10n, l10nFor, settings, selected, today, select, occasions, personalEvents } = useApp();
+  const { l10n, l10nFor, settings, selected, today, select, occasions } = useApp();
   const { primary } = settings;
   const week = engine.week(selected, settings.weekStart);
-  const events = personalEvents(week[0]!, week[6]!);
+  const events = usePersonalEvents(week[0]!, week[6]!);
   const secondary = CALENDAR_KINDS.filter((c) => c !== primary && settings.secondary.includes(c));
   return (
     <>
