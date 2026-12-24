@@ -14,12 +14,19 @@ import manifest from '../../../data/manifest.json';
 import occasions from '../../../data/occasions/iran/occasions.json';
 import sources from '../../../data/sources/sources.json';
 
-export type EventCategory = 'national' | 'religious' | 'ancient' | 'international';
+export type EventCategory =
+  | 'national'
+  | 'religious'
+  | 'ancient'
+  | 'international'
+  /** Days of a trade, a profession or an industry. */
+  | 'professional';
 export const EVENT_CATEGORIES: readonly EventCategory[] = [
   'national',
   'religious',
   'ancient',
   'international',
+  'professional',
 ];
 
 /** An occasion described by its rule, not by a date in one particular year. */

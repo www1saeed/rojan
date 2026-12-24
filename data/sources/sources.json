@@ -11,6 +11,16 @@
       "notes": "Final version, dated 1405-08-20, for 1406 only. Read from the copy published by the news site Asr-e Iran, because the site of the Calendar Center blocks automated access. Only facts were taken; titles and translations are our own wording."
     },
     {
+      "id": "official-calendar-1405",
+      "name": "تقویم رسمی کشور سال ۱۴۰۵",
+      "publisher": "شورای فرهنگ عمومی کشور; Calendar Center, Institute of Geophysics, University of Tehran",
+      "url": "https://www.ekhtebar.ir/wp-content/uploads/2025/11/Calendar-1405.pdf",
+      "license": "No terms stated in the document",
+      "authority": "primary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Final version, for 1405 only. Read from the copy published by the legal news site Ekhtebar. Only facts were taken; titles and translations are our own wording."
+    },
+    {
       "id": "wikipedia-fa-holidays",
       "name": "تعطیلات رسمی در ایران",
       "publisher": "Wikipedia (fa)",

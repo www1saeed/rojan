@@ -1,7 +1,7 @@
 {
-  "dataVersion": "2026.12.24.3",
+  "dataVersion": "2026.12.24.4",
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T16:31:59.774Z",
+  "generatedAt": "2026-12-24T16:42:54.007Z",
   "supportedRange": {
     "calendar": "solar-hijri",
     "firstYear": 1405,
@@ -10,19 +10,19 @@
   "files": [
     {
       "path": "holidays/iran/holidays.json",
-      "sha256": "18545764aa0efd2a35d39df27699a9bf1fc974c4d46d479538502b9c5068794c"
+      "sha256": "6e462f9885d0c5d940fc07519e5263cbf87430e81637a3e5bfdf627c8ff5eddb"
     },
     {
       "path": "occasions/iran/occasions.json",
-      "sha256": "809a9d3cc26ed2e0238ebd4db9772efd7c27d2d1ae6008714dd2e7d525cb5d1d"
+      "sha256": "870f0639905b5144fd3574f158961398c4bfafd963180da2c033f3fb4ac101e3"
     },
     {
       "path": "lunar-hijri/iran-months.json",
-      "sha256": "c55fd3fd98e6963a05d0c901c10303408398cab50b57a0c0183ed70c8b3d26f2"
+      "sha256": "b8fd0a81159a6775233abea8a4fc32c881d2d36f1d0493a86fbf013a428748cc"
     },
     {
       "path": "sources/sources.json",
-      "sha256": "b0751c433bac0646367ac0ce918a3e508cff1a80f52e98a0b77067d8ee1f3dcc"
+      "sha256": "a436783f8fdd518fe02d9b6fbdcbe2294ffea275c7a0f683affd9749b5e921bc"
     }
   ]
 }

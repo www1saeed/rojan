@@ -5,39 +5,41 @@ sets or publishes the information, otherwise `secondary`.
 
 ## Status on 2026-12-24
 
-| Data                 | Source                                                              | Status                                        |
-| -------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| Public holidays      | Official calendar 1406, Wikipedia                                   | **Confirmed** for 1406                        |
-| Other occasions      | Official calendar 1406, `persian-holidays` (MIT), Persian Wikipedia | Partly confirmed, see `isOfficial`            |
-| Lunar months of 1406 | Official calendar 1406                                              | **Official**, Ramadan and Shawwal provisional |
-| Lunar months of 1405 | none                                                                | **Missing**; dates are calculated             |
+| Data                          | Source                                                          | Status                                        |
+| ----------------------------- | --------------------------------------------------------------- | --------------------------------------------- |
+| Public holidays               | Official calendars of 1405 and 1406, Wikipedia                  | **Confirmed**                                 |
+| Other occasions               | Official calendars, `persian-holidays` (MIT), Persian Wikipedia | Mostly confirmed, see `isOfficial`            |
+| Lunar months of 1405 and 1406 | Official calendars                                              | **Official**, Ramadan and Shawwal provisional |
 
-### The official calendar of 1406
+### The official calendars of 1405 and 1406
 
 The occasions are approved by the Public Culture Council, and the calendar is compiled by the Calendar
-Center of the University of Tehran. We read the final version (1405-08-20) from the copy of a news site
-and could not compare it with the original. It states no terms of use, so only facts were taken.
+Center of the University of Tehran. We read the final versions from copies on news sites and could not
+compare them with the originals. They state no terms of use, so only facts were taken.
 
-- An entry is marked as official if the calendar names every part of its title on that day.
-- One year cannot show whether a day follows the solar or the lunar calendar if both share a row, as on
-  21 Tir and 7 Safar. That choice comes from the secondary sources. A calendar of another year settles it.
+- An entry is marked as official if one of the calendars names the occasion on that day. `sourceIds`
+  says which. Entries that only the calendar of 1406 has are shown in 1405 too, because rules have no
+  year.
 - The main table and the appendix (provinces, professions, minor events) count alike.
-- Months: Shawwal 1448 to Ramadan 1449. The start of 1 Shawwal 1448 follows from 1 Farvardin 1406 being
-  12 Shawwal. Shawwal 1449 starts on 8 Esfand, but its length is unknown, so it has no record and is
-  still labelled as calculated.
+- A row does not say whether a day follows the solar, the lunar or the Gregorian calendar. The two years
+  together do, except between solar and Gregorian, and for the few days that only 1406 has.
+- Entries from the table of trades and professions, and similar days, have the category `professional`.
+- Months: Shawwal 1447 to Ramadan 1449. Shawwal 1449 starts on 8 Esfand 1406, but its length is unknown,
+  so it has no record and is still labelled as calculated.
 - Ramadan and Shawwal are provisional, because in Iran a sighting of the moon can still move them. That
-  is our caution; the document says nothing about it.
+  is our caution; the documents say nothing about it.
 - The nights of Qadr are on 18, 20 and 22 Ramadan, as in the calendar: the days on whose evening they
   begin. The secondary sources have them on 19, 21 and 23.
 
-Known differences that are **not** resolved:
+Left out or open:
 
-- 9 Esfand is a holiday for two reasons: the day after Eid al-Fitr, and an anniversary of 1404. Whether
-  the second one makes 9 Esfand a holiday in other years is open.
-- The calendar has a "Day of Villages" on 15 Mehr and a "Day of Nomads" on 29 Ordibehesht. The app has
-  both on 15 Mehr. On 20 Mehr it names crisis management instead of disaster risk reduction.
-- On 20 Jumada II it names Women's Day only, not Mother's Day.
-- About 110 days of the calendar are not in the app, many of them for professions.
+- Quds Day (last Friday of Ramadan) and the carpet washing of Mashhad-e Ardehal (second Friday of Mehr),
+  because the rules know no weekdays.
+- Honouring Neighbours Day: 25 Esfand in 1405, 24 Esfand in 1406.
+- Purely historical events, and the beginning of weeks and decades.
+- 9 Esfand 1406 is a holiday for two reasons: the day after Eid al-Fitr, and an anniversary of 1404.
+  Whether the second one makes 9 Esfand a holiday in other years is open.
+- On 20 Jumada II the calendars name Women's Day only, not Mother's Day.
 
 Tried without success:
 
@@ -63,7 +65,7 @@ only if Persian Wikipedia supports it for the same day:
 
 Everything else is in [open-occasions.md](open-occasions.md). Titles and translations are our own
 wording. The two sources may share an origin, so these two alone never make an entry official. Later,
-entries that the official calendar of 1406 confirms were added and marked.
+entries that an official calendar confirms were added and marked.
 
 ### Adding an occasion
 

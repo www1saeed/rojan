@@ -12,9 +12,9 @@ Limits to know about:
 - Personal events are stored **in this browser only**, unencrypted. Save a backup regularly.
 - Reminders work only **while the app is open**, because there is no server. Missed ones appear on the
   next start.
-- Lunar dates follow the official calendar in the solar year 1406 only. All others are **calculated**
-  and labelled as such. They can differ from the official Iranian date by a day or two.
-- Holidays and occasions cover the solar years 1405–1406. The official calendar of 1406 confirms the
+- Lunar dates follow the official calendar in the solar years 1405 and 1406. All others are
+  **calculated** and labelled as such. They can differ from the official Iranian date by a day or two.
+- Holidays and occasions cover the solar years 1405–1406. The official calendars confirm the
   holidays, but **not every occasion**. See [data sources](docs/data-sources/README.md).
 
 ## Development

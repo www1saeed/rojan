@@ -18,7 +18,7 @@ describe('event calendar', () => {
   it('passes the status of a lunar date on to the occasion', () => {
     const [ashura] = calendar.on(day('lunar-hijri', 1448, 1, 10));
     expect(ashura?.event.id).toBe('ir-ashura');
-    expect(ashura?.dateStatus).toBe('calculated');
+    expect(ashura?.dateStatus).toBe('official');
   });
 
   it('places "last" on the final day of a month of either length', () => {
@@ -76,8 +76,21 @@ describe('event calendar', () => {
     ]);
   });
 
-  it('follows the official calendar for the lunar months of 1406', () => {
-    // Days on which the official calendar of 1406 puts holidays that a calculation can miss.
+  it('follows the official calendars for the lunar months of 1405 and 1406', () => {
+    // Days on which the official calendars put holidays that a calculation can miss.
+    const of1405: [string, number, number][] = [
+      ['ir-eid-al-adha', 3, 6],
+      ['ir-ashura', 4, 4],
+      ['ir-arbaeen', 5, 13],
+      ['ir-imam-reza-martyrdom', 5, 22],
+      ['ir-prophet-birthday', 6, 8],
+      ['ir-fatima-martyrdom', 8, 22],
+      ['ir-imam-ali-martyrdom', 12, 9],
+      ['ir-eid-al-fitr', 12, 19],
+    ];
+    for (const [id, month, d] of of1405) {
+      expect(ids(day('solar-hijri', 1405, month, d))).toContain(id);
+    }
     const official: [string, number, number][] = [
       ['ir-ashura', 3, 25],
       ['ir-arbaeen', 5, 3],
@@ -98,6 +111,14 @@ describe('event calendar', () => {
       expect(ids(day('lunar-hijri', 1449, 9, d))).toContain(`ir-qadr-night-${d + 1}-ramadan`);
       expect(ids(day('lunar-hijri', 1449, 9, d + 1)).join()).not.toContain('qadr');
     }
+  });
+
+  it('places days on the calendar that both official years agree on', () => {
+    // Waqf Day follows the lunar calendar, although one year alone does not show it.
+    expect(ids(day('solar-hijri', 1405, 6, 7))).toContain('ir-endowment-waqf-day');
+    expect(ids(day('solar-hijri', 1406, 5, 28))).toContain('ir-endowment-waqf-day');
+    expect(ids(day('solar-hijri', 1406, 2, 29))).toContain('ir-nomads-day');
+    expect(ids(day('solar-hijri', 1406, 2, 9))).toContain('ir-psychologists-and-counsellors-day');
   });
 
   it('marks months that depend on a sighting of the moon as provisional', () => {

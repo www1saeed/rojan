@@ -11,7 +11,7 @@ Date types are in `packages/calendar-core/src/types.ts`, event types in
 - **`title` is translated** (`fa`, `en`, `de`).
 - **`sourceIds` is a list**, because an entry can be supported by several sources.
 - **`isOfficial`** means "confirmed by a primary source", and the validation enforces it. The
-  only primary source so far covers 1406; the rules are assumed to hold for 1405 as well.
+  primary sources are the official calendars of 1405 and 1406.
 
 ## Manifest
 
