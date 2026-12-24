@@ -21,21 +21,52 @@ async function addWithReminder(page: Page, title = 'Dentist', more?: () => Promi
   await button(page, 'Save').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
-const notifications = (page: Page) =>
-  page.evaluate(async () => {
-    const registration = await navigator.serviceWorker.ready;
-    return (await registration.getNotifications()).map(({ title, body }) => `${title}: ${body}`);
+
+type Shown = { tag: string; text: string };
+declare global {
+  interface Window {
+    shown: Shown[];
+  }
+}
+/**
+ * Notes every notification that the browser accepted. Asking the browser for them later would depend
+ * on what the operating system still displays.
+ */
+const recordNotifications = (page: Page) =>
+  page.addInitScript(() => {
+    window.shown = [];
+    const show = ServiceWorkerRegistration.prototype.showNotification;
+    ServiceWorkerRegistration.prototype.showNotification = async function (title, options) {
+      await show.call(this, title, options);
+      window.shown.push({ tag: options?.tag ?? '', text: `${title}: ${options?.body}` });
+    };
   });
+
+/**
+ * Lets time pass until the notifications are there. The app plans its next check only after the last
+ * one is stored, so a single jump of the clock can come too early.
+ */
+const expectNotifications = (page: Page, count: number) =>
+  expect
+    .poll(async () => {
+      await page.clock.runFor(31_000);
+      const shown = await page.evaluate(() => window.shown);
+      // A notification with the tag of another one would replace it without a sound.
+      expect(new Set(shown.map(({ tag }) => tag)).size).toBe(shown.length);
+      return shown.map(({ text }) => text);
+    })
+    .toEqual(Array(count).fill('Dentist: 24 December 2026, 14:00'));
 
 test('reminds once, inside the app and with a notification', async ({ page, context }) => {
   await context.grantPermissions(['notifications']);
+  await recordNotifications(page);
   await addWithReminder(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.clock.runFor(49 * 60_000);
   await expect(notice(page)).toHaveCount(0);
   await page.clock.runFor(61_000);
+  await expectNotifications(page, 1);
   await expect(notice(page)).toContainText('Dentist 24 December 2026, 14:00');
-  await expect.poll(() => notifications(page)).toEqual(['Dentist: 24 December 2026, 14:00']);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await button(page, 'Done').click();
@@ -48,22 +79,16 @@ test('reminds once, inside the app and with a notification', async ({ page, cont
 
 test('shows a notification for every reminder of an event', async ({ page, context }) => {
   await context.grantPermissions(['notifications']);
+  await recordNotifications(page);
   await addWithReminder(page, 'Dentist', async () => {
     await button(page, 'Add reminder').click();
     await page.getByLabel('When to remind').nth(1).selectOption('30');
   });
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.clock.runFor(31 * 60_000);
-  await expect.poll(() => notifications(page)).toHaveLength(1);
+  await page.clock.runFor(30 * 60_000);
+  await expectNotifications(page, 1);
   await page.clock.runFor(20 * 60_000);
-  // The first one is still there and must not be replaced silently. The app plans its next check
-  // only after the last one is stored, so the clock has to go on.
-  await expect
-    .poll(async () => {
-      await page.clock.runFor(31_000);
-      return notifications(page);
-    })
-    .toHaveLength(2);
+  await expectNotifications(page, 2);
   await expect(notice(page).getByRole('listitem')).toHaveCount(1);
 });
 
