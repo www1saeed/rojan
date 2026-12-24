@@ -773,6 +773,7 @@ dialog::backdrop {
   justify-content: start;
 }
 .event-form > label,
+.with-link > label,
 .fields label {
   display: grid;
   gap: 0.25rem;
