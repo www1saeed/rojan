@@ -10,7 +10,15 @@ export interface City extends Place {
 }
 
 type Names = [en: string, fa: string, de: string];
-type Row = [...Names, country: string, region: number, lat: number, lon: number, zone: number];
+type Row = [
+  ...Names,
+  country: string,
+  region: number,
+  lat: number,
+  lon: number,
+  zone: number,
+  spellings?: string[],
+];
 
 const names = ([en, fa, de]: Names) => ({ en, fa: fa || en, de: de || en });
 const regions = (data.regions as Names[]).map(names);
@@ -31,7 +39,7 @@ const normalize = (text: string): string =>
 
 // Sorted by population.
 const cities = (data.cities as unknown as Row[]).map(
-  ([en, fa, de, country, region, latitude, longitude, zone]) => {
+  ([en, fa, de, country, region, latitude, longitude, zone, spellings = []]) => {
     const city: City = {
       names: names([en, fa, de]),
       country,
@@ -40,7 +48,7 @@ const cities = (data.cities as unknown as Row[]).map(
       longitude,
       zone: zones[zone] ?? 'UTC',
     };
-    return { city, keys: [...new Set([en, fa, de].filter(Boolean).map(normalize))] };
+    return { city, keys: [...new Set([en, fa, de, ...spellings].filter(Boolean).map(normalize))] };
   },
 );
 

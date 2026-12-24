@@ -17,7 +17,7 @@ sets or publishes the information, otherwise `secondary`.
 `scripts/cities.mjs` builds it. It has every place in Iran from 1,000 inhabitants and all seats of counties,
 in Germany, Austria and Switzerland from 20,000, elsewhere capitals and cities from 100,000. Where a place
 in Iran has several Persian names, the script takes the one closest to the Latin name; three are corrected
-by hand. The app names the source in the settings.
+by hand. Other English and German spellings are kept for the search. The app names the source in the settings.
 
 ### Prayer times
 
