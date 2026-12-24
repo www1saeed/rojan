@@ -1,9 +1,11 @@
 import { engine } from '../calendar';
 import { useApp } from '../context';
 import { DateList, OccasionNote, OccasionTitle } from '../DateList';
+import { EventList } from '../EventList';
 
 export function DayDetails() {
-  const { l10n, settings, selected, occasions } = useApp();
+  const { l10n, settings, selected, occasions, personalEvents, createEvent } = useApp();
+  const events = personalEvents(selected);
   const found = occasions(selected);
   return (
     <section className="panel" aria-label={l10n.text('day.selected')}>
@@ -16,6 +18,17 @@ export function DayDetails() {
         )}
       </h2>
       <DateList day={selected} />
+      <div className="section-head">
+        <h3>{l10n.text('event.list')}</h3>
+        <button type="button" onClick={() => createEvent(selected)}>
+          {l10n.text('event.new')}
+        </button>
+      </div>
+      {events.length > 0 ? (
+        <EventList day={selected} occurrences={events} />
+      ) : (
+        <p>{l10n.text('event.none')}</p>
+      )}
       <h3>{l10n.text('view.occasions')}</h3>
       {found.length > 0 ? (
         <ul className="occasions">

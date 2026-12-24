@@ -16,7 +16,7 @@ export function PeriodNavigation({ view }: { view: View }) {
   const move = (step: 1 | -1) => {
     if (view === 'day') select(selected + step);
     else if (view === 'week') select(selected + 7 * step);
-    else select(moveMonths(selected, primary, view === 'month' ? step : 12 * step));
+    else select(moveMonths(selected, primary, view === 'occasions' ? 12 * step : step));
   };
 
   /** The months of another calendar that the shown month touches. */

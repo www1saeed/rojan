@@ -5,10 +5,11 @@ import { engine, isRestDay, moveMonths } from '../calendar';
 import { useApp } from '../context';
 
 export function MonthView() {
-  const { l10n, settings, selected, today, select, occasions } = useApp();
+  const { l10n, settings, selected, today, select, occasions, personalEvents, category } = useApp();
   const { primary, weekStart } = settings;
   const { year, month } = engine.fromDayNumber(selected, primary);
   const weeks = engine.monthWeeks(primary, year, month, weekStart);
+  const events = personalEvents(weeks[0]![0]!, weeks.at(-1)![6]!);
   const secondary = CALENDAR_KINDS.filter((c) => c !== primary && settings.secondary.includes(c));
 
   const selectedButton = useRef<HTMLButtonElement>(null);
@@ -63,11 +64,23 @@ export function MonthView() {
               const found = occasions(day);
               const holiday = found.some(({ event }) => event.isHoliday);
               const titles = found.map(({ event }) => event.title[l10n.locale]);
+              const own = events.filter((o) => o.firstDay <= day && o.lastDay >= day);
+              // Two lines fit into a cell; the rest is summed up.
+              const lines = [
+                ...titles.map((title) => ({ key: title, title, color: 'holiday' })),
+                ...own.map(({ event, step }) => ({
+                  key: `${event.id}-${step}`,
+                  title: event.title,
+                  color: category(event.categoryId)?.color,
+                })),
+              ];
+              const shown = lines.length > 2 ? lines.slice(0, 1) : lines;
               const label = [
                 l10n.weekday(engine.weekday(day)),
                 l10n.date(date),
                 ...(holiday ? [l10n.text('day.holiday')] : []),
                 ...titles,
+                ...own.map(({ event }) => event.title),
               ].join(l10n.text('list.separator'));
               return (
                 <td key={day} aria-selected={day === selected}>
@@ -92,8 +105,17 @@ export function MonthView() {
                         </span>
                       ))}
                     </span>
-                    <span className="day-title" aria-hidden="true">
-                      {titles[0]}
+                    <span className="day-lines" aria-hidden="true">
+                      {shown.map(({ key, title, color }) => (
+                        <span key={key} data-color={color ?? 'none'}>
+                          {title}
+                        </span>
+                      ))}
+                      {lines.length > shown.length && (
+                        <span className="day-more">
+                          {l10n.text('event.more', { count: lines.length - shown.length })}
+                        </span>
+                      )}
                     </span>
                   </button>
                 </td>

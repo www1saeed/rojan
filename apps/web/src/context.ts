@@ -1,8 +1,10 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
+import type { Category, PersonalChange, PersonalOccurrence } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
 import { createContext, useContext } from 'react';
 import type { Settings } from './settings';
+import type { PersonalState } from './storage/personal-store';
 
 export interface AppState {
   readonly l10n: Localizer;
@@ -12,6 +14,14 @@ export interface AppState {
   select(day: DayNumber): void;
   /** Occasions of the categories the user wants to see. */
   occasions(first: DayNumber, last?: DayNumber): EventOccurrence[];
+  readonly personal: PersonalState;
+  /** The user's own events that touch these days. */
+  personalEvents(first: DayNumber, last?: DayNumber): PersonalOccurrence[];
+  category(id: string | undefined): Category | undefined;
+  /** Stores a change and offers to undo it. Resolves to false if storing failed. */
+  change(change: PersonalChange, message: string): Promise<boolean>;
+  createEvent(day: DayNumber): void;
+  openEvent(occurrence: PersonalOccurrence): void;
 }
 
 export const AppContext = createContext<AppState | null>(null);

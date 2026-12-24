@@ -5,29 +5,23 @@ import {
   type CalendarKind,
   type DayNumber,
 } from '@rojan/calendar-core';
-import { parseInteger, type MessageKey } from '@rojan/localization';
+import type { MessageKey } from '@rojan/localization';
 import { useState } from 'react';
 import { engine, isSelectable } from '../calendar';
 import { useApp } from '../context';
+import { DateInput } from '../DateInput';
 import { DateList } from '../DateList';
+import { dateFields, readDate } from '../event-draft';
 
 export function ConverterView() {
   const { l10n, settings, selected, select } = useApp();
-  const fieldsFor = (calendar: CalendarKind, dayNumber: DayNumber) => {
-    const { year, month, day } = engine.fromDayNumber(dayNumber, calendar);
-    return { calendar, month, year: l10n.number(year), day: l10n.number(day) };
-  };
-  const [fields, setFields] = useState(() => fieldsFor(settings.primary, selected));
+  const [calendar, setCalendar] = useState(settings.primary);
+  const [fields, setFields] = useState(() => dateFields(selected, settings.primary, l10n.number));
 
   let result: DayNumber | undefined;
   let error: MessageKey | undefined;
   try {
-    result = engine.toDayNumber({
-      calendar: fields.calendar,
-      year: parseInteger(fields.year) ?? Number.NaN,
-      month: fields.month,
-      day: parseInteger(fields.day) ?? Number.NaN,
-    });
+    result = readDate(fields, calendar);
   } catch (cause) {
     if (cause instanceof InvalidDateError) error = 'converter.invalid';
     else if (cause instanceof UnsupportedDateError) error = 'converter.unsupported';
@@ -41,11 +35,12 @@ export function ConverterView() {
         <label>
           {l10n.text('converter.from')}
           <select
-            value={fields.calendar}
+            value={calendar}
             onChange={(e) => {
-              const calendar = e.target.value as CalendarKind;
+              const next = e.target.value as CalendarKind;
+              setCalendar(next);
               // Keep showing the same day; an unusable input is replaced by the selected day.
-              setFields(fieldsFor(calendar, result ?? selected));
+              setFields(dateFields(result ?? selected, next, l10n.number));
             }}
           >
             {CALENDAR_KINDS.map((calendar) => (
@@ -55,41 +50,12 @@ export function ConverterView() {
             ))}
           </select>
         </label>
-        <label>
-          {l10n.text('converter.day')}
-          <input
-            inputMode="numeric"
-            autoComplete="off"
-            size={4}
-            value={fields.day}
-            aria-invalid={error !== undefined}
-            onChange={(e) => setFields({ ...fields, day: e.target.value })}
-          />
-        </label>
-        <label>
-          {l10n.text('nav.month')}
-          <select
-            value={fields.month}
-            onChange={(e) => setFields({ ...fields, month: Number(e.target.value) })}
-          >
-            {l10n.monthNames(fields.calendar).map((name, i) => (
-              <option key={name} value={i + 1}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {l10n.text('nav.year')}
-          <input
-            inputMode="numeric"
-            autoComplete="off"
-            size={6}
-            value={fields.year}
-            aria-invalid={error !== undefined}
-            onChange={(e) => setFields({ ...fields, year: e.target.value })}
-          />
-        </label>
+        <DateInput
+          calendar={calendar}
+          value={fields}
+          invalid={error !== undefined}
+          onChange={setFields}
+        />
       </div>
       <div aria-live="polite">
         {error && <p className="error">{l10n.text(error)}</p>}

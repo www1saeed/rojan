@@ -9,6 +9,11 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { files: ['**/*.mjs', '**/*.config.{js,ts}'], languageOptions: { globals: globals.node } },
   {
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
+  },
+  {
     // The shared packages stay platform neutral: no React, DOM or storage APIs.
     files: ['packages/*/src/**/*.ts'],
     rules: {

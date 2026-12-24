@@ -53,6 +53,9 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
   };
 }
 
+export const viewerZone = ({ timeZone }: Settings): string =>
+  timeZone === 'system' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone;
+
 export interface SettingsRepository {
   load(defaults: Settings): Settings;
   /** Returns whether the settings were stored. */
