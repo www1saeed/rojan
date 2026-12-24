@@ -1,4 +1,4 @@
-import { CALENDAR_KINDS, type CalendarEngine } from '@rojan/calendar-core';
+import { CALENDAR_KINDS, type CalendarEngine, type Weekday } from '@rojan/calendar-core';
 import { isoToDay, isTimeZone } from './time';
 import {
   CATEGORY_COLORS,
@@ -28,6 +28,7 @@ const MAX_TITLE = 300;
 const MAX_TEXT = 20_000;
 const MAX_INTERVAL = 999;
 const MAX_COUNT = 9999;
+const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 class Rejected extends Error {
   constructor(readonly problem: Problem) {
@@ -94,8 +95,24 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
     const years = engine.yearRange(calendar);
     const end = f.end === undefined ? undefined : fields(f.end, 'recurrence');
     if (!Array.isArray(f.removed)) throw new Rejected('recurrence');
+    const frequency = oneOf(f.frequency, FREQUENCIES, 'recurrence');
+
+    let week: Recurrence['week'];
+    if (f.week !== undefined) {
+      const w = fields(f.week, 'recurrence');
+      const listed = w.days;
+      if (frequency !== 'weekly' || !Array.isArray(listed)) throw new Rejected('recurrence');
+      const days = WEEKDAYS.filter((weekday) => listed.includes(weekday));
+      const startWeekday = engine.weekday(isoToDay(engine, startDate));
+      if (days.length !== listed.length || !days.includes(startWeekday)) {
+        throw new Rejected('recurrence');
+      }
+      const start = oneOf(w.start, WEEKDAYS, 'recurrence');
+      // A single day needs no pattern.
+      if (days.length > 1) week = { days, start };
+    }
     const result: Recurrence = {
-      frequency: oneOf(f.frequency, FREQUENCIES, 'recurrence'),
+      frequency,
       interval: integer(f.interval, 1, MAX_INTERVAL, 'interval'),
       calendar,
       anchor: {
@@ -105,6 +122,7 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
         day: integer(anchor.day, 1, calendar === 'lunar-hijri' ? 30 : 31, 'recurrence'),
       },
       missingDay: oneOf(f.missingDay, MISSING_DAY_POLICIES, 'recurrence'),
+      ...(week ? { week } : {}),
       removed: f.removed.map((step) => integer(step, 0, 1_000_000, 'recurrence')),
     };
     if (!end) return result;

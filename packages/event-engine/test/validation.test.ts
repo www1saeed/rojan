@@ -6,6 +6,12 @@ const time = { start: '10:00', end: '11:00', zone: 'Asia/Tehran' };
 const valid = event('2026-12-24');
 const yearly = series('solar-hijri', [1403, 12, 30], 'yearly');
 const recurrence = yearly.recurrence!;
+// 2026-12-24 is a Thursday.
+const weekly = series('gregorian', [2026, 12, 24], 'weekly', { week: { days: [1, 4], start: 1 } });
+const withWeek = (week: object) => ({
+  ...weekly,
+  recurrence: { ...weekly.recurrence, week: { days: [1, 4], start: 1, ...week } },
+});
 
 describe('checkEvent', () => {
   it.each([
@@ -13,8 +19,14 @@ describe('checkEvent', () => {
     ['timed', { ...valid, time }],
     ['over midnight', { ...valid, endDate: '2026-12-25', time: { ...time, end: '01:00' } }],
     ['series', yearly],
+    ['several weekdays', weekly],
     ['series with an end', { ...yearly, recurrence: { ...recurrence, end: { count: 3 } } }],
   ])('accepts: %s', (_, value) => expect(checkEvent(engine, value)).toEqual({ value }));
+
+  it('treats a single weekday like a plain weekly series', () => {
+    const value = series('gregorian', [2026, 12, 24], 'weekly');
+    expect(checkEvent(engine, withWeek({ days: [4] }))).toEqual({ value });
+  });
 
   it('drops unknown fields and empty text', () => {
     const value = {
@@ -46,6 +58,11 @@ describe('checkEvent', () => {
     [{ ...yearly, recurrence: { ...recurrence, end: { until: '2020-01-01' } } }, 'until'],
     [{ ...yearly, recurrence: { ...recurrence, calendar: 'mayan' } }, 'recurrence'],
     [{ ...yearly, recurrence: { ...recurrence, removed: [-1] } }, 'recurrence'],
+    [withWeek({ days: [1, 2] }), 'recurrence'],
+    [withWeek({ days: [4, 4] }), 'recurrence'],
+    [withWeek({ days: [4, 9] }), 'recurrence'],
+    [withWeek({ start: 7 }), 'recurrence'],
+    [{ ...yearly, recurrence: { ...recurrence, week: { days: [1, 4], start: 1 } } }, 'recurrence'],
   ])('rejects %#: %s', (value, problem) => expect(checkEvent(engine, value)).toEqual({ problem }));
 });
 

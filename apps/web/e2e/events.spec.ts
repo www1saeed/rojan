@@ -69,6 +69,22 @@ test('repeats a Persian date yearly, whatever calendar is shown', async ({ page 
   await expect(agenda.getByRole('heading')).toHaveText('Monday, 19 March 2029');
 });
 
+test('repeats on several weekdays', async ({ page }) => {
+  await page.goto('./');
+  await newEvent(page, 'Course', async () => {
+    await field(page, 'Repeat').selectOption('Weekly');
+    // The event starts on a Thursday.
+    await expect(field(page, 'Thursday')).toBeChecked();
+    await expect(field(page, 'Thursday')).toBeDisabled();
+    await field(page, 'Monday').check();
+  });
+  await page.goto('./#agenda');
+  const headings = page.locator('.agenda').getByRole('heading');
+  await expect(headings.nth(0)).toHaveText('Thursday, 24 December 2026');
+  await expect(headings.nth(1)).toHaveText('Monday, 28 December 2026');
+  await expect(headings.nth(2)).toHaveText('Thursday, 31 December 2026');
+});
+
 test('changes and deletes single occurrences of a series', async ({ page }) => {
   await page.goto('./');
   await newEvent(page, 'Course', () => field(page, 'Repeat').selectOption('Weekly').then());

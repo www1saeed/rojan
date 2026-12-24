@@ -4,8 +4,8 @@ import type { Category, PersonalData, PersonalEvent } from './types';
 import { checkCategory, checkEvent } from './validation';
 
 const FORMAT = 'rojan-backup';
-/** Raise this when an older app could misread a new backup. */
-const SCHEMA_VERSION = 1;
+/** Raise this when an older app could misread a new backup. 2: several weekdays, reminders. */
+const SCHEMA_VERSION = 2;
 
 export interface Backup {
   readonly createdAt: string;

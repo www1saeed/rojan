@@ -224,3 +224,48 @@ describe('days and time zones', () => {
     expect(starts('UTC')).toEqual(['08:00', '07:00', '07:00']);
   });
 });
+
+describe('several weekdays', () => {
+  // 2026-12-23 is a Wednesday.
+  const weekly = (more: object) =>
+    series('gregorian', [2026, 12, 23], 'weekly', { week: { days: [1, 3], start: 1 }, ...more });
+  const range = [day('gregorian', 2026, 12, 1), day('gregorian', 2027, 2, 28)] as const;
+
+  it('repeats on each day, from the start on', () => {
+    expect(dates(weekly({ end: { count: 4 } }), 'gregorian', ...range)).toEqual([
+      '2026/12/23',
+      '2026/12/28',
+      '2026/12/30',
+      '2027/1/4',
+    ]);
+  });
+
+  it('groups days into weeks by the first day of the week', () => {
+    const every2 = { interval: 2, end: { count: 4 } };
+    expect(dates(weekly(every2), 'gregorian', ...range)).toEqual([
+      '2026/12/23',
+      '2027/1/4',
+      '2027/1/6',
+      '2027/1/18',
+    ]);
+    // In a week from Wednesday to Tuesday, the following Monday belongs to the first week.
+    const week = { days: [1, 3], start: 3 } as const;
+    expect(dates(weekly({ ...every2, week }), 'gregorian', ...range)).toEqual([
+      '2026/12/23',
+      '2026/12/28',
+      '2027/1/6',
+      '2027/1/11',
+    ]);
+  });
+
+  it('numbers steps the same for every range, and leaves out removed ones', () => {
+    const e = weekly({ interval: 3, week: { days: [0, 1, 3, 6], start: 6 }, removed: [2, 5] });
+    const steps = (from: number, to: number) =>
+      occurrencesBetween(engine, [e], from, to, 'UTC').map((o) => `${o.firstDay}:${o.step}`);
+    const [first, last] = range;
+    const byDay = Array.from({ length: last - first + 1 }, (_, i) => steps(first + i, first + i));
+    expect(steps(first, last)).toEqual(byDay.flat());
+    expect(steps(first, last).length).toBeGreaterThan(8);
+    expect(steps(first, last).some((s) => /:[25]$/.test(s))).toBe(false);
+  });
+});

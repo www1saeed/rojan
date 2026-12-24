@@ -34,13 +34,18 @@ describe('backup file', () => {
     expect(readBackup(engine, writeBackup(backup))).toEqual({ backup });
   });
 
+  it('reads backups of version 0.2', () => {
+    const old = JSON.stringify({ ...file, schemaVersion: 1 });
+    expect(readBackup(engine, old)).toEqual({ backup });
+  });
+
   it.each([
     ['text', 'hello', 'not-a-backup'],
     ['cut off', writeBackup(backup).slice(0, -20), 'not-a-backup'],
     ['null', 'null', 'not-a-backup'],
     ['other JSON', '{"events":[]}', 'not-a-backup'],
     ['no events', JSON.stringify({ ...file, events: undefined }), 'not-a-backup'],
-    ['newer', JSON.stringify({ ...file, schemaVersion: 2 }), 'newer-version'],
+    ['newer', JSON.stringify({ ...file, schemaVersion: 3 }), 'newer-version'],
     ['one bad event', JSON.stringify({ ...file, events: [old, { id: 'x' }] }), 'invalid-entry'],
     ['duplicate', JSON.stringify({ ...file, events: [old, old] }), 'invalid-entry'],
     ['bad category', JSON.stringify({ ...file, categories: [{ id: 'x' }] }), 'invalid-entry'],
