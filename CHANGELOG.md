@@ -8,6 +8,8 @@ App, data and schema versions are independent of each other.
   event; that is off at first, because others can see the home screen.
 - Android: a calendar file from a mail or a messenger opens in Rojan. A preview shows what it contains
   before anything is stored.
+- Android: reminders that were due while the device was off appear after it has started, not only when the
+  app is opened.
 
 ## App 0.8.0 (2026-12-24)
 

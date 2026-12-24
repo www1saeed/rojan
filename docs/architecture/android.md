@@ -17,8 +17,9 @@ Android would treat the app as a different one.
 - **Reminders:** whenever events change or the app comes to the front, it hands the next 200 reminders of
   the coming year to Android as exact alarms. They appear when the app is closed and after a restart of the
   device. Limits: after a forced stop, Android drops them until the app is opened; so does the battery
-  saving of some makers. A reminder that was due
-  while the device was off or the app was stopped appears inside the app when it is opened. If the time zone changes, all-day reminders follow when the app is opened.
+  saving of some makers. After the start of the
+  device, `MissedReminders.java` shows what was due while it was off. What was due while the app was stopped
+  by force appears inside the app when it is opened. If the time zone changes, all-day reminders follow when the app is opened.
   Without permission for notifications, reminders appear inside the app, as on the website.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
   the app needs no permission for storage. Opening uses the file field of the page.
