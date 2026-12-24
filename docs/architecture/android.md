@@ -12,7 +12,7 @@ Android would treat the app as a different one.
 - **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.
   `DatabasePlugin.java` only runs statements; tables and logic are in `apps/web/src/storage/sqlite.ts`. The
   tests run the same cases against IndexedDB and SQLite (with `node:sqlite` in place of the plugin).
-  Settings stay in `localStorage`. An own plugin of 100 lines replaces a library that would bring its own
+  A damaged database is kept and reported, not replaced by an empty one. Settings stay in `localStorage`. An own plugin of 100 lines replaces a library that would bring its own
   encrypted SQLite.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as

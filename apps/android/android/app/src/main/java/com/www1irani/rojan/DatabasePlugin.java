@@ -31,7 +31,8 @@ public class DatabasePlugin extends Plugin {
         run(call, () -> {
             if (database != null) return null;
             JSArray upgrades = call.getArray("upgrades");
-            SQLiteDatabase opened = getContext().openOrCreateDatabase(call.getString("name"), 0, null);
+            // By default, Android deletes a damaged database. Keep it: it may be possible to save it.
+            SQLiteDatabase opened = getContext().openOrCreateDatabase(call.getString("name"), 0, null, (damaged) -> {});
             try {
                 int version = opened.getVersion();
                 if (version > upgrades.length()) throw new IllegalStateException("The database is from a newer version of the app");
