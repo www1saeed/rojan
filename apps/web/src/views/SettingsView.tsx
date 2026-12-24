@@ -8,13 +8,7 @@ import { useApp } from '../context';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
 import { PanelTitle } from '../PanelTitle';
-import {
-  DIGIT_STYLES,
-  languageSettings,
-  TIME_ZONES,
-  WEEK_STARTS,
-  type Settings,
-} from '../settings';
+import { DIGIT_STYLES, switchLanguage, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
 
 const TIME_ZONE_LABELS: Record<Settings['timeZone'], MessageKey> = {
   system: 'settings.timeZone.system',
@@ -92,7 +86,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
               value={settings.locale}
               options={LOCALES}
               name={(locale) => LOCALE_NAMES[locale]}
-              onChange={(locale) => onChange(languageSettings(locale))}
+              onChange={(locale) => onChange(switchLanguage(settings, locale))}
             />
             <Choice
               label={l10n.text('settings.primary')}

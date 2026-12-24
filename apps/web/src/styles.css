@@ -726,6 +726,10 @@ dialog {
   box-shadow: var(--shadow-high);
   color: var(--text);
 }
+/* Fields must not hide behind the bar with the buttons. */
+dialog:has(.sticky) {
+  scroll-padding-block: 2.5rem 6rem;
+}
 dialog::backdrop {
   background: rgb(18 16 10 / 45%);
   backdrop-filter: blur(3px);
@@ -1241,9 +1245,9 @@ main > .day {
   .tooltip:popover-open {
     animation: appear 0.18s ease-out;
   }
+  /* Without fading, so that text is readable from the start. */
   @keyframes appear {
     from {
-      opacity: 0;
       translate: 0 0.4rem;
     }
   }

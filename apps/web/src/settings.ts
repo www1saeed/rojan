@@ -17,8 +17,8 @@ export interface Settings {
   readonly categories: readonly EventCategory[];
 }
 
-/** What is usual in a language. It applies when the language is chosen and can be changed after. */
-export function languageSettings(locale: Locale) {
+/** What is usual in a language. It can be changed independently. */
+function languageSettings(locale: Locale) {
   const persian = locale === 'fa';
   return {
     locale,
@@ -26,6 +26,18 @@ export function languageSettings(locale: Locale) {
     digits: persian ? 'persian' : 'latin',
     weekStart: persian ? 6 : 1,
   } as const satisfies Partial<Settings>;
+}
+
+/** Another language with what is usual there, except for values the user has chosen differently. */
+export function switchLanguage(settings: Settings, locale: Locale): Partial<Settings> {
+  const before = languageSettings(settings.locale);
+  const after = languageSettings(locale);
+  return {
+    locale,
+    ...(settings.primary === before.primary ? { primary: after.primary } : {}),
+    ...(settings.digits === before.digits ? { digits: after.digits } : {}),
+    ...(settings.weekStart === before.weekStart ? { weekStart: after.weekStart } : {}),
+  };
 }
 
 export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {

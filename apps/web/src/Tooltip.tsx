@@ -50,15 +50,13 @@ export function Tooltip() {
       target = found;
       show(found);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') hide();
-    };
     document.addEventListener('pointerover', onOver);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', hide);
     document.addEventListener('pointerdown', hide);
     document.addEventListener('scroll', hide, true);
-    document.addEventListener('keydown', onKey);
+    // A pressed button may disappear, and then there is no event for the lost focus.
+    document.addEventListener('keydown', hide);
     return () => {
       hide();
       document.removeEventListener('pointerover', onOver);
@@ -66,7 +64,7 @@ export function Tooltip() {
       document.removeEventListener('focusout', hide);
       document.removeEventListener('pointerdown', hide);
       document.removeEventListener('scroll', hide, true);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', hide);
     };
   }, []);
   return <div ref={ref} className="tooltip" popover="manual" aria-hidden="true" />;

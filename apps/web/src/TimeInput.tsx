@@ -13,7 +13,9 @@ export function TimeInput(props: {
 }) {
   const { l10n } = useApp();
   const { value, label, onChange } = props;
-  const [text, setText] = useState<string | null>(null);
+  const [typed, setTyped] = useState<string | null>(null);
+  // The value can change from outside; then the typed text no longer belongs to it.
+  const text = typed !== null && readClock(typed) === value ? typed : null;
   return (
     <input
       className="time"
@@ -27,11 +29,11 @@ export function TimeInput(props: {
       aria-invalid={text !== null && value === ''}
       value={text ?? l10n.number(value)}
       onChange={(e) => {
-        setText(l10n.number(e.target.value));
+        setTyped(l10n.number(e.target.value));
         onChange(readClock(e.target.value));
       }}
       // A readable time is shown in its usual form; anything else stays to be corrected.
-      onBlur={() => value !== '' && setText(null)}
+      onBlur={() => value !== '' && setTyped(null)}
     />
   );
 }

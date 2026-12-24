@@ -35,7 +35,7 @@ import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
   defaultSettings,
-  languageSettings,
+  switchLanguage,
   viewerZone,
   type Settings,
 } from './settings';
@@ -119,7 +119,7 @@ export function App() {
     setStorageFailed(!repository.save(next));
   };
 
-  const changeLocale = (next: Settings['locale']) => changeSettings(languageSettings(next));
+  const changeLocale = (next: Settings['locale']) => changeSettings(switchLanguage(settings, next));
 
   const occasions = useCallback(
     (first: DayNumber, last = first) =>

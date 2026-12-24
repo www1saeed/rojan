@@ -57,6 +57,20 @@ const expectNotifications = (page: Page, count: number) =>
     })
     .toEqual(Array(count).fill('Dentist: 24 December 2026, 14:00'));
 
+test('keeps an unfinished time out of the other reminders', async ({ page }) => {
+  await page.goto('./#day');
+  await button(page, 'New event').click();
+  await button(page, 'Add reminder').click();
+  await button(page, 'Add reminder').click();
+  const times = page.getByRole('dialog').locator('input.time');
+  const usual = await times.nth(1).inputValue();
+  await times.nth(0).fill('99');
+  await expect(times.nth(0)).toHaveAttribute('aria-invalid', 'true');
+  await button(page, 'Remove').first().click();
+  await expect(times).toHaveCount(1);
+  await expect(times).toHaveValue(usual);
+});
+
 test('reminds once, inside the app and with a notification', async ({ page, context }) => {
   await context.grantPermissions(['notifications']);
   await recordNotifications(page);
