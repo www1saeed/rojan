@@ -46,7 +46,28 @@ test('exports all events or a single one', async ({ page }) => {
   expect(file).toContain('RRULE:FREQ=WEEKLY');
 
   await page.goto('./#day');
+  await events(page).getByRole('button', { name: 'Birthday' }).click();
+  const birthday = await saved(page, 'Save as calendar file');
+  // Today and the five years after it.
+  expect(birthday.match(/^SUMMARY:.*$/gm)).toHaveLength(6);
+  await expect(page.getByRole('dialog')).toContainText('Saved as single events for the next 5');
+  await button(page, 'Cancel').click();
+
   await events(page).getByRole('button', { name: 'Plain' }).click();
   const single = await saved(page, 'Save as calendar file');
   expect(single.match(/^SUMMARY:.*$/gm)).toEqual(['SUMMARY:Plain']);
+});
+
+test('saves nothing if a series has no dates left', async ({ page }) => {
+  await add(page, 'Course', async () => {
+    await choose(page, 'Enter dates in', 'Solar Hijri');
+    await choose(page, 'Repeat', 'Monthly');
+    await choose(page, 'Ends', 'After a number of times');
+    await page.getByRole('textbox', { name: 'Number of times' }).fill('1');
+  });
+  await page.clock.setFixedTime(new Date('2027-03-01T12:00:00Z'));
+  await page.goto('./#settings');
+  await page.reload();
+  await expect(button(page, 'Save calendar file')).toBeDisabled();
+  await expect(page.getByText('no dates from today on')).toBeVisible();
 });

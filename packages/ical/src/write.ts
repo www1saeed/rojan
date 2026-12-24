@@ -55,6 +55,8 @@ function ruleOf(engine: CalendarEngine, event: PersonalEvent): string | undefine
 
 export interface CalendarFile {
   readonly text: string;
+  /** Number of events in the file. Zero if nothing is left of the series that are written one by one. */
+  readonly written: number;
   /** Series without a rule that other calendars understand; they are written as single events for some years. */
   readonly expanded: number;
 }
@@ -64,6 +66,9 @@ export interface WriteOptions {
   readonly today: DayNumber;
   readonly productId: string;
 }
+
+/** The zone of a time. Names such as "+03:30" need quotes, or the colon would end the parameter. */
+const zoneParameter = (zone: string): string => `TZID=${/[:;,]/.test(zone) ? `"${zone}"` : zone}`;
 
 /** Writes events as an iCalendar file (RFC 5545). */
 export function writeCalendar(
@@ -75,8 +80,10 @@ export function writeCalendar(
   const zones = new Map<string, { first: DayNumber; last: DayNumber }>();
   const names = new Map(categories.map(({ id, name }: Category) => [id, name]));
   let expanded = 0;
+  let written = 0;
 
   const writeEvent = (event: PersonalEvent, uid: string, day: DayNumber, more: string[] = []) => {
+    written += 1;
     const { time } = event;
     const length = isoToDay(engine, event.endDate) - isoToDay(engine, event.startDate);
     const property = (name: string, on: DayNumber, clock: string): string => {
@@ -84,7 +91,7 @@ export function writeCalendar(
       if (time.zone === 'UTC') return `${name}:${formatLocal(on, clock)}Z`;
       const known = zones.get(time.zone) ?? { first: on, last: on };
       zones.set(time.zone, { first: Math.min(known.first, on), last: Math.max(known.last, on) });
-      return `${name};TZID=${time.zone}:${formatLocal(on, clock)}`;
+      return `${name};${zoneParameter(time.zone)}:${formatLocal(on, clock)}`;
     };
     lines.push(
       'BEGIN:VEVENT',
@@ -138,7 +145,9 @@ export function writeCalendar(
       if (day === undefined) return [];
       if (!time) return [`EXDATE;VALUE=DATE:${formatDay(day)}`];
       const local = formatLocal(day, time.start);
-      return [time.zone === 'UTC' ? `EXDATE:${local}Z` : `EXDATE;TZID=${time.zone}:${local}`];
+      return [
+        time.zone === 'UTC' ? `EXDATE:${local}Z` : `EXDATE;${zoneParameter(time.zone)}:${local}`,
+      ];
     });
     writeEvent(event, event.id, isoToDay(engine, event.startDate), [`RRULE:${rule}`, ...removed]);
   }
@@ -160,5 +169,5 @@ export function writeCalendar(
     ...lines,
     'END:VCALENDAR',
   ];
-  return { text: all.map((line) => `${foldLine(line)}\r\n`).join(''), expanded };
+  return { text: all.map((line) => `${foldLine(line)}\r\n`).join(''), written, expanded };
 }

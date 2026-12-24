@@ -12,9 +12,11 @@ export const calendarFile = (data: PersonalData, today: DayNumber): CalendarFile
     productId: `-//${brand.name}//${brand.name}//EN`,
   });
 
-export const saveCalendarFile = (data: PersonalData, today: DayNumber): void =>
-  download(
-    `rojan-${dayToIso(engine, today)}.ics`,
-    calendarFile(data, today).text,
-    'text/calendar;charset=utf-8',
-  );
+/** Offers the file for download, unless it would be empty. */
+export function saveCalendarFile(data: PersonalData, today: DayNumber): CalendarFile {
+  const file = calendarFile(data, today);
+  if (file.written > 0) {
+    download(`rojan-${dayToIso(engine, today)}.ics`, file.text, 'text/calendar;charset=utf-8');
+  }
+  return file;
+}

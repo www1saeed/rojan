@@ -26,7 +26,7 @@ function Export() {
     }),
     [data, categoryId],
   );
-  const expanded = useMemo(() => calendarFile(chosen, today).expanded, [chosen, today]);
+  const { written, expanded } = useMemo(() => calendarFile(chosen, today), [chosen, today]);
   return (
     <div className="exchange">
       <label className="setting">
@@ -42,13 +42,16 @@ function Export() {
       </label>
       <button
         type="button"
-        disabled={status !== 'ready' || chosen.events.length === 0}
+        disabled={status !== 'ready' || written === 0}
         onClick={() => saveCalendarFile(chosen, today)}
       >
         {l10n.text('exchange.export')}
       </button>
       <p className="hint">{l10n.text('exchange.contents', { events: chosen.events.length })}</p>
-      {expanded > 0 && (
+      {chosen.events.length > 0 && written === 0 && (
+        <p className="hint">{l10n.text('exchange.nothing')}</p>
+      )}
+      {written > 0 && expanded > 0 && (
         <p className="hint">
           {l10n.text('exchange.expanded', { count: expanded, years: EXPANDED_YEARS })}
         </p>
