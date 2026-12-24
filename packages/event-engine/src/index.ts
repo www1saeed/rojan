@@ -8,3 +8,11 @@ export {
   type PersonalChange,
   type PersonalDataRepository,
 } from './repository';
+export {
+  readBackup,
+  restoreChange,
+  writeBackup,
+  type Backup,
+  type BackupProblem,
+  type RestoreMode,
+} from './backup';

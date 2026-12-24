@@ -2,6 +2,14 @@
 
 App, data and schema versions are independent of each other.
 
+## App 0.2.0 (2026-12-24)
+
+- Personal events: all-day or timed with a time zone, over several days, with place and notes.
+- Repeating events in the calendar they were created in, with a choice for days that do not exist.
+  Single occurrences can be changed or deleted.
+- Agenda, categories with colors, and "Undo" for every change.
+- Backup as a JSON file, with a preview before restoring.
+
 ## App 0.1.0 (2026-12-24)
 
 - Calendar engine for Solar Hijri, Gregorian and Lunar Hijri dates (solar years 1200–1500).
