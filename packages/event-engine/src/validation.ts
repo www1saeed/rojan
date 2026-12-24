@@ -30,6 +30,8 @@ export type Checked<T> = { readonly value: T } | { readonly problem: Problem };
 
 const MAX_TITLE = 300;
 const MAX_TEXT = 20_000;
+/** Imported events keep the ID of the other calendar, which can be long. */
+const MAX_ID = 1000;
 const MAX_INTERVAL = 999;
 const MAX_COUNT = 9999;
 const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -169,7 +171,7 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       return new Date(value).toISOString();
     };
     return {
-      id: text(f.id, 'malformed'),
+      id: text(f.id, 'malformed', MAX_ID),
       title: text(f.title, 'title', MAX_TITLE).trim(),
       ...(isEmpty(f.description)
         ? {}

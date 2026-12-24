@@ -2,6 +2,7 @@ import { EXPANDED_YEARS } from '@rojan/ical';
 import { useMemo, useState } from 'react';
 import { calendarFile, saveCalendarFile } from './calendar-file';
 import { useApp } from './context';
+import { ImportPanel } from './ImportPanel';
 
 /** Calendar files for other apps. */
 export function ExchangePanel() {
@@ -11,6 +12,7 @@ export function ExchangePanel() {
       <h2>{l10n.text('exchange.title')}</h2>
       <p>{l10n.text('exchange.hint')}</p>
       <Export />
+      <ImportPanel />
     </section>
   );
 }

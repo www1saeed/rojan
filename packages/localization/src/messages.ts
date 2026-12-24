@@ -179,7 +179,29 @@ const en = {
   'exchange.expandedOne':
     'Saved as single events for the next {years} years, because other calendars do not understand this repetition. Export it again later.',
   'exchange.expanded':
-    '{count} repeating events have no rule that other calendars understand. They are written as single events for the next {years} years; export again later.',
+    'Repeating events without a rule that other calendars understand: {count}. They are written as single events for the next {years} years; export again later.',
+  'import.open': 'Open a calendar file',
+  'import.untitled': '(no title)',
+  'import.kept': 'Unchanged or newer here',
+  'import.skipped': 'Not imported',
+  'import.skipped.title': 'These events are not imported',
+  'import.lost.title': 'Rojan cannot keep these details',
+  'import.lost.hint': 'The events are imported without them. The names are those of the file.',
+  'import.floating': 'Events without a time zone: {count}. Yours is used.',
+  'import.others': 'Tasks and other entries left out: {count}.',
+  'import.store': 'Import',
+  'import.done': 'Imported events: {count}.',
+  'import.reason.cancelled': 'cancelled',
+  'import.reason.date': 'unusable date',
+  'import.reason.time-zone': 'unknown time zone',
+  'import.reason.recurrence': 'this kind of repetition is not supported',
+  'import.reason.invalid': 'unreadable entry',
+  'import.problem.encoding':
+    'This file is not stored as UTF-8, so letters would be lost. Save it as UTF-8 and open it again. Nothing was changed.',
+  'import.problem.unexpected': 'This file could not be read. Nothing was changed.',
+  'import.problem.not-a-calendar':
+    'This file is not a calendar file, or it is damaged. Nothing was changed.',
+  'import.problem.too-large': 'This file is too large. Up to 10 MB and 10,000 events are possible.',
   'backup.title': 'Backup',
   'backup.hint': 'Your events exist only in this browser. Save a backup regularly.',
   'backup.safari':
@@ -395,7 +417,30 @@ const de: Record<MessageKey, string> = {
   'exchange.expandedOne':
     'Als Einzeltermine für die nächsten {years} Jahre gespeichert, weil andere Kalender diese Wiederholung nicht verstehen. Exportiere später erneut.',
   'exchange.expanded':
-    'Für {count} Serien gibt es keine Regel, die andere Kalender verstehen. Sie werden als Einzeltermine für die nächsten {years} Jahre geschrieben; exportiere später erneut.',
+    'Serien ohne Regel, die andere Kalender verstehen: {count}. Sie werden als Einzeltermine für die nächsten {years} Jahre geschrieben; exportiere später erneut.',
+  'import.open': 'Kalenderdatei öffnen',
+  'import.untitled': '(ohne Titel)',
+  'import.kept': 'Unverändert oder hier neuer',
+  'import.skipped': 'Nicht importiert',
+  'import.skipped.title': 'Diese Termine werden nicht importiert',
+  'import.lost.title': 'Diese Angaben kann Rojan nicht übernehmen',
+  'import.lost.hint': 'Die Termine werden ohne sie importiert. Die Namen stammen aus der Datei.',
+  'import.floating': 'Termine ohne Zeitzone: {count}. Deine wird verwendet.',
+  'import.others': 'Ausgelassene Aufgaben und andere Einträge: {count}.',
+  'import.store': 'Importieren',
+  'import.done': 'Importierte Termine: {count}.',
+  'import.reason.cancelled': 'abgesagt',
+  'import.reason.date': 'unbrauchbares Datum',
+  'import.reason.time-zone': 'unbekannte Zeitzone',
+  'import.reason.recurrence': 'diese Art der Wiederholung wird nicht unterstützt',
+  'import.reason.invalid': 'nicht lesbarer Eintrag',
+  'import.problem.encoding':
+    'Diese Datei ist nicht in UTF-8 gespeichert, Buchstaben gingen verloren. Speichere sie als UTF-8 und öffne sie erneut. Es wurde nichts geändert.',
+  'import.problem.unexpected': 'Diese Datei konnte nicht gelesen werden. Es wurde nichts geändert.',
+  'import.problem.not-a-calendar':
+    'Diese Datei ist keine Kalenderdatei oder sie ist beschädigt. Es wurde nichts geändert.',
+  'import.problem.too-large':
+    'Diese Datei ist zu groß. Möglich sind bis zu 10 MB und 10.000 Termine.',
   'backup.title': 'Sicherung',
   'backup.hint': 'Deine Termine liegen nur in diesem Browser. Speichere regelmäßig eine Sicherung.',
   'backup.safari':
@@ -608,6 +653,29 @@ const fa: Record<MessageKey, string> = {
     'برای {years} سال آینده به‌صورت رویدادهای تکی ذخیره شد، چون تقویم‌های دیگر این تکرار را نمی‌فهمند. بعداً دوباره برون‌بری کنید.',
   'exchange.expanded':
     'برای {count} رویداد تکراری قاعده‌ای نیست که تقویم‌های دیگر بفهمند. آن‌ها برای {years} سال آینده تک‌تک نوشته می‌شوند؛ بعداً دوباره برون‌بری کنید.',
+  'import.open': 'بازکردن پروندهٔ تقویم',
+  'import.untitled': '(بدون عنوان)',
+  'import.kept': 'بدون تغییر یا اینجا تازه‌تر',
+  'import.skipped': 'واردنشده',
+  'import.skipped.title': 'این رویدادها وارد نمی‌شوند',
+  'import.lost.title': 'روژان نمی‌تواند این جزئیات را نگه دارد',
+  'import.lost.hint': 'رویدادها بدون آن‌ها وارد می‌شوند. نام‌ها از خود پرونده‌اند.',
+  'import.floating': '{count} رویداد منطقهٔ زمانی ندارند. منطقهٔ شما به کار می‌رود.',
+  'import.others': '{count} کار یا ورودی دیگر کنار گذاشته می‌شود.',
+  'import.store': 'واردکردن',
+  'import.done': '{count} رویداد وارد شد.',
+  'import.reason.cancelled': 'لغوشده',
+  'import.reason.date': 'تاریخ نامعتبر',
+  'import.reason.time-zone': 'منطقهٔ زمانی ناشناخته',
+  'import.reason.recurrence': 'این نوع تکرار پشتیبانی نمی‌شود',
+  'import.reason.invalid': 'ورودی ناخوانا',
+  'import.problem.encoding':
+    'این پرونده با UTF-8 ذخیره نشده است و حروف از دست می‌رفتند. آن را با UTF-8 ذخیره و دوباره باز کنید. چیزی تغییر نکرد.',
+  'import.problem.unexpected': 'این پرونده خوانده نشد. چیزی تغییر نکرد.',
+  'import.problem.not-a-calendar':
+    'این پرونده پروندهٔ تقویم نیست یا آسیب دیده است. چیزی تغییر نکرد.',
+  'import.problem.too-large':
+    'این پرونده بیش از حد بزرگ است. تا ۱۰ مگابایت و ۱۰٬۰۰۰ رویداد ممکن است.',
   'backup.title': 'پشتیبان‌گیری',
   'backup.hint': 'رویدادهای شما فقط در همین مرورگر هستند. مرتب از آن‌ها پشتیبان بگیرید.',
   'backup.safari':

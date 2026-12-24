@@ -1,15 +1,15 @@
 # Roadmap
 
-| Milestone            | State                                                                    |
-| -------------------- | ------------------------------------------------------------------------ |
-| 0 Foundation         | Done in 0.1                                                              |
-| 1 Calendar core      | Done in 0.1                                                              |
-| 2 Calendar data      | Partly: structure and holidays done, official confirmation is missing    |
-| 3 Web app            | Done in 0.1                                                              |
-| 4 Personal calendar  | 0.2: events, repetition, categories, backup. Next in 0.3: ICS, reminders |
-| 5 Optional sync      | Open                                                                     |
-| 6 Android            | Open                                                                     |
-| 7 Browser extensions | Open                                                                     |
+| Milestone            | State                                                                 |
+| -------------------- | --------------------------------------------------------------------- |
+| 0 Foundation         | Done in 0.1                                                           |
+| 1 Calendar core      | Done in 0.1                                                           |
+| 2 Calendar data      | Partly: structure and holidays done, official confirmation is missing |
+| 3 Web app            | Done in 0.1                                                           |
+| 4 Personal calendar  | Done in 0.3: events, repetition, reminders, categories, backup, ICS   |
+| 5 Optional sync      | Open                                                                  |
+| 6 Android            | Open                                                                  |
+| 7 Browser extensions | Open                                                                  |
 
 ## Assumptions, open for decision
 

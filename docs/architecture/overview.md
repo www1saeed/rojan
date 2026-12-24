@@ -4,14 +4,16 @@
 data/ (JSON) ──> calendar-data ──> calendar-core
                       ▲                 ▲
 apps/web ─────────────┴── localization ─┤
-    └──────────────────── event-engine ─┘
+    ├──────────────────── event-engine ─┤
+    └── ical ─────────────────┴─────────┘
 ```
 
 | Package                | Responsibility                                                      |
 | ---------------------- | ------------------------------------------------------------------- |
 | `@rojan/calendar-core` | Date types, conversion, arithmetic, weeks. No data, no dependencies |
 | `@rojan/calendar-data` | Bundled data; turns holiday rules into occasions on concrete days   |
-| `@rojan/event-engine`  | Personal events, repetition, validation, backup format              |
+| `@rojan/event-engine`  | Personal events, repetition, reminders, validation, backup format   |
+| `@rojan/ical`          | Reads and writes calendar files (.ics)                              |
 | `@rojan/localization`  | Texts, month and weekday names, digits, date formats                |
 | `@rojan/web`           | React user interface, settings, service worker                      |
 
