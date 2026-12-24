@@ -37,19 +37,29 @@ describe('settings', () => {
     expect(digitsFor({ ...persian, locale: 'de' }, 'gregorian')).toBe('persian');
   });
 
-  it.each([null, 'text', 7, [], { locale: 'xx', weekStart: 9, categories: 'all', extra: 1 }])(
+  it.each([null, 'text', 7, [], { locale: 'xx', weekStart: 9, occasions: 'all', extra: 1 }])(
     'replaces invalid stored data: %j',
     (value) => expect(parseSettings(value, defaults)).toEqual(defaults),
   );
 
   it('keeps valid fields and drops unknown list entries', () => {
-    const value = { locale: 'de', secondary: ['lunar-hijri', 'mayan'], categories: [] };
+    const value = { locale: 'de', secondary: ['lunar-hijri', 'mayan'], occasions: [] };
     expect(parseSettings(value, defaults)).toEqual({
       ...defaults,
       locale: 'de',
       secondary: ['lunar-hijri'],
-      categories: [],
+      occasions: [],
     });
+  });
+
+  it('takes over the categories chosen before 0.5', () => {
+    const occasions = (categories: unknown) => parseSettings({ categories }, defaults).occasions;
+    expect(occasions(['national', 'religious'])).toEqual(defaults.occasions);
+    expect(occasions(['national'])).toEqual(['holiday', 'national', 'ancient']);
+    expect(occasions([])).toEqual([]);
+    expect(parseSettings({ categories: [], occasions: ['holiday'] }, defaults).occasions).toEqual([
+      'holiday',
+    ]);
   });
 
   it('round-trips through storage and survives broken or blocked storage', () => {

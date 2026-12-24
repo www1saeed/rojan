@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - Occasions besides the public holidays: national and religious days, ancient Iranian festivals and
   international days. They come from secondary sources and are not officially confirmed.
+- The settings show or hide each group. Public holidays are a group of their own, and international days
+  are hidden at first. In the month, own events come before occasions that are not holidays.
 
 ## App 0.4.0 (2026-12-24)
 

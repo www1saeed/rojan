@@ -1,6 +1,6 @@
 import { Bell, BookOpenCheck, Eye, Languages } from 'lucide-react';
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
-import { bundledData, EVENT_CATEGORIES } from '@rojan/calendar-data';
+import { bundledData } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
@@ -8,7 +8,14 @@ import { useApp } from '../context';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
 import { PanelTitle } from '../PanelTitle';
-import { DIGIT_STYLES, switchLanguage, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
+import {
+  DIGIT_STYLES,
+  switchLanguage,
+  TIME_ZONES,
+  WEEK_STARTS,
+  type Settings,
+  OCCASION_GROUPS,
+} from '../settings';
 
 const TIME_ZONE_LABELS: Record<Settings['timeZone'], MessageKey> = {
   system: 'settings.timeZone.system',
@@ -129,11 +136,11 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
               onChange={(timeZone) => onChange({ timeZone })}
             />
             <Choices
-              label={l10n.text('settings.categories')}
-              values={settings.categories}
-              options={EVENT_CATEGORIES}
-              name={(category) => l10n.text(`category.${category}`)}
-              onChange={(categories) => onChange({ categories })}
+              label={l10n.text('settings.occasions')}
+              values={settings.occasions}
+              options={OCCASION_GROUPS}
+              name={(group) => l10n.text(`occasions.${group}`)}
+              onChange={(occasions) => onChange({ occasions })}
             />
           </section>
           <CalendarDataStatus />
