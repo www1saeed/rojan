@@ -107,6 +107,8 @@ test('links the place of an event to a map or to its address', async ({ page }) 
     await page.getByRole('textbox', { name: 'Title' }).fill(title);
     await page.getByRole('textbox', { name: 'Location' }).fill(location);
     await page.getByRole('button', { name: 'Save' }).click();
+    // The form shows the same link until it is closed.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   }
   const map = page.getByRole('link', { name: /^Show in map/ });
   await expect(map).toHaveAttribute(

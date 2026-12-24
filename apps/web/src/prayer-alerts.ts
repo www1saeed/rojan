@@ -47,7 +47,7 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
     later: l10n.text('prayer.alarm.later'),
   };
   const alerts: PlannedAlert[] = [];
-  if (!place) return { ...texts, alerts };
+  if (!place || Object.keys(prayerAlerts).length === 0) return { ...texts, alerts };
   const where = place.names?.[locale] ?? l10n.text('prayer.here');
   // The place can be a day ahead or behind.
   for (let day = clampDay(today - 1); day <= clampDay(today + ALERT_DAYS); day += 1) {
