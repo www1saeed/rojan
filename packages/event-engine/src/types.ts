@@ -1,4 +1,4 @@
-import type { CalendarKind, CivilDate } from '@rojan/calendar-core';
+import type { CalendarKind, CivilDate, Weekday } from '@rojan/calendar-core';
 
 /** Gregorian calendar day as YYYY-MM-DD. */
 export type IsoDate = string;
@@ -28,6 +28,11 @@ export interface Recurrence {
    */
   readonly anchor: CivilDate;
   readonly missingDay: MissingDayPolicy;
+  /**
+   * For weekly events on several days. The days are in ascending order and include the day of
+   * startDate. With an interval, it matters on which day a week begins.
+   */
+  readonly week?: { readonly days: readonly Weekday[]; readonly start: Weekday };
   /** Without an end, the event repeats for good. A skipped day does not use up the count. */
   readonly end?: { readonly count: number } | { readonly until: IsoDate };
   /**

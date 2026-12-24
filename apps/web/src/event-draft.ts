@@ -1,4 +1,4 @@
-import type { CalendarKind, DayNumber } from '@rojan/calendar-core';
+import type { CalendarKind, DayNumber, Weekday } from '@rojan/calendar-core';
 import {
   checkEvent,
   dayToIso,
@@ -64,6 +64,9 @@ export interface EventDraft {
   readonly frequency: Frequency | 'never';
   readonly interval: string;
   readonly missingDay: MissingDayPolicy;
+  /** Weekdays of a weekly event besides the one it starts on. */
+  readonly otherWeekdays: readonly Weekday[];
+  readonly weekStart: Weekday;
   readonly endKind: 'never' | 'count' | 'until';
   readonly count: string;
   readonly until: DateFields;
@@ -73,9 +76,13 @@ export interface DraftOptions {
   readonly calendar: CalendarKind;
   readonly zone: string;
   readonly number: FormatNumber;
+  readonly weekStart: Weekday;
 }
 
-export function newDraft(day: DayNumber, { calendar, zone, number }: DraftOptions): EventDraft {
+export function newDraft(
+  day: DayNumber,
+  { calendar, zone, number, weekStart }: DraftOptions,
+): EventDraft {
   const date = dateFields(day, calendar, number);
   return {
     title: '',
@@ -92,6 +99,8 @@ export function newDraft(day: DayNumber, { calendar, zone, number }: DraftOption
     frequency: 'never',
     interval: number(1),
     missingDay: 'last-valid-day',
+    otherWeekdays: [],
+    weekStart,
     endKind: 'never',
     count: number(10),
     until: date,
@@ -131,6 +140,12 @@ export function draftOf(
           frequency: recurrence.frequency,
           interval: number(recurrence.interval),
           missingDay: recurrence.missingDay,
+        }
+      : {}),
+    ...(recurrence?.week
+      ? {
+          otherWeekdays: recurrence.week.days.filter((day) => day !== engine.weekday(start)),
+          weekStart: recurrence.week.start,
         }
       : {}),
     ...(end && 'count' in end ? { endKind: 'count' as const, count: number(end.count) } : {}),
@@ -177,7 +192,29 @@ export function withCalendar(
 export const canLackDay = ({ frequency, start }: EventDraft): boolean =>
   (frequency === 'monthly' || frequency === 'yearly') && (parseInteger(start.day) ?? 0) >= 29;
 
-const RULE_FIELDS = ['calendar', 'start', 'frequency', 'interval', 'missingDay'] as const;
+/** The weekday on which the event starts always belongs to a weekly series. */
+export function startWeekday({ start, calendar }: EventDraft): Weekday | undefined {
+  const day = tryReadDate(start, calendar);
+  return day === undefined ? undefined : engine.weekday(day);
+}
+
+const RULE_FIELDS = [
+  'calendar',
+  'start',
+  'frequency',
+  'interval',
+  'missingDay',
+  'otherWeekdays',
+] as const;
+
+/** The parts of the form that decide on which days a series falls. */
+const ruleOf = (draft: EventDraft): string =>
+  JSON.stringify(
+    RULE_FIELDS.map((field) =>
+      // The order in which the weekdays were ticked does not matter.
+      field === 'otherWeekdays' ? [...draft.otherWeekdays].sort() : draft[field],
+    ),
+  );
 
 export interface BuildOptions {
   readonly id: string;
@@ -197,8 +234,7 @@ export function buildEvent(
   if (start === undefined || end === undefined) return { problem: 'date' };
 
   const sameRule =
-    original?.event.recurrence !== undefined &&
-    RULE_FIELDS.every((f) => JSON.stringify(draft[f]) === JSON.stringify(original.draft[f]));
+    original?.event.recurrence !== undefined && ruleOf(draft) === ruleOf(original.draft);
 
   let recurrence: unknown;
   if (draft.frequency !== 'never') {
@@ -210,6 +246,14 @@ export function buildEvent(
       interval: parseInteger(draft.interval),
       calendar,
       missingDay: draft.missingDay,
+      ...(draft.frequency === 'weekly' && draft.otherWeekdays.length > 0
+        ? {
+            week: {
+              days: [...new Set([engine.weekday(start), ...draft.otherWeekdays])],
+              start: draft.weekStart,
+            },
+          }
+        : {}),
       // An unchanged rule keeps its anchor and removed steps; otherwise the steps are numbered anew.
       anchor: sameRule ? original!.event.recurrence!.anchor : { year, month, day },
       removed: sameRule ? original!.event.recurrence!.removed : [],

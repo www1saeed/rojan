@@ -404,6 +404,11 @@ dialog::backdrop {
 .event-form textarea {
   max-width: 100%;
 }
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
 textarea {
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--line);

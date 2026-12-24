@@ -3,7 +3,7 @@ import { engine } from './calendar';
 import { buildEvent, canLackDay, draftOf, newDraft, withCalendar, withStart } from './event-draft';
 
 const number = (n: number) => String(n);
-const options = { calendar: 'solar-hijri', zone: 'Asia/Tehran', number } as const;
+const options = { calendar: 'solar-hijri', zone: 'Asia/Tehran', number, weekStart: 6 } as const;
 const day = engine.toDayNumber({ calendar: 'solar-hijri', year: 1403, month: 12, day: 30 });
 const build = { id: 'e', now: '2026-12-24T00:00:00.000Z' };
 const draft = { ...newDraft(day, options), title: 'Party' };
@@ -30,6 +30,7 @@ describe('event form', () => {
       { ...draft, allDay: false, location: 'Tehran', description: 'Bring cake', categoryId: 'c' },
       { ...draft, frequency: 'yearly', missingDay: 'skip' } as const,
       { ...draft, frequency: 'weekly', interval: '2', endKind: 'count', count: '5' } as const,
+      { ...draft, frequency: 'weekly', otherWeekdays: [6, 1], weekStart: 1 } as const,
       {
         ...draft,
         frequency: 'monthly',
@@ -55,6 +56,27 @@ describe('event form', () => {
     expect(renamed.recurrence).toEqual(series.recurrence);
     const changed = value(buildEvent({ ...same, interval: '2' }, { ...build, original }));
     expect(changed.recurrence?.removed).toEqual([]);
+  });
+
+  it('keeps removed occurrences if a weekday is unticked and ticked again', () => {
+    const weekly = { ...draft, frequency: 'weekly', otherWeekdays: [1, 3] } as const;
+    const event = value(buildEvent(weekly, build));
+    const series = { ...event, recurrence: { ...event.recurrence!, removed: [2] } };
+    const same = draftOf(series, options);
+    const original = { event: series, draft: same };
+    const again = value(buildEvent({ ...same, otherWeekdays: [3, 1] }, { ...build, original }));
+    expect(again.recurrence).toEqual(series.recurrence);
+    const fewer = value(buildEvent({ ...same, otherWeekdays: [3] }, { ...build, original }));
+    expect(fewer.recurrence?.removed).toEqual([]);
+  });
+
+  it('always includes the weekday of the start', () => {
+    const weekly = { ...draft, frequency: 'weekly', otherWeekdays: [1] } as const;
+    // 30 Esfand 1403 is a Thursday.
+    expect(value(buildEvent(weekly, build)).recurrence?.week).toEqual({ days: [1, 4], start: 6 });
+    const { year, month } = draft.start;
+    const monday = withStart(weekly, { year, month, day: '27' }, number);
+    expect(value(buildEvent(monday, build)).recurrence?.week).toBeUndefined();
   });
 
   it('makes a single event from one occurrence', () => {

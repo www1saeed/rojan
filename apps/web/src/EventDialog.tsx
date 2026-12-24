@@ -1,4 +1,4 @@
-import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
+import { CALENDAR_KINDS, type DayNumber, type Weekday } from '@rojan/calendar-core';
 import {
   FREQUENCIES,
   MISSING_DAY_POLICIES,
@@ -14,6 +14,7 @@ import {
   canLackDay,
   draftOf,
   newDraft,
+  startWeekday,
   withCalendar,
   withStart,
   type EventDraft,
@@ -128,7 +129,12 @@ function EventForm(props: {
   const { l10n, settings, personal, selected } = useApp();
   const { day = selected, occurrence, single, onEdit, onSave, onDelete, onClose } = props;
   const [initial] = useState<EventDraft>(() => {
-    const options = { calendar: settings.primary, zone: viewerZone(settings), number: l10n.number };
+    const options = {
+      calendar: settings.primary,
+      zone: viewerZone(settings),
+      number: l10n.number,
+      weekStart: settings.weekStart,
+    };
     if (!occurrence) return newDraft(day, options);
     return draftOf(occurrence.event, options, single ? occurrence.eventDay : undefined);
   });
@@ -314,9 +320,11 @@ function RepeatFields(props: {
   problem: Problem | null;
   set: (part: Partial<EventDraft>) => void;
 }) {
-  const { l10n } = useApp();
+  const { l10n, settings } = useApp();
   const { draft, problem, set } = props;
   const byMonth = draft.frequency === 'monthly' || draft.frequency === 'yearly';
+  const first = startWeekday(draft);
+  const { otherWeekdays } = draft;
   return (
     <>
       {byMonth && (
@@ -325,6 +333,33 @@ function RepeatFields(props: {
             calendar: l10n.text(`calendar.${draft.calendar}`),
           })}
         </p>
+      )}
+      {draft.frequency === 'weekly' && (
+        <fieldset>
+          <legend>{l10n.text('event.weekdays')}</legend>
+          <div className="weekdays">
+            {Array.from({ length: 7 }, (_, i) => ((settings.weekStart + i) % 7) as Weekday).map(
+              (weekday) => (
+                <label key={weekday} className="check">
+                  <input
+                    type="checkbox"
+                    // The start decides about its own weekday.
+                    disabled={weekday === first}
+                    checked={weekday === first || otherWeekdays.includes(weekday)}
+                    onChange={(e) =>
+                      set({
+                        otherWeekdays: e.target.checked
+                          ? [...otherWeekdays, weekday]
+                          : otherWeekdays.filter((other) => other !== weekday),
+                      })
+                    }
+                  />
+                  {l10n.weekday(weekday)}
+                </label>
+              ),
+            )}
+          </div>
+        </fieldset>
       )}
       <div className="fields">
         <Labelled label={l10n.text('event.interval')}>

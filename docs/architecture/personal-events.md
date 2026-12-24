@@ -21,6 +21,12 @@ Types are in `packages/event-engine/src/types.ts`. The package knows neither Rea
 | `next-valid-day`           | First day of the next month               |
 | `skip`                     | No occurrence; it does not use up a count |
 
+## Several weekdays
+
+A weekly series can list weekdays; the weekday of its start is always one of them. Every occurrence is
+one step. The rule stores the first day of the week, because "every other week" depends on it: a week
+that begins on Saturday groups the days differently from one that begins on Monday.
+
 ## Changing one occurrence
 
 A series lists removed occurrences by step number, not by date, because a date can change with a lunar
@@ -36,9 +42,10 @@ records and backups all go through it.
 
 A JSON file with format name, schema version, events, categories and settings. It is not encrypted. A
 file is read completely or not at all: one invalid entry rejects it, and so does a newer schema version.
+Version 2 (app 0.3) added weekdays and reminders; version 1 is still read.
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 
 ## Not supported yet
 
-Several weekdays in one weekly series, and rules such as "first Monday of the month".
+Rules such as "first Monday of the month".

@@ -22,6 +22,21 @@ const daysPerStep = ({ frequency, interval }: Recurrence): number =>
 const byMonth = ({ frequency }: Recurrence): boolean =>
   frequency === 'monthly' || frequency === 'yearly';
 
+/** Several days a week, as a repeating pattern of day offsets. */
+function weekPattern(engine: CalendarEngine, { week, interval }: Recurrence, start: DayNumber) {
+  if (!week) return undefined;
+  const inWeek = (weekday: number): number => (weekday - week.start + 7) % 7;
+  const startOffset = inWeek(engine.weekday(start));
+  const offsets = week.days.map(inWeek).sort((a, b) => a - b);
+  return {
+    offsets,
+    firstDay: start - startOffset,
+    /** Position of step 0 within the pattern. */
+    position: offsets.indexOf(startOffset),
+    length: 7 * interval,
+  };
+}
+
 /** The day of a step; undefined if it is skipped, Infinity beyond the supported range. */
 function dayOfStep(
   engine: CalendarEngine,
@@ -29,6 +44,14 @@ function dayOfStep(
   start: DayNumber,
   step: number,
 ): DayNumber | undefined {
+  const pattern = weekPattern(engine, recurrence, start);
+  if (pattern) {
+    const { offsets, firstDay, position, length } = pattern;
+    const index = position + step;
+    return (
+      firstDay + Math.floor(index / offsets.length) * length + offsets[index % offsets.length]!
+    );
+  }
   if (!byMonth(recurrence)) return start + step * daysPerStep(recurrence);
   const { calendar, anchor, missingDay } = recurrence;
   const index = anchor.year * 12 + anchor.month - 1 + step * monthsPerStep(recurrence);
@@ -42,7 +65,7 @@ function dayOfStep(
   return missingDay === 'last-valid-day' ? at(length) : at(length) + 1;
 }
 
-/** A step that is certainly not after the given day. */
+/** All steps before this one are before the given day. */
 function stepBefore(
   engine: CalendarEngine,
   recurrence: Recurrence,
@@ -50,6 +73,11 @@ function stepBefore(
   day: DayNumber,
 ): number {
   if (day <= start) return 0;
+  const pattern = weekPattern(engine, recurrence, start);
+  if (pattern) {
+    const weeks = Math.floor((day - pattern.firstDay) / pattern.length);
+    return Math.max(0, weeks * pattern.offsets.length - pattern.position);
+  }
   if (!byMonth(recurrence)) return Math.floor((day - start) / daysPerStep(recurrence));
   const { calendar, anchor } = recurrence;
   const date = engine.fromDayNumber(Math.min(day, engine.range.last), calendar);
