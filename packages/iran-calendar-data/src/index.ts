@@ -6,7 +6,24 @@ import {
   type EventCalendar,
 } from '@rojan/calendar-data';
 
-export * from '@rojan/calendar-core';
+export {
+  CALENDAR_KINDS,
+  CalendarDataError,
+  civilDateAt,
+  createCalendarEngine,
+  InvalidDateError,
+  SUPPORTED_SOLAR_YEARS,
+  UnsupportedDateError,
+  type CalendarDate,
+  type CalendarEngine,
+  type CalendarEngineOptions,
+  type CalendarKind,
+  type CivilDate,
+  type DateStatus,
+  type DayNumber,
+  type LunarMonthRecord,
+  type Weekday,
+} from '@rojan/calendar-core';
 export {
   bundledData,
   createEventCalendar,
