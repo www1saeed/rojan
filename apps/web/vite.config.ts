@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -33,13 +34,23 @@ const brandHtml = (): Plugin => ({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Relative URLs work both on a custom domain and below a GitHub Pages project path.
   base: './',
+  resolve: {
+    alias: {
+      '@platform': fileURLToPath(
+        new URL(`./src/platform/${mode === 'android' ? 'android' : 'web'}.ts`, import.meta.url),
+      ),
+    },
+  },
+  build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
   plugins: [
     react(),
     brandHtml(),
     VitePWA({
+      // The Android app contains all files and is updated as a whole.
+      disable: mode === 'android',
       // A new version waits until the user accepts it.
       registerType: 'prompt',
       injectRegister: null,
@@ -65,4 +76,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

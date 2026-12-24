@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:android": "vite build --mode android",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
     "@fontsource-variable/vazirmatn": "5.3.1",
     "@rojan/calendar-core": "workspace:*",
     "@rojan/calendar-data": "workspace:*",

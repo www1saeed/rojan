@@ -21,6 +21,7 @@ import {
 import { createLocalizer, direction } from '@rojan/localization';
 import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { platform } from '@platform';
 import brand from '../../../config/brand.json';
 import { useOnline, useToday, useView, VIEWS, type View } from './browser-state';
 import { clampDay, engine, eventCalendar } from './calendar';
@@ -199,7 +200,7 @@ export function App() {
             <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
           ))}
         </nav>
-        {!online && (
+        {platform.showsOffline && !online && (
           <span className="chip offline">
             <WifiOff size={14} aria-hidden="true" />
             <span className="label">{l10n.text('app.offline')}</span>

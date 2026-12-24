@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "paths": { "@platform": ["./src/platform/web.ts"] },
     "jsx": "react-jsx",
     "types": ["node", "vite/client", "vite-plugin-pwa/react"]
   },
