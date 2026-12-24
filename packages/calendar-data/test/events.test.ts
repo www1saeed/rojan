@@ -70,9 +70,9 @@ describe('event calendar', () => {
     expect(ids(day('solar-hijri', 1405, 2, 1))).toContain('ir-saadi-day');
     expect(ids(day('gregorian', 2026, 5, 1))).toContain('intl-workers-day');
     expect(ids(day('lunar-hijri', 1448, 5, 5))).toContain('ir-nurses-day');
-    expect(ids(day('solar-hijri', 1405, 1, 13)).slice(0, 2)).toEqual([
-      'ir-nature-day',
-      'ir-sizdah-be-dar',
+    expect(ids(day('lunar-hijri', 1448, 7, 13))).toEqual([
+      'ir-imam-ali-birthday',
+      'ir-fathers-day',
     ]);
   });
 

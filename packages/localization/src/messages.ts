@@ -38,7 +38,7 @@ const en = {
   'occasions.found': 'Found: {count}',
   'occasions.notFound': 'Nothing found this year. Hidden groups are not searched.',
   'occasions.uncovered':
-    'There is no holiday data for this period. The data covers {first}–{last} (Solar Hijri).',
+    'There is no occasion data for this period. The data covers {first}–{last} (Solar Hijri).',
   'occasions.unconfirmed':
     'Occasions come from secondary sources and are not officially confirmed.',
   'occasions.holiday': 'Public holidays',
@@ -289,9 +289,9 @@ const de: Record<MessageKey, string> = {
   'occasions.notFound':
     'In diesem Jahr nichts gefunden. Ausgeblendete Gruppen werden nicht durchsucht.',
   'occasions.uncovered':
-    'Für diesen Zeitraum gibt es keine Feiertagsdaten. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
+    'Für diesen Zeitraum gibt es keine Daten zu Anlässen. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
   'occasions.unconfirmed':
-    'Die Feiertage stammen aus Sekundärquellen und sind nicht amtlich bestätigt.',
+    'Die Anlässe stammen aus Sekundärquellen und sind nicht amtlich bestätigt.',
   'occasions.holiday': 'Feiertage',
   'occasions.national': 'Nationale Tage',
   'occasions.religious': 'Religiöse Tage',
@@ -541,7 +541,7 @@ const fa: Record<MessageKey, string> = {
   'occasions.found': '{count} مورد پیدا شد',
   'occasions.notFound': 'در این سال چیزی پیدا نشد. گروه‌های پنهان جست‌وجو نمی‌شوند.',
   'occasions.uncovered':
-    'برای این بازه داده تعطیلات موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
+    'برای این بازه داده‌ای درباره مناسبت‌ها موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
   'occasions.unconfirmed': 'مناسبت‌ها از منابع ثانویه گرفته شده و به‌طور رسمی تأیید نشده‌اند.',
   'occasions.holiday': 'تعطیلات رسمی',
   'occasions.national': 'مناسبت‌های ملی',
