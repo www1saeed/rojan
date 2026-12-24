@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.5.1 (2026-12-24)
 
 - The lunar months of 1406 follow the official calendar. Two months started a day late before, which put
   the holiday on 3 Jumada II on the wrong day.
