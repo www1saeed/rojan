@@ -66,7 +66,7 @@
             }
           },
           "category": {
-            "enum": ["national", "religious"]
+            "enum": ["national", "religious", "ancient", "international"]
           },
           "isHoliday": {
             "type": "boolean"

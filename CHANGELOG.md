@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Occasions besides the public holidays: national and religious days, ancient Iranian festivals and
+  international days. They come from secondary sources and are not officially confirmed.
+
 ## App 0.4.0 (2026-12-24)
 
 - New look: logo with a sunrise on a calendar page, lighter colors, icons, tooltips, and lists styled
@@ -35,6 +40,11 @@ App, data and schema versions are independent of each other.
 - Month, week and day views, occasions, date converter and settings.
 - Persian, English and German, with independent choice of calendar and digits.
 - Works offline as an installable web app.
+
+## Data 2026.12.24.1 (schema 1)
+
+- 282 occasions that are not public holidays, each with two secondary sources. Entries without a second
+  source are listed in `docs/data-sources/open-occasions.md`.
 
 ## Data 2026.12.24 (schema 1)
 

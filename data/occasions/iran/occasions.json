@@ -1,0 +1,4799 @@
+{
+  "region": "IR",
+  "events": [
+    {
+      "id": "ir-birthday-of-zoroaster",
+      "title": {
+        "fa": "زادروز زرتشت",
+        "en": "Birthday of Zoroaster",
+        "de": "Geburtstag Zarathustras"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 6
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-day-of-hope-and-greetings",
+      "title": {
+        "fa": "روز امید و شادباش‌نویسی",
+        "en": "Day of Hope and Greetings",
+        "de": "Tag der Hoffnung und der Glückwünsche"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 6
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-genetic-and-biological-resources-day",
+      "title": {
+        "fa": "روز ذخایر ژنتیکی و زیستی",
+        "en": "Genetic and Biological Resources Day",
+        "de": "Tag der genetischen und biologischen Ressourcen"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 15
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-soroushgan",
+      "title": {
+        "fa": "جشن سروشگان",
+        "en": "Soroushgan",
+        "de": "Soruschgan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 17
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-farvardinegan",
+      "title": {
+        "fa": "جشن فروردینگان",
+        "en": "Farvardinegan",
+        "de": "Farwardinegan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 19
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-nuclear-technology-day",
+      "title": {
+        "fa": "روز ملی فناوری هسته‌ای",
+        "en": "National Nuclear Technology Day",
+        "de": "Nationaler Tag der Kerntechnik"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 20
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-attar-of-nishapur-day",
+      "title": {
+        "fa": "روز بزرگداشت عطار نیشابوری",
+        "en": "Attar of Nishapur Day",
+        "de": "Gedenktag für Attar von Nischapur"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-army-day",
+      "title": {
+        "fa": "روز ارتش جمهوری اسلامی ایران",
+        "en": "Army Day",
+        "de": "Tag der Armee"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 1,
+        "day": 29
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-saadi-day",
+      "title": {
+        "fa": "روز بزرگداشت سعدی",
+        "en": "Saadi Day",
+        "de": "Gedenktag für Saadi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-plant-gathering-festival",
+      "title": {
+        "fa": "جشن گیاه‌آوری",
+        "en": "Plant-gathering festival",
+        "de": "Fest des Pflanzensammelns"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 2
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-clean-earth-day",
+      "title": {
+        "fa": "روز زمین پاک",
+        "en": "Clean Earth Day",
+        "de": "Tag der sauberen Erde"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 2
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-ordibeheshtegan",
+      "title": {
+        "fa": "جشن اردیبهشتگان",
+        "en": "Ordibeheshtegan",
+        "de": "Ordibeheschtegan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 3
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-sheikh-bahai-day",
+      "title": {
+        "fa": "روز بزرگداشت شیخ بهایی",
+        "en": "Sheikh Bahai Day",
+        "de": "Gedenktag für Scheich Bahai"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 3
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-transport-safety-day",
+      "title": {
+        "fa": "روز ایمنی حمل‌ونقل",
+        "en": "Transport Safety Day",
+        "de": "Tag der Verkehrssicherheit"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 7
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-councils-day",
+      "title": {
+        "fa": "روز شوراها",
+        "en": "Councils Day",
+        "de": "Tag der Räte"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 9
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-fortieth-day-of-nowruz",
+      "title": {
+        "fa": "جشن چهلم نوروز",
+        "en": "Fortieth day of Nowruz",
+        "de": "Vierzigster Tag nach Nouruz"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 10
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-persian-gulf-day",
+      "title": {
+        "fa": "روز ملی خلیج فارس",
+        "en": "National Persian Gulf Day",
+        "de": "Nationaler Tag des Persischen Golfs"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 10
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-teachers-day",
+      "title": {
+        "fa": "روز معلم",
+        "en": "Teachers' Day",
+        "de": "Tag des Lehrers"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 12
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-mid-spring-festival",
+      "title": {
+        "fa": "جشن میانه بهار",
+        "en": "Mid-spring festival",
+        "de": "Mittfrühlingsfest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-rare-and-refractory-diseases-day",
+      "title": {
+        "fa": "روز بیماری‌های خاص و صعب‌العلاج",
+        "en": "Rare and Refractory Diseases Day",
+        "de": "Tag der seltenen und schwer heilbaren Krankheiten"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 18
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-sheikh-kulayni-day",
+      "title": {
+        "fa": "روز بزرگداشت شیخ کلینی",
+        "en": "Sheikh Kulayni Day",
+        "de": "Gedenktag für Scheich Kulaini"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 19
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-archives-and-written-heritage-day",
+      "title": {
+        "fa": "روز اسناد ملی و میراث مکتوب",
+        "en": "National Archives and Written Heritage Day",
+        "de": "Tag der Nationalarchive und des schriftlichen Erbes"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 19
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-ferdowsi-day",
+      "title": {
+        "fa": "روز بزرگداشت فردوسی",
+        "en": "Ferdowsi Day",
+        "de": "Gedenktag für Firdausi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-omar-khayyam-day",
+      "title": {
+        "fa": "روز بزرگداشت عمر خیام",
+        "en": "Omar Khayyam Day",
+        "de": "Gedenktag für Omar Chayyam"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 28
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-population-day",
+      "title": {
+        "fa": "روز ملی جمعیت",
+        "en": "National Population Day",
+        "de": "Nationaler Tag der Bevölkerung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 30
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-organ-donation-day",
+      "title": {
+        "fa": "روز اهدای عضو، اهدای زندگی",
+        "en": "Organ Donation Day",
+        "de": "Tag der Organspende"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 2,
+        "day": 31
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-arghasvan-festival",
+      "title": {
+        "fa": "جشن ارغاسوان",
+        "en": "Arghasvan festival",
+        "de": "Arghaswan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 1
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-productivity-and-efficient-consumption-day",
+      "title": {
+        "fa": "روز بهره‌وری و بهینه‌سازی مصرف",
+        "en": "Productivity and Efficient Consumption Day",
+        "de": "Tag der Produktivität und des sparsamen Verbrauchs"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-mulla-sadra-day",
+      "title": {
+        "fa": "روز بزرگداشت ملاصدرا",
+        "en": "Mulla Sadra Day",
+        "de": "Gedenktag für Mulla Sadra"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-resistance-and-perseverance-day-dezful-day",
+      "title": {
+        "fa": "روز مقاومت و پایداری (روز دزفول)",
+        "en": "Resistance and Perseverance Day (Dezful Day)",
+        "de": "Tag des Widerstands und der Standhaftigkeit (Tag von Desful)"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 4
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-khordadegan",
+      "title": {
+        "fa": "جشن خردادگان",
+        "en": "Khordadegan",
+        "de": "Chordadegan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 6
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-flower-and-plant-day",
+      "title": {
+        "fa": "روز ملی گل و گیاه",
+        "en": "National Flower and Plant Day",
+        "de": "Nationaler Tag der Blumen und Pflanzen"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-agriculture-day",
+      "title": {
+        "fa": "روز جهاد کشاورزی",
+        "en": "Agriculture Day",
+        "de": "Tag der Landwirtschaft"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 3,
+        "day": 27
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-guilds-day",
+      "title": {
+        "fa": "روز اصناف",
+        "en": "Guilds Day",
+        "de": "Tag der Zünfte"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-ab-pashounak-water-festival",
+      "title": {
+        "fa": "جشن آب‌پاشونک",
+        "en": "Ab-Pashounak water festival",
+        "de": "Wasserfest Ab-Paschunak"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 1
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-water-lily-festival",
+      "title": {
+        "fa": "جشن نیلوفر",
+        "en": "Water lily festival",
+        "de": "Seerosenfest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 6
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-judiciary-day",
+      "title": {
+        "fa": "روز قوه قضاییه",
+        "en": "Judiciary Day",
+        "de": "Tag der Justiz"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 7
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-industry-and-mining-day",
+      "title": {
+        "fa": "روز صنعت و معدن",
+        "en": "Industry and Mining Day",
+        "de": "Tag der Industrie und des Bergbaus"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 10
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-tirgan",
+      "title": {
+        "fa": "جشن تیرگان",
+        "en": "Tirgan",
+        "de": "Tirgan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 13
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-pen-day",
+      "title": {
+        "fa": "روز قلم",
+        "en": "Pen Day",
+        "de": "Tag der Schreibfeder"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-raw-food-festival",
+      "title": {
+        "fa": "جشن خام‌خواری",
+        "en": "Raw food festival",
+        "de": "Rohkostfest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-gahambar-maidyoshahem",
+      "title": {
+        "fa": "گاهنبار میدیوشم",
+        "en": "Gahambar Maidyoshahem",
+        "de": "Gahanbar Maidyoschem"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-al-khwarizmi-day",
+      "title": {
+        "fa": "روز بزرگداشت خوارزمی",
+        "en": "Al-Khwarizmi Day",
+        "de": "Gedenktag für al-Chwarizmi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 22
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-welfare-and-social-security-day",
+      "title": {
+        "fa": "روز بهزیستی و تأمین اجتماعی",
+        "en": "Welfare and Social Security Day",
+        "de": "Tag der Wohlfahrt und sozialen Sicherheit"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 4,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-kermanshah-day",
+      "title": {
+        "fa": "روز کرمانشاه",
+        "en": "Kermanshah Day",
+        "de": "Tag von Kermanschah"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-technical-and-vocational-training-day",
+      "title": {
+        "fa": "روز ترویج آموزش‌های فنی و حرفه‌ای",
+        "en": "Technical and Vocational Training Day",
+        "de": "Tag der technischen und beruflichen Bildung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 6
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-amordadegan",
+      "title": {
+        "fa": "جشن امردادگان",
+        "en": "Amordadegan",
+        "de": "Amordadegan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 7
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-zanjan-day",
+      "title": {
+        "fa": "روز زنجان",
+        "en": "Zanjan Day",
+        "de": "Tag von Sandschan"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-suhrawardi-day",
+      "title": {
+        "fa": "روز بزرگداشت سهروردی",
+        "en": "Suhrawardi Day",
+        "de": "Gedenktag für Suhrawardi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-blood-donation-day",
+      "title": {
+        "fa": "روز اهدای خون",
+        "en": "Blood Donation Day",
+        "de": "Tag der Blutspende"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 9
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-midsummer-chelleh-festival",
+      "title": {
+        "fa": "جشن چله تابستان",
+        "en": "Midsummer Chelleh festival",
+        "de": "Tschelle-Fest des Sommers"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 10
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-journalists-day",
+      "title": {
+        "fa": "روز خبرنگار",
+        "en": "Journalists' Day",
+        "de": "Tag der Journalisten"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 17
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-small-industries-support-day",
+      "title": {
+        "fa": "روز حمایت از صنایع کوچک",
+        "en": "Small Industries Support Day",
+        "de": "Tag zur Förderung der Kleinindustrie"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 5,
+        "day": 21
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-hamadan-day",
+      "title": {
+        "fa": "روز همدان",
+        "en": "Hamadan Day",
+        "de": "Tag von Hamadan"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-avicenna-day",
+      "title": {
+        "fa": "روز بزرگداشت ابوعلی سینا",
+        "en": "Avicenna Day",
+        "de": "Gedenktag für Avicenna"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-physicians-day",
+      "title": {
+        "fa": "روز پزشک",
+        "en": "Physicians' Day",
+        "de": "Tag des Arztes"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-shahrivaregan",
+      "title": {
+        "fa": "جشن شهریورگان",
+        "en": "Shahrivaregan",
+        "de": "Schahriwaregan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 4
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-birthday-of-darab",
+      "title": {
+        "fa": "زادروز داراب",
+        "en": "Birthday of Darab",
+        "de": "Geburtstag Darabs"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 4
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-employees-day",
+      "title": {
+        "fa": "روز کارمند",
+        "en": "Employees' Day",
+        "de": "Tag der Angestellten"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 4
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-zakariya-al-razi-day",
+      "title": {
+        "fa": "روز بزرگداشت زکریای رازی",
+        "en": "Zakariya al-Razi Day",
+        "de": "Gedenktag für Zakariya ar-Razi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-pharmacists-day",
+      "title": {
+        "fa": "روز داروساز",
+        "en": "Pharmacists' Day",
+        "de": "Tag des Apothekers"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-wrestling-day",
+      "title": {
+        "fa": "روز ملی کشتی",
+        "en": "National Wrestling Day",
+        "de": "Nationaler Tag des Ringens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-day-of-the-fight-against-terrorism",
+      "title": {
+        "fa": "روز مبارزه با تروریسم",
+        "en": "Day of the Fight against Terrorism",
+        "de": "Tag des Kampfes gegen den Terrorismus"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-islamic-banking-day",
+      "title": {
+        "fa": "روز بانکداری اسلامی",
+        "en": "Islamic Banking Day",
+        "de": "Tag des islamischen Bankwesens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 10
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-printing-industry-day",
+      "title": {
+        "fa": "روز صنعت چاپ",
+        "en": "Printing Industry Day",
+        "de": "Tag der Druckindustrie"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 11
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-day-of-the-fight-against-british-colonialism",
+      "title": {
+        "fa": "روز مبارزه با استعمار انگلیس",
+        "en": "Day of the Fight against British Colonialism",
+        "de": "Tag des Kampfes gegen den britischen Kolonialismus"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 12
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-cooperatives-day",
+      "title": {
+        "fa": "روز تعاون",
+        "en": "Cooperatives Day",
+        "de": "Tag der Genossenschaften"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-al-biruni-day",
+      "title": {
+        "fa": "روز بزرگداشت ابوریحان بیرونی",
+        "en": "Al-Biruni Day",
+        "de": "Gedenktag für al-Biruni"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-anthropology-day",
+      "title": {
+        "fa": "روز مردم‌شناسی",
+        "en": "Anthropology Day",
+        "de": "Tag der Ethnologie"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-cinema-day",
+      "title": {
+        "fa": "روز سینما",
+        "en": "Cinema Day",
+        "de": "Tag des Kinos"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 21
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-persian-poetry-and-literature-day",
+      "title": {
+        "fa": "روز شعر و ادب فارسی",
+        "en": "Persian Poetry and Literature Day",
+        "de": "Tag der persischen Dichtung und Literatur"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 27
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-shahriar-day",
+      "title": {
+        "fa": "روز بزرگداشت شهریار",
+        "en": "Shahriar Day",
+        "de": "Gedenktag für Schahriar"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 6,
+        "day": 27
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-firefighting-and-safety-day",
+      "title": {
+        "fa": "روز آتش‌نشانی و ایمنی",
+        "en": "Firefighting and Safety Day",
+        "de": "Tag der Feuerwehr und Sicherheit"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 7
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-shams-day",
+      "title": {
+        "fa": "روز بزرگداشت شمس",
+        "en": "Shams Day",
+        "de": "Gedenktag für Schams"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 7
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-rumi-day",
+      "title": {
+        "fa": "روز بزرگداشت مولوی",
+        "en": "Rumi Day",
+        "de": "Gedenktag für Rumi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-mehregan",
+      "title": {
+        "fa": "جشن مهرگان",
+        "en": "Mehregan",
+        "de": "Mehregan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 10
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-police-day",
+      "title": {
+        "fa": "روز نیروی انتظامی",
+        "en": "Police Day",
+        "de": "Tag der Polizei"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-veterinary-day",
+      "title": {
+        "fa": "روز دامپزشکی",
+        "en": "Veterinary Day",
+        "de": "Tag der Tiermedizin"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-villages-and-nomads-day",
+      "title": {
+        "fa": "روز روستا و عشایر",
+        "en": "Villages and Nomads Day",
+        "de": "Tag der Dörfer und Nomaden"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 15
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-hafez-day",
+      "title": {
+        "fa": "روز بزرگداشت حافظ",
+        "en": "Hafez Day",
+        "de": "Gedenktag für Hafis"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 20
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-national-disaster-risk-reduction-day",
+      "title": {
+        "fa": "روز ملی کاهش اثرات بلایای طبیعی",
+        "en": "National Disaster Risk Reduction Day",
+        "de": "Nationaler Tag der Katastrophenvorsorge"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 20
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-victory-of-kaveh-and-fereydun",
+      "title": {
+        "fa": "جشن پیروزی کاوه و فریدون",
+        "en": "Victory of Kaveh and Fereydun",
+        "de": "Sieg von Kaveh und Fereydun"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 21
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-physical-education-and-sports-day",
+      "title": {
+        "fa": "روز تربیت بدنی و ورزش",
+        "en": "Physical Education and Sports Day",
+        "de": "Tag der Leibeserziehung und des Sports"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 26
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-exports-day",
+      "title": {
+        "fa": "روز صادرات",
+        "en": "Exports Day",
+        "de": "Tag des Exports"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 7,
+        "day": 29
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-statistics-and-planning-day",
+      "title": {
+        "fa": "روز آمار و برنامه‌ریزی",
+        "en": "Statistics and Planning Day",
+        "de": "Tag der Statistik und Planung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-cyrus-the-great-day",
+      "title": {
+        "fa": "روز کوروش بزرگ",
+        "en": "Cyrus the Great Day",
+        "de": "Tag Kyros' des Großen"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 7
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-teenagers-day",
+      "title": {
+        "fa": "روز نوجوان",
+        "en": "Teenagers' Day",
+        "de": "Tag der Jugendlichen"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-day-of-the-fight-against-global-arrogance",
+      "title": {
+        "fa": "روز مبارزه با استکبار جهانی",
+        "en": "Day of the Fight against Global Arrogance",
+        "de": "Tag des Kampfes gegen die globale Arroganz"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-school-students-day",
+      "title": {
+        "fa": "روز دانش‌آموز",
+        "en": "School Students' Day",
+        "de": "Tag der Schüler"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-public-culture-day",
+      "title": {
+        "fa": "روز فرهنگ عمومی",
+        "en": "Public Culture Day",
+        "de": "Tag der öffentlichen Kultur"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-mazandaran-day",
+      "title": {
+        "fa": "روز مازندران",
+        "en": "Mazandaran Day",
+        "de": "Tag von Masandaran"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-gahambar-ayathrem",
+      "title": {
+        "fa": "گاهنبار ایاثرم",
+        "en": "Gahambar Ayathrem",
+        "de": "Gahanbar Ayathrem"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-national-quality-day",
+      "title": {
+        "fa": "روز ملی کیفیت",
+        "en": "National Quality Day",
+        "de": "Nationaler Tag der Qualität"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 18
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-books-and-reading-day",
+      "title": {
+        "fa": "روز کتاب و کتاب‌خوانی",
+        "en": "Books and Reading Day",
+        "de": "Tag des Buches und des Lesens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 24
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-allameh-tabatabai-day",
+      "title": {
+        "fa": "روز بزرگداشت علامه طباطبایی",
+        "en": "Allameh Tabatabai Day",
+        "de": "Gedenktag für Allameh Tabatabai"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 24
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-al-farabi-day",
+      "title": {
+        "fa": "روز بزرگداشت ابونصر فارابی",
+        "en": "Al-Farabi Day",
+        "de": "Gedenktag für al-Farabi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 8,
+        "day": 30
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-azargan",
+      "title": {
+        "fa": "جشن آذرگان",
+        "en": "Azargan",
+        "de": "Asargan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 3
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-basij-day",
+      "title": {
+        "fa": "روز بسیج مستضعفان",
+        "en": "Basij Day",
+        "de": "Tag der Basidsch"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-navy-day",
+      "title": {
+        "fa": "روز نیروی دریایی",
+        "en": "Navy Day",
+        "de": "Tag der Marine"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 7
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-parliament-day",
+      "title": {
+        "fa": "روز مجلس",
+        "en": "Parliament Day",
+        "de": "Tag des Parlaments"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 10
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-constitution-day",
+      "title": {
+        "fa": "روز قانون اساسی",
+        "en": "Constitution Day",
+        "de": "Tag der Verfassung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 12
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-insurance-day",
+      "title": {
+        "fa": "روز بیمه",
+        "en": "Insurance Day",
+        "de": "Tag der Versicherung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-university-students-day",
+      "title": {
+        "fa": "روز دانشجو",
+        "en": "University Students' Day",
+        "de": "Tag der Studierenden"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 16
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-research-day",
+      "title": {
+        "fa": "روز پژوهش",
+        "en": "Research Day",
+        "de": "Tag der Forschung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-transport-day",
+      "title": {
+        "fa": "روز حمل‌ونقل",
+        "en": "Transport Day",
+        "de": "Tag des Transportwesens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 26
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-yalda-night",
+      "title": {
+        "fa": "شب یلدا",
+        "en": "Yalda Night",
+        "de": "Yalda-Nacht"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 9,
+        "day": 30
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-khorram-ruz",
+      "title": {
+        "fa": "جشن خرم‌روز",
+        "en": "Khorram-Ruz",
+        "de": "Chorram-Rus-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 1
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-civil-registration-day",
+      "title": {
+        "fa": "روز ثبت احوال",
+        "en": "Civil Registration Day",
+        "de": "Tag des Personenstandswesens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 3
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-earthquake-safety-day",
+      "title": {
+        "fa": "روز ایمنی در برابر زلزله",
+        "en": "Earthquake Safety Day",
+        "de": "Tag der Erdbebensicherheit"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-death-of-zoroaster",
+      "title": {
+        "fa": "درگذشت زرتشت",
+        "en": "Death of Zoroaster",
+        "de": "Todestag Zarathustras"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 5
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-dey-be-azar",
+      "title": {
+        "fa": "جشن دی‌به‌آذر",
+        "en": "Dey-be-Azar",
+        "de": "Dey-be-Asar-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 8
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-petrochemical-industry-day",
+      "title": {
+        "fa": "روز صنعت پتروشیمی",
+        "en": "Petrochemical Industry Day",
+        "de": "Tag der petrochemischen Industrie"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 8
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-day-of-insight-and-allegiance-to-the-leadership",
+      "title": {
+        "fa": "روز بصیرت و میثاق امت با ولایت",
+        "en": "Day of Insight and Allegiance to the Leadership",
+        "de": "Tag der Einsicht und der Treue zur Führung"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 9
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-sir-sur-garlic-festival",
+      "title": {
+        "fa": "جشن سیرسور",
+        "en": "Sir-Sur garlic festival",
+        "de": "Knoblauchfest Sir-Sur"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 14
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-dey-be-mehr",
+      "title": {
+        "fa": "جشن دی‌به‌مهر",
+        "en": "Dey-be-Mehr",
+        "de": "Dey-be-Mehr-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-dey-be-din",
+      "title": {
+        "fa": "جشن دی‌به‌دین",
+        "en": "Dey-be-Din",
+        "de": "Dey-be-Din-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 10,
+        "day": 23
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-nowsareh",
+      "title": {
+        "fa": "جشن نوسره",
+        "en": "Nowsareh",
+        "de": "Nousare-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 5
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-sadeh",
+      "title": {
+        "fa": "جشن سده",
+        "en": "Sadeh",
+        "de": "Sade-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 10
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-midwinter-festival",
+      "title": {
+        "fa": "جشن میانه زمستان",
+        "en": "Midwinter festival",
+        "de": "Mittwinterfest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 15
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-air-force-day",
+      "title": {
+        "fa": "روز نیروی هوایی",
+        "en": "Air Force Day",
+        "de": "Tag der Luftwaffe"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 19
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-sepandarmazgan",
+      "title": {
+        "fa": "جشن سپندارمذگان",
+        "en": "Sepandarmazgan",
+        "de": "Sepandarmasgan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 11,
+        "day": 29
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-absalan",
+      "title": {
+        "fa": "جشن آبسالان",
+        "en": "Absalan",
+        "de": "Absalan-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 1
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-nasir-al-din-al-tusi-day",
+      "title": {
+        "fa": "روز بزرگداشت خواجه نصیرالدین طوسی",
+        "en": "Nasir al-Din al-Tusi Day",
+        "de": "Gedenktag für Nasir ad-Din at-Tusi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-engineering-day",
+      "title": {
+        "fa": "روز مهندسی",
+        "en": "Engineering Day",
+        "de": "Tag des Ingenieurwesens"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-consumer-rights-day",
+      "title": {
+        "fa": "روز حمایت از حقوق مصرف‌کنندگان",
+        "en": "Consumer Rights Day",
+        "de": "Tag der Verbraucherrechte"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 9
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-vakhshankam",
+      "title": {
+        "fa": "جشن وخشنکام",
+        "en": "Vakhshankam",
+        "de": "Wachschankam-Fest"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 10
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-charity-day",
+      "title": {
+        "fa": "روز احسان و نیکوکاری",
+        "en": "Charity Day",
+        "de": "Tag der Wohltätigkeit"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 14
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-arbor-day",
+      "title": {
+        "fa": "روز درختکاری",
+        "en": "Arbor Day",
+        "de": "Tag des Baumes"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 15
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days", "wikipedia-fa-occasions"]
+    },
+    {
+      "id": "ir-bushehr-day",
+      "title": {
+        "fa": "روز بوشهر",
+        "en": "Bushehr Day",
+        "de": "Tag von Buschehr"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 18
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-nowruz-of-the-rivers",
+      "title": {
+        "fa": "جشن نوروز رودها",
+        "en": "Nowruz of the Rivers",
+        "de": "Nouruz der Flüsse"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 19
+      },
+      "category": "ancient",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-nezami-ganjavi-day",
+      "title": {
+        "fa": "روز بزرگداشت نظامی گنجوی",
+        "en": "Nezami Ganjavi Day",
+        "de": "Gedenktag für Nezami Gandschawi"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 21
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrs-day",
+      "title": {
+        "fa": "روز بزرگداشت شهدا",
+        "en": "Martyrs' Day",
+        "de": "Tag der Märtyrer"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 22
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-parvin-etesami-day",
+      "title": {
+        "fa": "روز بزرگداشت پروین اعتصامی",
+        "en": "Parvin Etesami Day",
+        "de": "Gedenktag für Parvin Etesami"
+      },
+      "rule": {
+        "calendar": "solar-hijri",
+        "month": 12,
+        "day": 25
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-prisoners-of-war-and-missing-persons-day",
+      "title": {
+        "fa": "روز تجلیل از اسرا و مفقودان",
+        "en": "Prisoners of War and Missing Persons Day",
+        "de": "Tag der Kriegsgefangenen und Vermissten"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 1,
+        "day": 11
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-sajjad",
+      "title": {
+        "fa": "شهادت امام سجاد",
+        "en": "Martyrdom of Imam Sajjad",
+        "de": "Martyrium von Imam Sadschad"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 1,
+        "day": 12
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-sajjad-another-tradition",
+      "title": {
+        "fa": "شهادت امام سجاد (به روایتی)",
+        "en": "Martyrdom of Imam Sajjad (another tradition)",
+        "de": "Martyrium von Imam Sadschad (andere Überlieferung)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 1,
+        "day": 25
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-baqir-another-tradition",
+      "title": {
+        "fa": "ولادت امام محمد باقر (به روایتی)",
+        "en": "Birth of Imam Baqir (another tradition)",
+        "de": "Geburt von Imam Baqir (andere Überlieferung)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 2,
+        "day": 3
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-hasan-another-tradition",
+      "title": {
+        "fa": "شهادت امام حسن (به روایتی)",
+        "en": "Martyrdom of Imam Hasan (another tradition)",
+        "de": "Martyrium von Imam Hasan (andere Überlieferung)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 2,
+        "day": 7
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-abd-al-azim-al-hasani",
+      "title": {
+        "fa": "ولادت عبدالعظیم حسنی",
+        "en": "Birth of Abd al-Azim al-Hasani",
+        "de": "Geburt von Abd al-Azim al-Hasani"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 4,
+        "day": 4
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-hasan-al-askari",
+      "title": {
+        "fa": "ولادت امام حسن عسکری",
+        "en": "Birth of Imam Hasan al-Askari",
+        "de": "Geburt von Imam Hasan al-Askari"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 4,
+        "day": 8
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-death-of-fatima-masumeh",
+      "title": {
+        "fa": "وفات فاطمه معصومه",
+        "en": "Death of Fatima Masumeh",
+        "de": "Tod von Fatima Masuma"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 4,
+        "day": 10
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-zaynab",
+      "title": {
+        "fa": "ولادت زینب کبری",
+        "en": "Birth of Zaynab",
+        "de": "Geburt von Zainab"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 5,
+        "day": 5
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-nurses-day",
+      "title": {
+        "fa": "روز پرستار",
+        "en": "Nurses' Day",
+        "de": "Tag der Pflegekräfte"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 5,
+        "day": 5
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-death-of-umm-al-banin",
+      "title": {
+        "fa": "وفات ام‌البنین",
+        "en": "Death of Umm al-Banin",
+        "de": "Tod von Umm al-Banin"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 6,
+        "day": 13
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-mothers-and-wives-of-martyrs-day",
+      "title": {
+        "fa": "روز تکریم مادران و همسران شهدا",
+        "en": "Mothers and Wives of Martyrs Day",
+        "de": "Tag der Mütter und Ehefrauen der Märtyrer"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 6,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-fatima-al-zahra",
+      "title": {
+        "fa": "ولادت فاطمه زهرا",
+        "en": "Birth of Fatima al-Zahra",
+        "de": "Geburt von Fatima az-Zahra"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 6,
+        "day": 20
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-womens-day-and-mothers-day",
+      "title": {
+        "fa": "روز زن و روز مادر",
+        "en": "Women's Day and Mother's Day",
+        "de": "Frauentag und Muttertag"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 6,
+        "day": 20
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-baqir",
+      "title": {
+        "fa": "ولادت امام محمد باقر",
+        "en": "Birth of Imam Baqir",
+        "de": "Geburt von Imam Baqir"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 1
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-hadi",
+      "title": {
+        "fa": "شهادت امام هادی",
+        "en": "Martyrdom of Imam Hadi",
+        "de": "Martyrium von Imam Hadi"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 3
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-jawad",
+      "title": {
+        "fa": "ولادت امام جواد",
+        "en": "Birth of Imam Jawad",
+        "de": "Geburt von Imam Dschawad"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 10
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-boys-day",
+      "title": {
+        "fa": "روز پسر",
+        "en": "Boys' Day",
+        "de": "Tag der Jungen"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 10
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-fathers-day",
+      "title": {
+        "fa": "روز پدر",
+        "en": "Father's Day",
+        "de": "Vatertag"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 13
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-death-of-zaynab",
+      "title": {
+        "fa": "وفات زینب کبری",
+        "en": "Death of Zaynab",
+        "de": "Tod von Zainab"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 7,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-husayn",
+      "title": {
+        "fa": "ولادت امام حسین",
+        "en": "Birth of Imam Husayn",
+        "de": "Geburt von Imam Husain"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 3
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-revolutionary-guards-day",
+      "title": {
+        "fa": "روز پاسدار",
+        "en": "Revolutionary Guards Day",
+        "de": "Tag der Revolutionsgarde"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 3
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-abbas-ibn-ali",
+      "title": {
+        "fa": "ولادت ابوالفضل العباس",
+        "en": "Birth of Abbas ibn Ali",
+        "de": "Geburt von Abbas ibn Ali"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 4
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-disabled-veterans-day",
+      "title": {
+        "fa": "روز جانباز",
+        "en": "Disabled Veterans' Day",
+        "de": "Tag der Kriegsversehrten"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 4
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-sajjad",
+      "title": {
+        "fa": "ولادت امام سجاد",
+        "en": "Birth of Imam Sajjad",
+        "de": "Geburt von Imam Sadschad"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 5
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-ali-al-akbar",
+      "title": {
+        "fa": "ولادت علی‌اکبر",
+        "en": "Birth of Ali al-Akbar",
+        "de": "Geburt von Ali al-Akbar"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 11
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-youth-day",
+      "title": {
+        "fa": "روز جوان",
+        "en": "Youth Day",
+        "de": "Tag der Jugend"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 11
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-world-day-of-the-oppressed",
+      "title": {
+        "fa": "روز جهانی مستضعفان",
+        "en": "World Day of the Oppressed",
+        "de": "Welttag der Unterdrückten"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-unknown-soldiers-of-the-imam-of-the-age-day",
+      "title": {
+        "fa": "روز سربازان گمنام امام زمان",
+        "en": "Unknown Soldiers of the Imam of the Age Day",
+        "de": "Tag der unbekannten Soldaten des Imams der Zeit"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 8,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-death-of-khadija",
+      "title": {
+        "fa": "وفات خدیجه کبری",
+        "en": "Death of Khadija",
+        "de": "Tod von Chadidscha"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 10
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-hasan",
+      "title": {
+        "fa": "ولادت امام حسن مجتبی",
+        "en": "Birth of Imam Hasan",
+        "de": "Geburt von Imam Hasan"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-wounding-of-imam-ali",
+      "title": {
+        "fa": "ضربت خوردن امام علی",
+        "en": "Wounding of Imam Ali",
+        "de": "Verwundung von Imam Ali"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 19
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-qadr-night-19-ramadan",
+      "title": {
+        "fa": "شب قدر (نوزدهم رمضان)",
+        "en": "Qadr Night (19 Ramadan)",
+        "de": "Nacht der Bestimmung (19. Ramadan)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 19
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-qadr-night-21-ramadan",
+      "title": {
+        "fa": "شب قدر (بیست‌ویکم رمضان)",
+        "en": "Qadr Night (21 Ramadan)",
+        "de": "Nacht der Bestimmung (21. Ramadan)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 21
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-qadr-night-23-ramadan",
+      "title": {
+        "fa": "شب قدر (بیست‌وسوم رمضان)",
+        "en": "Qadr Night (23 Ramadan)",
+        "de": "Nacht der Bestimmung (23. Ramadan)"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 9,
+        "day": 23
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-pahlavani-culture-and-zurkhaneh-sports-day",
+      "title": {
+        "fa": "روز فرهنگ پهلوانی و ورزش زورخانه‌ای",
+        "en": "Pahlavani Culture and Zurkhaneh Sports Day",
+        "de": "Tag der Pahlavani-Kultur und des Surchane-Sports"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 10,
+        "day": 17
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-fatima-masumeh",
+      "title": {
+        "fa": "ولادت فاطمه معصومه",
+        "en": "Birth of Fatima Masumeh",
+        "de": "Geburt von Fatima Masuma"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 11,
+        "day": 1
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-girls-day",
+      "title": {
+        "fa": "روز دختر",
+        "en": "Girls' Day",
+        "de": "Tag der Mädchen"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 11,
+        "day": 1
+      },
+      "category": "national",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-shah-cheragh-day",
+      "title": {
+        "fa": "روز بزرگداشت شاهچراغ",
+        "en": "Shah Cheragh Day",
+        "de": "Gedenktag für Schah Tscheragh"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 11,
+        "day": 6
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-reza",
+      "title": {
+        "fa": "ولادت امام رضا",
+        "en": "Birth of Imam Reza",
+        "de": "Geburt von Imam Reza"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 11,
+        "day": 11
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-jawad",
+      "title": {
+        "fa": "شهادت امام جواد",
+        "en": "Martyrdom of Imam Jawad",
+        "de": "Martyrium von Imam Dschawad"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 11,
+        "day": "last"
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-marriage-of-imam-ali-and-fatima-al-zahra",
+      "title": {
+        "fa": "سالروز ازدواج امام علی و فاطمه زهرا",
+        "en": "Marriage of Imam Ali and Fatima al-Zahra",
+        "de": "Hochzeit von Imam Ali und Fatima az-Zahra"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 1
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-martyrdom-of-imam-baqir",
+      "title": {
+        "fa": "شهادت امام محمد باقر",
+        "en": "Martyrdom of Imam Baqir",
+        "de": "Martyrium von Imam Baqir"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 7
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-day-of-arafah",
+      "title": {
+        "fa": "روز عرفه",
+        "en": "Day of Arafah",
+        "de": "Tag von Arafat"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 9
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-hadi",
+      "title": {
+        "fa": "ولادت امام هادی",
+        "en": "Birth of Imam Hadi",
+        "de": "Geburt von Imam Hadi"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 15
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-birth-of-imam-kazim",
+      "title": {
+        "fa": "ولادت امام کاظم",
+        "en": "Birth of Imam Kazim",
+        "de": "Geburt von Imam Kazim"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 20
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "ir-day-of-mubahala",
+      "title": {
+        "fa": "روز مباهله",
+        "en": "Day of Mubahala",
+        "de": "Tag der Mubahala"
+      },
+      "rule": {
+        "calendar": "lunar-hijri",
+        "month": 12,
+        "day": 24
+      },
+      "category": "religious",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-braille-day",
+      "title": {
+        "fa": "روز جهانی خط بریل",
+        "en": "World Braille Day",
+        "de": "Welt-Braille-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 1,
+        "day": 4
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-wetlands-day",
+      "title": {
+        "fa": "روز جهانی تالاب‌ها",
+        "en": "World Wetlands Day",
+        "de": "Welttag der Feuchtgebiete"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 2,
+        "day": 2
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-cancer-day",
+      "title": {
+        "fa": "روز جهانی سرطان",
+        "en": "World Cancer Day",
+        "de": "Weltkrebstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 2,
+        "day": 4
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-day-of-social-justice",
+      "title": {
+        "fa": "روز جهانی عدالت اجتماعی",
+        "en": "World Day of Social Justice",
+        "de": "Welttag der sozialen Gerechtigkeit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 2,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-mother-language-day",
+      "title": {
+        "fa": "روز جهانی زبان مادری",
+        "en": "International Mother Language Day",
+        "de": "Internationaler Tag der Muttersprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 2,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-womens-day",
+      "title": {
+        "fa": "روز جهانی زن",
+        "en": "International Women's Day",
+        "de": "Internationaler Frauentag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 8
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-happiness",
+      "title": {
+        "fa": "روز جهانی شادی",
+        "en": "International Day of Happiness",
+        "de": "Weltglückstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-french-language-day",
+      "title": {
+        "fa": "روز جهانی زبان فرانسه",
+        "en": "French Language Day",
+        "de": "Tag der französischen Sprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-elimination-of-racial-discrimination",
+      "title": {
+        "fa": "روز جهانی مبارزه با تبعیض نژادی",
+        "en": "International Day for the Elimination of Racial Discrimination",
+        "de": "Internationaler Tag gegen Rassismus"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-poetry-day",
+      "title": {
+        "fa": "روز جهانی شعر",
+        "en": "World Poetry Day",
+        "de": "Welttag der Poesie"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-nowruz",
+      "title": {
+        "fa": "روز جهانی نوروز",
+        "en": "International Day of Nowruz",
+        "de": "Internationaler Nouruz-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-down-syndrome-day",
+      "title": {
+        "fa": "روز جهانی سندرم داون",
+        "en": "World Down Syndrome Day",
+        "de": "Welt-Down-Syndrom-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-forests",
+      "title": {
+        "fa": "روز جهانی جنگل",
+        "en": "International Day of Forests",
+        "de": "Internationaler Tag des Waldes"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-water-day",
+      "title": {
+        "fa": "روز جهانی آب",
+        "en": "World Water Day",
+        "de": "Weltwassertag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 22
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-meteorological-day",
+      "title": {
+        "fa": "روز جهانی هواشناسی",
+        "en": "World Meteorological Day",
+        "de": "Welttag der Meteorologie"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-tuberculosis-day",
+      "title": {
+        "fa": "روز جهانی مبارزه با سل",
+        "en": "World Tuberculosis Day",
+        "de": "Welttuberkulosetag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 24
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-right-to-the-truth",
+      "title": {
+        "fa": "روز جهانی حق دانستن حقیقت",
+        "en": "International Day for the Right to the Truth",
+        "de": "Internationaler Tag für das Recht auf Wahrheit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 3,
+        "day": 24
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-autism-awareness-day",
+      "title": {
+        "fa": "روز جهانی آگاهی از اوتیسم",
+        "en": "World Autism Awareness Day",
+        "de": "Welt-Autismus-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 2
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-sport-for-development-and-peace",
+      "title": {
+        "fa": "روز جهانی ورزش برای توسعه و صلح",
+        "en": "International Day of Sport for Development and Peace",
+        "de": "Internationaler Tag des Sports für Entwicklung und Frieden"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 6
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-health-day",
+      "title": {
+        "fa": "روز جهانی بهداشت",
+        "en": "World Health Day",
+        "de": "Weltgesundheitstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 7
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-art-day",
+      "title": {
+        "fa": "روز جهانی هنر",
+        "en": "World Art Day",
+        "de": "Weltkunsttag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 15
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-chinese-language-day",
+      "title": {
+        "fa": "روز جهانی زبان چینی",
+        "en": "Chinese Language Day",
+        "de": "Tag der chinesischen Sprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-mother-earth-day",
+      "title": {
+        "fa": "روز جهانی مادر زمین",
+        "en": "International Mother Earth Day",
+        "de": "Internationaler Tag der Mutter Erde"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 22
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-book-and-copyright-day",
+      "title": {
+        "fa": "روز جهانی کتاب و حق مؤلف",
+        "en": "World Book and Copyright Day",
+        "de": "Welttag des Buches und des Urheberrechts"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-english-language-day",
+      "title": {
+        "fa": "روز جهانی زبان انگلیسی",
+        "en": "English Language Day",
+        "de": "Tag der englischen Sprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-malaria-day",
+      "title": {
+        "fa": "روز جهانی مالاریا",
+        "en": "World Malaria Day",
+        "de": "Welt-Malaria-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 25
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-day-of-remembrance-for-all-victims-of-chemical-warfare",
+      "title": {
+        "fa": "روز یادبود تمام قربانیان جنگ شیمیایی",
+        "en": "Day of Remembrance for all Victims of Chemical Warfare",
+        "de": "Gedenktag für die Opfer der chemischen Kriegsführung"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 29
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-jazz-day",
+      "title": {
+        "fa": "روز جهانی جاز",
+        "en": "International Jazz Day",
+        "de": "Internationaler Tag des Jazz"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 4,
+        "day": 30
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-workers-day",
+      "title": {
+        "fa": "روز جهانی کارگر",
+        "en": "International Workers' Day",
+        "de": "Tag der Arbeit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 1
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["wikipedia-fa-occasions", "wikipedia-en-workers-day"]
+    },
+    {
+      "id": "intl-world-press-freedom-day",
+      "title": {
+        "fa": "روز جهانی آزادی مطبوعات",
+        "en": "World Press Freedom Day",
+        "de": "Welttag der Pressefreiheit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 3
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-the-midwife",
+      "title": {
+        "fa": "روز جهانی ماما",
+        "en": "International Day of the Midwife",
+        "de": "Internationaler Hebammentag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-families",
+      "title": {
+        "fa": "روز جهانی خانواده",
+        "en": "International Day of Families",
+        "de": "Internationaler Tag der Familie"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 15
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-day-for-cultural-diversity-for-dialogue-and-development",
+      "title": {
+        "fa": "روز جهانی تنوع فرهنگی برای گفتگو و توسعه",
+        "en": "World Day for Cultural Diversity for Dialogue and Development",
+        "de": "Welttag der kulturellen Vielfalt"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-tea-day",
+      "title": {
+        "fa": "روز جهانی چای",
+        "en": "International Tea Day",
+        "de": "Internationaler Tag des Tees"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-biological-diversity",
+      "title": {
+        "fa": "روز جهانی تنوع زیستی",
+        "en": "International Day for Biological Diversity",
+        "de": "Internationaler Tag der biologischen Vielfalt"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 22
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-menstrual-hygiene-day",
+      "title": {
+        "fa": "روز بهداشت قاعدگی",
+        "en": "Menstrual Hygiene Day",
+        "de": "Tag der Menstruationshygiene"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 28
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-no-tobacco-day",
+      "title": {
+        "fa": "روز جهانی بدون دخانیات",
+        "en": "World No-Tobacco Day",
+        "de": "Weltnichtrauchertag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 5,
+        "day": 31
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-bicycle-day",
+      "title": {
+        "fa": "روز جهانی دوچرخه",
+        "en": "World Bicycle Day",
+        "de": "Weltfahrradtag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 3
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-innocent-children-victims-of-aggression",
+      "title": {
+        "fa": "روز جهانی کودکان بی‌گناه قربانی تجاوز",
+        "en": "International Day of Innocent Children Victims of Aggression",
+        "de": "Internationaler Tag der Kinder als unschuldige Opfer von Aggression"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 4
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-environment-day",
+      "title": {
+        "fa": "روز جهانی محیط زیست",
+        "en": "World Environment Day",
+        "de": "Weltumwelttag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-russian-language-day",
+      "title": {
+        "fa": "روز جهانی زبان روسی",
+        "en": "Russian Language Day",
+        "de": "Tag der russischen Sprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 6
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-oceans-day",
+      "title": {
+        "fa": "روز جهانی اقیانوس‌ها",
+        "en": "World Oceans Day",
+        "de": "Welttag der Ozeane"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 8
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-day-against-child-labour",
+      "title": {
+        "fa": "روز جهانی مبارزه با کار کودکان",
+        "en": "World Day Against Child Labour",
+        "de": "Welttag gegen Kinderarbeit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 12
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-blood-donor-day",
+      "title": {
+        "fa": "روز جهانی اهدای خون",
+        "en": "World Blood Donor Day",
+        "de": "Weltblutspendetag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 14
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-to-combat-desertification-and-drought",
+      "title": {
+        "fa": "روز جهانی مبارزه با بیابان‌زایی و خشکسالی",
+        "en": "International Day to Combat Desertification and Drought",
+        "de": "Welttag gegen Wüstenbildung und Dürre"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 17
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-yoga",
+      "title": {
+        "fa": "روز جهانی یوگا",
+        "en": "International Day of Yoga",
+        "de": "Internationaler Yogatag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-united-nations-public-service-day",
+      "title": {
+        "fa": "روز خدمات عمومی سازمان ملل",
+        "en": "United Nations Public Service Day",
+        "de": "Tag des öffentlichen Dienstes der Vereinten Nationen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-against-drug-abuse-and-illicit-trafficking",
+      "title": {
+        "fa": "روز جهانی مبارزه با مواد مخدر و قاچاق غیرقانونی",
+        "en": "International Day against Drug Abuse and Illicit Trafficking",
+        "de": "Weltdrogentag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 26
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-in-support-of-victims-of-torture",
+      "title": {
+        "fa": "روز جهانی حمایت از قربانیان شکنجه",
+        "en": "International Day in Support of Victims of Torture",
+        "de": "Internationaler Tag zur Unterstützung der Folteropfer"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 6,
+        "day": 26
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-population-day",
+      "title": {
+        "fa": "روز جهانی جمعیت",
+        "en": "World Population Day",
+        "de": "Weltbevölkerungstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 11
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-youth-skills-day",
+      "title": {
+        "fa": "روز جهانی مهارت‌آموزی جوانان",
+        "en": "World Youth Skills Day",
+        "de": "Welttag der Kompetenzen junger Menschen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 15
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-nelson-mandela-international-day",
+      "title": {
+        "fa": "روز جهانی نلسون ماندلا",
+        "en": "Nelson Mandela International Day",
+        "de": "Internationaler Nelson-Mandela-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 18
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-hepatitis-day",
+      "title": {
+        "fa": "روز جهانی هپاتیت",
+        "en": "World Hepatitis Day",
+        "de": "Welt-Hepatitis-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 28
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-friendship",
+      "title": {
+        "fa": "روز جهانی دوستی",
+        "en": "International Day of Friendship",
+        "de": "Internationaler Tag der Freundschaft"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 30
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-day-against-trafficking-in-persons",
+      "title": {
+        "fa": "روز جهانی مبارزه با قاچاق انسان",
+        "en": "World Day against Trafficking in Persons",
+        "de": "Welttag gegen Menschenhandel"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 7,
+        "day": 30
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-the-worlds-indigenous-peoples",
+      "title": {
+        "fa": "روز جهانی بومیان",
+        "en": "International Day of the World's Indigenous Peoples",
+        "de": "Internationaler Tag der indigenen Völker"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 8,
+        "day": 9
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-youth-day",
+      "title": {
+        "fa": "روز جهانی جوانان",
+        "en": "International Youth Day",
+        "de": "Internationaler Tag der Jugend"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 8,
+        "day": 12
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-humanitarian-day",
+      "title": {
+        "fa": "روز جهانی بشردوستی",
+        "en": "World Humanitarian Day",
+        "de": "Welttag der humanitären Hilfe"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 8,
+        "day": 19
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-remembrance-of-the-slave-trade-and-its-abolition",
+      "title": {
+        "fa": "روز جهانی یادبود تجارت برده و لغو آن",
+        "en": "International Day for the Remembrance of the Slave Trade and its Abolition",
+        "de": "Internationaler Tag der Erinnerung an den Sklavenhandel und seine Abschaffung"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 8,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-against-nuclear-tests",
+      "title": {
+        "fa": "روز جهانی مبارزه با آزمایش‌های هسته‌ای",
+        "en": "International Day against Nuclear Tests",
+        "de": "Internationaler Tag gegen Nuklearversuche"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 8,
+        "day": 29
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-charity",
+      "title": {
+        "fa": "روز جهانی خیریه",
+        "en": "International Day of Charity",
+        "de": "Internationaler Tag der Wohltätigkeit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-literacy-day",
+      "title": {
+        "fa": "روز جهانی سوادآموزی",
+        "en": "International Literacy Day",
+        "de": "Weltalphabetisierungstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 8
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-suicide-prevention-day",
+      "title": {
+        "fa": "روز جهانی پیشگیری از خودکشی",
+        "en": "World Suicide Prevention Day",
+        "de": "Welttag der Suizidprävention"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 10
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-democracy",
+      "title": {
+        "fa": "روز جهانی دموکراسی",
+        "en": "International Day of Democracy",
+        "de": "Internationaler Tag der Demokratie"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 15
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-preservation-of-the-ozone-layer",
+      "title": {
+        "fa": "روز جهانی حفاظت از لایه اوزون",
+        "en": "International Day for the Preservation of the Ozone Layer",
+        "de": "Internationaler Tag für die Erhaltung der Ozonschicht"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 16
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-peace",
+      "title": {
+        "fa": "روز جهانی صلح",
+        "en": "International Day of Peace",
+        "de": "Weltfriedenstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-sign-languages",
+      "title": {
+        "fa": "روز جهانی زبان‌های اشاره",
+        "en": "International Day of Sign Languages",
+        "de": "Internationaler Tag der Gebärdensprachen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 23
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-tourism-day",
+      "title": {
+        "fa": "روز جهانی گردشگری",
+        "en": "World Tourism Day",
+        "de": "Welttourismustag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 27
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-universal-access-to-information",
+      "title": {
+        "fa": "روز جهانی دسترسی همگانی به اطلاعات",
+        "en": "International Day for Universal Access to Information",
+        "de": "Internationaler Tag des Zugangs zu Informationen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 28
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-rabies-day",
+      "title": {
+        "fa": "روز جهانی هاری",
+        "en": "World Rabies Day",
+        "de": "Welt-Tollwut-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 28
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-translation-day",
+      "title": {
+        "fa": "روز جهانی ترجمه",
+        "en": "International Translation Day",
+        "de": "Internationaler Übersetzertag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 9,
+        "day": 30
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-non-violence",
+      "title": {
+        "fa": "روز جهانی عدم خشونت",
+        "en": "International Day of Non-Violence",
+        "de": "Internationaler Tag der Gewaltlosigkeit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 2
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-teachers-day",
+      "title": {
+        "fa": "روز جهانی معلم",
+        "en": "World Teachers' Day",
+        "de": "Weltlehrertag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-post-day",
+      "title": {
+        "fa": "روز جهانی پست",
+        "en": "World Post Day",
+        "de": "Weltposttag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 9
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-mental-health-day",
+      "title": {
+        "fa": "روز جهانی بهداشت روان",
+        "en": "World Mental Health Day",
+        "de": "Welttag der seelischen Gesundheit"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 10
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-rural-women",
+      "title": {
+        "fa": "روز جهانی زنان روستایی",
+        "en": "International Day of Rural Women",
+        "de": "Internationaler Tag der Landfrauen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 15
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-food-day",
+      "title": {
+        "fa": "روز جهانی غذا",
+        "en": "World Food Day",
+        "de": "Welternährungstag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 16
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-united-nations-day",
+      "title": {
+        "fa": "روز سازمان ملل متحد",
+        "en": "United Nations Day",
+        "de": "Tag der Vereinten Nationen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 24
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-development-information-day",
+      "title": {
+        "fa": "روز جهانی اطلاعات توسعه",
+        "en": "World Development Information Day",
+        "de": "Welttag der Information über Entwicklungsfragen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 24
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-cities-day",
+      "title": {
+        "fa": "روز جهانی شهرها",
+        "en": "World Cities Day",
+        "de": "Weltstädtetag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 10,
+        "day": 31
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-tsunami-awareness-day",
+      "title": {
+        "fa": "روز جهانی آگاهی از سونامی",
+        "en": "World Tsunami Awareness Day",
+        "de": "Welt-Tsunami-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-preventing-the-exploitation-of-the-environment-in-war",
+      "title": {
+        "fa": "روز جهانی جلوگیری از تخریب محیط زیست در جنگ",
+        "en": "International Day for Preventing the Exploitation of the Environment in War",
+        "de": "Internationaler Tag gegen die Ausbeutung der Umwelt im Krieg"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 6
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-science-day-for-peace-and-development",
+      "title": {
+        "fa": "روز جهانی علم برای صلح و توسعه",
+        "en": "World Science Day for Peace and Development",
+        "de": "Welttag der Wissenschaft für Frieden und Entwicklung"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 10
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-diabetes-day",
+      "title": {
+        "fa": "روز جهانی دیابت",
+        "en": "World Diabetes Day",
+        "de": "Weltdiabetestag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 14
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-tolerance",
+      "title": {
+        "fa": "روز جهانی مدارا",
+        "en": "International Day for Tolerance",
+        "de": "Internationaler Tag der Toleranz"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 16
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-toilet-day",
+      "title": {
+        "fa": "روز جهانی توالت",
+        "en": "World Toilet Day",
+        "de": "Welttoilettentag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 19
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-africa-industrialization-day",
+      "title": {
+        "fa": "روز جهانی صنعتی‌سازی آفریقا",
+        "en": "International Africa Industrialization Day",
+        "de": "Tag der Industrialisierung Afrikas"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-childrens-day",
+      "title": {
+        "fa": "روز جهانی کودک",
+        "en": "World Children's Day",
+        "de": "Weltkindertag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 20
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-television-day",
+      "title": {
+        "fa": "روز جهانی تلویزیون",
+        "en": "World Television Day",
+        "de": "Welttag des Fernsehens"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 21
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-elimination-of-violence-against-women",
+      "title": {
+        "fa": "روز جهانی پایان دادن به خشونت علیه زنان",
+        "en": "International Day for the Elimination of Violence against Women",
+        "de": "Internationaler Tag gegen Gewalt an Frauen"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 25
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-olive-tree-day",
+      "title": {
+        "fa": "روز جهانی درخت زیتون",
+        "en": "World Olive Tree Day",
+        "de": "Welttag des Olivenbaums"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 26
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-of-solidarity-with-the-palestinian-people",
+      "title": {
+        "fa": "روز جهانی همبستگی با مردم فلسطین",
+        "en": "International Day of Solidarity with the Palestinian People",
+        "de": "Internationaler Tag der Solidarität mit dem palästinensischen Volk"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 11,
+        "day": 29
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-aids-day",
+      "title": {
+        "fa": "روز جهانی ایدز",
+        "en": "World AIDS Day",
+        "de": "Welt-Aids-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 1
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-day-for-the-abolition-of-slavery",
+      "title": {
+        "fa": "روز جهانی لغو برده‌داری",
+        "en": "International Day for the Abolition of Slavery",
+        "de": "Internationaler Tag für die Abschaffung der Sklaverei"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 2
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-volunteer-day",
+      "title": {
+        "fa": "روز جهانی داوطلبان",
+        "en": "International Volunteer Day",
+        "de": "Internationaler Tag des Ehrenamts"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-world-soil-day",
+      "title": {
+        "fa": "روز جهانی خاک",
+        "en": "World Soil Day",
+        "de": "Weltbodentag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 5
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-civil-aviation-day",
+      "title": {
+        "fa": "روز جهانی هوانوردی غیرنظامی",
+        "en": "International Civil Aviation Day",
+        "de": "Internationaler Tag der Zivilluftfahrt"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 7
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-anti-corruption-day",
+      "title": {
+        "fa": "روز جهانی مبارزه با فساد",
+        "en": "International Anti-Corruption Day",
+        "de": "Welt-Anti-Korruptions-Tag"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 9
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-human-rights-day",
+      "title": {
+        "fa": "روز جهانی حقوق بشر",
+        "en": "Human Rights Day",
+        "de": "Tag der Menschenrechte"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 10
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-arabic-language-day",
+      "title": {
+        "fa": "روز جهانی زبان عربی",
+        "en": "Arabic Language Day",
+        "de": "Tag der arabischen Sprache"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 18
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-international-migrants-day",
+      "title": {
+        "fa": "روز جهانی مهاجران",
+        "en": "International Migrants Day",
+        "de": "Internationaler Tag der Migranten"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 18
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    },
+    {
+      "id": "intl-christmas",
+      "title": {
+        "fa": "کریسمس",
+        "en": "Christmas",
+        "de": "Weihnachten"
+      },
+      "rule": {
+        "calendar": "gregorian",
+        "month": 12,
+        "day": 25
+      },
+      "category": "international",
+      "isHoliday": false,
+      "isOfficial": false,
+      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
+    }
+  ]
+}

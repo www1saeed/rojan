@@ -6,12 +6,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
-const DATA_VERSION = '2026.12.24';
+const DATA_VERSION = '2026.12.24.1';
 const SCHEMA_VERSION = 1;
 /** Solar-hijri years to which the holiday rules apply; the rules were checked for these only. */
 const SUPPORTED_RANGE = { calendar: 'solar-hijri', firstYear: 1405, lastYear: 1406 };
 const FILES = {
   'holidays/iran/holidays.json': 'calendar-event',
+  'occasions/iran/occasions.json': 'calendar-event',
   'lunar-hijri/iran-months.json': 'lunar-months',
   'sources/sources.json': 'sources',
 };
@@ -33,7 +34,9 @@ function validate() {
   if (errors.length > 0) return errors;
 
   const { sources } = json('sources/sources.json');
-  const { events } = json('holidays/iran/holidays.json');
+  const holidays = json('holidays/iran/holidays.json').events;
+  const occasions = json('occasions/iran/occasions.json').events;
+  const events = [...holidays, ...occasions];
   const { months } = json('lunar-hijri/iran-months.json');
   const authority = new Map(sources.map((source) => [source.id, source.authority]));
 
@@ -52,6 +55,18 @@ function validate() {
   duplicates(
     'lunar months',
     months.map((month) => `${month.year}/${month.month}`),
+  );
+
+  // Holidays are kept apart, because an error there has more consequences.
+  for (const { id } of holidays.filter((event) => !event.isHoliday)) {
+    errors.push(`${id}: not a holiday, belongs in occasions.json`);
+  }
+  for (const { id } of occasions.filter((event) => event.isHoliday)) {
+    errors.push(`${id}: a holiday, belongs in holidays.json`);
+  }
+  duplicates(
+    'titles on one day',
+    events.map(({ rule, title }) => `${rule.calendar} ${rule.month}/${rule.day} ${title.fa}`),
   );
 
   const longestMonth = {

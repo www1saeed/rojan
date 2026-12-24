@@ -1,4 +1,5 @@
 import {
+  CALENDAR_KINDS,
   createCalendarEngine,
   type CalendarDate,
   type CalendarEngine,
@@ -10,10 +11,16 @@ import {
 import holidays from '../../../data/holidays/iran/holidays.json';
 import lunarMonths from '../../../data/lunar-hijri/iran-months.json';
 import manifest from '../../../data/manifest.json';
+import occasions from '../../../data/occasions/iran/occasions.json';
 import sources from '../../../data/sources/sources.json';
 
-export type EventCategory = 'national' | 'religious';
-export const EVENT_CATEGORIES: readonly EventCategory[] = ['national', 'religious'];
+export type EventCategory = 'national' | 'religious' | 'ancient' | 'international';
+export const EVENT_CATEGORIES: readonly EventCategory[] = [
+  'national',
+  'religious',
+  'ancient',
+  'international',
+];
 
 /** An occasion described by its rule, not by a date in one particular year. */
 export interface CalendarEvent {
@@ -66,7 +73,7 @@ export interface CalendarDataSet {
 export const bundledData = {
   dataVersion: manifest.dataVersion,
   supportedRange: manifest.supportedRange,
-  events: holidays.events,
+  events: [...holidays.events, ...occasions.events],
   lunarMonths: lunarMonths.months,
   sources: sources.sources,
 } as unknown as CalendarDataSet;
@@ -76,6 +83,7 @@ export interface EventCalendar {
   readonly supportedRange: CalendarDataSet['supportedRange'];
   /** Whether the event data covers this day. If not, an empty result says nothing. */
   covers(day: DayNumber): boolean;
+  /** Occasions of a day, holidays first. */
   on(day: DayNumber): EventOccurrence[];
   /** Occurrences from the first to the last day, both included. */
   between(first: DayNumber, last: DayNumber): EventOccurrence[];
@@ -90,18 +98,26 @@ export function createEventCalendar(engine: CalendarEngine, data: CalendarDataSe
   const covers = (day: DayNumber): boolean => day >= first && day <= last;
 
   const matches = ({ rule }: CalendarEvent, date: CalendarDate): boolean =>
-    rule.month === date.month &&
-    (rule.day === 'last'
+    rule.day === 'last'
       ? date.day === engine.monthLength(date.calendar, date.year, date.month)
-      : rule.day === date.day);
+      : rule.day === date.day;
+
+  // Grouped by month, so that a day is converted once per calendar and not once per event.
+  const byMonth = new Map<string, CalendarEvent[]>();
+  for (const event of data.events) {
+    const key = `${event.rule.calendar}-${event.rule.month}`;
+    byMonth.set(key, [...(byMonth.get(key) ?? []), event]);
+  }
 
   const on = (day: DayNumber): EventOccurrence[] => {
     if (!covers(day)) return [];
-    return data.events.flatMap((event) => {
-      const date = engine.fromDayNumber(day, event.rule.calendar);
-      if (!matches(event, date)) return [];
-      return [{ event, day, ...(date.status ? { dateStatus: date.status } : {}) }];
+    const found = CALENDAR_KINDS.flatMap((calendar) => {
+      const date = engine.fromDayNumber(day, calendar);
+      return (byMonth.get(`${calendar}-${date.month}`) ?? [])
+        .filter((event) => matches(event, date))
+        .map((event) => ({ event, day, ...(date.status ? { dateStatus: date.status } : {}) }));
     });
+    return found.sort((a, b) => Number(b.event.isHoliday) - Number(a.event.isHoliday));
   };
 
   return {
