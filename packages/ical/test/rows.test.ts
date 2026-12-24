@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { calendarRows } from '../src/index';
+import { copyOf } from '../src/index';
 import { engine, event, series, today } from './helpers';
 
-const rows = (e: Parameters<typeof calendarRows>[1]) => calendarRows(engine, e, today);
+const rows = (e: Parameters<typeof copyOf>[1]) => copyOf(engine, e, today).rows;
 const at = (text: string) => Date.parse(text);
 
 describe('rows for the calendar of Android', () => {

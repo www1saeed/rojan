@@ -1,15 +1,15 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalChange, PersonalEvent } from '@rojan/event-engine';
-import { calendarRows, copiedSince } from '@rojan/ical';
+import { copyOf } from '@rojan/ical';
 import { engine } from './calendar';
 import type { DeviceCalendars, DeviceCopy } from './platform/types';
 
-export const deviceRows = (event: PersonalEvent, today: DayNumber) =>
-  calendarRows(engine, event, today);
+export const deviceCopyOf = (event: PersonalEvent, today: DayNumber) =>
+  copyOf(engine, event, today);
 
 export interface CopyUpdate {
   readonly write: readonly { readonly event: PersonalEvent; readonly calendarId: string }[];
-  readonly remove: readonly string[];
+  readonly remove: readonly DeviceCopy[];
 }
 
 /** What a change of the user's events means for their copies on the phone; undefined if nothing. */
@@ -34,7 +34,7 @@ export function copyUpdate(
       (series && !known.has(event.id) ? calendars.get(series.id) : undefined);
     return calendarId === undefined ? [] : [{ event, calendarId }];
   });
-  const remove = (events?.remove ?? []).filter((id) => calendars.has(id));
+  const remove = copies.filter(({ link }) => events?.remove?.includes(link));
   return write.length + remove.length > 0 ? { write, remove } : undefined;
 }
 
@@ -43,8 +43,8 @@ export async function applyCopyUpdate(
   { write, remove }: CopyUpdate,
   today: DayNumber,
 ): Promise<void> {
-  if (remove.length > 0) await device.remove(remove);
+  if (remove.length > 0) await device.remove(remove.map(({ link }) => link));
   for (const { event, calendarId } of write) {
-    await device.write(calendarId, event.id, deviceRows(event, today), copiedSince(today));
+    await device.write(calendarId, event.id, deviceCopyOf(event, today));
   }
 }

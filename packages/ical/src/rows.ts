@@ -1,5 +1,6 @@
 import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
 import {
+  fromInstant,
   isoToDay,
   occurrencesBetween,
   startOfStep,
@@ -34,8 +35,26 @@ export interface CalendarRow {
   readonly removed?: string;
 }
 
-/** Earlier occurrences are not written one by one. */
-export const copiedSince = (today: DayNumber): number => (today - PAST - UNIX_EPOCH_DAY) * DAY;
+/** An event as it should be in the other calendar. */
+export interface EventCopy {
+  readonly rows: readonly CalendarRow[];
+  /** Earlier occurrences are not written one by one. */
+  readonly since: number;
+  /** Whether an occurrence of the event starts then. */
+  readonly occursAt: (start: number) => boolean;
+}
+
+export function copyOf(engine: CalendarEngine, event: PersonalEvent, today: DayNumber): EventCopy {
+  const zone = event.time?.zone ?? 'UTC';
+  return {
+    rows: calendarRows(engine, event, today),
+    since: (today - PAST - UNIX_EPOCH_DAY) * DAY,
+    occursAt(start) {
+      const { day } = fromInstant(start, zone);
+      return occurrencesBetween(engine, [event], day, day, zone).some((o) => o.eventDay === day);
+    },
+  };
+}
 
 const minutes = (clock: string): number => {
   const [hour = 0, minute = 0] = clock.split(':').map(Number);
@@ -46,7 +65,7 @@ const minutes = (clock: string): number => {
  * One row, or several for a series without a rule that other calendars understand: then the
  * occurrences of last year and the next few years are written one by one.
  */
-export function calendarRows(
+function calendarRows(
   engine: CalendarEngine,
   event: PersonalEvent,
   today: DayNumber,

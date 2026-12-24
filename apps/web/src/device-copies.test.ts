@@ -19,7 +19,7 @@ describe('copies on the phone', () => {
     expect(copyUpdate({ events: { put: [event('a')] } }, copies, before)?.write).toEqual([
       { event: event('a'), calendarId: '3' },
     ]);
-    expect(copyUpdate({ events: { remove: ['a', 'b'] } }, copies, before)?.remove).toEqual(['a']);
+    expect(copyUpdate({ events: { remove: ['a', 'b'] } }, copies, before)?.remove).toEqual(copies);
     expect(copyUpdate({}, copies, before)).toBeUndefined();
   });
 

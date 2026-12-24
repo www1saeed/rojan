@@ -60,6 +60,8 @@ public class DeviceCalendarPlugin extends Plugin {
     /** A sync changes many rows one after the other. */
     private static final long QUIET = 500;
 
+    private static final String[] TIME = { Events.DTSTART, Events.DTEND, Events.DURATION, Events.ALL_DAY, Events.EVENT_TIMEZONE };
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable changed = () -> notifyListeners("changed", new JSObject());
     private ContentObserver observer;
@@ -328,6 +330,9 @@ public class DeviceCalendarPlugin extends Plugin {
         if (!change.has("row")) return ContentProviderOperation.newDelete(known).build();
         JSONObject row = change.getJSONObject("row");
         ContentValues values = values(row);
+        if (change.optBoolean("keepTime")) {
+            for (String column : TIME) values.remove(column);
+        }
         if (known != null) return ContentProviderOperation.newUpdate(known).withValues(values).build();
         values.put(Events.CALENDAR_ID, Long.parseLong(call.getString("calendar")));
         values.put(Events.CUSTOM_APP_PACKAGE, getContext().getPackageName());

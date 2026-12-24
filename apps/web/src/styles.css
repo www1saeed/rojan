@@ -1416,5 +1416,8 @@ main > .day {
   flex-wrap: wrap;
 }
 .toast:has(> button ~ button ~ button) > span {
-  flex-basis: 100%;
+  flex: 1 1 calc(100% - 4rem);
+}
+.toast:has(> button ~ button ~ button) > button:not(:last-child) {
+  order: 1;
 }

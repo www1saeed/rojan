@@ -1,10 +1,10 @@
 import type { PersonalEvent } from '@rojan/event-engine';
-import { copiedSince, EXPANDED_YEARS } from '@rojan/ical';
+import { EXPANDED_YEARS } from '@rojan/ical';
 import { platform } from '@platform';
 import { CalendarPlus, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './context';
-import { deviceRows } from './device-copies';
+import { deviceCopyOf } from './device-copies';
 import type { DeviceCalendar, DeviceCalendars, DeviceCopy as Copy } from './platform/types';
 
 /** Puts a copy of the stored event into a calendar of the phone, only when the user asks for it. */
@@ -44,11 +44,11 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   };
   const write = (calendar: string) =>
     run(async () => {
-      const rows = deviceRows(event, today);
-      if (rows.length === 0 && !copy) return l10n.text('exchange.nothing');
-      await device.write(calendar, event.id, rows, copiedSince(today));
+      const next = deviceCopyOf(event, today);
+      if (next.rows.length === 0 && !copy) return l10n.text('exchange.nothing');
+      await device.write(calendar, event.id, next);
       setCalendars(undefined);
-      return l10n.text(rows.length > 1 ? 'device.copy.expanded' : 'device.copy.done', {
+      return l10n.text(next.rows.length > 1 ? 'device.copy.expanded' : 'device.copy.done', {
         years: EXPANDED_YEARS,
       });
     });

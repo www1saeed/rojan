@@ -31,6 +31,7 @@ import {
 } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
+import type { DeviceCopy } from './platform/types';
 import brand from '../../../config/brand.json';
 import { useOnline, useToday, useView, useZone, VIEWS, type View } from './browser-state';
 import { clampDay, engine, eventCalendar } from './calendar';
@@ -97,6 +98,8 @@ interface Message {
   readonly undo?: PersonalChange;
   /** Offers to change copies on the phone in the same way. */
   readonly copies?: CopyUpdate;
+  /** Copies that are gone, but come back if the user wants to undo it. */
+  readonly removed?: readonly DeviceCopy[];
 }
 
 type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
@@ -210,7 +213,12 @@ export function App() {
     // The texts of events depend on the zone as well.
   }, [loading, settings, occasions, events, today, zone]);
 
-  const store = async (next: PersonalChange, text: string, canUndo: boolean): Promise<boolean> => {
+  const store = async (
+    next: PersonalChange,
+    text: string,
+    canUndo: boolean,
+    removed: readonly DeviceCopy[] = [],
+  ): Promise<boolean> => {
     try {
       const undo = await personalStore.apply(next);
       const shown: Message = canUndo ? { text, undo } : { text };
@@ -218,7 +226,7 @@ export function App() {
       platform.deviceCalendars
         ?.copies()
         .then((found) => {
-          const copies = copyUpdate(next, found, events);
+          const copies = copyUpdate(next, [...found, ...removed], events);
           if (copies) setMessage((current) => (current === shown ? { ...shown, copies } : current));
         })
         // Without the permission, there are no copies.
@@ -232,15 +240,19 @@ export function App() {
     }
   };
   const change = (next: PersonalChange, text: string) => store(next, text, true);
-  const updateCopies = async (shown: Message) => {
+  const updateCopies = async ({ copies, ...message }: Message) => {
+    if (!copies) return;
+    // Without the button, so that nobody presses it twice.
+    const shown: Message = { ...message, removed: copies.remove };
+    setMessage(shown);
     // Something else may have happened meanwhile.
-    const show = (next: Message) => setMessage((current) => (current === shown ? next : current));
+    const show = (next: Message) =>
+      setMessage((current) => (current === shown ? { ...shown, ...next } : current));
     try {
-      await applyCopyUpdate(platform.deviceCalendars!, shown.copies!, today);
-      const { undo } = shown;
-      show({ text: l10n.text('device.copy.followed'), ...(undo && { undo }) });
+      await applyCopyUpdate(platform.deviceCalendars!, copies, today);
+      show({ text: l10n.text('device.copy.followed') });
     } catch {
-      show({ ...shown, text: l10n.text('device.copy.failed') });
+      show({ text: l10n.text('device.copy.failed'), copies });
     }
   };
 
@@ -314,7 +326,9 @@ export function App() {
             {message.undo && (
               <button
                 type="button"
-                onClick={() => void store(message.undo!, l10n.text('undo.done'), false)}
+                onClick={() =>
+                  void store(message.undo!, l10n.text('undo.done'), false, message.removed)
+                }
               >
                 <Undo2 size={16} aria-hidden="true" />
                 {l10n.text('undo')}

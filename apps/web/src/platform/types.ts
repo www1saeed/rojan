@@ -1,6 +1,6 @@
 import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
 import type { PersonalDataRepository } from '@rojan/event-engine';
-import type { CalendarRow } from '@rojan/ical';
+import type { EventCopy } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
 import type { WidgetContent } from '../widget';
@@ -89,8 +89,8 @@ export interface DeviceCalendars {
   /** Shows the event in the app that the user has for calendars. */
   open(event: DeviceEvent): Promise<void>;
   copies(): Promise<readonly DeviceCopy[]>;
-  /** Brings the copy of an event up to date, or adds it. For "since", see planCopy. */
-  write(calendar: string, link: string, rows: readonly CalendarRow[], since: number): Promise<void>;
+  /** Brings the copy of an event up to date, or adds it. */
+  write(calendar: string, link: string, copy: EventCopy): Promise<void>;
   remove(links: readonly string[]): Promise<void>;
   /** Calls back when another app has changed something. */
   onChange(listener: () => void): () => void;

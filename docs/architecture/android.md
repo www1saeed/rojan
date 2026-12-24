@@ -18,10 +18,11 @@ Android would treat the app as a different one.
 - **Copies in those calendars.** `packages/ical/src/rows.ts` turns an event into rows with the rules of the
   calendar files. Series after the solar or lunar calendar become single events for five years. The rows carry
   the ID of the event (`CUSTOM_APP_URI`), so Rojan finds, updates and hides them without a list of its own.
-  `copy-plan.ts` updates rows in place, so that
-  guests and changed occurrences stay. A copy that has lost its mark, for example on a new phone, is hidden if
-  title and time are the same, but Rojan can no longer update it.
-  Copies have no reminders, because Rojan reminds already. Changes made in the other calendar do not come back.
+  `copy-plan.ts` updates rows in place, so that guests stay, and so do occurrences that were moved or deleted
+  there. For series written as single events, a log on the device (`copy-log.ts`) remembers what was written.
+  A copy that has lost its mark, for example on a new phone, is hidden if title and time are the same, but
+  Rojan can no longer update it. Copies have no reminders, because Rojan reminds already. Changes made in the
+  other calendar do not come back.
 - **No cloud copy.** Android would otherwise copy personal events to the account of the user. Moving
   directly to a new device stays possible from Android 12 on.
 - **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.
