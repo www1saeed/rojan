@@ -1,4 +1,5 @@
-import { Bell, BookOpenCheck, Eye, Languages } from 'lucide-react';
+import { platform } from '@platform';
+import { AppWindow, Bell, BookOpenCheck, Eye, Languages, Plus } from 'lucide-react';
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { bundledData } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
@@ -151,6 +152,27 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
             <PanelTitle icon={Bell}>{l10n.text('reminders.title')}</PanelTitle>
             <ReminderStatus />
           </section>
+          {platform.widget && (
+            <section className="panel">
+              <PanelTitle icon={AppWindow}>{l10n.text('widget.title')}</PanelTitle>
+              <div>
+                <button type="button" onClick={() => void platform.widget?.add()}>
+                  <Plus size={18} aria-hidden="true" />
+                  {l10n.text('widget.add')}
+                </button>
+                <p className="hint">{l10n.text('widget.hint')}</p>
+              </div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={settings.widgetEvent}
+                  onChange={(e) => onChange({ widgetEvent: e.target.checked })}
+                />{' '}
+                {l10n.text('widget.event')}
+              </label>
+              <p className="hint">{l10n.text('widget.event.hint')}</p>
+            </section>
+          )}
           <BackupPanel onSettings={onChange} />
           <ExchangePanel />
         </div>

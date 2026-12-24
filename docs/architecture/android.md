@@ -23,6 +23,11 @@ Android would treat the app as a different one.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
   the app needs no permission for storage. Opening uses the file field of the page. Backups are the same
   as on the website and work in both directions; this is how events move from the browser to the app.
+- **Widget:** the app writes finished texts for the next 400 days to a private file
+  (`apps/web/src/widget.ts`); `RojanWidget.java` only picks the day and the event. So there is one
+  calendar calculation. When the days run out, the widget asks to open the app. Events are written to the
+  file only if the user has chosen to show them. The widget draws itself again at midnight, when an event
+  ends and when the clock or the time zone changes, without waking the device.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as
   major · 10000 + minor · 100 + patch.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rojan</string>
+    <string name="widget_description">Der heutige Tag in deinen Kalendern</string>
+    <string name="widget_open">Öffne Rojan einmal, um hier den heutigen Tag zu sehen.</string>
+    <string name="widget_sample_weekday">Sonntag</string>
+    <string name="widget_sample_date">1. Farwardin 1406</string>
+</resources>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sample texts are for the list of widgets; RojanWidget.java replaces them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <TextView
+        android:id="@+id/widget_weekday"
+        style="@style/WidgetLine"
+        android:text="@string/widget_sample_weekday"
+        android:textColor="@color/strong"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- A view of its own, so that the home screen can switch between light and dark by itself. -->
+    <TextView
+        android:id="@+id/widget_weekday_red"
+        style="@style/WidgetLine"
+        android:textColor="@color/red"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widget_date"
+        style="@style/WidgetLine"
+        android:autoSizeMaxTextSize="24sp"
+        android:autoSizeMinTextSize="14sp"
+        android:autoSizeTextType="uniform"
+        android:layout_height="32dp"
+        android:gravity="start|center_vertical"
+        android:text="@string/widget_sample_date"
+        android:textColor="@color/text"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_others"
+        style="@style/WidgetLine"
+        android:textColor="@color/muted"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_occasions"
+        style="@style/WidgetLine"
+        android:layout_marginTop="2dp"
+        android:maxLines="2"
+        android:textColor="@color/text"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_event"
+        style="@style/WidgetLine"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/strong"
+        android:textSize="13sp" />
+</LinearLayout>

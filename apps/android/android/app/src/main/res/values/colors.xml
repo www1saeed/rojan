@@ -4,4 +4,8 @@
     <color name="brand_background">#fff8ec</color>
     <color name="ground">#fbfaf7</color>
     <color name="strong">#0f766e</color>
+    <color name="surface">#ffffff</color>
+    <color name="text">#1d2530</color>
+    <color name="muted">#5b6470</color>
+    <color name="red">#b3203a</color>
 </resources>

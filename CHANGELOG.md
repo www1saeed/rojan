@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Android: a widget shows today in the chosen calendars with its occasions. It can also show the next
+  event; that is off at first, because others can see the home screen.
+
 ## App 0.8.0 (2026-12-24)
 
 - Rojan can be built as an Android app, for Android 8 and later. A signed APK follows. The app works without internet and asks for no access

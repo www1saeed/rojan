@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ground">#12161c</color>
+    <color name="strong">#63d8cb</color>
+    <color name="surface">#1b2129</color>
+    <color name="text">#eceff3</color>
+    <color name="muted">#a9b3c0</color>
+    <color name="red">#ff8f9f</color>
 </resources>
