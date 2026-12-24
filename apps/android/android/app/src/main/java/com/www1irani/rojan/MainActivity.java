@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         if (savedInstanceState != null) setIntent(new Intent(Intent.ACTION_MAIN));
         registerPlugin(DatabasePlugin.class);
         registerPlugin(FilesPlugin.class);
+        registerPlugin(LocationPlugin.class);
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);

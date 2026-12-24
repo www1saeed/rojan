@@ -4,6 +4,7 @@ import {
   defaultSettings,
   digitsFor,
   parseSettings,
+  settingsForBackup,
   switchLanguage,
 } from './settings';
 
@@ -60,6 +61,32 @@ describe('settings', () => {
     expect(parseSettings({ categories: [], occasions: ['holiday'] }, defaults).occasions).toEqual([
       'holiday',
     ]);
+  });
+
+  it('accepts only a complete place for prayer times', () => {
+    const place = { latitude: 35.69, longitude: 51.42, zone: 'Asia/Tehran' };
+    const parsed = (prayerPlace: unknown) => parseSettings({ prayerPlace }, defaults).prayerPlace;
+    expect(parsed(place)).toEqual(place);
+    const names = { fa: 'تهران', en: 'Tehran', de: 'Teheran' };
+    expect(parsed({ ...place, names, more: 1 })).toEqual({ ...place, names });
+    expect(parsed({ ...place, names: { fa: 'تهران' } })).toEqual(place);
+    expect(parsed({ ...place, latitude: 91 })).toBeNull();
+    expect(parsed({ ...place, longitude: '51' })).toBeNull();
+    expect(parsed({ ...place, zone: 'Nowhere' })).toBeNull();
+    expect(parsed(undefined)).toBeNull();
+    // A backup from before 0.10 says nothing about a place.
+    expect(parseSettings({}, { ...defaults, prayerPlace: place }).prayerPlace).toEqual(place);
+  });
+
+  it('keeps the location of the device out of a backup', () => {
+    const place = { latitude: 35.69, longitude: 51.42, zone: 'Asia/Tehran' };
+    const names = { fa: 'تهران', en: 'Tehran', de: 'Teheran' };
+    const here = { ...defaults, prayerPlace: place };
+    const city = { ...defaults, prayerPlace: { ...place, names } };
+    expect(settingsForBackup(here)).not.toHaveProperty('prayerPlace');
+    expect(parseSettings(settingsForBackup(here), here)).toEqual(here);
+    expect(settingsForBackup(city)).toEqual(city);
+    expect(settingsForBackup(defaults)).toEqual(defaults);
   });
 
   it('round-trips through storage and survives broken or blocked storage', () => {

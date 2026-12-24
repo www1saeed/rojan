@@ -7,6 +7,8 @@ Android would treat the app as a different one.
   when it builds (`--mode android`). Everything that differs goes through this interface.
 - **No internet permission.** The app contains all files and cannot send anything. Links open in the
   browser. There is no service worker; a new version comes as a new APK.
+- **Approximate location.** Only when the user asks for prayer times at the own location. `LocationPlugin.java`
+  reads it once; the page rounds it to about a kilometre and keeps it in the settings.
 - **No cloud copy.** Android would otherwise copy personal events to the account of the user. Moving
   directly to a new device stays possible from Android 12 on.
 - **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.

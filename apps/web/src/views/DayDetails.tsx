@@ -3,6 +3,7 @@ import { engine } from '../calendar';
 import { useApp } from '../context';
 import { DateList, OccasionNote, OccasionTitle } from '../DateList';
 import { EventList } from '../EventList';
+import { PrayerTimes } from '../PrayerTimes';
 
 export function DayDetails() {
   const { l10n, settings, selected, occasions, personalEvents, createEvent } = useApp();
@@ -49,6 +50,7 @@ export function DayDetails() {
         <p className="empty">{l10n.text('day.none')}</p>
       )}
       <OccasionNote first={selected} last={selected} />
+      <PrayerTimes day={selected} />
     </section>
   );
 }

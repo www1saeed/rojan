@@ -1,3 +1,11 @@
+import { isTimeZone } from '@rojan/event-engine';
+import {
+  NIGHT_RULE_NAMES,
+  PRAYER_METHODS,
+  type NightRule,
+  type Place,
+  type PrayerMethod,
+} from '@rojan/prayer-times';
 import { CALENDAR_KINDS, type CalendarKind, type Weekday } from '@rojan/calendar-core';
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
@@ -24,6 +32,10 @@ export interface Settings {
   readonly occasions: readonly OccasionGroup[];
   /** The home screen can be seen by others, so events are shown there only on request. */
   readonly widgetEvent: boolean;
+  /** Where the prayer times are for; without a place, they are not shown. */
+  readonly prayerPlace: Place | null;
+  readonly prayerMethod: PrayerMethod;
+  readonly nightRule: NightRule;
 }
 
 /** What is usual in a language. It can be changed independently. */
@@ -60,6 +72,9 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
         !(['international', 'christian', 'professional'] as OccasionGroup[]).includes(group),
     ),
     widgetEvent: false,
+    prayerPlace: null,
+    prayerMethod: 'tehran',
+    nightRule: 'middle',
   };
 }
 
@@ -71,6 +86,18 @@ function occasionsBefore05(categories: unknown, fallback: readonly OccasionGroup
       ? categories.includes(group)
       : categories.length > 0,
   );
+}
+
+function parsePlace(value: unknown): Place | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { names, latitude, longitude, zone } = value as Record<string, unknown>;
+  const within = (number: unknown, limit: number): number is number =>
+    typeof number === 'number' && Math.abs(number) <= limit;
+  if (!within(latitude, 90) || !within(longitude, 180)) return null;
+  if (typeof zone !== 'string' || !isTimeZone(zone)) return null;
+  const { fa, en, de } = (names ?? {}) as Record<string, unknown>;
+  const named = typeof fa === 'string' && typeof en === 'string' && typeof de === 'string';
+  return { ...(named && { names: { fa, en, de } }), latitude, longitude, zone };
 }
 
 /** Accepts stored data of any shape and replaces everything invalid with the default. */
@@ -98,6 +125,9 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       occasionsBefore05(stored['categories'], defaults.occasions),
     ),
     widgetEvent: one('widgetEvent', [true, false], defaults.widgetEvent),
+    prayerPlace: 'prayerPlace' in stored ? parsePlace(stored['prayerPlace']) : defaults.prayerPlace,
+    prayerMethod: one('prayerMethod', PRAYER_METHODS, defaults.prayerMethod),
+    nightRule: one('nightRule', NIGHT_RULE_NAMES, defaults.nightRule),
   };
 }
 
@@ -112,6 +142,12 @@ export const digitsFor = (settings: Settings, calendar: CalendarKind): DigitStyl
 
 export const viewerZone = ({ timeZone }: Settings): string =>
   timeZone === 'system' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone;
+
+/** The location of the device stays there. A chosen city tells no more than other settings. */
+export function settingsForBackup(settings: Settings): Partial<Settings> {
+  const { prayerPlace, ...rest } = settings;
+  return prayerPlace && !prayerPlace.names ? rest : settings;
+}
 
 export interface SettingsRepository {
   load(defaults: Settings): Settings;

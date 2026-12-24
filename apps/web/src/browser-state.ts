@@ -28,6 +28,10 @@ export const useToday = (timeZone: Settings['timeZone']): DayNumber =>
     engine.toDayNumber(civilDateAt(new Date(), timeZone === 'system' ? undefined : timeZone)),
   );
 
+/** The start of the current minute, in milliseconds since 1970. */
+export const useMinute = (): number =>
+  useSyncExternalStore(subscribeClock, () => Math.floor(Date.now() / 60_000) * 60_000);
+
 /** The chosen time zone, or the one of the device; that can change while the app is open. */
 export const useZone = (settings: Settings): string =>
   useSyncExternalStore(subscribeClock, () => viewerZone(settings));

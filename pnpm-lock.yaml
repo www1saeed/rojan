@@ -264,6 +264,9 @@ importers:
       '@rojan/localization':
         specifier: workspace:*
         version: link:../../packages/localization
+      '@rojan/prayer-times':
+        specifier: workspace:*
+        version: link:../../packages/prayer-times
       idb:
         specifier: 8.0.4
         version: 8.0.4

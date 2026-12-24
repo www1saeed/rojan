@@ -32,6 +32,13 @@ export const platform: Platform = {
       return Promise.resolve();
     },
   },
+  locate: () =>
+    new Promise((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, {
+        maximumAge: 3_600_000,
+        timeout: 30_000,
+      }),
+    ),
   createStorage(engine) {
     const database = lazyDatabase(DATABASE);
     return {
