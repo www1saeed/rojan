@@ -19,6 +19,8 @@ Center of the University of Tehran. We read the final version (1405-08-20) from 
 and could not compare it with the original. It states no terms of use, so only facts were taken.
 
 - An entry is marked as official if the calendar names every part of its title on that day.
+- One year cannot show whether a day follows the solar or the lunar calendar if both share a row, as on
+  21 Tir and 7 Safar. That choice comes from the secondary sources. A calendar of another year settles it.
 - The main table and the appendix (provinces, professions, minor events) count alike.
 - Months: Shawwal 1448 to Ramadan 1449. The start of 1 Shawwal 1448 follows from 1 Farvardin 1406 being
   12 Shawwal. Shawwal 1449 starts on 8 Esfand, but its length is unknown, so it has no record and is
@@ -34,6 +36,7 @@ Known differences that are **not** resolved:
   the second one makes 9 Esfand a holiday in other years is open.
 - The calendar has a "Day of Villages" on 15 Mehr and a "Day of Nomads" on 29 Ordibehesht. The app has
   both on 15 Mehr. On 20 Mehr it names crisis management instead of disaster risk reduction.
+- On 20 Jumada II it names Women's Day only, not Mother's Day.
 - About 110 days of the calendar are not in the app, many of them for professions.
 
 Tried without success:

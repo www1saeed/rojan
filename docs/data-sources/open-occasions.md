@@ -1,7 +1,8 @@
 # Occasions left out
 
 These entries of `persian-holidays` 2.5.0 are not in `data/occasions/iran/occasions.json`, because no
-second source supported the date on 2026-12-24. The official calendar of 1406 does not have them either. That does not make them wrong. To add one, name a
+second source supported the date on 2026-12-24. The official calendar of 1406 does not name
+them on that day either; a few are on another day there, such as Endowment Day (28 Mordad). That does not make them wrong. To add one, name a
 second source and follow "Adding an occasion" in [README.md](README.md).
 
 Two groups were left out on purpose: purely historical events, and international days without an
