@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## App 0.5.0 (unreleased)
+## App 0.5.0 (2026-12-24)
 
 - Occasions besides the public holidays: national and religious days, ancient Iranian festivals and
   international days. They come from secondary sources and are not officially confirmed.
