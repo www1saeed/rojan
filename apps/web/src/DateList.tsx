@@ -46,11 +46,17 @@ export function OccasionTitle({ occurrence }: { occurrence: EventOccurrence }) {
 }
 
 /** Says why a list of occasions may be empty, and how reliable it is. */
-export function OccasionNote({ first, last }: { first: DayNumber; last: DayNumber }) {
+export function OccasionNote(props: {
+  first: DayNumber;
+  last: DayNumber;
+  /** What the list shows, if that differs from the groups chosen in the settings. */
+  shown?: readonly EventOccurrence[];
+}) {
   const { l10n, occasions } = useApp();
+  const { first, last, shown = occasions(first, last) } = props;
   const { firstYear, lastYear } = eventCalendar.supportedRange;
   const covered = eventCalendar.covers(first) && eventCalendar.covers(last);
-  const unconfirmed = occasions(first, last).some(({ event }) => !event.isOfficial);
+  const unconfirmed = shown.some(({ event }) => !event.isOfficial);
   return (
     <>
       {!covered && (

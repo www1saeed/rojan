@@ -4,7 +4,7 @@
 | -------------------- | ------------------------------------------------------------------- |
 | 0 Foundation         | Done in 0.1                                                         |
 | 1 Calendar core      | Done in 0.1                                                         |
-| 2 Calendar data      | Partly: official for 1406, lunar months of 1405 are calculated      |
+| 2 Calendar data      | Done for 1405 and 1406, official                                    |
 | 3 Web app            | Done in 0.1                                                         |
 | 4 Personal calendar  | Done in 0.3: events, repetition, reminders, categories, backup, ICS |
 | 5 Optional sync      | Open                                                                |

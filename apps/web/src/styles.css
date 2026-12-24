@@ -960,6 +960,26 @@ main > .day {
   color: var(--muted);
   opacity: 1;
 }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0 1rem;
+}
+.filters button {
+  min-height: 2.4rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 2rem;
+}
+.filters [aria-pressed='true'] {
+  border-color: var(--strong);
+  background: var(--soft);
+  color: var(--strong);
+}
+.filters .filters-reset {
+  border-color: transparent;
+  background: none;
+}
 .occasion-month {
   margin-top: 1rem;
   padding: 1rem clamp(1rem, 3vw, 1.5rem) 0.4rem;
