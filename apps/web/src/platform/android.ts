@@ -28,6 +28,12 @@ interface WidgetPlugin {
 }
 const widget = registerPlugin<WidgetPlugin>('Widget');
 
+/** LocationPlugin.java */
+interface LocationPlugin {
+  locate(): Promise<{ latitude: number; longitude: number }>;
+}
+const location = registerPlugin<LocationPlugin>('Location');
+
 export const platform: Platform = {
   showsOffline: false,
   texts: {
@@ -58,6 +64,7 @@ export const platform: Platform = {
     update: (content) => widget.update({ content: JSON.stringify(content) }),
     add: () => widget.add(),
   },
+  locate: () => location.locate(),
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),
     reminders: createSqliteReminderLog(database, DATABASE),

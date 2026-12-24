@@ -62,6 +62,19 @@ describe('settings', () => {
     ]);
   });
 
+  it('accepts only a complete place for prayer times', () => {
+    const place = { latitude: 35.69, longitude: 51.42, zone: 'Asia/Tehran' };
+    const parsed = (prayerPlace: unknown) => parseSettings({ prayerPlace }, defaults).prayerPlace;
+    expect(parsed(place)).toEqual(place);
+    const names = { fa: 'تهران', en: 'Tehran', de: 'Teheran' };
+    expect(parsed({ ...place, names, more: 1 })).toEqual({ ...place, names });
+    expect(parsed({ ...place, names: { fa: 'تهران' } })).toEqual(place);
+    expect(parsed({ ...place, latitude: 91 })).toBeNull();
+    expect(parsed({ ...place, longitude: '51' })).toBeNull();
+    expect(parsed({ ...place, zone: 'Nowhere' })).toBeNull();
+    expect(parsed(undefined)).toBeNull();
+  });
+
   it('round-trips through storage and survives broken or blocked storage', () => {
     const map = new Map<string, string>();
     const repository = createLocalSettingsRepository(() => ({

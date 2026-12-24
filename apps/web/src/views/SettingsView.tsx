@@ -5,9 +5,11 @@ import { bundledData } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
+import { Choice } from '../Choice';
 import { useApp } from '../context';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
+import { PrayerPanel } from '../PrayerPanel';
 import { PanelTitle } from '../PanelTitle';
 import {
   DIGIT_STYLES,
@@ -22,31 +24,6 @@ const TIME_ZONE_LABELS: Record<Settings['timeZone'], MessageKey> = {
   system: 'settings.timeZone.system',
   'Asia/Tehran': 'settings.timeZone.tehran',
 };
-
-function Choice<T extends string | number>(props: {
-  label: string;
-  value: T;
-  options: readonly T[];
-  name: (option: T) => string;
-  onChange: (option: T) => void;
-}) {
-  const { label, value, options, name, onChange } = props;
-  return (
-    <label className="setting">
-      <span>{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(options.find((o) => String(o) === e.target.value) ?? value)}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {name(option)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function Choices<T extends string>(props: {
   label: string;
@@ -144,6 +121,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
               onChange={(occasions) => onChange({ occasions })}
             />
           </section>
+          <PrayerPanel onChange={onChange} />
           <CalendarDataStatus />
         </div>
         <div>

@@ -72,6 +72,8 @@ export interface Platform {
     /** Asks the home screen to add it. Some home screens cannot; then nothing happens. */
     add(): Promise<void>;
   };
+  /** The approximate location of the device. Asks the user first; rejects without an answer. */
+  locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

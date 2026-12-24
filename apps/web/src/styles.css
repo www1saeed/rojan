@@ -1311,3 +1311,62 @@ main > .day {
     transition: none !important;
   }
 }
+
+.prayer h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+.prayer h3 bdi {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.prayer dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.prayer dl > div {
+  padding: 0.5rem 0.25rem;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  text-align: center;
+}
+.prayer dl > .next {
+  background: var(--soft);
+  color: var(--strong);
+}
+.prayer dt {
+  font-size: 0.8125rem;
+}
+.prayer dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.place button {
+  margin-inline-start: auto;
+}
+.cities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cities button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  width: 100%;
+  margin-block-end: 0.25rem;
+  text-align: start;
+}
