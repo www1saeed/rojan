@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { engine } from '../calendar';
 import { useApp } from '../context';
 import { DateList, OccasionNote, OccasionTitle } from '../DateList';
@@ -8,7 +9,7 @@ export function DayDetails() {
   const events = personalEvents(selected);
   const found = occasions(selected);
   return (
-    <section className="panel" aria-label={l10n.text('day.selected')}>
+    <section className="panel day" aria-label={l10n.text('day.selected')}>
       <h2>
         {l10n.weekday(engine.weekday(selected))}
         {settings.primary === 'gregorian' && settings.weekStart === 1 && (
@@ -20,14 +21,20 @@ export function DayDetails() {
       <DateList day={selected} />
       <div className="section-head">
         <h3>{l10n.text('event.list')}</h3>
-        <button type="button" onClick={() => createEvent(selected)}>
+        <button
+          type="button"
+          className="primary"
+          data-tip={l10n.date(engine.fromDayNumber(selected, settings.primary))}
+          onClick={() => createEvent(selected)}
+        >
+          <Plus size={18} aria-hidden="true" />
           {l10n.text('event.new')}
         </button>
       </div>
       {events.length > 0 ? (
         <EventList day={selected} occurrences={events} />
       ) : (
-        <p>{l10n.text('event.none')}</p>
+        <p className="empty">{l10n.text('event.none')}</p>
       )}
       <h3>{l10n.text('view.occasions')}</h3>
       {found.length > 0 ? (
@@ -39,7 +46,7 @@ export function DayDetails() {
           ))}
         </ul>
       ) : (
-        <p>{l10n.text('day.none')}</p>
+        <p className="empty">{l10n.text('day.none')}</p>
       )}
       <OccasionNote first={selected} last={selected} />
     </section>

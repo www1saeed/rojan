@@ -1,15 +1,17 @@
+import { CalendarSync, Download } from 'lucide-react';
 import { EXPANDED_YEARS } from '@rojan/ical';
 import { useMemo, useState } from 'react';
 import { calendarFile, saveCalendarFile } from './calendar-file';
 import { useApp } from './context';
 import { ImportPanel } from './ImportPanel';
+import { PanelTitle } from './PanelTitle';
 
 /** Calendar files for other apps. */
 export function ExchangePanel() {
   const { l10n } = useApp();
   return (
     <section className="panel">
-      <h2>{l10n.text('exchange.title')}</h2>
+      <PanelTitle icon={CalendarSync}>{l10n.text('exchange.title')}</PanelTitle>
       <p>{l10n.text('exchange.hint')}</p>
       <Export />
       <ImportPanel />
@@ -47,6 +49,7 @@ function Export() {
         disabled={status !== 'ready' || written === 0}
         onClick={() => saveCalendarFile(chosen, today)}
       >
+        <Download size={18} aria-hidden="true" />
         {l10n.text('exchange.export')}
       </button>
       <p className="hint">{l10n.text('exchange.contents', { events: chosen.events.length })}</p>

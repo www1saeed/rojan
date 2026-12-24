@@ -1,7 +1,9 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
+import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { View } from './browser-state';
 import { engine, moveMonths, withMonth } from './calendar';
 import { useApp } from './context';
+import { IconButton } from './IconButton';
 
 const range = (first: number, last: number): number[] =>
   Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -47,19 +49,29 @@ export function PeriodNavigation({ view }: { view: View }) {
         )}
       </div>
       <div className="period-controls">
-        <button type="button" aria-label={l10n.text('nav.previous')} onClick={() => move(-1)}>
-          <span className="arrow" aria-hidden="true">
-            ‹
-          </span>
-        </button>
-        <button type="button" onClick={() => select(today)}>
+        <IconButton
+          icon={ChevronLeft}
+          className="mirrored"
+          label={l10n.text('nav.previous')}
+          onClick={() => move(-1)}
+        />
+        <button
+          type="button"
+          data-tip={[
+            l10n.weekday(engine.weekday(today)),
+            l10n.date(engine.fromDayNumber(today, primary)),
+          ].join(l10n.text('list.separator'))}
+          onClick={() => select(today)}
+        >
+          <CalendarCheck size={18} aria-hidden="true" />
           {l10n.text('nav.today')}
         </button>
-        <button type="button" aria-label={l10n.text('nav.next')} onClick={() => move(1)}>
-          <span className="arrow" aria-hidden="true">
-            ›
-          </span>
-        </button>
+        <IconButton
+          icon={ChevronRight}
+          className="mirrored"
+          label={l10n.text('nav.next')}
+          onClick={() => move(1)}
+        />
         {view !== 'occasions' && (
           <select
             aria-label={l10n.text('nav.month')}

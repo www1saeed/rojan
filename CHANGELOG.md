@@ -2,6 +2,16 @@
 
 App, data and schema versions are independent of each other.
 
+## App 0.4.0 (unreleased)
+
+- New look: logo with a sunrise on a calendar page, lighter colors, icons, tooltips, and lists styled
+  by the app where the browser supports it.
+- On small screens, the main views are in a bar at the bottom.
+- The app starts in Persian with the solar calendar and Persian digits. Choosing a language also sets
+  its usual calendar, digits and first day of the week. Existing settings are kept.
+- Times are entered and shown in the chosen digits.
+- Settings use both columns on wide screens. A footer names the author and switches the language.
+
 ## App 0.3.0 (2026-12-24)
 
 - Weekly events on several weekdays.

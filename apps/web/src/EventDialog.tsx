@@ -1,3 +1,4 @@
+import { Check, Download, Pencil, Repeat, Trash2, X } from 'lucide-react';
 import { CALENDAR_KINDS, type DayNumber, type Weekday } from '@rojan/calendar-core';
 import {
   FREQUENCIES,
@@ -23,6 +24,7 @@ import {
 } from './event-draft';
 import { ReminderFields } from './ReminderFields';
 import { viewerZone } from './settings';
+import { TimeInput } from './TimeInput';
 
 interface Props {
   /** Day of a new event. */
@@ -91,21 +93,26 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           </h2>
           <p>{l10n.text('event.series')}</p>
           <button type="button" onClick={() => setScope('one')}>
+            <Pencil size={18} aria-hidden="true" />
             {l10n.text('event.series.editOne')}
           </button>
           <button type="button" onClick={() => setScope('all')}>
+            <Repeat size={18} aria-hidden="true" />
             {l10n.text('event.series.editAll')}
           </button>
           <button type="button" onClick={exportEvent}>
+            <Download size={18} aria-hidden="true" />
             {l10n.text('exchange.exportOne')}
           </button>
           <p role="status" className="hint">
             {exported}
           </p>
           <button type="button" className="danger" onClick={() => remove('one')}>
+            <Trash2 size={18} aria-hidden="true" />
             {l10n.text('event.series.deleteOne')}
           </button>
           <button type="button" className="danger" onClick={() => remove('all')}>
+            <Trash2 size={18} aria-hidden="true" />
             {l10n.text('event.series.deleteAll')}
           </button>
           <button type="button" onClick={onClose}>
@@ -252,21 +259,13 @@ function EventForm(props: {
       {!draft.allDay && (
         <div className="fields">
           <Labelled label={l10n.text('event.startTime')}>
-            <input
-              type="time"
-              value={draft.startTime}
-              onChange={(e) => set({ startTime: e.target.value })}
-            />
+            <TimeInput value={draft.startTime} onChange={(startTime) => set({ startTime })} />
           </Labelled>
           <Labelled label={l10n.text('event.endTime')}>
-            <input
-              type="time"
-              value={draft.endTime}
-              onChange={(e) => set({ endTime: e.target.value })}
-            />
+            <TimeInput value={draft.endTime} onChange={(endTime) => set({ endTime })} />
           </Labelled>
           <Labelled label={l10n.text('event.zone')}>
-            <select value={draft.zone} onChange={(e) => set({ zone: e.target.value })}>
+            <select dir="ltr" value={draft.zone} onChange={(e) => set({ zone: e.target.value })}>
               {zones.map((zone) => (
                 <option key={zone}>{zone}</option>
               ))}
@@ -322,20 +321,24 @@ function EventForm(props: {
       <p role="alert" className="error">
         {problem && l10n.text(`problem.${problem}`)}
       </p>
-      <div className="actions">
+      <div className="actions sticky">
         <button type="submit" className="primary">
+          <Check size={18} aria-hidden="true" />
           {l10n.text('event.save')}
         </button>
         <button type="button" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
           {l10n.text('event.cancel')}
         </button>
         {onExport && (
           <button type="button" onClick={onExport}>
+            <Download size={18} aria-hidden="true" />
             {l10n.text('exchange.exportOne')}
           </button>
         )}
         {onDelete && (
           <button type="button" className="danger" onClick={onDelete}>
+            <Trash2 size={18} aria-hidden="true" />
             {l10n.text('event.delete')}
           </button>
         )}
@@ -398,7 +401,7 @@ function RepeatFields(props: {
             size={4}
             value={draft.interval}
             aria-invalid={problem === 'interval'}
-            onChange={(e) => set({ interval: e.target.value })}
+            onChange={(e) => set({ interval: l10n.number(e.target.value) })}
           />
         </Labelled>
         {canLackDay(draft) && (
@@ -435,7 +438,7 @@ function RepeatFields(props: {
               size={5}
               value={draft.count}
               aria-invalid={problem === 'count'}
-              onChange={(e) => set({ count: e.target.value })}
+              onChange={(e) => set({ count: l10n.number(e.target.value) })}
             />
           </Labelled>
         )}
@@ -464,6 +467,6 @@ const Labelled = ({ label, children }: { label: string; children: ReactNode }) =
 const DateFieldset = ({ label, children }: { label: string; children: ReactNode }) => (
   <fieldset>
     <legend>{label}</legend>
-    <div className="fields">{children}</div>
+    <div className="fields date-fields">{children}</div>
   </fieldset>
 );

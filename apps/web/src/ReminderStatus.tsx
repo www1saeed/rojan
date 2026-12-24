@@ -1,3 +1,4 @@
+import { BellRing } from 'lucide-react';
 import { useApp } from './context';
 import { requestNotifications, useNotificationState } from './notifications';
 
@@ -10,6 +11,7 @@ export function ReminderStatus() {
       <p className="hint">{l10n.text('reminders.limit')}</p>
       {state === 'granted' ? null : state === 'default' ? (
         <button type="button" onClick={() => void requestNotifications()}>
+          <BellRing size={18} aria-hidden="true" />
           {l10n.text('reminders.allow')}
         </button>
       ) : (

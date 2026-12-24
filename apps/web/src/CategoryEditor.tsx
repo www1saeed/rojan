@@ -1,6 +1,9 @@
+import { Plus, Tags, Trash2 } from 'lucide-react';
 import { CATEGORY_COLORS, type Category } from '@rojan/event-engine';
 import { useState } from 'react';
 import { useApp } from './context';
+import { IconButton } from './IconButton';
+import { PanelTitle } from './PanelTitle';
 
 function ColorSelect(props: {
   value: Category['color'];
@@ -9,12 +12,14 @@ function ColorSelect(props: {
   const { l10n } = useApp();
   return (
     <select
+      className="color-select"
+      data-color={props.value}
       aria-label={l10n.text('category.color')}
       value={props.value}
       onChange={(e) => props.onChange(e.target.value as Category['color'])}
     >
       {CATEGORY_COLORS.map((color) => (
-        <option key={color} value={color}>
+        <option key={color} value={color} data-color={color}>
           {l10n.text(`color.${color}`)}
         </option>
       ))}
@@ -47,7 +52,7 @@ export function CategoryEditor() {
 
   return (
     <section className="panel">
-      <h2>{l10n.text('category.title')}</h2>
+      <PanelTitle icon={Tags}>{l10n.text('category.title')}</PanelTitle>
       <ul className="categories">
         {[...categories]
           .sort((a, b) => a.name.localeCompare(b.name, l10n.locale))
@@ -69,14 +74,12 @@ export function CategoryEditor() {
                 value={category.color}
                 onChange={(next) => void save({ ...category, color: next })}
               />
-              <button
-                type="button"
+              <IconButton
+                icon={Trash2}
                 className="danger"
-                aria-label={l10n.text('category.delete', { name: category.name })}
+                label={l10n.text('category.delete', { name: category.name })}
                 onClick={() => void remove(category)}
-              >
-                {l10n.text('event.delete')}
-              </button>
+              />
             </li>
           ))}
       </ul>
@@ -95,7 +98,10 @@ export function CategoryEditor() {
           onChange={(e) => setName(e.target.value)}
         />
         <ColorSelect value={color} onChange={setColor} />
-        <button type="submit">{l10n.text('category.add')}</button>
+        <button type="submit">
+          <Plus size={18} aria-hidden="true" />
+          {l10n.text('category.add')}
+        </button>
       </form>
     </section>
   );

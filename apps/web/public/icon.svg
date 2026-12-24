@@ -1,9 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#17325c" />
-  <g fill="none" stroke-width="26" stroke-linecap="round">
-    <path d="M106 318a150 150 0 0 1 300 0" stroke="#35b3a8" />
-    <path d="M154 318a102 102 0 0 1 204 0" stroke="#dfe8f5" />
-    <path d="M106 366h300" stroke="#dfe8f5" />
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc93c" />
+      <stop offset="0.55" stop-color="#ff9a3c" />
+      <stop offset="1" stop-color="#f8663f" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#fff8ec" />
+  <!-- A calendar page: the binding on top, a sunrise with one ray for every day of the week. -->
+  <rect x="92" y="108" width="328" height="316" rx="76" fill="url(#dawn)" />
+  <g stroke-linecap="round" fill="none">
+    <path d="M184 84v52M328 84v52" stroke="#fff8ec" stroke-width="52" />
+    <path d="M184 88v44M328 88v44" stroke="#0f766e" stroke-width="24" />
+    <path
+      d="M146 344h220M154 284l17 5M174 236l15 11M210 201l8 16M256 189v18M302 201l-8 16M338 236l-15 11M358 284l-17 5"
+      stroke="#ffffff"
+      stroke-width="18"
+    />
   </g>
-  <path d="M202 318a54 54 0 0 1 108 0z" fill="#f2b233" />
+  <path d="M194 316a62 62 0 0 1 124 0z" fill="#ffffff" />
 </svg>

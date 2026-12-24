@@ -25,6 +25,52 @@ test('shows today in all three calendars and labels the calculated lunar date', 
   await expect(details).toContainText('Calculated');
 });
 
+test.describe('first visit', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('starts in Persian with the solar calendar and Persian digits everywhere', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
+    await expect(page).toHaveTitle('روژان');
+    await page.getByRole('button', { name: 'رویداد تازه' }).click();
+    await page.getByRole('checkbox', { name: 'تمام روز' }).uncheck();
+    const start = page.getByRole('textbox', { name: 'ساعت شروع' });
+    await start.fill('0930');
+    await start.blur();
+    await expect(start).toHaveValue('۰۹:۳۰');
+    await page.getByRole('button', { name: 'انصراف' }).click();
+    for (const view of ['month', 'week', 'day', 'agenda', 'occasions', 'converter', 'settings']) {
+      await page.goto(`./#${view}`);
+      const text = await page.evaluate(() => {
+        // Names of sources and web addresses keep their own spelling.
+        for (const element of document.querySelectorAll('.sources, .app-footer')) element.remove();
+        return document.body.innerText;
+      });
+      // The choice of Latin digits shows them as an example.
+      const latin = text.replace('لاتین (123)', '').match(/.*[0-9].*/g) ?? [];
+      expect(latin, view).toEqual([]);
+      await page.reload();
+    }
+  });
+});
+
+test('names icon buttons in a tooltip and credits the author in the footer', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Next', exact: true }).hover();
+  await expect(page.locator('.tooltip')).toHaveText('Next');
+  await page.mouse.move(0, 0);
+  await expect(page.locator('.tooltip')).toBeHidden();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Saeed Hatami' })).toHaveAttribute(
+    'href',
+    'https://1saeed.com',
+  );
+  await footer.getByRole('button', { name: 'فارسی' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
+});
+
 test('navigates by buttons, lists and keyboard', async ({ page }) => {
   await page.goto('./');
   const heading = page.getByRole('heading', { level: 1 });
@@ -70,9 +116,10 @@ test('switches language, direction, calendar and digits independently, and remem
   page,
 }) => {
   await page.goto('./#settings');
-  await setting(page, 'Main calendar').selectOption('solar-hijri');
-  await setting(page, 'Digits').selectOption('persian');
+  // A language brings its usual calendar and digits, which can then be changed.
   await setting(page, 'Language').selectOption('de');
+  await setting(page, 'Hauptkalender').selectOption('solar-hijri');
+  await setting(page, 'Ziffern').selectOption('persian');
   await page.goto('./#month');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dey ۱۴۰۵');
   await page.reload();
@@ -142,15 +189,26 @@ test('sends nothing to other hosts', async ({ page }) => {
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const locale of ['en-GB', 'fa-IR']) {
-    test.describe(`${colorScheme} ${locale}`, () => {
-      test.use({ colorScheme, locale });
+  for (const language of ['English', 'Persian']) {
+    test.describe(`${colorScheme} ${language}`, () => {
+      test.use({
+        colorScheme,
+        ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
+      });
       test('has no detectable accessibility problems and does not scroll sideways', async ({
         page,
       }) => {
         for (const width of [1280, 360]) {
           await page.setViewportSize({ width, height: 800 });
-          for (const view of ['month', 'week', 'day', 'occasions', 'converter', 'settings']) {
+          for (const view of [
+            'month',
+            'week',
+            'day',
+            'agenda',
+            'occasions',
+            'converter',
+            'settings',
+          ]) {
             await page.goto(`./#${view}`);
             const { violations } = await new AxeBuilder({ page }).analyze();
             const found = violations.map(

@@ -21,7 +21,7 @@ export function DateInput(props: {
           size={4}
           value={value.day}
           aria-invalid={invalid}
-          onChange={(e) => onChange({ ...value, day: e.target.value })}
+          onChange={(e) => onChange({ ...value, day: l10n.number(e.target.value) })}
         />
       </label>
       <label>
@@ -45,7 +45,7 @@ export function DateInput(props: {
           size={6}
           value={value.year}
           aria-invalid={invalid}
-          onChange={(e) => onChange({ ...value, year: e.target.value })}
+          onChange={(e) => onChange({ ...value, year: l10n.number(e.target.value) })}
         />
       </label>
     </>

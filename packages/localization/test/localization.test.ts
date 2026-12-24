@@ -1,6 +1,6 @@
 import type { CalendarDate } from '@rojan/calendar-core';
 import { describe, expect, it } from 'vitest';
-import { createLocalizer, LOCALES, parseInteger, pickLocale } from '../src/index';
+import { createLocalizer, LOCALES, parseInteger } from '../src/index';
 import { MESSAGES } from '../src/messages';
 import { MONTH_NAMES, SHORT_WEEKDAY_NAMES, WEEKDAY_NAMES } from '../src/names';
 
@@ -49,9 +49,7 @@ describe('input', () => {
     ['', undefined],
   ])('reads %j', (text, value) => expect(parseInteger(text)).toBe(value));
 
-  it('picks the first supported language', () => {
-    expect(pickLocale(['fr-FR', 'de-AT', 'en'])).toBe('de');
-    expect(pickLocale(['fa-IR'])).toBe('fa');
-    expect(pickLocale(['ja'])).toBe('en');
+  it('has Persian as the default language', () => {
+    expect(LOCALES[0]).toBe('fa');
   });
 });

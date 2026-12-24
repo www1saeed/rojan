@@ -6,6 +6,7 @@ import {
   type DayNumber,
 } from '@rojan/calendar-core';
 import type { MessageKey } from '@rojan/localization';
+import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { engine, isSelectable } from '../calendar';
 import { useApp } from '../context';
@@ -67,6 +68,7 @@ export function ConverterView() {
             <DateList day={result} />
             {isSelectable(result) && (
               <a className="button" href="#month" onClick={() => select(result)}>
+                <CalendarDays size={18} aria-hidden="true" />
                 {l10n.text('converter.open')}
               </a>
             )}

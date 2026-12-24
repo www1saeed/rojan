@@ -17,14 +17,21 @@ export interface Settings {
   readonly categories: readonly EventCategory[];
 }
 
-export function defaultSettings(locale: Locale): Settings {
+/** What is usual in a language. It applies when the language is chosen and can be changed after. */
+export function languageSettings(locale: Locale) {
   const persian = locale === 'fa';
   return {
     locale,
     primary: persian ? 'solar-hijri' : 'gregorian',
-    secondary: CALENDAR_KINDS,
     digits: persian ? 'persian' : 'latin',
     weekStart: persian ? 6 : 1,
+  } as const satisfies Partial<Settings>;
+}
+
+export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
+  return {
+    ...languageSettings(locale),
+    secondary: CALENDAR_KINDS,
     timeZone: 'system',
     categories: EVENT_CATEGORIES,
   };

@@ -8,9 +8,11 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
   const { day, occurrences } = props;
   const timeOn = ({ time, firstDay, lastDay }: PersonalOccurrence): string => {
     if (!time) return '';
-    const start = day === firstDay ? time.start : '';
-    const end = day === lastDay ? time.end : '';
-    return start || end ? l10n.number(`${start}–${end}`) : '';
+    const values = { start: l10n.number(time.start), end: l10n.number(time.end) };
+    if (day === firstDay) {
+      return l10n.text(day === lastDay ? 'event.time' : 'event.time.from', values);
+    }
+    return day === lastDay ? l10n.text('event.time.until', values) : '';
   };
   return (
     <ul className="events">
@@ -23,7 +25,7 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
             <button type="button" onClick={() => openEvent(occurrence)}>
               {time && (
                 <time>
-                  <bdi dir="ltr">{time}</bdi>
+                  <bdi>{time}</bdi>
                 </time>
               )}
               <bdi>{event.title}</bdi>

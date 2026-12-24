@@ -50,7 +50,10 @@ export function MonthView() {
             const weekday = engine.weekday(day);
             return (
               <th key={day} scope="col" abbr={l10n.weekday(weekday)}>
-                {l10n.weekday(weekday, 'short')}
+                <span className="weekday-long">{l10n.weekday(weekday)}</span>
+                <span className="weekday-short" aria-hidden="true">
+                  {l10n.weekday(weekday, 'short')}
+                </span>
               </th>
             );
           })}
@@ -92,6 +95,8 @@ export function MonthView() {
                     data-outside={date.month !== month || undefined}
                     data-red={holiday || isRestDay(day, primary) || undefined}
                     data-holiday={holiday || undefined}
+                    // The cell cuts long titles off.
+                    data-tip={lines.map(({ title }) => title).join('\n') || undefined}
                     onClick={() => select(day)}
                   >
                     <span className="visually-hidden">{label}</span>

@@ -164,9 +164,12 @@ test('works offline and keeps two tabs in step', async ({ page, context }) => {
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const locale of ['en-GB', 'fa-IR']) {
-    test.describe(`form ${colorScheme} ${locale}`, () => {
-      test.use({ colorScheme, locale });
+  for (const language of ['English', 'Persian']) {
+    test.describe(`form ${colorScheme} ${language}`, () => {
+      test.use({
+        colorScheme,
+        ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
+      });
       test('is accessible and fits every width', async ({ page }) => {
         await page.goto('./#day');
         const open = page.locator('.section-head button');
