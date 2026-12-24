@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '@rojan/calendar-data';
+import type { OccasionGroup } from './settings';
 
 const ZERO_WIDTH_NON_JOINER = /\u200c/g;
 
@@ -26,3 +27,12 @@ export function occasionFilter(query: string): (event: CalendarEvent) => boolean
     return words.every((word) => variants.some((variant) => variant.includes(word)));
   };
 }
+
+/**
+ * Whether an occasion belongs to one of the groups. Unlike in the settings, a holiday also counts for
+ * its category: someone who asks for religious days expects Ashura among them.
+ */
+export const inGroups =
+  (groups: readonly OccasionGroup[]) =>
+  ({ isHoliday, category }: CalendarEvent): boolean =>
+    groups.includes(category) || (isHoliday && groups.includes('holiday'));

@@ -13,16 +13,14 @@ const setting = (page: Page, name: string) =>
     .or(page.getByRole('textbox', { name, exact: true }))
     .or(page.getByRole('checkbox', { name, exact: true }));
 
-test('shows today in all three calendars and labels the calculated lunar date', async ({
-  page,
-}) => {
+test('shows today in all three calendars and labels the official lunar date', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('December 2026');
   const details = page.getByRole('region', { name: 'Selected day' });
   await expect(details).toContainText('24 December 2026');
   await expect(details).toContainText('3 Dey 1405');
   await expect(details).toContainText('14 Rajab 1448');
-  await expect(details).toContainText('Calculated');
+  await expect(details).toContainText('Official');
 });
 
 test.describe('first visit', () => {
@@ -149,6 +147,8 @@ test('converts dates and rejects days that do not exist', async ({ page }) => {
   await setting(page, 'Month').selectOption('Esfand');
   await setting(page, 'Year').fill('1403');
   await expect(page.getByText('20 March 2025')).toBeVisible();
+  // No official calendar covers that year.
+  await expect(page.getByText('Calculated', { exact: true })).toBeVisible();
   await setting(page, 'Year').fill('1404');
   await expect(page.getByText('This date does not exist in the selected calendar.')).toBeVisible();
   await setting(page, 'Year').fill('900');
@@ -182,12 +182,43 @@ test('searches the occasions of the year in any language', async ({ page }) => {
   await expect(page.getByText('Yalda Night')).toBeVisible();
   await expect(page.getByText('Found: 1')).toBeVisible();
   await expect(page.locator('.occasion-month')).toHaveCount(1);
-  await search.fill('Water Day');
+  await search.fill('World Water');
   await expect(page.locator('main').getByRole('status')).toContainText(
     'Hidden groups are not searched',
   );
   await search.clear();
   await expect(page.getByText('Saadi Day')).toBeVisible();
+});
+
+test('filters the occasions of the year by group and confirmation', async ({ page }) => {
+  await page.goto('./#occasions');
+  const filter = page.getByRole('group', { name: 'Filter occasions' });
+  const button = (name: string) => filter.getByRole('button', { name });
+  const title = (name: string) => page.getByText(name, { exact: true });
+
+  // A group that the settings hide can still be chosen here.
+  await expect(title('Pilots Day')).toHaveCount(0);
+  await button('Professions and industries').click();
+  await expect(button('Professions and industries')).toHaveAttribute('aria-pressed', 'true');
+  await expect(title('Pilots Day')).toBeVisible();
+  await expect(title('Saadi Day')).toHaveCount(0);
+
+  await button('Religious days').click();
+  await expect(title('Pilots Day')).toBeVisible();
+  await expect(title('Ashura')).toBeVisible();
+
+  await button('Reset filter').click();
+  await expect(button('Public holidays')).toBeFocused();
+  await expect(title('Saadi Day')).toBeVisible();
+  await expect(title('Tirgan')).toBeVisible();
+
+  await button('Officially confirmed only').click();
+  await expect(title('Tirgan')).toHaveCount(0);
+  await expect(title('Saadi Day')).toBeVisible();
+  await expect(page.getByText('Not every occasion shown')).toHaveCount(0);
+  await button('Ancient Iranian festivals').click();
+  await page.getByRole('searchbox', { name: 'Search occasions' }).fill('Tirgan');
+  await expect(page.locator('main').getByRole('status')).toContainText('with this filter');
 });
 
 test('works offline after the first visit', async ({ page, context }) => {

@@ -52,8 +52,10 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     ...languageSettings(locale),
     secondary: CALENDAR_KINDS,
     timeZone: 'system',
-    // There are many international days, and few of them matter to everyone.
-    occasions: OCCASION_GROUPS.filter((group) => group !== 'international'),
+    // There are many of these, and few of them matter to everyone.
+    occasions: OCCASION_GROUPS.filter(
+      (group) => group !== 'international' && group !== 'professional',
+    ),
   };
 }
 

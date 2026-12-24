@@ -2,6 +2,15 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- The occasions of a year can be filtered by group, and to those that are officially confirmed.
+- 109 more occasions from the official calendars. Days of professions and industries are a group of
+  their own, hidden at first like the international days.
+- The lunar months of 1405 follow the official calendar as well. Seven months were a day off before,
+  among them Muharram with Ashura.
+- Villages Day and Nomads Day are separate, as in the official calendar of 1406.
+
 ## App 0.5.1 (2026-12-24)
 
 - The lunar months of 1406 follow the official calendar. Two months started a day late before, which put
