@@ -1,0 +1,168 @@
+import { CALENDAR_KINDS, type CalendarEngine } from '@rojan/calendar-core';
+import { isoToDay, isTimeZone } from './time';
+import {
+  CATEGORY_COLORS,
+  FREQUENCIES,
+  MISSING_DAY_POLICIES,
+  type Category,
+  type PersonalEvent,
+  type Recurrence,
+} from './types';
+
+export type Problem =
+  | 'malformed'
+  | 'title'
+  | 'text-length'
+  | 'date'
+  | 'end-before-start'
+  | 'time'
+  | 'time-zone'
+  | 'interval'
+  | 'count'
+  | 'until'
+  | 'recurrence';
+
+export type Checked<T> = { readonly value: T } | { readonly problem: Problem };
+
+const MAX_TITLE = 300;
+const MAX_TEXT = 20_000;
+const MAX_INTERVAL = 999;
+const MAX_COUNT = 9999;
+
+class Rejected extends Error {
+  constructor(readonly problem: Problem) {
+    super(problem);
+  }
+}
+
+type Fields = Record<string, unknown>;
+function fields(value: unknown, problem: Problem): Fields {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Rejected(problem);
+  }
+  return value as Fields;
+}
+function text(value: unknown, problem: Problem, max = 200): string {
+  if (typeof value !== 'string' || value.trim() === '') throw new Rejected(problem);
+  if (value.length > max) throw new Rejected('text-length');
+  return value;
+}
+function integer(value: unknown, min: number, max: number, problem: Problem): number {
+  if (!Number.isInteger(value) || (value as number) < min || (value as number) > max) {
+    throw new Rejected(problem);
+  }
+  return value as number;
+}
+function oneOf<T>(value: unknown, allowed: readonly T[], problem: Problem): T {
+  if (!allowed.includes(value as T)) throw new Rejected(problem);
+  return value as T;
+}
+function matching(value: unknown, pattern: RegExp, problem: Problem): string {
+  if (typeof value !== 'string' || !pattern.test(value)) throw new Rejected(problem);
+  return value;
+}
+const isEmpty = (value: unknown): boolean => value === undefined || value === '';
+
+function check<T>(read: () => T): Checked<T> {
+  try {
+    return { value: read() };
+  } catch (error) {
+    if (error instanceof Rejected) return { problem: error.problem };
+    throw error;
+  }
+}
+
+/**
+ * Checks data of unknown origin and copies the known fields only. Used for input, for stored records
+ * and for backups, so that everything behind it can rely on valid events.
+ */
+export function checkEvent(engine: CalendarEngine, input: unknown): Checked<PersonalEvent> {
+  const date = (value: unknown, problem: Problem): string => {
+    const iso = matching(value, /^\d{4}-\d{2}-\d{2}$/, problem);
+    try {
+      isoToDay(engine, iso);
+    } catch {
+      throw new Rejected(problem);
+    }
+    return iso;
+  };
+
+  const recurrence = (value: unknown, startDate: string): Recurrence => {
+    const f = fields(value, 'recurrence');
+    const anchor = fields(f.anchor, 'recurrence');
+    const calendar = oneOf(f.calendar, CALENDAR_KINDS, 'recurrence');
+    const years = engine.yearRange(calendar);
+    const end = f.end === undefined ? undefined : fields(f.end, 'recurrence');
+    if (!Array.isArray(f.removed)) throw new Rejected('recurrence');
+    const result: Recurrence = {
+      frequency: oneOf(f.frequency, FREQUENCIES, 'recurrence'),
+      interval: integer(f.interval, 1, MAX_INTERVAL, 'interval'),
+      calendar,
+      anchor: {
+        year: integer(anchor.year, years.first, years.last, 'date'),
+        month: integer(anchor.month, 1, 12, 'recurrence'),
+        // A corrected lunar month may have lost its 30th day, so only the upper limit is checked.
+        day: integer(anchor.day, 1, calendar === 'lunar-hijri' ? 30 : 31, 'recurrence'),
+      },
+      missingDay: oneOf(f.missingDay, MISSING_DAY_POLICIES, 'recurrence'),
+      removed: f.removed.map((step) => integer(step, 0, 1_000_000, 'recurrence')),
+    };
+    if (!end) return result;
+    if ('count' in end)
+      return { ...result, end: { count: integer(end.count, 1, MAX_COUNT, 'count') } };
+    const until = date(end.until, 'until');
+    if (until < startDate) throw new Rejected('until');
+    return { ...result, end: { until } };
+  };
+
+  return check(() => {
+    const f = fields(input, 'malformed');
+    const startDate = date(f.startDate, 'date');
+    const endDate = date(f.endDate, 'date');
+    if (endDate < startDate) throw new Rejected('end-before-start');
+
+    let time: PersonalEvent['time'];
+    if (f.time !== undefined) {
+      const t = fields(f.time, 'time');
+      const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
+      time = {
+        start: matching(t.start, clock, 'time'),
+        end: matching(t.end, clock, 'time'),
+        zone: text(t.zone, 'time-zone'),
+      };
+      if (!isTimeZone(time.zone)) throw new Rejected('time-zone');
+      if (startDate === endDate && time.end < time.start) throw new Rejected('end-before-start');
+    }
+    const timestamp = (value: unknown): string => {
+      if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
+        throw new Rejected('malformed');
+      }
+      return new Date(value).toISOString();
+    };
+    return {
+      id: text(f.id, 'malformed'),
+      title: text(f.title, 'title', MAX_TITLE).trim(),
+      ...(isEmpty(f.description)
+        ? {}
+        : { description: text(f.description, 'malformed', MAX_TEXT) }),
+      ...(isEmpty(f.location) ? {} : { location: text(f.location, 'malformed', MAX_TEXT) }),
+      ...(isEmpty(f.categoryId) ? {} : { categoryId: text(f.categoryId, 'malformed') }),
+      startDate,
+      endDate,
+      ...(time ? { time } : {}),
+      ...(f.recurrence === undefined ? {} : { recurrence: recurrence(f.recurrence, startDate) }),
+      createdAt: timestamp(f.createdAt),
+      updatedAt: timestamp(f.updatedAt),
+    };
+  });
+}
+
+export const checkCategory = (input: unknown): Checked<Category> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    return {
+      id: text(f.id, 'malformed'),
+      name: text(f.name, 'title', MAX_TITLE).trim(),
+      color: oneOf(f.color, CATEGORY_COLORS, 'malformed'),
+    };
+  });

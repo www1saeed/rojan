@@ -1,0 +1,37 @@
+# Personal events
+
+Types are in `packages/event-engine/src/types.ts`. The package knows neither React nor a database.
+
+## Dates
+
+- A **single event** stores gregorian days. It never moves, even if lunar data is corrected later.
+- A **series** counts months and years in its own calendar, starting from an anchor in that calendar.
+  "Every 10 Farvardin" stays on 10 Farvardin, and a lunar series follows official corrections.
+- **Timed events** store wall-clock times with a time zone. A series keeps its wall-clock time when
+  clocks change. A time that occurs twice means the first one; a time that does not exist moves
+  forward by the length of the gap.
+
+## Days that do not exist
+
+30 Esfand, 29 February or the 31st: each series says what happens in a month without that day.
+
+| Policy                     | Result                                    |
+| -------------------------- | ----------------------------------------- |
+| `last-valid-day` (default) | Last day of that month                    |
+| `next-valid-day`           | First day of the next month               |
+| `skip`                     | No occurrence; it does not use up a count |
+
+## Changing one occurrence
+
+A series lists removed occurrences by step number, not by date, because a date can change with a lunar
+correction. To change one occurrence, the app removes that step and creates a single event. Changing
+the rule or the start of a series renumbers its steps, so removed occurrences are forgotten then.
+
+## Validation
+
+`checkEvent` accepts data of any shape and returns either a clean event or a problem. Input, stored
+records and backups all go through it.
+
+## Not supported yet
+
+Several weekdays in one weekly series, and rules such as "first Monday of the month".
