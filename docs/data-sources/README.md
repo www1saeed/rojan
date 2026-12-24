@@ -11,6 +11,21 @@ sets or publishes the information, otherwise `secondary`.
 | Other occasions               | Official calendars, `persian-holidays` (MIT), Persian Wikipedia | Mostly confirmed, see `isOfficial`            |
 | Lunar months of 1405 and 1406 | Official calendars                                              | **Official**, Ramadan and Shawwal provisional |
 
+### Cities
+
+`data/cities/cities.json` comes from [GeoNames](https://www.geonames.org) (CC BY 4.0) as of 2026-12-24;
+`scripts/cities.mjs` builds it. It has every place in Iran from 1,000 inhabitants and all seats of counties,
+in Germany, Austria and Switzerland from 20,000, elsewhere capitals and cities from 100,000. Where a place
+in Iran has several Persian names, the script takes the one closest to the Latin name; three are corrected
+by hand. Other English and German spellings are kept for the search. The app names the source in the settings.
+
+### Prayer times
+
+They are calculated on the device by [adhan](https://github.com/batoulapps/adhan-js) (MIT) with the angles
+of the Institute of Geophysics, University of Tehran. We could not compare them with a table of the
+institute itself. The tables of badesaba.ir and bahesab.ir for Tehran, Mashhad and Zahedan differ by at
+most one minute. The times are therefore labelled as calculated.
+
 ### The official calendars of 1405 and 1406
 
 The occasions are approved by the Public Culture Council, and the calendar is compiled by the Calendar
