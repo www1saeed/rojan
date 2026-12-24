@@ -8,7 +8,7 @@
 | 3 Web app            | Done in 0.1                                                         |
 | 4 Personal calendar  | Done in 0.3: events, repetition, reminders, categories, backup, ICS |
 | 5 Optional sync      | Open                                                                |
-| 6 Android            | Open                                                                |
+| 6 Android            | In work                                                             |
 | 7 Browser extensions | Open                                                                |
 
 ## Assumptions, open for decision

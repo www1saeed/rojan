@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of apps/web/public/icon.svg, placed within the safe zone of adaptive icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group android:translateX="128" android:translateY="128">
+        <path android:pathData="M168,108h176a76,76 0 0 1 76,76v164a76,76 0 0 1 -76,76h-176a76,76 0 0 1 -76,-76v-164a76,76 0 0 1 76,-76z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="256"
+                    android:startY="108"
+                    android:endX="256"
+                    android:endY="424"
+                    android:type="linear">
+                    <item android:color="#ffc93c" android:offset="0" />
+                    <item android:color="#ff9a3c" android:offset="0.55" />
+                    <item android:color="#f8663f" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M184,84v52M328,84v52"
+            android:strokeColor="@color/brand_background"
+            android:strokeLineCap="round"
+            android:strokeWidth="52" />
+        <path
+            android:pathData="M184,88v44M328,88v44"
+            android:strokeColor="#0f766e"
+            android:strokeLineCap="round"
+            android:strokeWidth="24" />
+        <path
+            android:pathData="M146,344h220M154,284l17,5M174,236l15,11M210,201l8,16M256,189v18M302,201l-8,16M338,236l-15,11M358,284l-17,5"
+            android:strokeColor="#ffffff"
+            android:strokeLineCap="round"
+            android:strokeWidth="18" />
+        <path
+            android:fillColor="#ffffff"
+            android:pathData="M194,316a62,62 0 0 1 124,0z" />
+    </group>
+</vector>

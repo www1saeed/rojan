@@ -1,0 +1,9 @@
+{
+  "appId": "com.www1irani.rojan",
+  "appName": "Rojan",
+  "webDir": "../web/dist-android",
+  "loggingBehavior": "debug",
+  "plugins": {
+    "SystemBars": { "initialViewportFitValueHint": "cover" }
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As in config/brand.json and styles.css -->
+<resources>
+    <color name="brand_background">#fff8ec</color>
+    <color name="ground">#fbfaf7</color>
+    <color name="strong">#0f766e</color>
+</resources>
