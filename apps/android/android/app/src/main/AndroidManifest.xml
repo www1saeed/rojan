@@ -16,6 +16,13 @@
     <!-- To set the next alert for a prayer time again after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- The alarm: it goes on until the user stops it, also on a locked screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- To show the calendars of other apps, only when the user asks for it. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- To put a copy of an event there, only when the user asks for it. -->
@@ -90,6 +97,22 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".AlarmService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="systemExempted" />
+
+        <activity
+            android:name=".AlarmActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

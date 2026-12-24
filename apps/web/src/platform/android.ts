@@ -9,7 +9,14 @@ import { androidNotifier } from './android-notifier';
 import { createCopyLog, createQueue } from '../copy-log';
 import { goBack } from './back';
 import { planCopy, writtenBy, type KnownRow, type RowChange } from '@rojan/ical';
-import type { DeviceCalendar, DeviceCopy, DeviceEvent, Platform, TextFile } from './types';
+import type {
+  AlarmState,
+  DeviceCalendar,
+  DeviceCopy,
+  DeviceEvent,
+  Platform,
+  TextFile,
+} from './types';
 
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
@@ -33,6 +40,11 @@ const widget = registerPlugin<WidgetPlugin>('Widget');
 /** PrayerAlertsPlugin.java */
 interface PrayerAlertsPlugin {
   plan(options: { plan: string }): Promise<void>;
+  state(): Promise<AlarmState>;
+  allowFullScreen(): Promise<void>;
+  test(alert: { kind: string; title: string; body: string }): Promise<void>;
+  chooseAzan(): Promise<void>;
+  removeAzan(): Promise<void>;
 }
 const prayerAlerts = registerPlugin<PrayerAlertsPlugin>('PrayerAlerts');
 
@@ -98,6 +110,11 @@ export const platform: Platform = {
   },
   prayerAlerts: {
     plan: (plan) => prayerAlerts.plan({ plan: JSON.stringify(plan) }),
+    state: () => prayerAlerts.state(),
+    allowFullScreen: () => prayerAlerts.allowFullScreen(),
+    test: (alert) => prayerAlerts.test(alert),
+    chooseAzan: () => prayerAlerts.chooseAzan(),
+    removeAzan: () => prayerAlerts.removeAzan(),
   },
   locate: () => location.locate(),
   openMap: (place) => location.openMap({ place }),

@@ -29,6 +29,10 @@ export interface PlannedAlert {
 export interface AlertPlan {
   /** Name of the notifications in the settings of Android. */
   readonly channel: string;
+  readonly alarmChannel: string;
+  /** The buttons of an alarm. */
+  readonly stop: string;
+  readonly later: string;
   /** In chronological order. */
   readonly alerts: readonly PlannedAlert[];
 }
@@ -36,9 +40,14 @@ export interface AlertPlan {
 export function alertPlan(settings: Settings, today: DayNumber, now: number): AlertPlan {
   const { prayerPlace: place, prayerMethod, nightRule, prayerAlerts, locale, digits } = settings;
   const l10n = createLocalizer(locale, digits);
-  const channel = l10n.text('prayer.title');
+  const texts = {
+    channel: l10n.text('prayer.title'),
+    alarmChannel: l10n.text('prayer.alarm.channel'),
+    stop: l10n.text('prayer.alarm.stop'),
+    later: l10n.text('prayer.alarm.later'),
+  };
   const alerts: PlannedAlert[] = [];
-  if (!place) return { channel, alerts };
+  if (!place) return { ...texts, alerts };
   const where = place.names?.[locale] ?? l10n.text('prayer.here');
   // The place can be a day ahead or behind.
   for (let day = clampDay(today - 1); day <= clampDay(today + ALERT_DAYS); day += 1) {
@@ -70,7 +79,7 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
     }
     coming.sort((a, b) => a.at - b.at);
   }
-  return { channel, alerts: coming };
+  return { ...texts, alerts: coming };
 }
 
 /** The user's choice for one prayer changed; what is off is not kept. */

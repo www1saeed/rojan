@@ -3,7 +3,7 @@ import type { PersonalDataRepository } from '@rojan/event-engine';
 import type { EventCopy } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
-import type { AlertPlan } from '../prayer-alerts';
+import type { AlertPlan, PlannedAlert } from '../prayer-alerts';
 import type { WidgetContent } from '../widget';
 import type { PlannedReminder } from './planned';
 
@@ -101,6 +101,12 @@ export interface DeviceCalendars {
  * What differs between the website and the Android app. "@platform" stands for one of the two
  * implementations; Vite picks it when it builds.
  */
+export interface AlarmState {
+  /** Name of the file with the azan, if the user has chosen one. */
+  readonly azan?: string;
+  readonly fullScreen: boolean;
+}
+
 export interface Platform {
   /** An app that never needs a connection has no reason to say that there is none. */
   readonly showsOffline: boolean;
@@ -123,6 +129,14 @@ export interface Platform {
   readonly prayerAlerts?: {
     /** Replaces everything planned before. */
     plan(plan: AlertPlan): Promise<void>;
+    state(): Promise<AlarmState>;
+    /** Opens the settings of the system, where the user can let an alarm take the whole screen. */
+    allowFullScreen(): Promise<void>;
+    /** Rings after ten seconds. */
+    test(alert: Pick<PlannedAlert, 'kind' | 'title' | 'body'>): Promise<void>;
+    /** The user picks a recording, or nothing. Rejects if it cannot be used. */
+    chooseAzan(): Promise<void>;
+    removeAzan(): Promise<void>;
   };
   /** The approximate location of the device. Asks the user first; rejects without an answer. */
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;

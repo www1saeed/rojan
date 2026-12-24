@@ -1,11 +1,16 @@
 import { prayerNames, type PrayerName } from '@rojan/prayer-times';
 import { useApp } from './context';
 import { useNotificationState } from './notification-state';
+import { AlarmOptions } from './AlarmOptions';
 import { withAlert } from './prayer-alerts';
 import { ReminderStatus } from './ReminderStatus';
-import { ALERT_MINUTES, type AlertKind, type PrayerAlert, type Settings } from './settings';
-
-const KINDS: readonly AlertKind[] = ['off', 'notification'];
+import {
+  ALERT_KINDS,
+  ALERT_MINUTES,
+  type AlertKind,
+  type PrayerAlert,
+  type Settings,
+} from './settings';
 
 /** What happens at each prayer time and before it. */
 export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>) => void }) {
@@ -15,6 +20,7 @@ export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>
   const change = (name: PrayerName, alert: Partial<PrayerAlert>) =>
     props.onChange({ prayerAlerts: withAlert(prayerAlerts, name, alert) });
   const names = prayerNames(prayerMethod);
+  const kinds = names.map((name) => prayerAlerts[name]?.kind);
   return (
     <>
       <h3>{l10n.text('prayer.alert.heading')}</h3>
@@ -30,7 +36,7 @@ export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>
               value={kind}
               onChange={(e) => change(name, { kind: e.target.value as AlertKind })}
             >
-              {KINDS.map((kind) => (
+              {ALERT_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
                   {l10n.text(`prayer.alert.kind.${kind}`)}
                 </option>
@@ -56,6 +62,9 @@ export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>
         );
       })}
       {names.some((name) => prayerAlerts[name]) && state !== 'granted' && <ReminderStatus />}
+      {kinds.includes('alarm') || kinds.includes('azan') ? (
+        <AlarmOptions azan={kinds.includes('azan')} allowed={state === 'granted'} />
+      ) : null}
     </>
   );
 }

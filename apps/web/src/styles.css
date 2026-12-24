@@ -1040,14 +1040,18 @@ main > .day {
   color: var(--muted);
 }
 
-/* The name, what happens at the time, and the notice before it. */
-.prayer-alert {
+/* The name, and below it what happens at the time and the notice before it. */
+.setting.prayer-alert {
   display: grid;
-  grid-template-columns: minmax(5rem, 1fr) repeat(2, minmax(0, 1.4fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.5rem;
+}
+.prayer-alert > span {
+  grid-column: 1 / -1;
 }
 .prayer-alert select {
-  min-width: 0;
   width: 100%;
+  min-width: 0;
 }
 
 /* Converter and settings */
