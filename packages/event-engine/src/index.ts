@@ -1,5 +1,13 @@
 export * from './types';
-export { dayToIso, fromInstant, isoToDay, isTimeZone, offsetAt, toInstant } from './time';
+export {
+  dayToIso,
+  fromInstant,
+  isoToDay,
+  isTimeZone,
+  minutesToClock,
+  offsetAt,
+  toInstant,
+} from './time';
 export {
   firstDayOf,
   occurrencesBetween,

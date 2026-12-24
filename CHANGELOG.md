@@ -2,6 +2,14 @@
 
 App, data and schema versions are independent of each other.
 
+## App 0.3.0 (unreleased)
+
+- Weekly events on several weekdays.
+- Several reminders per event, while the app is open. Missed reminders appear on the next start.
+- Export and import of calendar files (.ics) for other calendars. Before an import, the app shows what
+  is new, what changes, and what it cannot keep.
+- Backups have schema version 2. Version 1 is still read, but older apps cannot read new backups.
+
 ## App 0.2.0 (2026-12-24)
 
 - Personal events: all-day or timed with a time zone, over several days, with place and notes.

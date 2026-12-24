@@ -58,7 +58,8 @@ test('changes nothing for a damaged file', async ({ page }) => {
   await add(page, 'One');
   await page.goto('./#settings');
   await open(page, '{"format":"rojan-backup"');
-  await expect(page.getByRole('alert')).toContainText('not a backup, or it is damaged');
+  const alert = page.getByRole('alert').filter({ hasText: 'not a backup, or it is damaged' });
+  await expect(alert).toBeVisible();
   await expect(button(page, 'Restore')).toHaveCount(0);
   await page.goto('./#day');
   await expect(events(page)).toHaveText(['One']);

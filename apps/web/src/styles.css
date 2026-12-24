@@ -414,6 +414,7 @@ dialog::backdrop {
 }
 .reminders ul {
   display: grid;
+  justify-self: stretch;
   gap: 0.5rem;
 }
 .reminders li,
@@ -424,6 +425,7 @@ dialog::backdrop {
   align-items: center;
 }
 .reminders li > span {
+  flex: 1 1 16rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -443,6 +445,13 @@ dialog::backdrop {
 }
 .exchange > .setting {
   justify-self: stretch;
+}
+.import-notes {
+  display: grid;
+  gap: 0.25rem;
+}
+.restore h4 {
+  margin: 0 0 0.25rem;
 }
 .weekdays {
   display: flex;
@@ -509,6 +518,9 @@ button:disabled {
 }
 .restore {
   display: grid;
+  /* Names in a file can be long and without spaces. */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);

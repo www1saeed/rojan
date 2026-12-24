@@ -28,6 +28,77 @@ async function saved(page: Page, name: string) {
   return readFile(await download.path(), 'utf8');
 }
 
+const open = (page: Page, text: string) =>
+  page.getByLabel('Open a calendar file').setInputFiles({
+    name: 'work.ics',
+    mimeType: 'text/calendar',
+    buffer: Buffer.from(text),
+  });
+const calendar = (...events: string[][]) =>
+  [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    ...events.flatMap((lines) => ['BEGIN:VEVENT', ...lines, 'END:VEVENT']),
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+test('previews and imports a calendar file, and can undo it', async ({ page }) => {
+  await page.goto('./#settings');
+  const file = calendar(
+    [
+      'UID:1',
+      'SUMMARY:Lunch <img src=x onerror=alert(1)>',
+      'DTSTART;TZID=W. Europe Standard Time:20261224T120000',
+      'DTEND;TZID=W. Europe Standard Time:20261224T130000',
+      'ATTENDEE:mailto:a@example.org',
+      'CATEGORIES:Work',
+    ],
+    ['UID:2', 'SUMMARY:Board', 'DTSTART:20261224T120000Z', 'RRULE:FREQ=MONTHLY;BYDAY=4TH'],
+  );
+  await open(page, file);
+  const facts = page.locator('.restore dd');
+  await expect(facts).toHaveText(['1', '0', '0', '1']);
+  const notes = page.locator('.import-notes');
+  await expect(notes.nth(0)).toHaveText('Board: this kind of repetition is not supported');
+  await expect(notes.nth(1)).toHaveText('ATTENDEE (1)');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await button(page, 'Import').click();
+  await expect(page.getByText('Imported events: 1.')).toBeVisible();
+
+  await open(page, file);
+  await expect(facts).toHaveText(['0', '0', '1', '1']);
+  await expect(button(page, 'Import')).toBeDisabled();
+  await page.goto('./#day');
+  await expect(events(page)).toHaveText(['12:00–13:00Lunch <img src=x onerror=alert(1)>Work']);
+  await button(page, 'Undo').click();
+  await expect(events(page)).toHaveCount(0);
+});
+
+test('fits long names on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('./#settings');
+  const long = 'Name'.repeat(40);
+  await open(
+    page,
+    calendar(
+      ['UID:1', 'SUMMARY:A', 'DTSTART:20261224T120000', `${long}:1`],
+      ['UID:2', `SUMMARY:${long}`, 'DTSTART:1'],
+    ),
+  );
+  await expect(page.locator('.import-notes')).toHaveCount(2);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
+test('changes nothing for a file that is no calendar', async ({ page }) => {
+  await page.goto('./#settings');
+  await open(page, '<html></html>');
+  await expect(page.getByRole('alert').filter({ hasText: 'not a calendar file' })).toBeVisible();
+  await expect(button(page, 'Import')).toHaveCount(0);
+});
+
 test('exports all events or a single one', async ({ page }) => {
   await add(page, 'Plain');
   await add(page, 'Course', () => choose(page, 'Repeat', 'Weekly'));
@@ -37,7 +108,7 @@ test('exports all events or a single one', async ({ page }) => {
   });
   await page.goto('./#settings');
   await expect(page.getByText('Contains 3 events with their reminders')).toBeVisible();
-  await expect(page.getByText('1 repeating events have no rule')).toBeVisible();
+  await expect(page.getByText('other calendars understand: 1.')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const file = await saved(page, 'Save calendar file');
   expect(file.match(/^SUMMARY:.*$/gm)).toEqual(
