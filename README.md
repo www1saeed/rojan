@@ -32,4 +32,5 @@ More in [docs/development/setup.md](docs/development/setup.md).
 The calendar is under the [MIT licence](packages/iran-calendar-data/LICENSE): `packages/calendar-core`,
 `packages/calendar-data`, `packages/iran-calendar-data` and `data`. It is meant to be used elsewhere as the
 npm package [`iran-calendar-data`](packages/iran-calendar-data/README.md). The app and the other packages
-have no licence yet.
+have no licence yet. The list of cities in `data/cities` comes from
+[GeoNames](https://www.geonames.org) and is under CC BY 4.0.

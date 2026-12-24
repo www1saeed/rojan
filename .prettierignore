@@ -6,3 +6,4 @@ playwright-report
 data/manifest.json
 dist-android
 apps/android/android
+data/cities/cities.json
