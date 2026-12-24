@@ -45,7 +45,7 @@ const NIGHT_RULES = {
 export type NightRule = keyof typeof NIGHT_RULES;
 export const NIGHT_RULE_NAMES = Object.keys(NIGHT_RULES) as readonly NightRule[];
 
-/** From here on, the rule for the night can matter with one of the methods. */
+/** Nearer to the equator, dawn never needs a limit, and the rule is not used. */
 export const nightRuleMatters = ({ latitude }: Pick<Place, 'latitude'>): boolean =>
   Math.abs(latitude) >= 45;
 
@@ -74,11 +74,14 @@ export function prayerTimes(
   day: GregorianDay,
   place: Place,
   method: PrayerMethod,
-  rule: NightRule,
+  chosenRule: NightRule,
 ): readonly PrayerTime[] {
   const { shia } = METHODS[method];
+  const rule = nightRuleMatters(place) ? chosenRule : 'middle';
   const calculate = (offset: number, nightRule: NightRule) => {
     const parameters = METHODS[method].create();
+    // In Ramadan, Isha is two hours after sunset instead of one and a half.
+    if (method === 'umm-al-qura' && isRamadan(day)) parameters.adjustments.isha = 30;
     parameters.highLatitudeRule = NIGHT_RULES[nightRule];
     // Times of another latitude would look exact without being so.
     parameters.polarCircleResolution = PolarCircleResolution.Unresolved;
@@ -107,7 +110,8 @@ export function prayerTimes(
     dhuhr: today.dhuhr.getTime(),
     asr: today.asr.getTime(),
     sunset: today.sunset.getTime(),
-    maghrib: today.maghrib.getTime(),
+    // The rule is for dawn and Isha. Otherwise, the library would replace this one by the sunset.
+    maghrib: (shia ? widest : today).maghrib.getTime(),
     isha: today.isha.getTime(),
     midnight: Math.round((today.sunset.getTime() + night / 2) / 60_000) * 60_000,
   };
@@ -118,12 +122,22 @@ export function prayerTimes(
     at: times[name],
     time: clock(times[name], place.zone),
     limited:
+      (name === 'maghrib' && shia && times.maghrib === times.sunset) ||
       (name === 'fajr' &&
         (times.fajr !== widest.fajr.getTime() || times.sunrise - times.fajr >= half)) ||
       (name === 'isha' &&
         (times.isha !== widest.isha.getTime() || times.isha - times.sunset >= half)),
   }));
 }
+
+/** By the calendar of the same name as the method. */
+const ummAlQura = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+  timeZone: 'UTC',
+  month: 'numeric',
+});
+const isRamadan = ({ year, month, day }: GregorianDay): boolean =>
+  ummAlQura.resolvedOptions().calendar === 'islamic-umalqura' &&
+  ummAlQura.format(Date.UTC(year, month - 1, day)) === '9';
 
 const formats = new Map<string, Intl.DateTimeFormat>();
 function parts(instant: number, zone: string): (type: string) => string {

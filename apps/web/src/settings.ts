@@ -143,6 +143,12 @@ export const digitsFor = (settings: Settings, calendar: CalendarKind): DigitStyl
 export const viewerZone = ({ timeZone }: Settings): string =>
   timeZone === 'system' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone;
 
+/** The location of the device stays there. A chosen city tells no more than other settings. */
+export function settingsForBackup(settings: Settings): Partial<Settings> {
+  const { prayerPlace, ...rest } = settings;
+  return prayerPlace && !prayerPlace.names ? rest : settings;
+}
+
 export interface SettingsRepository {
   load(defaults: Settings): Settings;
   /** Returns whether the settings were stored. */

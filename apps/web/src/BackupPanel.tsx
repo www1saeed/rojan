@@ -16,7 +16,7 @@ import { useApp } from './context';
 import { askForReminders } from './notification-state';
 import { useFiles } from './files';
 import { PanelTitle } from './PanelTitle';
-import { parseSettings, viewerZone, type Settings } from './settings';
+import { parseSettings, viewerZone, type Settings, settingsForBackup } from './settings';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -29,7 +29,11 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
   const { save, share, problem: fileProblem } = useFiles();
   const backupFile = () => ({
     name: `rojan-backup-${dayToIso(engine, today)}.json`,
-    text: writeBackup({ createdAt: new Date().toISOString(), data, settings }),
+    text: writeBackup({
+      createdAt: new Date().toISOString(),
+      data,
+      settings: settingsForBackup(settings),
+    }),
     type: 'application/json',
   });
 

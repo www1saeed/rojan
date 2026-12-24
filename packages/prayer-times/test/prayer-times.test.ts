@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PRAYER_METHODS,
   prayerTimes,
   type GregorianDay,
   type NightRule,
@@ -93,6 +94,39 @@ describe('prayer times', () => {
     expect(limited('2027-06-21', 'Tehran', 'middle')).toEqual([]);
   });
 
+  it('uses the rule for the night only where nights are short, and shows it there', () => {
+    expect(clocks('2027-06-21', city('Tehran'), 'tehran', 'seventh')).toBe(
+      clocks('2027-06-21', city('Tehran')),
+    );
+    for (const method of PRAYER_METHODS) {
+      const south = times('2027-06-21', place(44.99, 0, 'UTC'), method);
+      expect(south.filter(({ limited }) => limited)).toEqual([]);
+    }
+  });
+
+  it('does not limit Maghrib by the rule for the night', () => {
+    const maghrib = (date: string, rule: NightRule) =>
+      times(date, city('Stockholm'), 'tehran', rule)[4];
+    for (const date of ['2027-06-01', '2027-06-21', '2027-07-11']) {
+      expect(maghrib(date, 'seventh')).toEqual(maghrib(date, 'middle'));
+      expect(maghrib(date, 'seventh')?.limited).toBe(false);
+    }
+    // So far north, the sun does not even go down as far as Maghrib needs.
+    const far = times('2027-06-21', place(65, 25, 'Europe/Helsinki'));
+    expect(far[4]).toMatchObject({ time: far[3]?.time, limited: true });
+  });
+
+  it('puts Isha two hours after Maghrib in Ramadan with the method of Mecca', () => {
+    const wait = (date: string) => {
+      const all = times(date, city('Mecca'), 'umm-al-qura');
+      return (all[5]!.at - all[4]!.at) / 60_000;
+    };
+    // Ramadan 1448 begins on 8 February 2027 and ends on 8 March.
+    expect(
+      ['2027-02-07', '2027-02-08', '2027-02-20', '2027-03-08', '2027-03-09'].map(wait),
+    ).toEqual([90, 120, 120, 120, 90]);
+  });
+
   it('has no times where the sun does not rise or set', () => {
     const tromso = place(69.65, 18.96, 'Europe/Oslo');
     expect(times('2026-12-21', tromso)).toEqual([]);
@@ -112,6 +146,15 @@ describe('cities', () => {
     expect(found('نجف‌آباد')[0]).toBe('Najafabad');
     expect(found('كرمان')[0]).toBe('Kerman');
   });
+
+  it.each([
+    ['Bushehr', 'Bushehr'],
+    ['Bushire', 'Bushehr'],
+    ['Esfahan', 'Isfahan'],
+    ['Shush', 'Shush'],
+    ['Mashad', 'Mashhad'],
+    ['Sabzevar', 'Sabzawar'],
+  ])('finds %s', (text, name) => expect(found(text)[0]).toBe(name));
 
   it('puts names that begin with the text first', () => {
     expect(found('kerman')[0]).toBe('Kerman');

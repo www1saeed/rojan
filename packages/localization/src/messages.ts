@@ -84,7 +84,7 @@ const en = {
   'prayer.sunset': 'Sunset',
   'prayer.maghrib': 'Maghrib',
   'prayer.isha': 'Isha',
-  'prayer.midnight': 'Midnight',
+  'prayer.midnight': 'Middle of the night',
   'prayer.next': 'next',
   'prayer.none': 'The sun does not rise or does not set here on this day.',
   'prayer.calculated':
@@ -412,7 +412,7 @@ const de: Record<MessageKey, string> = {
   'prayer.sunset': 'Sonnenuntergang',
   'prayer.maghrib': 'Abend',
   'prayer.isha': 'Nacht',
-  'prayer.midnight': 'Mitternacht',
+  'prayer.midnight': 'Mitte der Nacht',
   'prayer.next': 'als Nächstes',
   'prayer.none': 'An diesem Tag geht die Sonne hier nicht auf oder nicht unter.',
   'prayer.calculated':

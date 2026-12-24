@@ -4,6 +4,7 @@ import {
   defaultSettings,
   digitsFor,
   parseSettings,
+  settingsForBackup,
   switchLanguage,
 } from './settings';
 
@@ -75,6 +76,17 @@ describe('settings', () => {
     expect(parsed(undefined)).toBeNull();
     // A backup from before 0.10 says nothing about a place.
     expect(parseSettings({}, { ...defaults, prayerPlace: place }).prayerPlace).toEqual(place);
+  });
+
+  it('keeps the location of the device out of a backup', () => {
+    const place = { latitude: 35.69, longitude: 51.42, zone: 'Asia/Tehran' };
+    const names = { fa: 'تهران', en: 'Tehran', de: 'Teheran' };
+    const here = { ...defaults, prayerPlace: place };
+    const city = { ...defaults, prayerPlace: { ...place, names } };
+    expect(settingsForBackup(here)).not.toHaveProperty('prayerPlace');
+    expect(parseSettings(settingsForBackup(here), here)).toEqual(here);
+    expect(settingsForBackup(city)).toEqual(city);
+    expect(settingsForBackup(defaults)).toEqual(defaults);
   });
 
   it('round-trips through storage and survives broken or blocked storage', () => {
