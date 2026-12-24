@@ -14,7 +14,8 @@ result with `ical.js`, an independent reader that is used in tests only.
     `BYSETPOS`, which common readers apply only together with weekdays.
 
   They are written as single events for the next five years. The app says how many series this
-  concerns. The user has to export again later, and after a correction of the lunar calendar.
+  concerns, and saves no file if none of their dates is left. The user has to export again later, and
+  after a correction of the lunar calendar.
 
 - Removed occurrences become `EXDATE`, reminders become `VALARM`.
 

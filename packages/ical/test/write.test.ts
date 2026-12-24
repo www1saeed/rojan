@@ -50,6 +50,16 @@ describe('single events', () => {
     expect(readStarts(text, 1)).toEqual(['2026-12-24T08:30']);
   });
 
+  it('writes a zone that is only an offset so that others can read it', () => {
+    const time = { start: '10:00', end: '11:00', zone: '+03:30' };
+    const { text } = write([event('2026-12-24', { time })]);
+    expect(text).toContain('\r\nDTSTART;TZID="+03:30":20261224T100000\r\n');
+    expect(readStarts(text, 1)).toEqual(['2026-12-24T06:30']);
+    const e = series('gregorian', [2026, 12, 24], 'daily', { removed: [1] }, { time });
+    expect(property(e, 'EXDATE')).toEqual(['EXDATE;TZID="+03:30":20261225T100000']);
+    expect(readStarts(write([e]).text, 5)).toEqual(ownStarts(e, 5));
+  });
+
   it('writes UTC without a zone and leaves out the end of an event without length', () => {
     const e = event('2026-12-24', { time: { start: '10:00', end: '10:00', zone: 'UTC' } });
     expect(property(e, 'DTSTART')).toEqual(['DTSTART:20261224T100000Z']);
@@ -150,6 +160,13 @@ describe('series, checked with an independent reader', () => {
     expect(starts.length).toBeGreaterThan(3);
     const uids = lines(text).filter((line) => line.startsWith('UID:'));
     expect(new Set(uids).size).toBe(starts.length);
+  });
+
+  it('says if nothing is left of a series that is written one by one', () => {
+    const ended = { end: { until: '2026-01-31' } };
+    const e = series('solar-hijri', [1404, 1, 10], 'monthly', ended);
+    expect(write([e])).toMatchObject({ written: 0, expanded: 1 });
+    expect(write([e, event('2026-12-24')])).toMatchObject({ written: 1, expanded: 1 });
   });
 });
 

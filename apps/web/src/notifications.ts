@@ -25,10 +25,15 @@ export const useNotificationState = (): NotificationState =>
     };
   }, state);
 
+/** Never fails, so that one notification cannot hold up others. The app shows the reminder anyway. */
 export async function showNotification(title: string, options: NotificationOptions): Promise<void> {
   if (state() !== 'granted') return;
-  // Android allows notifications only through the service worker.
-  const registration = await navigator.serviceWorker?.getRegistration();
-  if (registration) await registration.showNotification(title, options);
-  else new Notification(title, options);
+  try {
+    // Android allows notifications only through the service worker, which has to be active.
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration?.active) await registration.showNotification(title, options);
+    else new Notification(title, options);
+  } catch {
+    // The browser refused this one.
+  }
 }

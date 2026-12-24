@@ -6,6 +6,7 @@ import {
   type PersonalOccurrence,
   type Problem,
 } from '@rojan/event-engine';
+import { EXPANDED_YEARS } from '@rojan/ical';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { saveCalendarFile } from './calendar-file';
 import { useApp } from './context';
@@ -59,9 +60,15 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
     void store(next, l10n.text('event.deleted', { title: event.title }));
   };
 
+  const [exported, setExported] = useState('');
   const exportEvent = () => {
     if (!occurrence) return;
-    saveCalendarFile({ ...personal.data, events: [occurrence.event] }, today);
+    const data = { ...personal.data, events: [occurrence.event] };
+    const { written, expanded } = saveCalendarFile(data, today);
+    if (written === 0) setExported(l10n.text('exchange.nothing'));
+    else if (expanded > 0) {
+      setExported(l10n.text('exchange.expandedOne', { years: EXPANDED_YEARS }));
+    }
   };
 
   return (
@@ -92,6 +99,9 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           <button type="button" onClick={exportEvent}>
             {l10n.text('exchange.exportOne')}
           </button>
+          <p role="status" className="hint">
+            {exported}
+          </p>
           <button type="button" className="danger" onClick={() => remove('one')}>
             {l10n.text('event.series.deleteOne')}
           </button>

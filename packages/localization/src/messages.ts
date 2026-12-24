@@ -175,6 +175,9 @@ const en = {
   'exchange.export': 'Save calendar file',
   'exchange.exportOne': 'Save as calendar file',
   'exchange.contents': 'Contains {events} events with their reminders, unencrypted.',
+  'exchange.nothing': 'Nothing to save: there are no dates from today on.',
+  'exchange.expandedOne':
+    'Saved as single events for the next {years} years, because other calendars do not understand this repetition. Export it again later.',
   'exchange.expanded':
     'Repeating events without a rule that other calendars understand: {count}. They are written as single events for the next {years} years; export again later.',
   'import.open': 'Open a calendar file',
@@ -407,6 +410,9 @@ const de: Record<MessageKey, string> = {
   'exchange.export': 'Kalenderdatei speichern',
   'exchange.exportOne': 'Als Kalenderdatei speichern',
   'exchange.contents': 'Enthält {events} Termine mit ihren Erinnerungen, unverschlüsselt.',
+  'exchange.nothing': 'Nichts zu speichern: Ab heute gibt es keine Termine mehr.',
+  'exchange.expandedOne':
+    'Als Einzeltermine für die nächsten {years} Jahre gespeichert, weil andere Kalender diese Wiederholung nicht verstehen. Exportiere später erneut.',
   'exchange.expanded':
     'Serien ohne Regel, die andere Kalender verstehen: {count}. Sie werden als Einzeltermine für die nächsten {years} Jahre geschrieben; exportiere später erneut.',
   'import.open': 'Kalenderdatei öffnen',
@@ -636,6 +642,9 @@ const fa: Record<MessageKey, string> = {
   'exchange.export': 'ذخیرهٔ پروندهٔ تقویم',
   'exchange.exportOne': 'ذخیره به‌صورت پروندهٔ تقویم',
   'exchange.contents': 'شامل {events} رویداد با یادآوری‌هایشان، بدون رمزگذاری.',
+  'exchange.nothing': 'چیزی برای ذخیره نیست: از امروز به بعد تاریخی نمانده است.',
+  'exchange.expandedOne':
+    'برای {years} سال آینده به‌صورت رویدادهای تکی ذخیره شد، چون تقویم‌های دیگر این تکرار را نمی‌فهمند. بعداً دوباره برون‌بری کنید.',
   'exchange.expanded':
     'برای {count} رویداد تکراری قاعده‌ای نیست که تقویم‌های دیگر بفهمند. آن‌ها برای {years} سال آینده تک‌تک نوشته می‌شوند؛ بعداً دوباره برون‌بری کنید.',
   'import.open': 'بازکردن پروندهٔ تقویم',
