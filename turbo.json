@@ -2,8 +2,11 @@
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": ["tsconfig.base.json", "data/**", "config/**"],
   "tasks": {
-    "build": { "outputs": ["dist/**"] },
-    "typecheck": {},
-    "test": {}
+    // Packages are used as source, without a build of their own. This task runs nothing; it makes a
+    // change in a package invalidate the cached results of every package that depends on it.
+    "transit": { "dependsOn": ["^transit"] },
+    "build": { "dependsOn": ["transit"], "outputs": ["dist/**"] },
+    "typecheck": { "dependsOn": ["transit"] },
+    "test": { "dependsOn": ["transit"] }
   }
 }
