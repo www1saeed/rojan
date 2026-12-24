@@ -19,7 +19,7 @@ Android would treat the app as a different one.
   device. Limits: after a forced stop, Android drops them until the app is opened; so does the battery
   saving of some makers. After the start of the
   device, `MissedReminders.java` shows what was due while it was off. What was due while the app was stopped
-  by force appears inside the app when it is opened. If the time zone changes, all-day reminders follow when the app is opened.
+  by force appears when it is opened: from Android 15 on as a notification, before that inside the app. If the time zone changes, all-day reminders follow when the app is opened.
   Without permission for notifications, reminders appear inside the app, as on the website.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
   the app needs no permission for storage. Opening uses the file field of the page.
