@@ -24,4 +24,4 @@
 | Lunar fallback           | Tabular calendar with civil epoch                                    |
 | Domain                   | `rojan.1irani.com`                                                   |
 
-Also open: trademark check for the name, licence of the code.
+Also open: trademark check for the name, licence of the app.
