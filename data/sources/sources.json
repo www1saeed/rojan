@@ -1,6 +1,16 @@
 {
   "sources": [
     {
+      "id": "official-calendar-1406",
+      "name": "تقویم رسمی کشور سال ۱۴۰۶",
+      "publisher": "شورای فرهنگ عمومی کشور; Calendar Center, Institute of Geophysics, University of Tehran",
+      "url": "https://www.asriran.com/media/20aef61bZDoyNjM4MDcyLnBkZnxmOjI2MzgwNzIucGRmfGZ1aToyNTE0NjYxfGw6ZmF8djox.pdf",
+      "license": "No terms stated in the document",
+      "authority": "primary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Final version, dated 1405-08-20, for 1406 only. Read from the copy published by the news site Asr-e Iran, because the site of the Calendar Center blocks automated access. Only facts were taken; titles and translations are our own wording."
+    },
+    {
       "id": "wikipedia-fa-holidays",
       "name": "تعطیلات رسمی در ایران",
       "publisher": "Wikipedia (fa)",

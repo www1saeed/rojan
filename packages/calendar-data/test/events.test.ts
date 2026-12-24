@@ -76,8 +76,41 @@ describe('event calendar', () => {
     ]);
   });
 
-  it('takes occasions from the package only with a second source', () => {
-    for (const { id, sourceIds, isHoliday } of bundledData.events) {
+  it('follows the official calendar for the lunar months of 1406', () => {
+    // Days on which the official calendar of 1406 puts holidays that a calculation can miss.
+    const official: [string, number, number][] = [
+      ['ir-ashura', 3, 25],
+      ['ir-arbaeen', 5, 3],
+      ['ir-imam-reza-martyrdom', 5, 12],
+      ['ir-fatima-martyrdom', 8, 11],
+      ['ir-mid-shaban', 10, 23],
+      ['ir-eid-al-fitr', 12, 8],
+    ];
+    for (const [id, month, d] of official) {
+      expect(ids(day('solar-hijri', 1406, month, d))).toContain(id);
+    }
+    const newYear = day('solar-hijri', 1406, 1, 1);
+    expect(engine.fromDayNumber(newYear, 'lunar-hijri')).toMatchObject({ month: 10, day: 12 });
+  });
+
+  it('shows the nights of Qadr on the day on whose evening they begin', () => {
+    for (const d of [18, 20, 22]) {
+      expect(ids(day('lunar-hijri', 1449, 9, d))).toContain(`ir-qadr-night-${d + 1}-ramadan`);
+      expect(ids(day('lunar-hijri', 1449, 9, d + 1)).join()).not.toContain('qadr');
+    }
+  });
+
+  it('marks months that depend on a sighting of the moon as provisional', () => {
+    const status = (year: number, month: number) =>
+      engine.fromDayNumber(day('lunar-hijri', year, month, 1), 'lunar-hijri').status;
+    expect(status(1449, 1)).toBe('official');
+    expect(status(1449, 9)).toBe('provisional');
+    expect(status(1449, 11)).toBe('calculated');
+  });
+
+  it('takes occasions only from a primary source or with a second source', () => {
+    for (const { id, sourceIds, isHoliday, isOfficial } of bundledData.events) {
+      if (isOfficial) continue;
       expect(
         sourceIds.some((source) => source.startsWith('wikipedia-')),
         id,

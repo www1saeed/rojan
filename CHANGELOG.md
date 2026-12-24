@@ -2,6 +2,15 @@
 
 App, data and schema versions are independent of each other.
 
+## App 0.5.1 (2026-12-24)
+
+- The lunar months of 1406 follow the official calendar. Two months started a day late before, which put
+  the holiday on 3 Jumada II on the wrong day.
+- The nights of Qadr are shown on the day on whose evening they begin, as in the official calendar.
+- 65 more occasions, among them provincial days and the martyrdom of Imam Kazim.
+- All public holidays and most national and religious occasions are confirmed by the official calendar
+  of 1406.
+
 ## App 0.5.0 (2026-12-24)
 
 - Occasions besides the public holidays: national and religious days, ancient Iranian festivals and
