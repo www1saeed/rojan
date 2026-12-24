@@ -1,0 +1,22 @@
+{
+  "name": "@rojan/ical",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rojan/calendar-core": "workspace:*",
+    "@rojan/event-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "ical.js": "2.2.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -11,19 +11,10 @@ import {
 import { useState } from 'react';
 import { engine } from './calendar';
 import { useApp } from './context';
+import { download } from './download';
 import { parseSettings, viewerZone, type Settings } from './settings';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
-
-function download(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  // The browser needs the address until the download has started.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
 
 export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) => void }) {
   const { l10n, settings, personal, today } = useApp();
@@ -56,6 +47,7 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
             download(
               `rojan-backup-${dayToIso(engine, today)}.json`,
               writeBackup({ createdAt: new Date().toISOString(), data, settings }),
+              'application/json',
             )
           }
         >

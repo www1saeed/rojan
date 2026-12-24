@@ -58,7 +58,8 @@ function wallClock(instant: number, zone: string): number {
   );
 }
 
-const offset = (instant: number, zone: string): number => {
+/** Difference between wall-clock time and UTC in milliseconds. */
+export const offsetAt = (instant: number, zone: string): number => {
   const seconds = Math.floor(instant / 1000) * 1000;
   return wallClock(seconds, zone) - seconds;
 };
@@ -70,11 +71,11 @@ const offset = (instant: number, zone: string): number => {
 export function toInstant(day: DayNumber, time: ClockTime, zone: string): number {
   const [hours = 0, minutes = 0] = time.split(':').map(Number);
   const wall = (day - UNIX_EPOCH_DAY) * DAY + (hours * 60 + minutes) * MINUTE;
-  const before = offset(wall - DAY, zone);
-  const after = offset(wall + DAY, zone);
+  const before = offsetAt(wall - DAY, zone);
+  const after = offsetAt(wall + DAY, zone);
   const matches = [before, after]
     .map((o) => ({ instant: wall - o, o }))
-    .filter(({ instant, o }) => offset(instant, zone) === o)
+    .filter(({ instant, o }) => offsetAt(instant, zone) === o)
     .map(({ instant }) => instant);
   return matches.length > 0 ? Math.min(...matches) : wall - before;
 }
