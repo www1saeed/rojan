@@ -138,17 +138,22 @@ public class AlarmService extends Service {
             handler.postDelayed(afterCall, CALL_CHECK);
             return;
         }
+        if (focus != null) audio.abandonAudioFocusRequest(focus);
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(SOUND)
             .setOnAudioFocusChangeListener(this::onFocus, handler)
             .build();
         audio.requestAudioFocus(focus);
+        if (player != null) {
+            player.start();
+            return;
+        }
         File file = AzanFile.get(this);
         if (azan && file.exists() && play(Uri.fromFile(file), false)) return;
         Uri uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
         if (uri != null && play(uri, true)) return;
         // The user has none, or it cannot be read before the device is unlocked.
-        tone = new ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME);
+        if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME);
         tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD);
     }
 
@@ -170,11 +175,13 @@ public class AlarmService extends Service {
         }
     }
 
-    /** Another app, usually a phone call, needs the speaker. */
+    /** Another app needs the speaker. Only a phone call can keep it; others have to wait. */
     private void onFocus(int change) {
-        if (player == null) return;
-        if (change == AudioManager.AUDIOFOCUS_GAIN) player.start();
-        else if (change != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK && player.isPlaying()) player.pause();
+        if (change != AudioManager.AUDIOFOCUS_LOSS && change != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) return;
+        if (player != null && player.isPlaying()) player.pause();
+        if (tone != null) tone.stopTone();
+        handler.removeCallbacks(afterCall);
+        handler.postDelayed(afterCall, CALL_CHECK);
     }
 
     private void vibrate() {

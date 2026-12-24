@@ -47,8 +47,12 @@ public class PrayerAlerts extends BroadcastReceiver {
 
     /** Replaces the plan. What was due until now still belongs to the old one. */
     static synchronized void plan(Context context, String plan) throws IOException, JSONException {
-        new JSONObject(plan);
+        boolean rings = false;
+        JSONArray alerts = new JSONObject(plan).getJSONArray("alerts");
+        for (int i = 0; i < alerts.length() && !rings; i++) rings = isAlarm(alerts.getJSONObject(i));
         run(context);
+        // The user wants no alarms any more, so none that was put off either.
+        if (!rings) memory(context).edit().remove(LATER).commit();
         AtomicFile file = file(context);
         FileOutputStream out = file.startWrite();
         try {
