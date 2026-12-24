@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
 const DATA_VERSION = '2026.12.24.5';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 /** Solar-hijri years to which the holiday rules apply; the rules were checked for these only. */
 const SUPPORTED_RANGE = { calendar: 'solar-hijri', firstYear: 1405, lastYear: 1406 };
 const FILES = {

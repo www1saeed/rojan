@@ -60,6 +60,8 @@ export function movableDate(
     const length = engine.monthLength(calendar, date.year, date.month);
     return date.month === month && date.day + 7 > length ? date : undefined;
   }
-  const start = engine.toDayNumber({ calendar, year: date.year, month, day: from });
+  // The seven days may run into the next year.
+  const year = month === 12 && date.month === 1 ? date.year - 1 : date.year;
+  const start = engine.toDayNumber({ calendar, year, month, day: from });
   return base >= start && base < start + 7 ? date : undefined;
 }

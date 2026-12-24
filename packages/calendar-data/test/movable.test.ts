@@ -77,6 +77,21 @@ describe('movable days', () => {
     expect(solar('ir-chaharshanbe-suri')).toEqual(['1405/12/25', '1406/12/24']);
   });
 
+  it('finds a weekday that falls into the next year', () => {
+    const [event] = bundledData.events;
+    const rule = { calendar: 'gregorian', month: 12, weekday: 5, from: 28 } as const;
+    const days = createEventCalendar(engine, { ...bundledData, events: [{ ...event!, rule }] });
+    const range = (year: number) =>
+      days
+        .between(
+          engine.toDayNumber({ calendar: 'gregorian', year, month: 12, day: 1 }),
+          engine.toDayNumber({ calendar: 'gregorian', year: year + 1, month: 1, day: 31 }),
+        )
+        .map(({ day }) => iso(day));
+    expect(range(2026)).toEqual(['2027-01-01']);
+    expect(range(2027)).toEqual(['2027-12-31']);
+  });
+
   it('starts Advent between 27 November and 3 December', () => {
     const advent = bundledData.events.find((e) => e.id === 'christian-first-sunday-of-advent')!;
     const wide = createEventCalendar(engine, {
