@@ -183,7 +183,9 @@ test('searches the occasions of the year in any language', async ({ page }) => {
   await expect(page.getByText('Found: 1')).toBeVisible();
   await expect(page.locator('.occasion-month')).toHaveCount(1);
   await search.fill('Water Day');
-  await expect(page.getByText('Hidden groups are not searched')).toBeVisible();
+  await expect(page.locator('main').getByRole('status')).toContainText(
+    'Hidden groups are not searched',
+  );
   await search.clear();
   await expect(page.getByText('Saadi Day')).toBeVisible();
 });

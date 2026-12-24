@@ -20,6 +20,8 @@ export function OccasionsView() {
   });
   const count = months.reduce((sum, { found }) => sum + found.length, 0);
   const searching = query.trim() !== '';
+  const status =
+    searching && l10n.text(count > 0 ? 'occasions.found' : 'occasions.notFound', { count });
   return (
     <>
       <label className="search">
@@ -32,13 +34,12 @@ export function OccasionsView() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      <p role="status" className={searching && count > 0 ? 'hint' : 'visually-hidden'}>
-        {searching && count > 0 && l10n.text('occasions.found', { count })}
+      {/* Always present, so that screen readers announce the change. */}
+      <p role="status" className={status ? 'hint' : 'visually-hidden'}>
+        {status}
       </p>
       <OccasionNote first={months[0]!.first} last={months[11]!.last} />
-      {count === 0 && (
-        <p role="status">{l10n.text(searching ? 'occasions.notFound' : 'occasions.none')}</p>
-      )}
+      {count === 0 && !searching && <p>{l10n.text('occasions.none')}</p>}
       {months
         .filter(({ found }) => found.length > 0)
         .map(({ month, found }) => (
