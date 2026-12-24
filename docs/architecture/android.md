@@ -9,6 +9,8 @@ Android would treat the app as a different one.
   browser. There is no service worker; a new version comes as a new APK.
 - **Approximate location.** Only when the user asks for prayer times at the own location. `LocationPlugin.java`
   reads it once; the page rounds it to about a kilometre and keeps it in the settings.
+- **Maps.** `geo:` links with the text of the place, so every map app that supports them is offered. Rojan
+  itself looks nothing up.
 - **No cloud copy.** Android would otherwise copy personal events to the account of the user. Moving
   directly to a new device stays possible from Android 12 on.
 - **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.

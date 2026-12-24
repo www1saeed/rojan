@@ -24,6 +24,7 @@ import {
   withStart,
   type EventDraft,
 } from './event-draft';
+import { PlaceLink } from './PlaceLink';
 import { ReminderFields } from './ReminderFields';
 import { viewerZone } from './settings';
 import { TimeInput } from './TimeInput';
@@ -312,14 +313,17 @@ function EventForm(props: {
           ))}
         </select>
       </Labelled>
-      <Labelled label={l10n.text('event.location')}>
-        <input
-          dir="auto"
-          value={draft.location}
-          maxLength={1000}
-          onChange={(e) => set({ location: e.target.value })}
-        />
-      </Labelled>
+      <div className="with-link">
+        <Labelled label={l10n.text('event.location')}>
+          <input
+            dir="auto"
+            value={draft.location}
+            maxLength={1000}
+            onChange={(e) => set({ location: e.target.value })}
+          />
+        </Labelled>
+        <PlaceLink location={draft.location} />
+      </div>
       <Labelled label={l10n.text('event.description')}>
         <textarea
           dir="auto"

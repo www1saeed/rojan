@@ -74,6 +74,8 @@ export interface Platform {
   };
   /** The approximate location of the device. Asks the user first; rejects without an answer. */
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;
+  /** Shows a place in the map app of the user. Missing where a link to a website does. */
+  openMap?(place: string): Promise<void>;
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

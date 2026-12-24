@@ -2,9 +2,12 @@ package com.www1irani.rojan;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.location.Location;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
 import androidx.core.content.ContextCompat;
@@ -34,6 +37,27 @@ public class LocationPlugin extends Plugin {
     public void locate(PluginCall call) {
         if (getPermissionState(COARSE) == PermissionState.GRANTED) find(call);
         else requestPermissionForAlias(COARSE, call, "answered");
+    }
+
+    /** Android offers every map app that takes a search; without one, the browser shows the map. */
+    @PluginMethod
+    public void openMap(PluginCall call) {
+        String place = Uri.encode(call.getString("place", ""));
+        try {
+            open("geo:0,0?q=" + place);
+        } catch (ActivityNotFoundException noMap) {
+            try {
+                open("https://www.google.com/maps/search/?api=1&query=" + place);
+            } catch (ActivityNotFoundException noBrowser) {
+                call.reject("no app");
+                return;
+            }
+        }
+        call.resolve();
+    }
+
+    private void open(String uri) {
+        getActivity().startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
     }
 
     @PermissionCallback

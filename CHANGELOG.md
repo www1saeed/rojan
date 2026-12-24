@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - Prayer times (اوقات شرعی) for each day, calculated on the device. Choose a city or your location in the
   settings; the method of the Institute of Geophysics in Tehran is preset.
+- The place of an event opens in a map: on Android in an installed map app, on the website in Google Maps.
+  Web addresses, for example of an online meeting, open directly.
 
 ## App 0.9.0 (2026-12-24)
 
