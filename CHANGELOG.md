@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.7.0 (2026-12-24)
 
 - Occasions can follow a weekday or Easter. New are Quds Day, the carpet washing of Mashhad-e Ardehal,
   Honouring Neighbours Day and Chaharshanbe Suri.
