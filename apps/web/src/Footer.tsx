@@ -13,10 +13,6 @@ export function Footer({ onLocale }: { onLocale: (locale: Locale) => void }) {
         <a href={url} target="_blank" rel="noopener">
           {l10n.locale === 'fa' ? nativeName : name}
         </a>
-        <span aria-hidden="true"> · </span>
-        <a href={url} target="_blank" rel="noopener">
-          <bdi>{new URL(url).hostname}</bdi>
-        </a>
       </p>
       <div className="languages" role="group" aria-label={l10n.text('footer.languages')}>
         <Globe size={16} aria-hidden="true" />

@@ -5,7 +5,7 @@ import { OccasionNote, OccasionTitle } from '../DateList';
 import { EventList } from '../EventList';
 
 export function WeekView() {
-  const { l10n, settings, selected, today, select, occasions, personalEvents } = useApp();
+  const { l10n, l10nFor, settings, selected, today, select, occasions, personalEvents } = useApp();
   const { primary } = settings;
   const week = engine.week(selected, settings.weekStart);
   const events = personalEvents(week[0]!, week[6]!);
@@ -33,7 +33,7 @@ export function WeekView() {
                 <p className="week-secondary">
                   {secondary.map((calendar) => (
                     <span key={calendar} data-calendar={calendar}>
-                      {l10n.dayAndMonth(engine.fromDayNumber(day, calendar))}
+                      {l10nFor(calendar).dayAndMonth(engine.fromDayNumber(day, calendar))}
                     </span>
                   ))}
                 </p>

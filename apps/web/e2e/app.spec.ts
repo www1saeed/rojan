@@ -41,11 +41,16 @@ test.describe('first visit', () => {
     await start.blur();
     await expect(start).toHaveValue('۰۹:۳۰');
     await page.getByRole('button', { name: 'انصراف' }).click();
+    // Gregorian dates have Latin digits, to tell them apart.
+    await expect(page.locator('.period-spans')).toContainText('دسامبر 2026 – ژانویه 2027');
+    await expect(page.locator('.month [aria-selected=true] .day-secondary')).toHaveText('24۱۴');
+    await expect(page.locator('.dates')).toContainText('24 دسامبر 2026');
     for (const view of ['month', 'week', 'day', 'agenda', 'occasions', 'converter', 'settings']) {
       await page.goto(`./#${view}`);
       const text = await page.evaluate(() => {
-        // Names of sources and web addresses keep their own spelling.
-        for (const element of document.querySelectorAll('.sources, .app-footer')) element.remove();
+        // Names of sources keep their own spelling.
+        const others = document.querySelectorAll('.sources, [data-calendar=gregorian]');
+        for (const element of others) element.remove();
         return document.body.innerText;
       });
       // The choice of Latin digits shows them as an example.
@@ -67,6 +72,8 @@ test('names icon buttons in a tooltip and credits the author in the footer', asy
     'href',
     'https://1saeed.com',
   );
+  await expect(footer.getByRole('link')).toHaveCount(1);
+  await expect(footer).not.toContainText('1saeed.com');
   await footer.getByRole('button', { name: 'فارسی' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
 });

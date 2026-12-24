@@ -5,7 +5,8 @@ import { engine, isRestDay, moveMonths } from '../calendar';
 import { useApp } from '../context';
 
 export function MonthView() {
-  const { l10n, settings, selected, today, select, occasions, personalEvents, category } = useApp();
+  const { l10n, l10nFor, settings, selected, today, select, occasions, personalEvents, category } =
+    useApp();
   const { primary, weekStart } = settings;
   const { year, month } = engine.fromDayNumber(selected, primary);
   const weeks = engine.monthWeeks(primary, year, month, weekStart);
@@ -106,7 +107,7 @@ export function MonthView() {
                     <span className="day-secondary" aria-hidden="true">
                       {secondary.map((calendar) => (
                         <span key={calendar} data-calendar={calendar}>
-                          {l10n.number(engine.fromDayNumber(day, calendar).day)}
+                          {l10nFor(calendar).number(engine.fromDayNumber(day, calendar).day)}
                         </span>
                       ))}
                     </span>

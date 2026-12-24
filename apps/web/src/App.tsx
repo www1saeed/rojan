@@ -35,6 +35,7 @@ import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
   defaultSettings,
+  digitsFor,
   switchLanguage,
   viewerZone,
   type Settings,
@@ -167,6 +168,7 @@ export function App() {
 
   const state: AppState = {
     l10n,
+    l10nFor: (calendar) => createLocalizer(locale, digitsFor(settings, calendar)),
     settings,
     today,
     selected: chosen ?? today,

@@ -72,6 +72,15 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
   };
 }
 
+/**
+ * In Persian, Gregorian dates next to a solar or lunar main calendar have Latin digits, so that the
+ * numbers are easier to tell apart.
+ */
+export const digitsFor = (settings: Settings, calendar: CalendarKind): DigitStyle =>
+  settings.locale === 'fa' && calendar === 'gregorian' && settings.primary !== 'gregorian'
+    ? 'latin'
+    : settings.digits;
+
 export const viewerZone = ({ timeZone }: Settings): string =>
   timeZone === 'system' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone;
 

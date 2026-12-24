@@ -10,7 +10,7 @@ const range = (first: number, last: number): number[] =>
 
 /** Heading with the current period, and the controls to move through time. */
 export function PeriodNavigation({ view }: { view: View }) {
-  const { l10n, settings, selected, today, select } = useApp();
+  const { l10n, l10nFor, settings, selected, today, select } = useApp();
   const { primary } = settings;
   const date = engine.fromDayNumber(selected, primary);
   const years = engine.yearRange(primary);
@@ -23,13 +23,14 @@ export function PeriodNavigation({ view }: { view: View }) {
 
   /** The months of another calendar that the shown month touches. */
   const span = (calendar: (typeof CALENDAR_KINDS)[number]): string => {
+    const names = l10nFor(calendar);
     const first = selected - date.day + 1;
     const last = first + engine.monthLength(primary, date.year, date.month) - 1;
     const from = engine.fromDayNumber(first, calendar);
     const to = engine.fromDayNumber(last, calendar);
-    if (from.year !== to.year) return `${l10n.monthAndYear(from)} – ${l10n.monthAndYear(to)}`;
-    if (from.month === to.month) return l10n.monthAndYear(from);
-    return `${l10n.monthName(calendar, from.month)} – ${l10n.monthAndYear(to)}`;
+    if (from.year !== to.year) return `${names.monthAndYear(from)} – ${names.monthAndYear(to)}`;
+    if (from.month === to.month) return names.monthAndYear(from);
+    return `${names.monthName(calendar, from.month)} – ${names.monthAndYear(to)}`;
   };
 
   return (
