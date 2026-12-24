@@ -38,7 +38,7 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
   const l10n = createLocalizer(locale, digits);
   const channel = l10n.text('prayer.title');
   const alerts: PlannedAlert[] = [];
-  if (!place) return { channel, alerts };
+  if (!place || Object.keys(prayerAlerts).length === 0) return { channel, alerts };
   const where = place.names?.[locale] ?? l10n.text('prayer.here');
   // The place can be a day ahead or behind.
   for (let day = clampDay(today - 1); day <= clampDay(today + ALERT_DAYS); day += 1) {
