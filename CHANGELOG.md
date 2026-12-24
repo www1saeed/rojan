@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.10.0 (2026-12-24)
 
 - Prayer times (اوقات شرعی) for each day, calculated on the device. Choose a city or your location in the
   settings; the method of the Institute of Geophysics in Tehran is preset.
