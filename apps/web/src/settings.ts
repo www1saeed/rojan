@@ -1,10 +1,17 @@
 import { CALENDAR_KINDS, type CalendarKind, type Weekday } from '@rojan/calendar-core';
-import { EVENT_CATEGORIES, type EventCategory } from '@rojan/calendar-data';
+import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
 
 export const TIME_ZONES = ['system', 'Asia/Tehran'] as const;
 export const DIGIT_STYLES: readonly DigitStyle[] = ['latin', 'persian'];
 export const WEEK_STARTS: readonly Weekday[] = [6, 0, 1];
+
+/** What can be shown or hidden. Holidays are a group of their own, so that they can stand alone. */
+export type OccasionGroup = 'holiday' | EventCategory;
+export const OCCASION_GROUPS: readonly OccasionGroup[] = ['holiday', ...EVENT_CATEGORIES];
+
+export const occasionGroup = ({ isHoliday, category }: CalendarEvent): OccasionGroup =>
+  isHoliday ? 'holiday' : category;
 
 export interface Settings {
   readonly locale: Locale;
@@ -14,7 +21,7 @@ export interface Settings {
   readonly digits: DigitStyle;
   readonly weekStart: Weekday;
   readonly timeZone: (typeof TIME_ZONES)[number];
-  readonly categories: readonly EventCategory[];
+  readonly occasions: readonly OccasionGroup[];
 }
 
 /** What is usual in a language. It can be changed independently. */
@@ -45,8 +52,19 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     ...languageSettings(locale),
     secondary: CALENDAR_KINDS,
     timeZone: 'system',
-    categories: EVENT_CATEGORIES,
+    // There are many international days, and few of them matter to everyone.
+    occasions: OCCASION_GROUPS.filter((group) => group !== 'international'),
   };
+}
+
+/** Up to 0.4, the two categories of holidays were chosen instead. */
+function occasionsBefore05(categories: unknown, fallback: readonly OccasionGroup[]) {
+  if (!Array.isArray(categories)) return fallback;
+  return fallback.filter((group) =>
+    group === 'national' || group === 'religious'
+      ? categories.includes(group)
+      : categories.length > 0,
+  );
 }
 
 /** Accepts stored data of any shape and replaces everything invalid with the default. */
@@ -68,7 +86,11 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     digits: one('digits', DIGIT_STYLES, defaults.digits),
     weekStart: one('weekStart', WEEK_STARTS, defaults.weekStart),
     timeZone: one('timeZone', TIME_ZONES, defaults.timeZone),
-    categories: many('categories', EVENT_CATEGORIES, defaults.categories),
+    occasions: many(
+      'occasions',
+      OCCASION_GROUPS,
+      occasionsBefore05(stored['categories'], defaults.occasions),
+    ),
   };
 }
 

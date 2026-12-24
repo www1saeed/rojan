@@ -69,14 +69,20 @@ export function MonthView() {
               const holiday = found.some(({ event }) => event.isHoliday);
               const titles = found.map(({ event }) => event.title[l10n.locale]);
               const own = events.filter((o) => o.firstDay <= day && o.lastDay >= day);
-              // Two lines fit into a cell; the rest is summed up.
+              const occasionLines = (isHoliday: boolean, color: string) =>
+                found
+                  .filter(({ event }) => event.isHoliday === isHoliday)
+                  .map(({ event }) => ({ key: event.id, title: event.title[l10n.locale], color }));
+              // Two lines fit into a cell; the rest is summed up. Own events come before occasions
+              // that are not holidays, because those are on most days.
               const lines = [
-                ...titles.map((title) => ({ key: title, title, color: 'holiday' })),
+                ...occasionLines(true, 'holiday'),
                 ...own.map(({ event, step }) => ({
                   key: `${event.id}-${step}`,
                   title: event.title,
                   color: category(event.categoryId)?.color,
                 })),
+                ...occasionLines(false, 'occasion'),
               ];
               const shown = lines.length > 2 ? lines.slice(0, 1) : lines;
               const label = [

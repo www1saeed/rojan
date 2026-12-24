@@ -39,6 +39,7 @@ import {
   switchLanguage,
   viewerZone,
   type Settings,
+  occasionGroup,
 } from './settings';
 import { createIndexedDbRepository } from './storage/indexed-db-repository';
 import { lazyDatabase } from './storage/database';
@@ -100,7 +101,7 @@ export function App() {
     updateServiceWorker,
   } = useRegisterSW();
 
-  const { locale, digits, categories } = settings;
+  const { locale, digits, occasions: groups } = settings;
   const l10n = useMemo(() => createLocalizer(locale, digits), [locale, digits]);
 
   useLayoutEffect(() => {
@@ -124,8 +125,10 @@ export function App() {
 
   const occasions = useCallback(
     (first: DayNumber, last = first) =>
-      eventCalendar.between(first, last).filter(({ event }) => categories.includes(event.category)),
-    [categories],
+      eventCalendar
+        .between(first, last)
+        .filter(({ event }) => groups.includes(occasionGroup(event))),
+    [groups],
   );
 
   const zone = viewerZone(settings);

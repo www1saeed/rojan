@@ -14,7 +14,7 @@ export interface AppState {
   readonly today: DayNumber;
   readonly selected: DayNumber;
   select(day: DayNumber): void;
-  /** Occasions of the categories the user wants to see. */
+  /** Occasions of the groups the user wants to see. */
   occasions(first: DayNumber, last?: DayNumber): EventOccurrence[];
   readonly personal: PersonalState;
   /** The user's own events that touch these days. */

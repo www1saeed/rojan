@@ -659,7 +659,7 @@ button + .hint {
   text-align: match-parent;
   text-overflow: ellipsis;
 }
-.day-lines [data-color]:not([data-color='holiday']) {
+.day-lines [data-color]:not([data-color='holiday'], [data-color='occasion']) {
   padding-inline: 0.35rem 0.2rem;
   border-inline-start: 3px solid var(--event);
   border-radius: 0.25rem;
@@ -667,6 +667,9 @@ button + .hint {
 }
 .day-lines [data-color='holiday'] {
   color: var(--red);
+}
+.day-lines [data-color='occasion'] {
+  color: var(--muted);
 }
 .day-more {
   color: var(--muted);
@@ -1216,7 +1219,7 @@ main > .day {
     justify-content: center;
     min-height: 0.35rem;
   }
-  .day-lines [data-color]:not([data-color='holiday']) {
+  .day-lines [data-color]:not([data-color='holiday'], [data-color='occasion']) {
     width: 0.35rem;
     height: 0.35rem;
     padding: 0;
@@ -1226,6 +1229,7 @@ main > .day {
     color: transparent;
   }
   .day-lines [data-color='holiday'],
+  .day-lines [data-color='occasion'],
   .day-more {
     display: none;
   }

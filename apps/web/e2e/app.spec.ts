@@ -156,18 +156,23 @@ test('converts dates and rejects days that do not exist', async ({ page }) => {
   await expect(page.getByText('This date is outside the supported range.')).toBeVisible();
 });
 
-test('lists the occasions of a year and hides categories on request', async ({ page }) => {
+test('lists the occasions of a year and shows or hides groups on request', async ({ page }) => {
   await page.goto('./#occasions');
   await expect(page.getByText('Ashura', { exact: true })).toBeVisible();
   // 2026 begins before the data does, so both notes apply.
   await expect(page.getByText('are not officially confirmed')).toBeVisible();
   await expect(page.getByText('There is no occasion data for this period')).toBeVisible();
   await page.goto('./#settings');
-  await setting(page, 'Religious days').uncheck();
+  await setting(page, 'Public holidays').uncheck();
   await page.goto('./#occasions');
   await expect(page.getByText('Ashura', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('Victory of the 1979 Revolution')).toHaveCount(0);
-  await expect(page.getByText('Nowruz', { exact: true })).toBeVisible();
+  await expect(page.getByText('Nowruz', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Saadi Day')).toBeVisible();
+  await expect(page.getByText('World Water Day')).toHaveCount(0);
+  await page.goto('./#settings');
+  await setting(page, 'International days').check();
+  await page.goto('./#occasions');
+  await expect(page.getByText('World Water Day')).toBeVisible();
 });
 
 test('works offline after the first visit', async ({ page, context }) => {
