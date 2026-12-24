@@ -1,6 +1,7 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { bundledData, EVENT_CATEGORIES } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
+import { CategoryEditor } from '../CategoryEditor';
 import { useApp } from '../context';
 import { DIGIT_STYLES, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
 
@@ -124,6 +125,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
         />
         <p className="hint">{l10n.text('settings.privacy')}</p>
       </section>
+      <CategoryEditor />
       <CalendarDataStatus />
     </div>
   );

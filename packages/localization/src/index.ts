@@ -19,6 +19,7 @@ export const pickLocale = (languages: readonly string[]): Locale =>
 
 export interface Localizer {
   readonly locale: Locale;
+  /** Numbers are written in the chosen digits; text values stay as they are. */
   text(key: MessageKey, values?: Record<string, number | string>): string;
   /** Number without grouping, as used for days and years. */
   number(value: number | string): string;
@@ -45,9 +46,11 @@ export function createLocalizer(locale: Locale, digits: DigitStyle): Localizer {
     monthName,
     dayAndMonth,
     text: (key, values = {}) =>
-      MESSAGES[locale][key].replace(/\{(\w+)\}/g, (match, name: string) =>
-        name in values ? number(values[name]!) : match,
-      ),
+      MESSAGES[locale][key].replace(/\{(\w+)\}/g, (match, name: string) => {
+        const value = values[name];
+        if (value === undefined) return match;
+        return typeof value === 'number' ? number(value) : value;
+      }),
     monthNames: (calendar) => MONTH_NAMES[locale][calendar],
     weekday: (weekday, style = 'long') =>
       (style === 'long' ? WEEKDAY_NAMES : SHORT_WEEKDAY_NAMES)[locale][weekday]!,

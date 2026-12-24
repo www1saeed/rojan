@@ -2,17 +2,20 @@ import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { engine, isRestDay } from '../calendar';
 import { useApp } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
+import { EventList } from '../EventList';
 
 export function WeekView() {
-  const { l10n, settings, selected, today, select, occasions } = useApp();
+  const { l10n, settings, selected, today, select, occasions, personalEvents } = useApp();
   const { primary } = settings;
   const week = engine.week(selected, settings.weekStart);
+  const events = personalEvents(week[0]!, week[6]!);
   const secondary = CALENDAR_KINDS.filter((c) => c !== primary && settings.secondary.includes(c));
   return (
     <>
       <ol className="week">
         {week.map((day) => {
           const found = occasions(day);
+          const own = events.filter((o) => o.firstDay <= day && o.lastDay >= day);
           const red = isRestDay(day, primary) || found.some(({ event }) => event.isHoliday);
           return (
             <li key={day} data-selected={day === selected || undefined}>
@@ -34,6 +37,7 @@ export function WeekView() {
                     </span>
                   ))}
                 </p>
+                {own.length > 0 && <EventList day={day} occurrences={own} />}
                 {found.length > 0 && (
                   <ul className="occasions">
                     {found.map((occurrence) => (

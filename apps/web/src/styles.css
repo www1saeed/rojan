@@ -293,14 +293,171 @@ input[type='checkbox'] {
   line-height: 1.35;
   text-align: end;
 }
-.day-title {
+.day-lines {
+  display: grid;
   grid-column: 1 / -1;
   align-self: end;
-  overflow: hidden;
-  color: var(--red);
+  min-width: 0;
   font-size: 0.75rem;
+  line-height: 1.4;
+}
+.day-lines span {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.day-lines [data-color]:not([data-color='holiday']) {
+  padding-inline-start: 0.35rem;
+  border-inline-start: 3px solid var(--event);
+}
+.day-lines [data-color='holiday'] {
+  color: var(--red);
+}
+.day-more {
+  color: var(--muted);
+}
+
+/* Personal events: the colour is a stripe next to the text, never the text itself. */
+[data-color] {
+  --event: light-dark(#55637a, #a5b3c9);
+}
+[data-color='blue'] {
+  --event: light-dark(#2f6fd0, #6fa8ff);
+}
+[data-color='green'] {
+  --event: light-dark(#2f8f4e, #62c983);
+}
+[data-color='orange'] {
+  --event: light-dark(#cc6a14, #f59a4b);
+}
+[data-color='purple'] {
+  --event: light-dark(#7a4fc4, #b394f2);
+}
+[data-color='pink'] {
+  --event: light-dark(#c2418a, #f088c0);
+}
+.events {
+  display: grid;
+  gap: 0.35rem;
+}
+.events button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  width: 100%;
+  border-inline-start: 4px solid var(--event);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.events time {
+  color: var(--muted);
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+dialog {
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+}
+dialog::backdrop {
+  background: rgb(8 15 28 / 55%);
+}
+.event-form,
+.choices {
+  display: grid;
+  gap: 1rem;
+}
+.event-form > label,
+.event-form .fields label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.event-form label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.event-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.event-form legend {
+  padding: 0 0 0.25rem;
+  font-weight: 600;
+}
+.event-form input,
+.event-form select,
+.event-form textarea {
+  max-width: 100%;
+}
+textarea {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.actions .danger {
+  margin-inline-start: auto;
+}
+.danger {
+  color: var(--red);
+}
+.primary {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.categories {
+  display: grid;
+  gap: 0.5rem;
+}
+.categories li,
+.category-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.categories li {
+  padding-inline-start: 0.6rem;
+  border-inline-start: 4px solid var(--event);
+}
+.categories input,
+.category-new input {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.agenda > section {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.agenda h2 {
+  font-size: 1rem;
+}
+.agenda-more {
+  margin-top: 1rem;
 }
 
 /* Details */
@@ -477,8 +634,27 @@ input[type='checkbox'] {
     justify-content: center;
     font-size: 0.7rem;
   }
-  .day-title {
+  .day-lines {
+    display: flex;
+    gap: 0.2rem;
+    justify-content: center;
+    min-height: 0.35rem;
+  }
+  .day-lines [data-color]:not([data-color='holiday']) {
+    width: 0.35rem;
+    height: 0.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--event);
+    color: transparent;
+  }
+  .day-lines [data-color='holiday'],
+  .day-more {
     display: none;
+  }
+  .agenda > section {
+    grid-template-columns: minmax(0, 1fr);
   }
   .month [data-holiday] {
     box-shadow: inset 0 -3px 0 var(--red);

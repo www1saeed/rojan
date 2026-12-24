@@ -28,7 +28,15 @@ export const useToday = (timeZone: Settings['timeZone']): DayNumber =>
     engine.toDayNumber(civilDateAt(new Date(), timeZone === 'system' ? undefined : timeZone)),
   );
 
-export const VIEWS = ['month', 'week', 'day', 'occasions', 'converter', 'settings'] as const;
+export const VIEWS = [
+  'month',
+  'week',
+  'day',
+  'agenda',
+  'occasions',
+  'converter',
+  'settings',
+] as const;
 export type View = (typeof VIEWS)[number];
 
 const subscribeHash = (callback: () => void) => listen(window, ['hashchange'], callback);

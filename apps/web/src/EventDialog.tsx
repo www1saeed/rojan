@@ -1,0 +1,405 @@
+import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
+import {
+  FREQUENCIES,
+  MISSING_DAY_POLICIES,
+  type PersonalChange,
+  type PersonalOccurrence,
+  type Problem,
+} from '@rojan/event-engine';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useApp } from './context';
+import { DateInput } from './DateInput';
+import {
+  buildEvent,
+  canLackDay,
+  draftOf,
+  newDraft,
+  withCalendar,
+  withStart,
+  type EventDraft,
+} from './event-draft';
+import { viewerZone } from './settings';
+
+interface Props {
+  /** Day of a new event. */
+  day?: DayNumber;
+  /** Occurrence of an existing event. */
+  occurrence?: PersonalOccurrence;
+  onClose: () => void;
+}
+
+/** Creates or edits an event. For a series, it first asks what to change. */
+export function EventDialog({ day, occurrence, onClose }: Props) {
+  const { l10n, change } = useApp();
+  const ref = useRef<HTMLDialogElement>(null);
+  const [scope, setScope] = useState<'ask' | 'one' | 'all'>(
+    occurrence?.event.recurrence ? 'ask' : 'all',
+  );
+  const dirty = useRef(false);
+  // A layout effect closes the dialog while it is still in the page, so that focus returns.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  const store = async (next: PersonalChange, message: string) => {
+    if (await change(next, message)) onClose();
+  };
+  const remove = (only: 'one' | 'all') => {
+    if (!occurrence) return;
+    const { event } = occurrence;
+    const next: PersonalChange =
+      only === 'one'
+        ? { events: { put: [withoutStep(occurrence)] } }
+        : { events: { remove: [event.id] } };
+    void store(next, l10n.text('event.deleted', { title: event.title }));
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="event-dialog-title"
+      onCancel={(e) => {
+        // Escape must not discard input; the Cancel button does.
+        if (dirty.current) e.preventDefault();
+      }}
+      onClose={(e) => {
+        // In strict mode the dialog is closed and opened again; the late event must not count.
+        if (!e.currentTarget.open) onClose();
+      }}
+    >
+      {scope === 'ask' ? (
+        <div className="choices">
+          <h2 id="event-dialog-title">
+            <bdi>{occurrence?.event.title}</bdi>
+          </h2>
+          <p>{l10n.text('event.series')}</p>
+          <button type="button" onClick={() => setScope('one')}>
+            {l10n.text('event.series.editOne')}
+          </button>
+          <button type="button" onClick={() => setScope('all')}>
+            {l10n.text('event.series.editAll')}
+          </button>
+          <button type="button" className="danger" onClick={() => remove('one')}>
+            {l10n.text('event.series.deleteOne')}
+          </button>
+          <button type="button" className="danger" onClick={() => remove('all')}>
+            {l10n.text('event.series.deleteAll')}
+          </button>
+          <button type="button" onClick={onClose}>
+            {l10n.text('event.cancel')}
+          </button>
+        </div>
+      ) : (
+        <EventForm
+          {...(day === undefined ? {} : { day })}
+          {...(occurrence ? { occurrence } : {})}
+          single={scope === 'one'}
+          onEdit={() => (dirty.current = true)}
+          onSave={(next, title) => void store(next, l10n.text('event.saved', { title }))}
+          onClose={onClose}
+          {...(occurrence ? { onDelete: () => remove(scope) } : {})}
+        />
+      )}
+    </dialog>
+  );
+}
+
+function withoutStep({ event, step }: PersonalOccurrence) {
+  const recurrence = event.recurrence!;
+  return {
+    ...event,
+    recurrence: { ...recurrence, removed: [...recurrence.removed, step] },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function EventForm(props: {
+  day?: DayNumber;
+  occurrence?: PersonalOccurrence;
+  /** Edit one occurrence of a series on its own. */
+  single: boolean;
+  onEdit: () => void;
+  onSave: (change: PersonalChange, title: string) => void;
+  onDelete?: () => void;
+  onClose: () => void;
+}) {
+  const { l10n, settings, personal, selected } = useApp();
+  const { day = selected, occurrence, single, onEdit, onSave, onDelete, onClose } = props;
+  const [initial] = useState<EventDraft>(() => {
+    const options = { calendar: settings.primary, zone: viewerZone(settings), number: l10n.number };
+    if (!occurrence) return newDraft(day, options);
+    return draftOf(occurrence.event, options, single ? occurrence.eventDay : undefined);
+  });
+  const [draft, setDraft] = useState(initial);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [zones] = useState(() => [
+    ...new Set([initial.zone, viewerZone(settings), ...Intl.supportedValuesOf('timeZone')]),
+  ]);
+
+  const update = (next: EventDraft) => {
+    onEdit();
+    setProblem(null);
+    setDraft(next);
+  };
+  const set = (part: Partial<EventDraft>) => update({ ...draft, ...part });
+
+  const save = () => {
+    const detached = single && occurrence;
+    const built = buildEvent(draft, {
+      id: occurrence && !detached ? occurrence.event.id : crypto.randomUUID(),
+      now: new Date().toISOString(),
+      ...(occurrence && !detached ? { original: { event: occurrence.event, draft: initial } } : {}),
+    });
+    if ('problem' in built) {
+      setProblem(built.problem);
+      return;
+    }
+    const put = detached ? [withoutStep(occurrence), built.value] : [built.value];
+    onSave({ events: { put } }, built.value.title);
+  };
+
+  const repeats = draft.frequency !== 'never';
+  return (
+    <form
+      className="event-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+    >
+      <h2 id="event-dialog-title">{l10n.text(occurrence ? 'event.edit' : 'event.new')}</h2>
+      <Labelled label={l10n.text('event.title')}>
+        <input
+          autoFocus
+          dir="auto"
+          value={draft.title}
+          maxLength={300}
+          aria-invalid={problem === 'title'}
+          onChange={(e) => set({ title: e.target.value })}
+        />
+      </Labelled>
+      <Labelled label={l10n.text('event.calendar')}>
+        <select
+          value={draft.calendar}
+          onChange={(e) => {
+            const calendar = CALENDAR_KINDS.find((c) => c === e.target.value)!;
+            update(withCalendar(draft, calendar, day, l10n.number));
+          }}
+        >
+          {CALENDAR_KINDS.map((calendar) => (
+            <option key={calendar} value={calendar}>
+              {l10n.text(`calendar.${calendar}`)}
+            </option>
+          ))}
+        </select>
+      </Labelled>
+      <DateFieldset label={l10n.text('event.start')}>
+        <DateInput
+          calendar={draft.calendar}
+          value={draft.start}
+          invalid={problem === 'date'}
+          onChange={(start) => update(withStart(draft, start, l10n.number))}
+        />
+      </DateFieldset>
+      <DateFieldset label={l10n.text('event.end')}>
+        <DateInput
+          calendar={draft.calendar}
+          value={draft.end}
+          invalid={problem === 'date' || problem === 'end-before-start'}
+          onChange={(end) => set({ end })}
+        />
+      </DateFieldset>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={draft.allDay}
+          onChange={(e) => set({ allDay: e.target.checked })}
+        />
+        {l10n.text('event.allDay')}
+      </label>
+      {!draft.allDay && (
+        <div className="fields">
+          <Labelled label={l10n.text('event.startTime')}>
+            <input
+              type="time"
+              value={draft.startTime}
+              onChange={(e) => set({ startTime: e.target.value })}
+            />
+          </Labelled>
+          <Labelled label={l10n.text('event.endTime')}>
+            <input
+              type="time"
+              value={draft.endTime}
+              onChange={(e) => set({ endTime: e.target.value })}
+            />
+          </Labelled>
+          <Labelled label={l10n.text('event.zone')}>
+            <select value={draft.zone} onChange={(e) => set({ zone: e.target.value })}>
+              {zones.map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </select>
+          </Labelled>
+        </div>
+      )}
+      {!single && (
+        <>
+          <Labelled label={l10n.text('event.repeat')}>
+            <select
+              value={draft.frequency}
+              onChange={(e) => set({ frequency: e.target.value as EventDraft['frequency'] })}
+            >
+              {(['never', ...FREQUENCIES] as const).map((frequency) => (
+                <option key={frequency} value={frequency}>
+                  {l10n.text(`event.repeat.${frequency}`)}
+                </option>
+              ))}
+            </select>
+          </Labelled>
+          {repeats && <RepeatFields draft={draft} problem={problem} set={set} />}
+        </>
+      )}
+      <Labelled label={l10n.text('event.category')}>
+        <select value={draft.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>
+          <option value="">{l10n.text('event.category.none')}</option>
+          {personal.data.categories.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </Labelled>
+      <Labelled label={l10n.text('event.location')}>
+        <input
+          dir="auto"
+          value={draft.location}
+          maxLength={1000}
+          onChange={(e) => set({ location: e.target.value })}
+        />
+      </Labelled>
+      <Labelled label={l10n.text('event.description')}>
+        <textarea
+          dir="auto"
+          rows={3}
+          value={draft.description}
+          maxLength={20000}
+          onChange={(e) => set({ description: e.target.value })}
+        />
+      </Labelled>
+      <p role="alert" className="error">
+        {problem && l10n.text(`problem.${problem}`)}
+      </p>
+      <div className="actions">
+        <button type="submit" className="primary">
+          {l10n.text('event.save')}
+        </button>
+        <button type="button" onClick={onClose}>
+          {l10n.text('event.cancel')}
+        </button>
+        {onDelete && (
+          <button type="button" className="danger" onClick={onDelete}>
+            {l10n.text('event.delete')}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function RepeatFields(props: {
+  draft: EventDraft;
+  problem: Problem | null;
+  set: (part: Partial<EventDraft>) => void;
+}) {
+  const { l10n } = useApp();
+  const { draft, problem, set } = props;
+  const byMonth = draft.frequency === 'monthly' || draft.frequency === 'yearly';
+  return (
+    <>
+      {byMonth && (
+        <p className="hint">
+          {l10n.text('event.repeat.calendar', {
+            calendar: l10n.text(`calendar.${draft.calendar}`),
+          })}
+        </p>
+      )}
+      <div className="fields">
+        <Labelled label={l10n.text('event.interval')}>
+          <input
+            inputMode="numeric"
+            autoComplete="off"
+            size={4}
+            value={draft.interval}
+            aria-invalid={problem === 'interval'}
+            onChange={(e) => set({ interval: e.target.value })}
+          />
+        </Labelled>
+        {canLackDay(draft) && (
+          <Labelled label={l10n.text('event.missingDay')}>
+            <select
+              value={draft.missingDay}
+              onChange={(e) => set({ missingDay: e.target.value as EventDraft['missingDay'] })}
+            >
+              {MISSING_DAY_POLICIES.map((policy) => (
+                <option key={policy} value={policy}>
+                  {l10n.text(`event.missingDay.${policy}`)}
+                </option>
+              ))}
+            </select>
+          </Labelled>
+        )}
+        <Labelled label={l10n.text('event.repeatEnd')}>
+          <select
+            value={draft.endKind}
+            onChange={(e) => set({ endKind: e.target.value as EventDraft['endKind'] })}
+          >
+            {(['never', 'count', 'until'] as const).map((kind) => (
+              <option key={kind} value={kind}>
+                {l10n.text(`event.repeatEnd.${kind}`)}
+              </option>
+            ))}
+          </select>
+        </Labelled>
+        {draft.endKind === 'count' && (
+          <Labelled label={l10n.text('event.count')}>
+            <input
+              inputMode="numeric"
+              autoComplete="off"
+              size={5}
+              value={draft.count}
+              aria-invalid={problem === 'count'}
+              onChange={(e) => set({ count: e.target.value })}
+            />
+          </Labelled>
+        )}
+      </div>
+      {draft.endKind === 'until' && (
+        <DateFieldset label={l10n.text('event.until')}>
+          <DateInput
+            calendar={draft.calendar}
+            value={draft.until}
+            invalid={problem === 'until'}
+            onChange={(until) => set({ until })}
+          />
+        </DateFieldset>
+      )}
+    </>
+  );
+}
+
+const Labelled = ({ label, children }: { label: string; children: ReactNode }) => (
+  <label>
+    {label}
+    {children}
+  </label>
+);
+
+const DateFieldset = ({ label, children }: { label: string; children: ReactNode }) => (
+  <fieldset>
+    <legend>{label}</legend>
+    <div className="fields">{children}</div>
+  </fieldset>
+);

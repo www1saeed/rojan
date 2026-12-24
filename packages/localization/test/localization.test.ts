@@ -15,6 +15,8 @@ describe('localizer', () => {
   });
   it('fills in placeholders with localized digits', () => {
     expect(createLocalizer('de', 'persian').text('day.week', { week: 12 })).toBe('KW ۱۲');
+    const title = createLocalizer('en', 'persian').text('event.saved', { title: 'Plan 2027' });
+    expect(title).toBe('“Plan 2027” was saved.');
   });
 });
 

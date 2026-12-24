@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { engine } from './calendar';
+import { buildEvent, canLackDay, draftOf, newDraft, withCalendar, withStart } from './event-draft';
+
+const number = (n: number) => String(n);
+const options = { calendar: 'solar-hijri', zone: 'Asia/Tehran', number } as const;
+const day = engine.toDayNumber({ calendar: 'solar-hijri', year: 1403, month: 12, day: 30 });
+const build = { id: 'e', now: '2026-12-24T00:00:00.000Z' };
+const draft = { ...newDraft(day, options), title: 'Party' };
+const value = (checked: ReturnType<typeof buildEvent>) => {
+  if ('problem' in checked) throw new Error(checked.problem);
+  return checked.value;
+};
+
+describe('event form', () => {
+  it('builds a single all-day event', () => {
+    expect(value(buildEvent(draft, build))).toEqual({
+      id: 'e',
+      title: 'Party',
+      startDate: '2025-03-20',
+      endDate: '2025-03-20',
+      createdAt: build.now,
+      updatedAt: build.now,
+    });
+  });
+
+  it('turns every kind of event into the same form and back', () => {
+    const drafts = [
+      draft,
+      { ...draft, allDay: false, location: 'Tehran', description: 'Bring cake', categoryId: 'c' },
+      { ...draft, frequency: 'yearly', missingDay: 'skip' } as const,
+      { ...draft, frequency: 'weekly', interval: '2', endKind: 'count', count: '5' } as const,
+      {
+        ...draft,
+        frequency: 'monthly',
+        endKind: 'until',
+        until: { year: '1405', month: 1, day: '1' },
+      } as const,
+    ];
+    for (const d of drafts) {
+      const event = value(buildEvent(d, build));
+      const again = draftOf(event, options);
+      expect(value(buildEvent(again, { ...build, original: { event, draft: again } }))).toEqual(
+        event,
+      );
+    }
+  });
+
+  it('keeps removed occurrences until the rule changes', () => {
+    const event = value(buildEvent({ ...draft, frequency: 'yearly' }, build));
+    const series = { ...event, recurrence: { ...event.recurrence!, removed: [2] } };
+    const same = draftOf(series, options);
+    const original = { event: series, draft: same };
+    const renamed = value(buildEvent({ ...same, title: 'New' }, { ...build, original }));
+    expect(renamed.recurrence).toEqual(series.recurrence);
+    const changed = value(buildEvent({ ...same, interval: '2' }, { ...build, original }));
+    expect(changed.recurrence?.removed).toEqual([]);
+  });
+
+  it('makes a single event from one occurrence', () => {
+    const event = value(buildEvent({ ...draft, frequency: 'yearly' }, build));
+    const single = value(buildEvent(draftOf(event, options, day + 364), { ...build, id: 'x' }));
+    expect(single).toMatchObject({ id: 'x', startDate: '2026-03-19' });
+    expect(single.recurrence).toBeUndefined();
+  });
+
+  it('moves the end with the start and converts both', () => {
+    const long = { ...draft, end: { year: '1404', month: 1, day: '2' } };
+    const moved = withStart(long, { year: '1404', month: 1, day: '10' }, number);
+    expect(moved.end).toEqual({ year: '1404', month: 1, day: '12' });
+    expect(withCalendar(moved, 'gregorian', day, number)).toMatchObject({
+      start: { year: '2025', month: 3, day: '30' },
+      end: { year: '2025', month: 4, day: '1' },
+    });
+  });
+
+  it('asks about missing days only where it matters', () => {
+    expect(canLackDay({ ...draft, frequency: 'yearly' })).toBe(true);
+    expect(canLackDay({ ...draft, frequency: 'weekly' })).toBe(false);
+    expect(
+      canLackDay({ ...draft, frequency: 'yearly', start: { ...draft.start, day: '۱۰' } }),
+    ).toBe(false);
+  });
+
+  it.each([
+    [{ title: ' ' }, 'title'],
+    [{ start: { year: '1404', month: 12, day: '30' } }, 'date'],
+    [{ end: { year: '1403', month: 12, day: '29' } }, 'end-before-start'],
+    [{ allDay: false, startTime: '' }, 'time'],
+    [{ frequency: 'daily', interval: 'x' }, 'interval'],
+    [{ frequency: 'daily', endKind: 'count', count: '0' }, 'count'],
+    [
+      { frequency: 'daily', endKind: 'until', until: { year: '1402', month: 1, day: '1' } },
+      'until',
+    ],
+  ] as const)('reports %j', (change, problem) => {
+    expect(buildEvent({ ...draft, ...change }, build)).toEqual({ problem });
+  });
+});
