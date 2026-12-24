@@ -51,3 +51,28 @@ test('says so when the location is not available', async ({ page }) => {
   await page.getByRole('button', { name: 'Use my location' }).click();
   await expect(page.getByText('Your location is not available.')).toBeVisible();
 });
+
+test('a late location changes nothing else', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (found) => {
+      Object.assign(window, {
+        answer: () => found({ coords: { latitude: 35.7, longitude: 51.4 } } as GeolocationPosition),
+      });
+    };
+  });
+  const answer = () => page.evaluate(() => (window as unknown as { answer(): void }).answer());
+  await page.goto('./#settings');
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await page.getByRole('combobox', { name: 'Main calendar' }).selectOption('solar-hijri');
+  await answer();
+  await expect(page.getByText('My location', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Prayer times' })).toBeFocused();
+  await expect(page.getByRole('combobox', { name: 'Main calendar' })).toHaveValue('solar-hijri');
+
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Use my location' }).click();
+  await page.getByRole('searchbox', { name: 'Search for a city' }).fill('teheran');
+  await page.getByRole('button', { name: /^Tehran/ }).click();
+  await answer();
+  await expect(page.locator('.place')).toContainText('Tehran');
+});

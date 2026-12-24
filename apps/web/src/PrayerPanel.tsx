@@ -8,7 +8,7 @@ import {
 } from '@rojan/prayer-times';
 import type { City } from '@rojan/prayer-times/cities';
 import type { MessageKey } from '@rojan/localization';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Choice } from './Choice';
 import { useApp } from './context';
 import { PanelTitle } from './PanelTitle';
@@ -21,15 +21,21 @@ const loadCities = () => import('@rojan/prayer-times/cities');
 export function PrayerPanel({ onChange }: { onChange: (change: Partial<Settings>) => void }) {
   const { l10n, settings } = useApp();
   const { prayerPlace: place, prayerMethod, nightRule } = settings;
+  const panel = useRef<HTMLElement>(null);
+  const setPlace = (prayerPlace: Place | null) => {
+    onChange({ prayerPlace });
+    // The pressed button disappears.
+    panel.current?.focus({ preventScroll: true });
+  };
   return (
-    <section className="panel">
+    <section className="panel" ref={panel} tabIndex={-1} aria-label={l10n.text('prayer.title')}>
       <PanelTitle icon={MoonStar}>{l10n.text('prayer.title')}</PanelTitle>
       {place ? (
         <>
           <p className="place">
             <MapPin size={18} aria-hidden="true" />
             <bdi>{place.names?.[l10n.locale] ?? l10n.text('prayer.here')}</bdi>
-            <button type="button" onClick={() => onChange({ prayerPlace: null })}>
+            <button type="button" onClick={() => setPlace(null)}>
               <X size={18} aria-hidden="true" />
               {l10n.text('prayer.remove')}
             </button>
@@ -55,7 +61,7 @@ export function PrayerPanel({ onChange }: { onChange: (change: Partial<Settings>
           )}
         </>
       ) : (
-        <PlaceSearch onFound={(prayerPlace) => onChange({ prayerPlace })} />
+        <PlaceSearch onFound={setPlace} />
       )}
       <p className="hint">
         {l10n.text('prayer.sources')}{' '}
@@ -74,6 +80,13 @@ function PlaceSearch({ onFound }: { onFound: (place: Place) => void }) {
   const [found, setFound] = useState<readonly City[]>([]);
   const [message, setMessage] = useState<MessageKey>();
   const latest = useRef('');
+  const open = useRef(false);
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
   const countries = new Intl.DisplayNames(l10n.locale, { type: 'region' });
 
   const search = async (next: string) => {
@@ -94,6 +107,8 @@ function PlaceSearch({ onFound }: { onFound: (place: Place) => void }) {
     setMessage('prayer.locating');
     try {
       const { latitude, longitude } = await platform.locate();
+      // The user has left, or has chosen a city meanwhile.
+      if (!open.current) return;
       // About one kilometre: enough for the minute, and settings can be part of a backup file.
       const round = (value: number) => Math.round(value * 100) / 100;
       onFound({
