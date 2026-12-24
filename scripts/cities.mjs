@@ -25,7 +25,10 @@ for (const line of [...lines('cities15000.txt'), ...lines('cities1000.txt')]) {
   // The population of many small towns in Iran is unknown.
   const seat = country === 'IR' && kind.startsWith('PPLA');
   if (SKIPPED.has(kind) || !(wanted || seat) || !zone) continue;
-  places.set(id, { id, name, latitude, longitude, country, region, population, zone });
+  // Without a language, but with the usual ways to write Persian names in Latin letters.
+  const latin =
+    country === 'IR' ? f[3].split(',').filter((name) => /^[a-z][a-z' -]{2,}$/i.test(name)) : [];
+  places.set(id, { id, name, latitude, longitude, country, region, population, zone, latin });
 }
 const plain = (text) => text.normalize('NFD').replace(/\p{M}|[ʻʼ‘’]/gu, '');
 const cleanPersian = (name) =>
@@ -72,12 +75,15 @@ const distance = (a, b) => {
 
 const wantedIds = new Set([...places.keys(), ...[...regions.values()].map(({ id }) => id)]);
 const names = new Map();
+/** Other spellings, only for the search. */
+const spellings = new Map();
 for await (const line of createInterface({
   input: createReadStream(join(folder, 'alternateNamesV2.txt')),
 })) {
   const [, id, language, name, preferred, short, colloquial, historic] = line.split('\t');
   if (!LANGUAGES.includes(language) || !wantedIds.has(id) || colloquial || historic) continue;
   if (language === 'fa' && !/[آ-ی]/.test(name)) continue;
+  if (language !== 'fa') spellings.set(id, [...(spellings.get(id) ?? []), name]);
   let rank = (preferred ? 2 : 0) + (short ? 0 : 1);
   // In Iran, former names and those of districts are not marked as such.
   const place = places.get(id);
@@ -96,12 +102,15 @@ const nameIn = (id, language) => {
   }
   return name && language === 'fa' ? cleanPersian(name) : name;
 };
+/** Old English names of places that everybody in Iran calls differently. */
+const USUAL = { Bushire: 'Bushehr', Susa: 'Shush' };
 /** Some English names of places in Iran are translations, which nobody uses. */
 const englishName = ({ id, name, country }) => {
   if (country !== 'IR') return nameIn(id, 'en') ?? name;
   const known = names.get(`${id}/en`);
   const usual = known && (known.rank > 1 || plain(known.name)[0] === plain(name)[0]);
-  return plain(usual ? known.name : name);
+  const chosen = plain(usual ? known.name : name);
+  return USUAL[chosen] ?? chosen;
 };
 
 const zones = [...new Set([...places.values()].map(({ zone }) => zone))].sort();
@@ -128,14 +137,31 @@ for (const place of sorted) {
   byName.set(key(place), [...others, place]);
   kept.push(place);
 }
-const rows = kept.map((p) => [
-  ...triple(p.id, englishName(p)),
-  p.country,
-  p.country === 'IR' ? regionCodes.indexOf(p.region) : -1,
-  round(p.latitude),
-  round(p.longitude),
-  zones.indexOf(p.zone),
-]);
+const same = (text) =>
+  plain(text)
+    .toLowerCase()
+    .replace(/[\s'._-]/g, '');
+const others = (p, shown) => {
+  const known = new Set(shown.map(same));
+  return [p.name, ...(spellings.get(p.id) ?? []), ...p.latin].filter((name) => {
+    const isNew = !known.has(same(name));
+    known.add(same(name));
+    return isNew;
+  });
+};
+const rows = kept.map((p) => {
+  const shown = triple(p.id, englishName(p));
+  const more = others(p, shown);
+  return [
+    ...shown,
+    p.country,
+    p.country === 'IR' ? regionCodes.indexOf(p.region) : -1,
+    round(p.latitude),
+    round(p.longitude),
+    zones.indexOf(p.zone),
+    ...(more.length > 0 ? [more] : []),
+  ];
+});
 
 const out = fileURLToPath(new URL('../data/cities/cities.json', import.meta.url));
 const list = (values) => values.map((value) => JSON.stringify(value)).join(',\n');
