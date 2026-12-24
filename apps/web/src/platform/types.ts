@@ -24,6 +24,8 @@ export interface Notifier {
     reminders: readonly PlannedReminder[],
     channel: string,
   ): Promise<readonly PlannedReminder[]>;
+  /** The user has seen the past reminders of these events inside the app. */
+  forget?(eventIds: readonly string[]): Promise<void>;
   /** Calls back with the day of a planned reminder that the user tapped. */
   onOpen?(listener: (day: DayNumber) => void): () => void;
 }

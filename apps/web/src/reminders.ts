@@ -144,7 +144,10 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
     [stored, find, shownBySystem, missed],
   );
   const dismiss = useCallback(
-    (ids: readonly string[]) => void log.dismiss(ids).catch(() => undefined),
+    (ids: readonly string[]) => {
+      log.dismiss(ids).catch(() => undefined);
+      platform.notifier.forget?.(ids).catch(() => undefined);
+    },
     [log],
   );
   return { open, dismiss };

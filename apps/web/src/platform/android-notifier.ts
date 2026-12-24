@@ -81,6 +81,18 @@ export const androidNotifier: Notifier = {
     queue = result.catch(() => undefined);
     return result;
   },
+  forget(eventIds) {
+    const run = async () => {
+      const { notifications } = await LocalNotifications.getPending();
+      const ids = notifications
+        .filter(({ extra }) => eventIds.includes(extra?.eventId) && extra.at <= Date.now())
+        .map(({ id }) => id);
+      if (ids.length > 0) await LocalNotifications.removeDeliveredNotificationsById({ ids });
+    };
+    const result = queue.then(run);
+    queue = result.catch(() => undefined);
+    return result;
+  },
   onOpen(listener) {
     const handle = LocalNotifications.addListener(
       'localNotificationActionPerformed',
