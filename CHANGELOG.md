@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## App 0.2.0 (unreleased)
+## App 0.2.0 (2026-12-24)
 
 - Personal events: all-day or timed with a time zone, over several days, with place and notes.
 - Repeating events in the calendar they were created in, with a choice for days that do not exist.
