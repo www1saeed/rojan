@@ -2,7 +2,7 @@ import type { PersonalEvent } from '@rojan/event-engine';
 import { EXPANDED_YEARS } from '@rojan/ical';
 import { platform } from '@platform';
 import { CalendarPlus, RefreshCw, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from './context';
 import { deviceCopyOf } from './device-copies';
 import type { DeviceCalendar, DeviceCalendars, DeviceCopy as Copy } from './platform/types';
@@ -22,19 +22,22 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   const [busy, setBusy] = useState(false);
   const group = useRef<HTMLFieldSetElement>(null);
 
+  const findCopy = useCallback(
+    async () => (await device.copies()).find(({ link }) => link === event.id),
+    [device, event.id],
+  );
   useEffect(() => {
-    device
-      .copies()
-      .then((copies) => setCopy(copies.find(({ link }) => link === event.id)))
+    findCopy()
+      .then(setCopy)
       // Without the permission, there is no copy to be shown.
       .catch(() => undefined);
-  }, [device, event.id]);
+  }, [findCopy]);
 
   const run = async (work: () => Promise<string>) => {
     setBusy(true);
     try {
       setStatus(await work());
-      setCopy((await device.copies()).find(({ link }) => link === event.id));
+      setCopy(await findCopy());
     } catch {
       setStatus(l10n.text('device.copy.failed'));
     }
@@ -55,6 +58,13 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   const choose = async () => {
     try {
       const writable = (await device.list(true)).filter((calendar) => calendar.writable);
+      // Without the permission, an existing copy was not known.
+      const known = await findCopy();
+      if (known) {
+        setCopy(known);
+        group.current?.focus({ preventScroll: true });
+        return;
+      }
       setCalendars(writable);
       setTarget(writable[0]?.id ?? '');
       setStatus(writable.length === 0 ? l10n.text('device.copy.none') : '');
