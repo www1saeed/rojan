@@ -3,7 +3,6 @@ import {
   createCalendarEngine,
   type CalendarDate,
   type CalendarEngine,
-  type CalendarKind,
   type DateStatus,
   type DayNumber,
   type LunarMonthRecord,
@@ -13,12 +12,16 @@ import lunarMonths from '../../../data/lunar-hijri/iran-months.json';
 import manifest from '../../../data/manifest.json';
 import occasions from '../../../data/occasions/iran/occasions.json';
 import sources from '../../../data/sources/sources.json';
+import { isFixed, movableDate, type EventRule, type FixedRule, type MovableRule } from './rules';
+
+export type { EasterRule, EventRule, FixedRule, WeekdayRule } from './rules';
 
 export type EventCategory =
   | 'national'
   | 'religious'
   | 'ancient'
   | 'international'
+  | 'christian'
   /** Days of a trade, a profession or an industry. */
   | 'professional';
 export const EVENT_CATEGORIES: readonly EventCategory[] = [
@@ -26,6 +29,7 @@ export const EVENT_CATEGORIES: readonly EventCategory[] = [
   'religious',
   'ancient',
   'international',
+  'christian',
   'professional',
 ];
 
@@ -33,12 +37,7 @@ export const EVENT_CATEGORIES: readonly EventCategory[] = [
 export interface CalendarEvent {
   readonly id: string;
   readonly title: { readonly fa: string; readonly en: string; readonly de: string };
-  readonly rule: {
-    readonly calendar: CalendarKind;
-    readonly month: number;
-    /** "last" is the 29th or 30th, depending on the month. */
-    readonly day: number | 'last';
-  };
+  readonly rule: EventRule;
   readonly category: EventCategory;
   readonly isHoliday: boolean;
   /** Whether a primary source confirms that this is an official occasion. */
@@ -104,26 +103,41 @@ export function createEventCalendar(engine: CalendarEngine, data: CalendarDataSe
 
   const covers = (day: DayNumber): boolean => day >= first && day <= last;
 
-  const matches = ({ rule }: CalendarEvent, date: CalendarDate): boolean =>
+  const matches = (rule: FixedRule, date: CalendarDate): boolean =>
     rule.day === 'last'
       ? date.day === engine.monthLength(date.calendar, date.year, date.month)
       : rule.day === date.day;
 
   // Grouped by month, so that a day is converted once per calendar and not once per event.
-  const byMonth = new Map<string, CalendarEvent[]>();
+  const byMonth = new Map<string, { event: CalendarEvent; rule: FixedRule }[]>();
+  const movable: { event: CalendarEvent; rule: MovableRule }[] = [];
   for (const event of data.events) {
-    const key = `${event.rule.calendar}-${event.rule.month}`;
-    byMonth.set(key, [...(byMonth.get(key) ?? []), event]);
+    const { rule } = event;
+    if (!isFixed(rule)) {
+      movable.push({ event, rule });
+      continue;
+    }
+    const key = `${rule.calendar}-${rule.month}`;
+    byMonth.set(key, [...(byMonth.get(key) ?? []), { event, rule }]);
   }
+  const occurrence = (event: CalendarEvent, day: DayNumber, { status }: CalendarDate) => ({
+    event,
+    day,
+    ...(status ? { dateStatus: status } : {}),
+  });
 
   const on = (day: DayNumber): EventOccurrence[] => {
     if (!covers(day)) return [];
-    const found = CALENDAR_KINDS.flatMap((calendar) => {
+    const found: EventOccurrence[] = CALENDAR_KINDS.flatMap((calendar) => {
       const date = engine.fromDayNumber(day, calendar);
       return (byMonth.get(`${calendar}-${date.month}`) ?? [])
-        .filter((event) => matches(event, date))
-        .map((event) => ({ event, day, ...(date.status ? { dateStatus: date.status } : {}) }));
+        .filter(({ rule }) => matches(rule, date))
+        .map(({ event }) => occurrence(event, day, date));
     });
+    for (const { event, rule } of movable) {
+      const date = movableDate(engine, rule, day);
+      if (date) found.push(occurrence(event, day, date));
+    }
     return found.sort((a, b) => Number(b.event.isHoliday) - Number(a.event.isHoliday));
   };
 

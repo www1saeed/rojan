@@ -54,7 +54,8 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     timeZone: 'system',
     // There are many of these, and few of them matter to everyone.
     occasions: OCCASION_GROUPS.filter(
-      (group) => group !== 'international' && group !== 'professional',
+      (group) =>
+        !(['international', 'christian', 'professional'] as OccasionGroup[]).includes(group),
     ),
   };
 }

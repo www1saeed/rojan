@@ -173,6 +173,23 @@ test('lists the occasions of a year and shows or hides groups on request', async
   await setting(page, 'International days').check();
   await page.goto('./#occasions');
   await expect(page.getByText('World Water Day')).toBeVisible();
+
+  // Every group can be switched on and off, and the choice survives a reload.
+  for (const [group, title] of [
+    ['Christian days', 'Good Friday'],
+    ['Professions and industries', 'Pilots Day'],
+  ] as const) {
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+    await page.goto('./#settings');
+    await setting(page, group).check();
+    await page.goto('./#occasions');
+    await page.reload();
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    await page.goto('./#settings');
+    await setting(page, group).uncheck();
+    await page.goto('./#occasions');
+    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+  }
 });
 
 test('searches the occasions of the year in any language', async ({ page }) => {

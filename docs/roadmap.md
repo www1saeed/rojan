@@ -13,15 +13,15 @@
 
 ## Assumptions, open for decision
 
-| Question                 | Assumption                                               |
-| ------------------------ | -------------------------------------------------------- |
-| Scope of release 1       | Milestones 0–3, without personal events                  |
-| Date range               | Solar years 1200–1500, holidays and occasions 1405–1406  |
-| Holiday categories       | National, religious, ancient and international occasions |
-| Main calendar at start   | Persian: Solar Hijri; English and German: Gregorian      |
-| First day of the week    | Persian: Saturday; otherwise Monday                      |
-| Weekly day of rest (red) | Friday; Sunday if the main calendar is Gregorian         |
-| Lunar fallback           | Tabular calendar with civil epoch                        |
-| Domain                   | `rojan.1irani.com`                                       |
+| Question                 | Assumption                                                           |
+| ------------------------ | -------------------------------------------------------------------- |
+| Scope of release 1       | Milestones 0–3, without personal events                              |
+| Date range               | Solar years 1200–1500, holidays and occasions 1405–1406              |
+| Holiday categories       | National, religious, ancient, international, Christian, professional |
+| Main calendar at start   | Persian: Solar Hijri; English and German: Gregorian                  |
+| First day of the week    | Persian: Saturday; otherwise Monday                                  |
+| Weekly day of rest (red) | Friday; Sunday if the main calendar is Gregorian                     |
+| Lunar fallback           | Tabular calendar with civil epoch                                    |
+| Domain                   | `rojan.1irani.com`                                                   |
 
 Also open: trademark check for the name, licence of the code.

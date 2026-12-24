@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
-const DATA_VERSION = '2026.12.24.4';
+const DATA_VERSION = '2026.12.24.5';
 const SCHEMA_VERSION = 1;
 /** Solar-hijri years to which the holiday rules apply; the rules were checked for these only. */
 const SUPPORTED_RANGE = { calendar: 'solar-hijri', firstYear: 1405, lastYear: 1406 };
@@ -66,7 +66,7 @@ function validate() {
   }
   duplicates(
     'titles on one day',
-    events.map(({ rule, title }) => `${rule.calendar} ${rule.month}/${rule.day} ${title.fa}`),
+    events.map(({ rule, title }) => `${JSON.stringify(rule)} ${title.fa}`),
   );
 
   const longestMonth = {
@@ -81,7 +81,7 @@ function validate() {
     if (isOfficial && !sourceIds.some((source) => authority.get(source) === 'primary')) {
       errors.push(`${id}: isOfficial requires a primary source`);
     }
-    if (rule.day !== 'last' && rule.day > longestMonth[rule.calendar](rule.month)) {
+    if (Number.isInteger(rule.day) && rule.day > longestMonth[rule.calendar](rule.month)) {
       errors.push(`${id}: day ${rule.day} never exists in month ${rule.month}`);
     }
   }
