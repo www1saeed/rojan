@@ -1,13 +1,20 @@
 import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
-import { dayToIso, occurrencesBetween, toInstant, type PersonalEvent } from '@rojan/event-engine';
+import {
+  dayToIso,
+  occurrencesBetween,
+  toInstant,
+  type PersonalEvent,
+  type PersonalOccurrence,
+} from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import { clampDay, engine, isRestDay } from './calendar';
 import { digitsFor, viewerZone, type Settings } from './settings';
 
 /** Without opening the app for longer, the widget asks to open it. */
 export const WIDGET_DAYS = 400;
-const MOST_EVENTS = 50;
+const MOST_EVENTS = 100;
+const SEARCH_DAYS = [30, 120, WIDGET_DAYS];
 
 /**
  * Everything the widget of Android shows, as finished texts, so that calendars and languages exist
@@ -17,7 +24,7 @@ export interface WidgetContent {
   /** "system" or the name of a zone: decides which day it is. */
   readonly zone: string;
   readonly rtl: boolean;
-  /** Shown when the days have run out. */
+  /** Shown when the days or events have run out, or the events belong to another zone. */
   readonly expired: string;
   readonly separator: string;
   readonly first: string;
@@ -28,6 +35,10 @@ export interface WidgetContent {
     readonly occasions: string;
     readonly red: boolean;
   }[];
+  /** The texts of the events are for this zone. */
+  readonly eventZone: string;
+  /** There are more events than the list has. */
+  readonly moreEvents: boolean;
   /** Empty unless the user wants events on the home screen. */
   readonly events: readonly {
     /** First day; the widget adds the date only if that is not today. */
@@ -66,6 +77,7 @@ export function widgetContent(
       ? `${text} (${l10n.text(`status.${value.status}`)})`
       : text;
   };
+  const coming = comingEvents(settings.widgetEvent ? events : [], today, last, zone);
   const others = CALENDAR_KINDS.filter((kind) => kind !== primary && secondary.includes(kind));
 
   return {
@@ -87,18 +99,30 @@ export function widgetContent(
         red: isRestDay(day, primary) || here.some(({ event }) => event.isHoliday),
       };
     }),
-    events: settings.widgetEvent
-      ? occurrencesBetween(engine, events, today, last, zone)
-          .map(({ event, firstDay, lastDay, time }) => ({
-            day: dayToIso(engine, firstDay),
-            date: l10n.dayAndMonth(engine.fromDayNumber(clampDay(firstDay), primary)),
-            time: time ? l10n.number(time.start) : '',
-            title: isolate(event.title),
-            until: time
-              ? toInstant(lastDay, time.end, zone)
-              : toInstant(lastDay + 1, '00:00', zone),
-          }))
-          .slice(0, MOST_EVENTS)
-      : [],
+    eventZone: zone,
+    moreEvents: coming.more,
+    events: coming.events.map(({ event, firstDay, lastDay, time }) => ({
+      day: dayToIso(engine, firstDay),
+      date: l10n.dayAndMonth(engine.fromDayNumber(clampDay(firstDay), primary)),
+      time: time ? l10n.number(time.start) : '',
+      title: isolate(event.title),
+      until: time ? toInstant(lastDay, time.end, zone) : toInstant(lastDay + 1, '00:00', zone),
+    })),
   };
+}
+
+/** Looks only as far as needed; a daily event has hundreds of occurrences. */
+function comingEvents(
+  events: readonly PersonalEvent[],
+  today: DayNumber,
+  last: DayNumber,
+  zone: string,
+): { events: PersonalOccurrence[]; more: boolean } {
+  for (const days of SEARCH_DAYS) {
+    const end = Math.min(last, today + days);
+    const found = occurrencesBetween(engine, events, today, end, zone);
+    if (found.length > MOST_EVENTS) return { events: found.slice(0, MOST_EVENTS), more: true };
+    if (end === last) return { events: found, more: false };
+  }
+  return { events: [], more: false };
 }
