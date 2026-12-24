@@ -39,6 +39,11 @@ export interface Files {
   save(file: TextFile): Promise<void>;
   /** Hands the file to another app. Missing where saving is enough. */
   share?(file: TextFile): Promise<void>;
+  /**
+   * Calls back with a calendar file that another app has handed over, or with null if it cannot be
+   * read. At most "most" bytes and one more are read.
+   */
+  onIncoming?(listener: (file: File | null) => void, most: number): () => void;
   /** For a file field: which files to offer. Missing where the system may not know the types. */
   readonly accept?: Record<'backup' | 'calendar', string>;
 }

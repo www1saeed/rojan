@@ -21,6 +21,9 @@ export interface AppState {
   personalEvents(first: DayNumber, last?: DayNumber): PersonalOccurrence[];
   category(id: string | undefined): Category | undefined;
   /** Stores a change and offers to undo it. Resolves to false if storing failed. */
+  /** A calendar file from another app that waits to be shown; null if it cannot be read. */
+  readonly incoming: { readonly file: File | null } | undefined;
+  incomingShown(): void;
   change(change: PersonalChange, message: string): Promise<boolean>;
   createEvent(day: DayNumber): void;
   openEvent(occurrence: PersonalOccurrence): void;

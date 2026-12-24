@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - Android: a widget shows today in the chosen calendars with its occasions. It can also show the next
   event; that is off at first, because others can see the home screen.
+- Android: a calendar file from a mail or a messenger opens in Rojan. A preview shows what it contains
+  before anything is stored.
 
 ## App 0.8.0 (2026-12-24)
 

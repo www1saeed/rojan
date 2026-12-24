@@ -2,16 +2,22 @@ package com.www1irani.rojan;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentResolver;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.util.Base64;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
+import androidx.core.content.IntentCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -21,11 +27,65 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-/** Saves and shares files with the dialogs of Android, which need no permission. */
+/** Saves, shares and receives files with the dialogs of Android, which need no permission. */
 @CapacitorPlugin(name = "Files")
 public class FilesPlugin extends Plugin {
 
     private static final long KEEP = 24 * 60 * 60 * 1000;
+
+    /** A file from another app that the page has not taken yet. */
+    private Uri incoming;
+
+    /** Capacitor also calls this with the intent that has started the app. */
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        // Coming back from the list of recent apps repeats the old intent.
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        Uri uri = null;
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
+        if (Intent.ACTION_SEND.equals(intent.getAction())) uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+        if (uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) return;
+        incoming = uri;
+        // A page that is not loaded yet hears of it as soon as it listens.
+        notifyListeners("incoming", new JSObject(), true);
+    }
+
+    /** The file from another app, once: its name and its content in Base64. */
+    @PluginMethod
+    public void take(PluginCall call) {
+        Uri uri = incoming;
+        incoming = null;
+        if (uri == null) {
+            call.resolve();
+            return;
+        }
+        try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+            if (in == null) throw new IOException("The file cannot be read");
+            ByteArrayOutputStream content = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            // One byte more than allowed is enough for the page to see that the file is too large.
+            int left = call.getInt("most", 0) + 1;
+            for (int count = in.read(buffer); count >= 0 && left > 0; count = in.read(buffer)) {
+                content.write(buffer, 0, Math.min(count, left));
+                left -= count;
+            }
+            String data = Base64.encodeToString(content.toByteArray(), Base64.NO_WRAP);
+            call.resolve(new JSObject().put("name", name(uri)).put("data", data));
+        } catch (Exception error) {
+            // For example, the other app has withdrawn the permission.
+            call.reject(error.getMessage(), error);
+        }
+    }
+
+    private String name(Uri uri) {
+        String[] columns = { OpenableColumns.DISPLAY_NAME };
+        try (Cursor cursor = getContext().getContentResolver().query(uri, columns, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst() && cursor.getString(0) != null) return cursor.getString(0);
+        } catch (RuntimeException error) {
+            // The name is only for display.
+        }
+        return ".ics";
+    }
 
     /** Asks where to save the file. "saved" is false if the user cancels. */
     @PluginMethod
