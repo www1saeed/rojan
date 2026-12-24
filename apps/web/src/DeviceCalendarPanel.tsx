@@ -1,6 +1,6 @@
 import { platform } from '@platform';
 import { Smartphone } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from './context';
 import { chooseDeviceCalendars, useChosenCalendars } from './device-calendars';
 import { PanelTitle } from './PanelTitle';
@@ -10,16 +10,21 @@ import type { DeviceCalendar, DeviceCalendars } from './platform/types';
 export function DeviceCalendarPanel() {
   const { l10n } = useApp();
   const device = platform.deviceCalendars;
+  const panel = useRef<HTMLElement>(null);
   if (!device) return null;
   return (
-    <section className="panel">
+    <section className="panel" ref={panel} tabIndex={-1} aria-label={l10n.text('device.title')}>
       <PanelTitle icon={Smartphone}>{l10n.text('device.title')}</PanelTitle>
-      <Calendars device={device} />
+      <Calendars
+        device={device}
+        // The pressed button disappears.
+        onAllowed={() => panel.current?.focus({ preventScroll: true })}
+      />
     </section>
   );
 }
 
-function Calendars({ device }: { device: DeviceCalendars }) {
+function Calendars({ device, onAllowed }: { device: DeviceCalendars; onAllowed: () => void }) {
   const { l10n } = useApp();
   const chosen = useChosenCalendars();
   const [calendars, setCalendars] = useState<readonly DeviceCalendar[] | null>(null);
@@ -39,6 +44,7 @@ function Calendars({ device }: { device: DeviceCalendars }) {
     try {
       setCalendars(await device.list(true));
       setDenied(false);
+      onAllowed();
     } catch {
       setDenied(true);
     }
