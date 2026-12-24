@@ -234,6 +234,8 @@ const en = {
   'backup.hint': 'Your events exist only in this browser. Save a backup regularly.',
   'backup.safari':
     'Safari can delete the data after 7 days without use, unless the app is on the Home Screen.',
+  'file.share': 'Share',
+  'file.failed': 'The file could not be saved or shared.',
   'backup.export': 'Save backup',
   'backup.contents': 'Contains {events} events and {categories} categories, unencrypted.',
   'backup.import': 'Open a backup',
@@ -502,6 +504,8 @@ const de: Record<MessageKey, string> = {
   'backup.hint': 'Deine Termine liegen nur in diesem Browser. Speichere regelmäßig eine Sicherung.',
   'backup.safari':
     'Safari kann die Daten nach 7 Tagen ohne Nutzung löschen, außer die App liegt auf dem Home-Bildschirm.',
+  'file.share': 'Teilen',
+  'file.failed': 'Die Datei konnte nicht gespeichert oder geteilt werden.',
   'backup.export': 'Sicherung speichern',
   'backup.contents': 'Enthält {events} Termine und {categories} Kategorien, unverschlüsselt.',
   'backup.import': 'Sicherung öffnen',
@@ -766,6 +770,8 @@ const fa: Record<MessageKey, string> = {
   'backup.hint': 'رویدادهای شما فقط در همین مرورگر هستند. مرتب از آن‌ها پشتیبان بگیرید.',
   'backup.safari':
     'سافاری ممکن است داده‌ها را پس از ۷ روز بی‌استفاده پاک کند، مگر آنکه برنامه در صفحه اصلی باشد.',
+  'file.share': 'هم‌رسانی',
+  'file.failed': 'ذخیره یا هم‌رسانی پرونده ممکن نشد.',
   'backup.export': 'ذخیره پشتیبان',
   'backup.contents': 'شامل {events} رویداد و {categories} دسته، بدون رمزگذاری.',
   'backup.import': 'بازکردن پشتیبان',

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "sync": "pnpm --filter @rojan/web build:android && cap sync android",
-    "apk": "pnpm run sync && node scripts/gradle.mjs assembleDebug"
+    "apk": "pnpm run sync && node scripts/gradle.mjs assembleDebug",
+    "apk:release": "pnpm run sync && node scripts/gradle.mjs assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "9.1.0",

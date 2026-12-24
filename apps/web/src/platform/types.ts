@@ -23,6 +23,19 @@ export interface Notifier {
   onOpen?(listener: (day: DayNumber) => void): () => void;
 }
 
+export interface TextFile {
+  readonly name: string;
+  readonly text: string;
+  /** Media type without parameters; the text is always UTF-8. */
+  readonly type: string;
+}
+
+export interface Files {
+  save(file: TextFile): Promise<void>;
+  /** Hands the file to another app. Missing where saving is enough. */
+  share?(file: TextFile): Promise<void>;
+}
+
 /**
  * What differs between the website and the Android app. "@platform" stands for one of the two
  * implementations; Vite picks it when it builds.
@@ -38,6 +51,7 @@ export interface Platform {
     readonly reminders: Record<'limit' | 'denied' | 'unsupported', MessageKey>;
   };
   readonly notifier: Notifier;
+  readonly files: Files;
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

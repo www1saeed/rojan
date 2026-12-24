@@ -19,6 +19,18 @@ export const platform: Platform = {
     },
   },
   notifier: webNotifier,
+  files: {
+    save({ name, text, type }) {
+      const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      // The browser needs the address until the download has started.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return Promise.resolve();
+    },
+  },
   createStorage(engine) {
     const database = lazyDatabase(DATABASE);
     return {

@@ -2,6 +2,14 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Rojan is also an Android app, for Android 8 and later. It works without internet and asks for no access
+  to it.
+- The app reminds you while it is closed and after a restart of the device.
+- Backups and calendar files can be saved, shared and opened. A backup from the website can be restored in
+  the app and the other way round.
+
 ## App 0.7.0 (2026-12-24)
 
 - Occasions can follow a weekday or Easter. New are Quds Day, the carpet washing of Mashhad-e Ardehal,

@@ -3,7 +3,7 @@ import { dayToIso, type PersonalData } from '@rojan/event-engine';
 import { writeCalendar, type CalendarFile } from '@rojan/ical';
 import brand from '../../../config/brand.json';
 import { engine } from './calendar';
-import { download } from './download';
+import type { TextFile } from './platform/types';
 
 export const calendarFile = (data: PersonalData, today: DayNumber): CalendarFile =>
   writeCalendar(engine, data, {
@@ -12,11 +12,8 @@ export const calendarFile = (data: PersonalData, today: DayNumber): CalendarFile
     productId: `-//${brand.name}//${brand.name}//EN`,
   });
 
-/** Offers the file for download, unless it would be empty. */
-export function saveCalendarFile(data: PersonalData, today: DayNumber): CalendarFile {
-  const file = calendarFile(data, today);
-  if (file.written > 0) {
-    download(`rojan-${dayToIso(engine, today)}.ics`, file.text, 'text/calendar;charset=utf-8');
-  }
-  return file;
-}
+export const asIcsFile = ({ text }: CalendarFile, today: DayNumber): TextFile => ({
+  name: `rojan-${dayToIso(engine, today)}.ics`,
+  text,
+  type: 'text/calendar',
+});

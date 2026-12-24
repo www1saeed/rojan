@@ -1,4 +1,4 @@
-import { ArchiveRestore, DatabaseBackup, Download, FolderOpen, X } from 'lucide-react';
+import { ArchiveRestore, DatabaseBackup, Download, FolderOpen, Share2, X } from 'lucide-react';
 import { civilDateAt } from '@rojan/calendar-core';
 import {
   dayToIso,
@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { platform } from '@platform';
 import { engine } from './calendar';
 import { useApp } from './context';
-import { download } from './download';
+import { useFiles } from './files';
 import { PanelTitle } from './PanelTitle';
 import { parseSettings, viewerZone, type Settings } from './settings';
 
@@ -24,6 +24,13 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
   const [opened, setOpened] = useState<Backup | null>(null);
   const [problem, setProblem] = useState<BackupProblem | null>(null);
   const { data, status } = personal;
+
+  const { save, share, problem: fileProblem } = useFiles();
+  const backupFile = () => ({
+    name: `rojan-backup-${dayToIso(engine, today)}.json`,
+    text: writeBackup({ createdAt: new Date().toISOString(), data, settings }),
+    type: 'application/json',
+  });
 
   const open = async (file: File) => {
     setOpened(null);
@@ -46,20 +53,19 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
         </p>
       ))}
       <div>
-        <button
-          type="button"
-          disabled={status !== 'ready'}
-          onClick={() =>
-            download(
-              `rojan-backup-${dayToIso(engine, today)}.json`,
-              writeBackup({ createdAt: new Date().toISOString(), data, settings }),
-              'application/json',
-            )
-          }
-        >
+        <button type="button" disabled={status !== 'ready'} onClick={() => save(backupFile())}>
           <Download size={18} aria-hidden="true" />
           {l10n.text('backup.export')}
-        </button>
+        </button>{' '}
+        {share && (
+          <button type="button" disabled={status !== 'ready'} onClick={() => share(backupFile())}>
+            <Share2 size={18} aria-hidden="true" />
+            {l10n.text('file.share')}
+          </button>
+        )}
+        <p role="alert" className="error">
+          {fileProblem}
+        </p>
         <p className="hint">
           {l10n.text('backup.contents', {
             events: data.events.length,

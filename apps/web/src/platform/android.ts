@@ -7,10 +7,17 @@ import {
 } from '../storage/sqlite';
 import { androidNotifier } from './android-notifier';
 import { goBack } from './back';
-import type { Platform } from './types';
+import type { Platform, TextFile } from './types';
 
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
+
+/** FilesPlugin.java */
+interface FilesPlugin {
+  save(file: TextFile): Promise<{ saved: boolean }>;
+  share(file: TextFile): Promise<void>;
+}
+const files = registerPlugin<FilesPlugin>('Files');
 
 export const platform: Platform = {
   showsOffline: false,
@@ -25,6 +32,10 @@ export const platform: Platform = {
     },
   },
   notifier: androidNotifier,
+  files: {
+    save: async (file) => void (await files.save(file)),
+    share: (file) => files.share(file),
+  },
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),
     reminders: createSqliteReminderLog(database, DATABASE),
