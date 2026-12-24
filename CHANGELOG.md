@@ -2,6 +2,14 @@
 
 App, data and schema versions are independent of each other.
 
+## App 0.7.0 (2026-12-24)
+
+- Occasions can follow a weekday or Easter. New are Quds Day, the carpet washing of Mashhad-e Ardehal,
+  Honouring Neighbours Day and Chaharshanbe Suri.
+- 12 international days that move every year, such as World Habitat Day and Mother's Day.
+- Christian days from Ash Wednesday to Christmas are a group of their own. It is hidden at first and can
+  be shown in the settings.
+
 ## App 0.6.0 (2026-12-24)
 
 - The occasions of a year can be filtered by group, and to those that are officially confirmed.

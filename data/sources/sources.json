@@ -78,6 +78,71 @@
       "license": "CC BY-SA 4.0",
       "authority": "secondary",
       "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "wikipedia-en-days",
+      "name": "Moveable feast",
+      "publisher": "Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Moveable_feast",
+      "license": "CC BY-SA 4.0",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Also the article about each day. Only facts were checked; titles and translations are our own wording."
+    },
+    {
+      "id": "wikipedia-de-days",
+      "name": "Osterdatum",
+      "publisher": "Wikipedia (de)",
+      "url": "https://de.wikipedia.org/wiki/Osterdatum",
+      "license": "CC BY-SA 4.0",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Also the article about each day. Only facts were checked; titles and translations are our own wording."
+    },
+    {
+      "id": "un-habitat-day",
+      "name": "World Habitat Day",
+      "publisher": "United Nations",
+      "url": "https://www.un.org/observances/habitat-day",
+      "license": "No terms checked; only the date was taken",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "who-road-victims-day",
+      "name": "World Day of Remembrance for Road Traffic Victims",
+      "publisher": "World Health Organization",
+      "url": "https://www.who.int/roadsafety/remembrance_day/en/",
+      "license": "No terms checked; only the date was taken",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "aewa-migratory-bird-day",
+      "name": "World Migratory Bird Day",
+      "publisher": "UNEP/AEWA",
+      "url": "https://www.unep-aewa.org/en/node/5841",
+      "license": "No terms checked; only the date was taken",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "gina-asthma-day",
+      "name": "World Asthma Day",
+      "publisher": "Global Initiative for Asthma",
+      "url": "https://ginasthma.org/wad/",
+      "license": "No terms checked; only the date was taken",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
+    },
+    {
+      "id": "iapb-sight-day",
+      "name": "World Sight Day",
+      "publisher": "International Agency for the Prevention of Blindness",
+      "url": "https://www.iapb.world/world_sight_day",
+      "license": "No terms checked; only the date was taken",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
     }
   ]
 }

@@ -5,6 +5,9 @@ Date types are in `packages/calendar-core/src/types.ts`, event types in
 
 ## Deviations from the specification
 
+- **Movable days have rules too.** `{ calendar, month, weekday, from, offset? }` is the first such weekday
+  on day `from` or later (1 = first, 8 = second of the month) or the `"last"` one; 0 is Sunday.
+  `{ easter: "western" | "orthodox", offset }` counts days from Easter Sunday.
 - **Holidays are rules, not dates.** `rule: { calendar, month, day | "last" }` replaces one file per
   year. The date in a given year follows from the engine, so a new official lunar month moves all its
   holidays at once.

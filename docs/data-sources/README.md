@@ -31,11 +31,13 @@ compare them with the originals. They state no terms of use, so only facts were 
 - The nights of Qadr are on 18, 20 and 22 Ramadan, as in the calendar: the days on whose evening they
   begin. The secondary sources have them on 19, 21 and 23.
 
+- Quds Day (last Friday of Ramadan) and the carpet washing of Mashhad-e Ardehal (second Friday of Mehr)
+  follow a weekday, as the calendars say themselves.
+- Honouring Neighbours Day is on 25 Esfand 1405 and 24 Esfand 1406. The calendars give no rule. The last
+  Tuesday of the year fits both and is **our conclusion**; check it against the calendar of 1407.
+
 Left out or open:
 
-- Quds Day (last Friday of Ramadan) and the carpet washing of Mashhad-e Ardehal (second Friday of Mehr),
-  because the rules know no weekdays.
-- Honouring Neighbours Day: 25 Esfand in 1405, 24 Esfand in 1406.
 - Purely historical events, and the beginning of weeks and decades.
 - 9 Esfand 1406 is a holiday for two reasons: the day after Eid al-Fitr, and an anniversary of 1404.
   Whether the second one makes 9 Esfand a holiday in other years is open.
@@ -66,6 +68,20 @@ only if Persian Wikipedia supports it for the same day:
 Everything else is in [open-occasions.md](open-occasions.md). Titles and translations are our own
 wording. The two sources may share an origin, so these two alone never make an entry official. Later,
 entries that an official calendar confirms were added and marked.
+
+### International and Christian days
+
+Many of these days move, so their rules name a weekday or a distance from Easter (see
+[data model](../architecture/data-model.md)). Rules and dates were checked in the English Wikipedia and
+in a second source: the German Wikipedia or the organisation behind the day. They are not occasions of
+the official Iranian calendar and stay unconfirmed, except Christmas and those it names.
+
+- Easter is calculated for the western and the Orthodox churches. Other Christian days follow western
+  custom, unless the title says otherwise. Local churches may celebrate on other days.
+- Mother's Day and Father's Day have many dates worldwide. The second Sunday of May and the third Sunday
+  of June are the most common ones; in Germany, Father's Day is Ascension Day.
+- Safer Internet Day is left out, because its sources describe the rule differently.
+- Chaharshanbe Suri is shown on the last Tuesday of the year, on whose evening it is celebrated.
 
 ### Adding an occasion
 

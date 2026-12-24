@@ -39,34 +39,97 @@
             }
           },
           "rule": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["calendar", "month", "day"],
-            "properties": {
-              "calendar": {
-                "enum": ["solar-hijri", "gregorian", "lunar-hijri"]
-              },
-              "month": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 12
-              },
-              "day": {
-                "oneOf": [
-                  {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["calendar", "month", "day"],
+                "properties": {
+                  "calendar": {
+                    "enum": ["solar-hijri", "gregorian", "lunar-hijri"]
+                  },
+                  "month": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 31
+                    "maximum": 12
                   },
-                  {
-                    "const": "last"
+                  "day": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 31
+                      },
+                      {
+                        "const": "last"
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["calendar", "month", "weekday", "from"],
+                "properties": {
+                  "calendar": {
+                    "enum": ["solar-hijri", "gregorian", "lunar-hijri"]
+                  },
+                  "month": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "weekday": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  },
+                  "from": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 28
+                      },
+                      {
+                        "const": "last"
+                      }
+                    ]
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": -6,
+                    "maximum": 6
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["easter", "offset"],
+                "properties": {
+                  "easter": {
+                    "enum": ["western", "orthodox"]
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": -70,
+                    "maximum": 70
+                  }
+                }
               }
-            }
+            ]
           },
           "category": {
-            "enum": ["national", "religious", "ancient", "international", "professional"]
+            "enum": [
+              "national",
+              "religious",
+              "ancient",
+              "international",
+              "christian",
+              "professional"
+            ]
           },
           "isHoliday": {
             "type": "boolean"
