@@ -1,6 +1,6 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalChange, PersonalEvent } from '@rojan/event-engine';
-import { calendarRows } from '@rojan/ical';
+import { calendarRows, copiedSince } from '@rojan/ical';
 import { engine } from './calendar';
 import type { DeviceCalendars, DeviceCopy } from './platform/types';
 
@@ -22,7 +22,12 @@ export function copyUpdate(
   const put = events?.put ?? [];
   const known = new Set(before.map(({ id }) => id));
   // Editing one occurrence takes it out of its series and stores it as a new event.
-  const series = put.length === 2 ? put.find(({ id }) => calendars.has(id)) : undefined;
+  const series =
+    put.length === 2 &&
+    put.find(({ id, recurrence }) => {
+      const old = before.find((event) => event.id === id)?.recurrence;
+      return calendars.has(id) && old && recurrence?.removed.length === old.removed.length + 1;
+    });
   const write = put.flatMap((event) => {
     const calendarId =
       calendars.get(event.id) ??
@@ -40,8 +45,6 @@ export async function applyCopyUpdate(
 ): Promise<void> {
   if (remove.length > 0) await device.remove(remove);
   for (const { event, calendarId } of write) {
-    const rows = deviceRows(event, today);
-    if (rows.length > 0) await device.write(calendarId, event.id, rows);
-    else await device.remove([event.id]);
+    await device.write(calendarId, event.id, deviceRows(event, today), copiedSince(today));
   }
 }

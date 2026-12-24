@@ -1,8 +1,8 @@
 import type { PersonalEvent } from '@rojan/event-engine';
-import { EXPANDED_YEARS } from '@rojan/ical';
+import { copiedSince, EXPANDED_YEARS } from '@rojan/ical';
 import { platform } from '@platform';
 import { CalendarPlus, RefreshCw, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from './context';
 import { deviceRows } from './device-copies';
 import type { DeviceCalendar, DeviceCalendars, DeviceCopy as Copy } from './platform/types';
@@ -20,6 +20,7 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   const [target, setTarget] = useState('');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const group = useRef<HTMLFieldSetElement>(null);
 
   useEffect(() => {
     device
@@ -38,12 +39,14 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
       setStatus(l10n.text('device.copy.failed'));
     }
     setBusy(false);
+    // The pressed button has disappeared.
+    group.current?.focus({ preventScroll: true });
   };
   const write = (calendar: string) =>
     run(async () => {
       const rows = deviceRows(event, today);
-      if (rows.length === 0) return l10n.text('exchange.nothing');
-      await device.write(calendar, event.id, rows);
+      if (rows.length === 0 && !copy) return l10n.text('exchange.nothing');
+      await device.write(calendar, event.id, rows, copiedSince(today));
       setCalendars(undefined);
       return l10n.text(rows.length > 1 ? 'device.copy.expanded' : 'device.copy.done', {
         years: EXPANDED_YEARS,
@@ -61,7 +64,7 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   };
 
   return (
-    <fieldset className="device-copy">
+    <fieldset className="device-copy" ref={group} tabIndex={-1}>
       <legend>{l10n.text('device.copy.title')}</legend>
       {copy ? (
         <>
@@ -90,6 +93,7 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
       ) : calendars && calendars.length > 0 ? (
         <>
           <select
+            autoFocus
             aria-label={l10n.text('device.copy.calendar')}
             value={target}
             onChange={(e) => setTarget(e.target.value)}

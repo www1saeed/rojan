@@ -38,6 +38,18 @@ describe('rows for the calendar of Android', () => {
     expect(row).not.toHaveProperty('end');
   });
 
+  it('takes the length from the clock when daylight saving time changes in the first night', () => {
+    const time = { start: '22:00', end: '06:00', zone: 'Europe/Berlin' };
+    for (const [month, d] of [
+      [10, 24],
+      [3, 28],
+    ] as const) {
+      const endDate = `2026-${String(month).padStart(2, '0')}-${d + 1}`;
+      const shift = series('gregorian', [2026, month, d], 'weekly', {}, { time, endDate });
+      expect(rows(shift)[0]?.duration).toBe('P28800S');
+    }
+  });
+
   it('writes a Persian birthday year by year', () => {
     const birthday = series('solar-hijri', [1405, 10, 3], 'yearly');
     const starts = rows(birthday).map(({ start }) => new Date(start).toISOString().slice(0, 10));

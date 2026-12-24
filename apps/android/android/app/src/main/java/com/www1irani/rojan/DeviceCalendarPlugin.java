@@ -30,6 +30,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -50,10 +52,11 @@ public class DeviceCalendarPlugin extends Plugin {
 
     static final String READ = "read";
     static final String WRITE = "write";
-    /** Marks copies of events of Rojan; the ID of the event follows. */
-    private static final String LINK = "rojan:";
+    /** Marks copies of events of Rojan: "rojan:key:ID of the event". For the key, see rows.ts. */
+    private static final Pattern MARK = Pattern.compile("rojan:(\\d*):(.+)", Pattern.DOTALL);
     /** Android passes one batch on as a whole, up to a megabyte. */
-    private static final int BATCH = 50;
+    private static final int BATCH_ROWS = 50;
+    private static final int BATCH_LETTERS = 100_000;
     /** A sync changes many rows one after the other. */
     private static final long QUIET = 500;
 
@@ -72,8 +75,9 @@ public class DeviceCalendarPlugin extends Plugin {
         handler.removeCallbacks(changed);
     }
 
-    private synchronized void observe() {
-        if (observer != null || getPermissionState(READ) != PermissionState.GRANTED) return;
+    /** Returns whether the permission is new. It can also be granted in the settings of Android. */
+    private synchronized boolean observe() {
+        if (observer != null || getPermissionState(READ) != PermissionState.GRANTED) return false;
         observer = new ContentObserver(handler) {
             @Override
             public void onChange(boolean self) {
@@ -82,6 +86,7 @@ public class DeviceCalendarPlugin extends Plugin {
             }
         };
         getContext().getContentResolver().registerContentObserver(CalendarContract.CONTENT_URI, true, observer);
+        return true;
     }
 
     /** Asks for the permission only if "ask" is set. */
@@ -94,15 +99,13 @@ public class DeviceCalendarPlugin extends Plugin {
 
     @PermissionCallback
     private void answered(PluginCall call) {
-        if (getPermissionState(READ) != PermissionState.GRANTED) {
-            call.reject("denied");
-            return;
-        }
-        observe();
-        execute(() -> sendList(call));
+        if (getPermissionState(READ) != PermissionState.GRANTED) call.reject("denied");
+        else execute(() -> sendList(call));
     }
 
     private void sendList(PluginCall call) {
+        // Events of calendars that were chosen earlier can be read again.
+        if (observe()) handler.post(changed);
         String[] columns = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME, Calendars.CALENDAR_ACCESS_LEVEL };
         String order = Calendars.ACCOUNT_NAME + ", " + Calendars.IS_PRIMARY + " DESC, " + Calendars.CALENDAR_DISPLAY_NAME;
         JSArray calendars = new JSArray();
@@ -128,6 +131,7 @@ public class DeviceCalendarPlugin extends Plugin {
             call.reject("denied");
             return;
         }
+        observe();
         Uri.Builder uri = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(uri, call.getLong("from", 0L));
         ContentUris.appendId(uri, call.getLong("to", 0L));
@@ -205,12 +209,12 @@ public class DeviceCalendarPlugin extends Plugin {
             return;
         }
         String[] columns = { Events.CUSTOM_APP_URI, Events.CALENDAR_ID, Events.CALENDAR_DISPLAY_NAME };
-        String wanted = Events.CUSTOM_APP_PACKAGE + " = ? AND " + Events.DELETED + " = 0";
-        String[] values = { getContext().getPackageName() };
         Map<String, JSObject> copies = new HashMap<>();
-        try (Cursor row = getContext().getContentResolver().query(Events.CONTENT_URI, columns, wanted, values, null)) {
+        try (Cursor row = marked(columns)) {
             while (row != null && row.moveToNext()) {
-                String link = link(values[0], text(row, 0));
+                Matcher mark = MARK.matcher(text(row, 0));
+                if (!mark.matches()) continue;
+                String link = mark.group(2);
                 copies.put(
                     link,
                     new JSObject().put("link", link).put("calendarId", row.getString(1)).put("calendar", text(row, 2))
@@ -222,100 +226,113 @@ public class DeviceCalendarPlugin extends Plugin {
         }
     }
 
-    /** Changes the rows of an existing copy, so that what was added in the other calendar stays. */
+    /** The rows of some copies, see copy-plan.ts. Asks for the permission to change them. */
     @PluginMethod
-    public void write(PluginCall call) {
-        if (!allowed(call, "write")) return;
-        try {
-            String link = call.getString("link");
-            List<Long> known = rowsOf(link);
-            JSArray rows = call.getArray("rows");
-            ArrayList<ContentProviderOperation> changes = new ArrayList<>();
-            for (int i = 0; i < rows.length(); i++) {
-                ContentValues values = values(rows.getJSONObject(i));
-                if (i < known.size()) {
-                    changes.add(ContentProviderOperation.newUpdate(event(known.get(i))).withValues(values).build());
-                    continue;
-                }
-                values.put(Events.CALENDAR_ID, Long.parseLong(call.getString("calendar")));
-                values.put(Events.CUSTOM_APP_PACKAGE, getContext().getPackageName());
-                values.put(Events.CUSTOM_APP_URI, LINK + link);
-                changes.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(values).build());
-            }
-            for (int i = rows.length(); i < known.size(); i++) {
-                changes.add(ContentProviderOperation.newDelete(event(known.get(i))).build());
-            }
-            apply(changes);
-            call.resolve();
-        } catch (JSONException | OperationApplicationException | RemoteException | RuntimeException error) {
-            call.reject(error.getMessage(), error);
-        }
-    }
-
-    @PluginMethod
-    public void remove(PluginCall call) {
-        if (!allowed(call, "remove")) return;
-        try {
-            ArrayList<ContentProviderOperation> changes = new ArrayList<>();
-            for (Object link : call.getArray("links").toList()) {
-                for (long id : rowsOf((String) link)) changes.add(ContentProviderOperation.newDelete(event(id)).build());
-            }
-            apply(changes);
-            call.resolve();
-        } catch (JSONException | OperationApplicationException | RemoteException | RuntimeException error) {
-            call.reject(error.getMessage(), error);
-        }
+    public void rows(PluginCall call) {
+        if (mayWrite()) sendRows(call);
+        else requestPermissionForAliases(new String[] { READ, WRITE }, call, "answeredWrite");
     }
 
     /** Android grants reading and writing one by one, usually without asking again. */
-    private boolean allowed(PluginCall call, String method) {
-        if (getPermissionState(WRITE) == PermissionState.GRANTED && getPermissionState(READ) == PermissionState.GRANTED) {
-            return true;
-        }
-        if (call.getData().optBoolean("asked")) {
-            call.reject("denied");
-            return false;
-        }
-        call.getData().put("asked", true);
-        requestPermissionForAliases(new String[] { READ, WRITE }, call, method.equals("write") ? "mayWrite" : "mayRemove");
-        return false;
+    private boolean mayWrite() {
+        return getPermissionState(WRITE) == PermissionState.GRANTED && getPermissionState(READ) == PermissionState.GRANTED;
     }
 
     @PermissionCallback
-    private void mayWrite(PluginCall call) {
-        observe();
-        execute(() -> write(call));
+    private void answeredWrite(PluginCall call) {
+        if (mayWrite()) execute(() -> sendRows(call));
+        else call.reject("denied");
     }
 
-    @PermissionCallback
-    private void mayRemove(PluginCall call) {
-        observe();
-        execute(() -> remove(call));
-    }
-
-    private void apply(ArrayList<ContentProviderOperation> changes)
-        throws OperationApplicationException, RemoteException {
-        for (int i = 0; i < changes.size(); i += BATCH) {
-            ArrayList<ContentProviderOperation> part = new ArrayList<>(
-                changes.subList(i, Math.min(changes.size(), i + BATCH))
-            );
-            getContext().getContentResolver().applyBatch(CalendarContract.AUTHORITY, part);
+    private void sendRows(PluginCall call) {
+        if (observe()) handler.post(changed);
+        JSArray rows = new JSArray();
+        try (Cursor row = marked(new String[] { Events.CUSTOM_APP_URI, Events._ID, Events.DTSTART })) {
+            List<Object> links = call.getArray("links").toList();
+            while (row != null && row.moveToNext()) {
+                Matcher mark = MARK.matcher(text(row, 0));
+                if (!mark.matches() || !links.contains(mark.group(2))) continue;
+                rows.put(
+                    new JSObject()
+                        .put("id", row.getString(1))
+                        .put("key", mark.group(1))
+                        .put("start", row.getLong(2))
+                        .put("exceptions", exceptions(row.getString(1)))
+                );
+            }
+            call.resolve(new JSObject().put("rows", rows));
+        } catch (JSONException | RuntimeException error) {
+            call.reject(error.getMessage(), error);
         }
     }
 
-    private List<Long> rowsOf(String link) {
+    /** Copies, without their changed occurrences: Android puts the mark on these as well. */
+    private Cursor marked(String[] columns) {
         String wanted =
-            Events.CUSTOM_APP_PACKAGE + " = ? AND " + Events.CUSTOM_APP_URI + " = ? AND " + Events.DELETED + " = 0";
-        String[] values = { getContext().getPackageName(), LINK + link };
-        List<Long> ids = new ArrayList<>();
+            Events.CUSTOM_APP_PACKAGE + " = ? AND " + Events.DELETED + " = 0 AND " +
+            Events.ORIGINAL_ID + " IS NULL AND " + Events.ORIGINAL_SYNC_ID + " IS NULL";
+        String[] values = { getContext().getPackageName() };
+        return getContext().getContentResolver().query(Events.CONTENT_URI, columns, wanted, values, null);
+    }
+
+    /** Occurrences of a series that were changed or cancelled in another app. */
+    private JSArray exceptions(String series) {
+        String[] columns = { Events._ID, Events.ORIGINAL_INSTANCE_TIME };
+        String wanted = Events.ORIGINAL_ID + " = ? AND " + Events.DELETED + " = 0";
+        JSArray exceptions = new JSArray();
         try (
             Cursor row = getContext()
                 .getContentResolver()
-                .query(Events.CONTENT_URI, new String[] { Events._ID }, wanted, values, Events.DTSTART)
+                .query(Events.CONTENT_URI, columns, wanted, new String[] { series }, null)
         ) {
-            while (row != null && row.moveToNext()) ids.add(row.getLong(0));
+            while (row != null && row.moveToNext()) {
+                exceptions.put(new JSObject().put("id", row.getString(0)).put("original", row.getLong(1)));
+            }
         }
-        return ids;
+        return exceptions;
+    }
+
+    /** Carries out the changes of copy-plan.ts. */
+    @PluginMethod
+    public void apply(PluginCall call) {
+        if (!mayWrite()) {
+            call.reject("denied");
+            return;
+        }
+        try {
+            JSArray changes = call.getArray("changes");
+            ArrayList<ContentProviderOperation> batch = new ArrayList<>();
+            int letters = 0;
+            for (int i = 0; i < changes.length(); i++) {
+                JSONObject change = changes.getJSONObject(i);
+                int more = change.toString().length();
+                if (batch.size() == BATCH_ROWS || (!batch.isEmpty() && letters + more > BATCH_LETTERS)) {
+                    getContext().getContentResolver().applyBatch(CalendarContract.AUTHORITY, batch);
+                    batch = new ArrayList<>();
+                    letters = 0;
+                }
+                batch.add(operation(change, call));
+                letters += more;
+            }
+            getContext().getContentResolver().applyBatch(CalendarContract.AUTHORITY, batch);
+            call.resolve();
+        } catch (JSONException | OperationApplicationException | RemoteException | RuntimeException error) {
+            call.reject(error.getMessage(), error);
+        }
+    }
+
+    private ContentProviderOperation operation(JSONObject change, PluginCall call) throws JSONException {
+        Uri known = change.has("id")
+            ? ContentUris.withAppendedId(Events.CONTENT_URI, Long.parseLong(change.getString("id")))
+            : null;
+        if (!change.has("row")) return ContentProviderOperation.newDelete(known).build();
+        JSONObject row = change.getJSONObject("row");
+        ContentValues values = values(row);
+        if (known != null) return ContentProviderOperation.newUpdate(known).withValues(values).build();
+        values.put(Events.CALENDAR_ID, Long.parseLong(call.getString("calendar")));
+        values.put(Events.CUSTOM_APP_PACKAGE, getContext().getPackageName());
+        values.put(Events.CUSTOM_APP_URI, "rojan:" + row.getString("key") + ":" + call.getString("link"));
+        return ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(values).build();
     }
 
     /** See rows.ts. Android wants either an end or a length, and the other one empty. */
@@ -334,12 +351,9 @@ public class DeviceCalendarPlugin extends Plugin {
         return values;
     }
 
-    private static Uri event(long id) {
-        return ContentUris.withAppendedId(Events.CONTENT_URI, id);
-    }
-
     private String link(String app, String uri) {
-        return app.equals(getContext().getPackageName()) && uri.startsWith(LINK) ? uri.substring(LINK.length()) : "";
+        Matcher mark = MARK.matcher(uri);
+        return app.equals(getContext().getPackageName()) && mark.matches() ? mark.group(2) : "";
     }
 
     private static String text(Cursor row, int column) {

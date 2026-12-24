@@ -73,6 +73,8 @@ describe('settings', () => {
     expect(parsed({ ...place, longitude: '51' })).toBeNull();
     expect(parsed({ ...place, zone: 'Nowhere' })).toBeNull();
     expect(parsed(undefined)).toBeNull();
+    // A backup from before 0.10 says nothing about a place.
+    expect(parseSettings({}, { ...defaults, prayerPlace: place }).prayerPlace).toEqual(place);
   });
 
   it('round-trips through storage and survives broken or blocked storage', () => {

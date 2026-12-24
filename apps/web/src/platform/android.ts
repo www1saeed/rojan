@@ -7,7 +7,7 @@ import {
 } from '../storage/sqlite';
 import { androidNotifier } from './android-notifier';
 import { goBack } from './back';
-import type { CalendarRow } from '@rojan/ical';
+import { planCopy, type KnownRow, type RowChange } from '@rojan/ical';
 import type { DeviceCalendar, DeviceCopy, DeviceEvent, Platform, TextFile } from './types';
 
 const DATABASE = 'rojan.db';
@@ -46,8 +46,12 @@ interface DeviceCalendarPlugin {
   }): Promise<{ events: DeviceEvent[] }>;
   open(event: DeviceEvent): Promise<void>;
   copies(): Promise<{ copies: DeviceCopy[] }>;
-  write(options: { calendar: string; link: string; rows: readonly CalendarRow[] }): Promise<void>;
-  remove(options: { links: readonly string[] }): Promise<void>;
+  rows(options: { links: readonly string[] }): Promise<{ rows: KnownRow[] }>;
+  apply(options: {
+    calendar?: string;
+    link?: string;
+    changes: readonly RowChange[];
+  }): Promise<void>;
   addListener(event: 'changed', listener: () => void): Promise<PluginListenerHandle>;
 }
 const deviceCalendar = registerPlugin<DeviceCalendarPlugin>('DeviceCalendar');
@@ -90,8 +94,14 @@ export const platform: Platform = {
       (await deviceCalendar.events({ calendars, from, to })).events,
     open: (event) => deviceCalendar.open(event),
     copies: async () => (await deviceCalendar.copies()).copies,
-    write: (calendar, link, rows) => deviceCalendar.write({ calendar, link, rows }),
-    remove: (links) => deviceCalendar.remove({ links }),
+    async write(calendar, link, rows, since) {
+      const { rows: known } = await deviceCalendar.rows({ links: [link] });
+      await deviceCalendar.apply({ calendar, link, changes: planCopy(known, rows, since) });
+    },
+    async remove(links) {
+      const { rows } = await deviceCalendar.rows({ links });
+      await deviceCalendar.apply({ changes: rows.map(({ id }) => ({ id })) });
+    },
     onChange(listener) {
       const handle = deviceCalendar.addListener('changed', listener);
       return () => void handle.then((h) => h.remove());

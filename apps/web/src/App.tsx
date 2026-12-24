@@ -25,6 +25,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -36,7 +37,7 @@ import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
 import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
-import { byTime, isFromDevice } from './device-occurrence';
+import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
 import { PeriodNavigation } from './PeriodNavigation';
@@ -102,6 +103,7 @@ type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalO
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
+  const latestSettings = useRef(settings);
   const [storageFailed, setStorageFailed] = useState(false);
   // Until a day is chosen, the selection follows the current day.
   const [chosen, setChosen] = useState<DayNumber | null>(null);
@@ -132,7 +134,9 @@ export function App() {
   }, [view]);
 
   const changeSettings = (change: Partial<Settings>) => {
-    const next = { ...settings, ...change };
+    // A change can come late, for example after a search for the location.
+    const next = { ...latestSettings.current, ...change };
+    latestSettings.current = next;
     setSettings(next);
     setStorageFailed(!repository.save(next));
   };
@@ -157,10 +161,8 @@ export function App() {
   const personalEvents = useCallback(
     (first: DayNumber, last = first) => {
       const own = occurrencesBetween(engine, events, first, last, zone);
-      const others = deviceEvents.filter(
-        // The copy of an event would only repeat it.
-        (o) => o.firstDay <= last && o.lastDay >= first && !ownIds.has(o.device.link),
-      );
+      const near = deviceEvents.filter((o) => o.firstDay <= last && o.lastDay >= first);
+      const others = withoutCopies(own, near, ownIds);
       return others.length > 0 ? [...own, ...others].sort(byTime) : own;
     },
     [events, ownIds, deviceEvents, zone],
@@ -230,12 +232,15 @@ export function App() {
     }
   };
   const change = (next: PersonalChange, text: string) => store(next, text, true);
-  const updateCopies = async (copies: CopyUpdate) => {
+  const updateCopies = async (shown: Message) => {
+    // Something else may have happened meanwhile.
+    const show = (next: Message) => setMessage((current) => (current === shown ? next : current));
     try {
-      await applyCopyUpdate(platform.deviceCalendars!, copies, today);
-      setMessage({ text: l10n.text('device.copy.followed') });
+      await applyCopyUpdate(platform.deviceCalendars!, shown.copies!, today);
+      const { undo } = shown;
+      show({ text: l10n.text('device.copy.followed'), ...(undo && { undo }) });
     } catch {
-      setMessage({ text: l10n.text('device.copy.failed') });
+      show({ ...shown, text: l10n.text('device.copy.failed') });
     }
   };
 
@@ -316,7 +321,7 @@ export function App() {
               </button>
             )}
             {message.copies && (
-              <button type="button" onClick={() => void updateCopies(message.copies!)}>
+              <button type="button" onClick={() => void updateCopies(message)}>
                 <Smartphone size={16} aria-hidden="true" />
                 {l10n.text('device.copy.follow')}
               </button>

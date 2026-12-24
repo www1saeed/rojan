@@ -381,6 +381,9 @@ button + .hint {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
+.panel:focus {
+  outline: none;
+}
 .panel > button,
 .panel > .file {
   justify-self: start;
@@ -770,6 +773,7 @@ dialog::backdrop {
   justify-content: start;
 }
 .event-form > label,
+.with-link > label,
 .fields label {
   display: grid;
   gap: 0.25rem;
@@ -1403,4 +1407,14 @@ main > .day {
 .device-copy select {
   min-width: 0;
   max-width: 100%;
+}
+.device-copy:focus {
+  outline: none;
+}
+/* Undo, the phone calendar and closing need a line of their own on a phone. */
+.toast:has(> button ~ button ~ button) {
+  flex-wrap: wrap;
+}
+.toast:has(> button ~ button ~ button) > span {
+  flex-basis: 100%;
 }
