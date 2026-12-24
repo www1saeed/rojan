@@ -9,7 +9,9 @@ import {
 } from '@rojan/event-engine';
 import { EXPANDED_YEARS } from '@rojan/ical';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { saveCalendarFile } from './calendar-file';
+import { platform } from '@platform';
+import { asIcsFile, calendarFile } from './calendar-file';
+import { useFiles } from './files';
 import { useApp } from './context';
 import { DateInput } from './DateInput';
 import {
@@ -62,15 +64,21 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
     void store(next, l10n.text('event.deleted', { title: event.title }));
   };
 
+  const files = useFiles();
   const [exported, setExported] = useState('');
   const exportEvent = () => {
     if (!occurrence) return;
     const data = { ...personal.data, events: [occurrence.event] };
-    const { written, expanded } = saveCalendarFile(data, today);
-    if (written === 0) setExported(l10n.text('exchange.nothing'));
-    else if (expanded > 0) {
-      setExported(l10n.text('exchange.expandedOne', { years: EXPANDED_YEARS }));
+    const file = calendarFile(data, today);
+    if (file.written === 0) {
+      setExported(l10n.text('exchange.nothing'));
+      return;
     }
+    setExported(
+      file.expanded > 0 ? l10n.text('exchange.expandedOne', { years: EXPANDED_YEARS }) : '',
+    );
+    // One event is mostly meant for somebody else.
+    (files.share ?? files.save)(asIcsFile(file, today));
   };
 
   return (
@@ -102,7 +110,7 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           </button>
           <button type="button" onClick={exportEvent}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text('exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
           </button>
           <p role="status" className="hint">
             {exported}
@@ -131,6 +139,9 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
           {...(occurrence && !occurrence.event.recurrence ? { onExport: exportEvent } : {})}
         />
       )}
+      <p role="alert" className="error">
+        {files.problem}
+      </p>
     </dialog>
   );
 }
@@ -333,7 +344,7 @@ function EventForm(props: {
         {onExport && (
           <button type="button" onClick={onExport}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text('exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
           </button>
         )}
         {onDelete && (

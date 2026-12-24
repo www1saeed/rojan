@@ -10,6 +10,8 @@ import { useMemo, useState } from 'react';
 import { engine } from './calendar';
 import { useApp } from './context';
 import { decodeCalendarFile } from './decode';
+import { platform } from '@platform';
+import { askForReminders } from './notification-state';
 import { viewerZone } from './settings';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -56,7 +58,7 @@ export function ImportPanel() {
         <input
           className="visually-hidden"
           type="file"
-          accept=".ics,text/calendar"
+          accept={platform.files.accept?.calendar}
           disabled={personal.status !== 'ready'}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -87,7 +89,9 @@ function Preview(props: { name: string; calendar: ReadCalendar; onClose: () => v
 
   const store = async () => {
     const count = plan.added + plan.changed;
-    if (await change(plan.change, l10n.text('import.done', { count }))) onClose();
+    if (!(await change(plan.change, l10n.text('import.done', { count })))) return;
+    askForReminders(plan.change.events?.put ?? []);
+    onClose();
   };
 
   return (

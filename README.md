@@ -3,15 +3,15 @@
 An offline-first calendar for Persian (Solar Hijri), Gregorian and Islamic (Lunar Hijri) dates.
 No account, no server, no tracking.
 
-**Version 0.7** contains month, week and day views, personal and repeating events with reminders, an
+**Version 0.8** contains month, week and day views, personal and repeating events with reminders, an
 agenda, a list of occasions, a date converter, backups, and import and export of calendar files (.ics),
 in Persian, English and German. For what comes next, see the [roadmap](docs/roadmap.md).
 
 Limits to know about:
 
-- Personal events are stored **in this browser only**, unencrypted. Save a backup regularly.
-- Reminders work only **while the app is open**, because there is no server. Missed ones appear on the
-  next start.
+- Personal events are stored **on this device only**, unencrypted. Save a backup regularly.
+- On the website, reminders work only **while it is open**, because there is no server. Missed ones appear
+  on the next start. The [Android app](docs/architecture/android.md) also reminds while it is closed.
 - Lunar dates follow the official calendar in the solar years 1405 and 1406. All others are
   **calculated** and labelled as such. They can differ from the official Iranian date by a day or two.
 - Holidays and occasions cover the solar years 1405–1406. The official calendars confirm the

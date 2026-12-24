@@ -7,3 +7,6 @@ test-results/
 playwright-report/
 .env*
 .claude/settings.local.json
+*.apk
+*.jks
+*.keystore
