@@ -115,11 +115,28 @@ const en = {
   'prayer.rule.hint':
     'In summer, it does not get fully dark far in the north. The rule sets how early Fajr and how late Isha can be.',
   'prayer.sources': 'Cities:',
+  'device.copy.title': 'Calendar of this phone',
+  'device.copy.choose': 'Copy to a phone calendar',
+  'device.copy.calendar': 'Calendar',
+  'device.copy.write': 'Copy',
+  'device.copy.hint':
+    'For example for your Google Calendar, if it is on this phone. The stored event is copied, without reminders.',
+  'device.copy.in': 'There is a copy in:',
+  'device.copy.update': 'Update copy',
+  'device.copy.remove': 'Remove copy',
+  'device.copy.done': 'Copied.',
+  'device.copy.expanded':
+    'Copied as single events for the next {years} years, because other calendars do not know this repetition.',
+  'device.copy.removed': 'The copy was removed.',
+  'device.copy.none': 'No calendar on this phone accepts events.',
+  'device.copy.failed': 'The calendar of the phone could not be changed.',
+  'device.copy.follow': 'Also in phone calendar',
+  'device.copy.followed': 'The phone calendar was changed as well.',
   'device.untitled': 'No title',
   'device.title': 'Calendars of this phone',
   'device.ask': 'Show calendars of this phone',
   'device.hint':
-    'For example your Google Calendar. Rojan only shows the events; nothing is copied or sent.',
+    'For example your Google Calendar. Rojan shows the events next to yours and sends nothing.',
   'device.denied':
     'Allow access to the calendar in the settings of Android, under the permissions of Rojan.',
   'device.none': 'There are no calendars on this phone.',
@@ -443,11 +460,28 @@ const de: Record<MessageKey, string> = {
   'prayer.rule.hint':
     'Im Sommer wird es weit im Norden nicht ganz dunkel. Die Regel legt fest, wie früh das Morgen- und wie spät das Nachtgebet sein kann.',
   'prayer.sources': 'Städte:',
+  'device.copy.title': 'Kalender dieses Handys',
+  'device.copy.choose': 'In Handykalender übernehmen',
+  'device.copy.calendar': 'Kalender',
+  'device.copy.write': 'Übernehmen',
+  'device.copy.hint':
+    'Zum Beispiel in deinen Google Kalender, wenn er auf diesem Handy ist. Übernommen wird der gespeicherte Termin, ohne Erinnerungen.',
+  'device.copy.in': 'Es gibt eine Kopie in:',
+  'device.copy.update': 'Kopie aktualisieren',
+  'device.copy.remove': 'Kopie entfernen',
+  'device.copy.done': 'Übernommen.',
+  'device.copy.expanded':
+    'Als einzelne Termine für die nächsten {years} Jahre übernommen, weil andere Kalender diese Wiederholung nicht kennen.',
+  'device.copy.removed': 'Die Kopie wurde entfernt.',
+  'device.copy.none': 'Kein Kalender auf diesem Handy nimmt Termine an.',
+  'device.copy.failed': 'Der Handykalender konnte nicht geändert werden.',
+  'device.copy.follow': 'Auch im Handykalender',
+  'device.copy.followed': 'Der Handykalender wurde ebenfalls geändert.',
   'device.untitled': 'Ohne Titel',
   'device.title': 'Kalender dieses Handys',
   'device.ask': 'Kalender dieses Handys anzeigen',
   'device.hint':
-    'Zum Beispiel dein Google Kalender. Rojan zeigt die Termine nur an; nichts wird kopiert oder gesendet.',
+    'Zum Beispiel dein Google Kalender. Rojan zeigt die Termine neben deinen an und sendet nichts.',
   'device.denied':
     'Erlaube den Zugriff auf den Kalender in den Android-Einstellungen, bei den Berechtigungen von Rojan.',
   'device.none': 'Auf diesem Handy gibt es keine Kalender.',
@@ -771,11 +805,28 @@ const fa: Record<MessageKey, string> = {
   'prayer.rule.hint':
     'در تابستان، در عرض‌های شمالی هوا کاملاً تاریک نمی‌شود. این قاعده تعیین می‌کند اذان صبح چقدر زود و اذان عشا چقدر دیر باشد.',
   'prayer.sources': 'شهرها:',
+  'device.copy.title': 'تقویم این گوشی',
+  'device.copy.choose': 'کپی در تقویم گوشی',
+  'device.copy.calendar': 'تقویم',
+  'device.copy.write': 'کپی',
+  'device.copy.hint':
+    'مثلاً برای تقویم گوگل شما، اگر روی این گوشی باشد. رویداد ذخیره‌شده بدون یادآوری کپی می‌شود.',
+  'device.copy.in': 'یک نسخه در این تقویم هست:',
+  'device.copy.update': 'به‌روزرسانی نسخه',
+  'device.copy.remove': 'حذف نسخه',
+  'device.copy.done': 'کپی شد.',
+  'device.copy.expanded':
+    'برای {years} سال آینده به‌صورت رویدادهای جداگانه کپی شد، چون تقویم‌های دیگر این تکرار را نمی‌شناسند.',
+  'device.copy.removed': 'نسخه حذف شد.',
+  'device.copy.none': 'هیچ تقویمی روی این گوشی رویداد تازه نمی‌پذیرد.',
+  'device.copy.failed': 'تقویم گوشی تغییر نکرد.',
+  'device.copy.follow': 'در تقویم گوشی هم',
+  'device.copy.followed': 'تقویم گوشی هم تغییر کرد.',
   'device.untitled': 'بدون عنوان',
   'device.title': 'تقویم‌های این گوشی',
   'device.ask': 'نمایش تقویم‌های این گوشی',
   'device.hint':
-    'مثلاً تقویم گوگل شما. روژان رویدادها را فقط نمایش می‌دهد؛ چیزی کپی یا فرستاده نمی‌شود.',
+    'مثلاً تقویم گوگل شما. روژان این رویدادها را کنار رویدادهای شما نمایش می‌دهد و چیزی نمی‌فرستد.',
   'device.denied': 'دسترسی به تقویم را در تنظیمات اندروید، بخش مجوزهای روژان، فعال کنید.',
   'device.none': 'هیچ تقویمی روی این گوشی نیست.',
   'device.shown':

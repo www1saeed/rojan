@@ -6,8 +6,10 @@ import {
   type SqlDatabase,
 } from '../storage/sqlite';
 import { androidNotifier } from './android-notifier';
+import { createCopyLog, createQueue } from '../copy-log';
 import { goBack } from './back';
-import type { DeviceCalendar, DeviceEvent, Platform, TextFile } from './types';
+import { planCopy, writtenBy, type KnownRow, type RowChange } from '@rojan/ical';
+import type { DeviceCalendar, DeviceCopy, DeviceEvent, Platform, TextFile } from './types';
 
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
@@ -44,9 +46,19 @@ interface DeviceCalendarPlugin {
     to: number;
   }): Promise<{ events: DeviceEvent[] }>;
   open(event: DeviceEvent): Promise<void>;
+  copies(): Promise<{ copies: DeviceCopy[] }>;
+  rows(options: { links: readonly string[] }): Promise<{ rows: KnownRow[] }>;
+  apply(options: {
+    calendar?: string;
+    link?: string;
+    changes: readonly RowChange[];
+  }): Promise<void>;
   addListener(event: 'changed', listener: () => void): Promise<PluginListenerHandle>;
 }
 const deviceCalendar = registerPlugin<DeviceCalendarPlugin>('DeviceCalendar');
+const copyLog = createCopyLog(() => localStorage);
+// Reading the rows and changing them must not mix with another change.
+const oneByOne = createQueue();
 
 export const platform: Platform = {
   showsOffline: false,
@@ -85,6 +97,20 @@ export const platform: Platform = {
     events: async (calendars, from, to) =>
       (await deviceCalendar.events({ calendars, from, to })).events,
     open: (event) => deviceCalendar.open(event),
+    copies: () => oneByOne(async () => (await deviceCalendar.copies()).copies),
+    write: (calendar, link, copy) =>
+      oneByOne(async () => {
+        const { rows } = await deviceCalendar.rows({ links: [link] });
+        const changes = planCopy(rows, copy, copyLog.read(link));
+        await deviceCalendar.apply({ calendar, link, changes });
+        copyLog.save(link, writtenBy(copy));
+      }),
+    remove: (links) =>
+      oneByOne(async () => {
+        const { rows } = await deviceCalendar.rows({ links });
+        await deviceCalendar.apply({ changes: rows.map(({ id }) => ({ id })) });
+        for (const link of links) copyLog.save(link, {});
+      }),
     onChange(listener) {
       const handle = deviceCalendar.addListener('changed', listener);
       return () => void handle.then((h) => h.remove());

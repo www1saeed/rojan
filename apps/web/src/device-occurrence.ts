@@ -65,3 +65,18 @@ export const byTime = (a: PersonalOccurrence, b: PersonalOccurrence): number =>
   a.firstDay - b.firstDay ||
   (a.time?.start ?? '').localeCompare(b.time?.start ?? '') ||
   a.event.title.localeCompare(b.event.title);
+
+/**
+ * Leaves out copies of the user's own events. Another phone or a renewed account may have lost their
+ * mark; then the title and the time tell.
+ */
+export function withoutCopies(
+  own: readonly PersonalOccurrence[],
+  others: readonly DeviceOccurrence[],
+  ownIds: ReadonlySet<string>,
+): readonly DeviceOccurrence[] {
+  const look = ({ event, firstDay, lastDay, time }: PersonalOccurrence) =>
+    JSON.stringify([event.title.trim(), firstDay, lastDay, time?.start, time?.end]);
+  const known = new Set(own.map(look));
+  return others.filter((other) => !ownIds.has(other.device.link) && !known.has(look(other)));
+}

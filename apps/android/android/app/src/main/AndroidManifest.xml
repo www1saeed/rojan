@@ -15,6 +15,8 @@
 
     <!-- To show the calendars of other apps, only when the user asks for it. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- To put a copy of an event there, only when the user asks for it. -->
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <application
         android:allowBackup="true"

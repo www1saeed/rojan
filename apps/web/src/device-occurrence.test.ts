@@ -1,7 +1,7 @@
 import { dayToIso, isoToDay } from '@rojan/event-engine';
 import { describe, expect, it } from 'vitest';
 import { engine, LAST_DAY } from './calendar';
-import { isSupported, toOccurrence } from './device-occurrence';
+import { isSupported, toOccurrence, withoutCopies } from './device-occurrence';
 import type { DeviceEvent } from './platform/types';
 
 const read = (begin: string, end: string, allDay = false, zone = 'Europe/Berlin') => {
@@ -14,6 +14,7 @@ const read = (begin: string, end: string, allDay = false, zone = 'Europe/Berlin'
       title: '',
       location: '',
       color: '#336699',
+      link: '',
     },
     zone,
     'No title',
@@ -49,6 +50,27 @@ describe('events of the device', () => {
     }
     const far = { begin: Date.parse('3000-01-01'), end: Date.parse('9999-12-31') };
     expect(isSupported(far as DeviceEvent)).toBe(false);
+  });
+
+  it('leaves out copies, with or without their mark', () => {
+    const at = (title: string, link = '', hour = 9) =>
+      toOccurrence(
+        {
+          eventId: '7',
+          begin: Date.parse('2026-12-24T00:00Z') + hour * 3_600_000,
+          end: Date.parse('2026-12-24T12:00Z'),
+          allDay: false,
+          title,
+          location: '',
+          color: '#336699',
+          link,
+        },
+        'UTC',
+        'No title',
+      );
+    const own = [at('Dentist')];
+    const others = [at('Dentist'), at('Dentist', '', 10), at('Moved', 'a'), at('Old', 'gone')];
+    expect(withoutCopies(own, others, new Set(['a']))).toEqual([others[1], others[3]]);
   });
 
   it('shows times in the zone of the viewer', () => {
