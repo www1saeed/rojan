@@ -11,6 +11,10 @@ Android would treat the app as a different one.
   reads it once; the page rounds it to about a kilometre and keeps it in the settings.
 - **Maps.** `geo:` links with the text of the place, so every map app that supports them is offered. Rojan
   itself looks nothing up.
+- **Calendars of the phone.** `DeviceCalendarPlugin.java` reads the occurrences that Android calculates, for
+  the calendars the user has chosen, and reports changes. Nothing is stored: these events are not part of
+  backups, reminders or the widget. The choice is kept outside the settings, because the IDs belong to one
+  device. Whether a calendar is in step with its server is up to the app that owns it.
 - **No cloud copy.** Android would otherwise copy personal events to the account of the user. Moving
   directly to a new device stays possible from Android 12 on.
 - **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.

@@ -1,6 +1,7 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalOccurrence } from '@rojan/event-engine';
 import { useApp } from './context';
+import { eventColor, isFromDevice } from './device-occurrence';
 import { PlaceLink } from './PlaceLink';
 
 /** Events on one day; each opens the form. */
@@ -22,7 +23,11 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
         const found = category(event.categoryId);
         const time = timeOn(occurrence);
         return (
-          <li key={`${event.id}-${step}`} data-color={found?.color ?? 'none'}>
+          <li
+            key={`${event.id}-${step}`}
+            data-color={found?.color ?? 'none'}
+            style={eventColor(occurrence)}
+          >
             <button type="button" onClick={() => openEvent(occurrence)}>
               {time && (
                 <time>
@@ -31,6 +36,9 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
               )}
               <bdi>{event.title}</bdi>
               {found && <span className="hint">{found.name}</span>}
+              {isFromDevice(occurrence) && (
+                <span className="hint">{l10n.text('device.label')}</span>
+              )}
             </button>
             {event.location && <PlaceLink location={event.location} />}
           </li>

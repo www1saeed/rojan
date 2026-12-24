@@ -1,13 +1,13 @@
 import { Plus } from 'lucide-react';
 import { engine } from '../calendar';
-import { useApp } from '../context';
+import { useApp, usePersonalEvents } from '../context';
 import { DateList, OccasionNote, OccasionTitle } from '../DateList';
 import { EventList } from '../EventList';
 import { PrayerTimes } from '../PrayerTimes';
 
 export function DayDetails() {
-  const { l10n, settings, selected, occasions, personalEvents, createEvent } = useApp();
-  const events = personalEvents(selected);
+  const { l10n, settings, selected, occasions, createEvent } = useApp();
+  const events = usePersonalEvents(selected);
   const found = occasions(selected);
   return (
     <section className="panel day" aria-label={l10n.text('day.selected')}>
