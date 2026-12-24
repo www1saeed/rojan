@@ -1,0 +1,51 @@
+import type { Category, PersonalData, PersonalEvent } from './types';
+
+interface RecordChange<T> {
+  /** Records to add or to replace. */
+  readonly put?: readonly T[];
+  /** IDs to delete. */
+  readonly remove?: readonly string[];
+}
+
+/** Everything in one change is stored together or not at all. */
+export interface PersonalChange {
+  readonly events?: RecordChange<PersonalEvent>;
+  readonly categories?: RecordChange<Category>;
+}
+
+export interface PersonalDataRepository {
+  /** Unreadable records are left in place, left out of the data, and counted. */
+  load(): Promise<{ readonly data: PersonalData; readonly unreadable: number }>;
+  apply(change: PersonalChange): Promise<void>;
+  /** Calls back when another tab changed the data. Returns a function that stops listening. */
+  subscribe(listener: () => void): () => void;
+}
+
+function applyRecords<T extends { readonly id: string }>(
+  records: readonly T[],
+  { put = [], remove = [] }: RecordChange<T> = {},
+): readonly T[] {
+  const gone = new Set([...remove, ...put.map(({ id }) => id)]);
+  return gone.size === 0 ? records : [...records.filter(({ id }) => !gone.has(id)), ...put];
+}
+
+export const applyChange = (data: PersonalData, change: PersonalChange): PersonalData => ({
+  events: applyRecords(data.events, change.events),
+  categories: applyRecords(data.categories, change.categories),
+});
+
+function invertRecords<T extends { readonly id: string }>(
+  records: readonly T[],
+  { put = [], remove = [] }: RecordChange<T> = {},
+): RecordChange<T> {
+  const touched = new Set([...remove, ...put.map(({ id }) => id)]);
+  const before = records.filter(({ id }) => touched.has(id));
+  const existing = new Set(before.map(({ id }) => id));
+  return { put: before, remove: put.map(({ id }) => id).filter((id) => !existing.has(id)) };
+}
+
+/** The change that restores the given data after the change was applied to it. */
+export const invertChange = (data: PersonalData, change: PersonalChange): PersonalChange => ({
+  events: invertRecords(data.events, change.events),
+  categories: invertRecords(data.categories, change.categories),
+});
