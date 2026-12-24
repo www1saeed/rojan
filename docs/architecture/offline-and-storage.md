@@ -7,4 +7,10 @@
   fails, the installed version stays in use.
 - Settings are in `localStorage` behind `SettingsRepository`, because they are needed before the first
   render. Invalid stored values fall back to defaults field by field.
-- Personal events (next release) will use IndexedDB behind `PersonalEventRepository`.
+- Personal events and categories are in IndexedDB behind `PersonalDataRepository`. Each change is one
+  transaction: it is stored completely or not at all, and has an inverse for "Undo".
+- Database upgrades are numbered steps in `apps/web/src/storage/database.ts`. If a step fails, the
+  database stays at its old version with all data.
+- Records are validated when they are read. Unreadable ones are kept and counted, never deleted.
+- Several tabs stay in step through a `BroadcastChannel`. If two tabs change the same event, the later
+  change wins.
