@@ -196,6 +196,9 @@ const en = {
   'import.reason.time-zone': 'unknown time zone',
   'import.reason.recurrence': 'this kind of repetition is not supported',
   'import.reason.invalid': 'unreadable entry',
+  'import.problem.encoding':
+    'This file is not stored as UTF-8, so letters would be lost. Save it as UTF-8 and open it again. Nothing was changed.',
+  'import.problem.unexpected': 'This file could not be read. Nothing was changed.',
   'import.problem.not-a-calendar':
     'This file is not a calendar file, or it is damaged. Nothing was changed.',
   'import.problem.too-large': 'This file is too large. Up to 10 MB and 10,000 events are possible.',
@@ -431,6 +434,9 @@ const de: Record<MessageKey, string> = {
   'import.reason.time-zone': 'unbekannte Zeitzone',
   'import.reason.recurrence': 'diese Art der Wiederholung wird nicht unterstützt',
   'import.reason.invalid': 'nicht lesbarer Eintrag',
+  'import.problem.encoding':
+    'Diese Datei ist nicht in UTF-8 gespeichert, Buchstaben gingen verloren. Speichere sie als UTF-8 und öffne sie erneut. Es wurde nichts geändert.',
+  'import.problem.unexpected': 'Diese Datei konnte nicht gelesen werden. Es wurde nichts geändert.',
   'import.problem.not-a-calendar':
     'Diese Datei ist keine Kalenderdatei oder sie ist beschädigt. Es wurde nichts geändert.',
   'import.problem.too-large':
@@ -663,6 +669,9 @@ const fa: Record<MessageKey, string> = {
   'import.reason.time-zone': 'منطقهٔ زمانی ناشناخته',
   'import.reason.recurrence': 'این نوع تکرار پشتیبانی نمی‌شود',
   'import.reason.invalid': 'ورودی ناخوانا',
+  'import.problem.encoding':
+    'این پرونده با UTF-8 ذخیره نشده است و حروف از دست می‌رفتند. آن را با UTF-8 ذخیره و دوباره باز کنید. چیزی تغییر نکرد.',
+  'import.problem.unexpected': 'این پرونده خوانده نشد. چیزی تغییر نکرد.',
   'import.problem.not-a-calendar':
     'این پرونده پروندهٔ تقویم نیست یا آسیب دیده است. چیزی تغییر نکرد.',
   'import.problem.too-large':

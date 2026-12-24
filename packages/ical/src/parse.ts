@@ -13,7 +13,8 @@ export interface Component {
   broken: boolean;
 }
 
-const LINE = /^([A-Za-z0-9-]+)((?:;[A-Za-z0-9-]+=(?:"[^"]*"|[^":;])*)*):(.*)$/;
+// With the s flag, because texts can contain U+2028, which a dot does not match otherwise.
+const LINE = /^([A-Za-z0-9-]+)((?:;[A-Za-z0-9-]+=(?:"[^"]*"|[^":;])*)*):(.*)$/s;
 const PARAMETER = /;([A-Za-z0-9-]+)=((?:"[^"]*"|[^":;])*)/g;
 
 /** Reads the calendars of a file. Undefined if it is something else, cut off or wrongly nested. */
@@ -62,8 +63,8 @@ export function parseCalendars(text: string): Component[] | undefined {
 }
 
 export const unescapeText = (text: string): string =>
-  text.replace(/\\(.)/g, (_, char: string) => (char === 'n' || char === 'N' ? '\n' : char));
+  text.replace(/\\(.)/gs, (_, char: string) => (char === 'n' || char === 'N' ? '\n' : char));
 
 /** Splits a list of texts at commas that are not escaped. */
 export const splitTexts = (value: string): string[] =>
-  (value.match(/(?:\\.|[^\\,])+/g) ?? []).map((text) => unescapeText(text).trim()).filter(Boolean);
+  (value.match(/(?:\\.|[^\\,])+/gs) ?? []).map((text) => unescapeText(text).trim()).filter(Boolean);

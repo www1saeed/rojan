@@ -275,6 +275,19 @@ describe('repetition', () => {
     const { events } = read(file(...version(2, '20261226'), ...version(1, '20261225')));
     expect(events.map(({ event }) => event.startDate)).toEqual(['2026-12-26']);
   });
+
+  it('uses the latest version of a changed occurrence that appears twice', () => {
+    const version = (n: number, time: string) =>
+      vevent(`SEQUENCE:${n}`, 'RECURRENCE-ID:20261231T083000Z', `DTSTART:20261231T${time}00Z`);
+    const main = vevent('DTSTART:20261224T083000Z', 'RRULE:FREQ=WEEKLY');
+    for (const versions of [
+      [...version(2, '1400'), ...version(1, '1100')],
+      [...version(1, '1100'), ...version(2, '1400')],
+    ]) {
+      const { events } = read(file(...main, ...versions));
+      expect(events.map(({ event }) => event.time?.start)).toEqual(['08:30', '15:00']);
+    }
+  });
 });
 
 describe('files', () => {
@@ -289,6 +302,23 @@ describe('files', () => {
     ['only an event', vevent('DTSTART:20261224T100000Z').join('\n')],
   ])('rejects: %s', (_, text) => {
     expect(readCalendar(text, options)).toEqual({ problem: 'not-a-calendar' });
+  });
+
+  it('leaves out only the event whose end is beyond the supported range', () => {
+    const start = 'DTSTART:20261224T100000Z';
+    const long = vevent(start, 'DURATION:P99999D').map((line) => line.replace('u1', 'u2'));
+    const { events, skipped } = read(file(...vevent(start), ...long));
+    expect(events).toHaveLength(1);
+    expect(skipped).toEqual([{ title: 'Test', reason: 'date' }]);
+  });
+
+  it('adds nothing from a cancellation', () => {
+    const start = 'DTSTART:20261224T100000Z';
+    for (const lines of [[start], [start, 'STATUS:CONFIRMED'], [start, `RECURRENCE-ID:20261224`]]) {
+      const { events, skipped } = read(file('METHOD:CANCEL', ...vevent(...lines)));
+      expect(events).toEqual([]);
+      expect(skipped).toEqual([{ title: 'Test', reason: 'cancelled' }]);
+    }
   });
 
   it('counts tasks and reads several calendars in one file', () => {
@@ -348,6 +378,7 @@ describe('import', () => {
   const berlin = { start: '09:30', end: '10:15', zone: 'Europe/Berlin' };
   const exported = [
     event('2026-12-24', { reminders: [900, -540], description: 'a\nb', location: 'Köln; 5' }),
+    event('2026-12-24', { id: 'e7', title: 'a\u2028b', description: 'c\\\u2029d' }),
     event('2026-12-24', { id: 'e2', endDate: '2026-12-25', time: berlin, reminders: [10] }),
     series('gregorian', [2027, 1, 31], 'monthly', { removed: [1, 4] }, { id: 'e3', time: berlin }),
     series('gregorian', [2028, 2, 29], 'yearly', { end: { count: 3 } }, { id: 'e4' }),
@@ -385,6 +416,42 @@ describe('import', () => {
     expect(change.events?.put?.[0]).toMatchObject({ title: 'Changed', id: 'e1' });
     const edited = { ...mine!, updatedAt: '2026-07-01T00:00:00.000Z' };
     expect(plan({ events: [edited], categories: [] }, text)).toMatchObject({ changed: 0, kept: 1 });
+  });
+
+  const without = (...lines: string[]) =>
+    file('BEGIN:VEVENT', 'UID:u1', 'DTSTART:20261224T100000Z', ...lines, 'END:VEVENT');
+
+  it('keeps what was edited here if the file has no dates of change', () => {
+    const first = plan(none, without('SUMMARY:A')).change.events!.put![0]!;
+    const own = (e: PersonalEvent) => ({ events: [e], categories: [] });
+    expect(plan(own(first), without('SUMMARY:A'))).toMatchObject({ changed: 0, kept: 1 });
+    // Nobody edited it here, so a new version of the file counts, also a second time.
+    const later = Date.parse('2026-12-25T00:00:00Z');
+    const result = readCalendar(without('SUMMARY:B'), { ...options, now: later });
+    if ('problem' in result) throw new Error(result.problem);
+    const second = planImport(engine, own(first), result.calendar, () => '').change.events!
+      .put![0]!;
+    expect(second.title).toBe('B');
+    expect(plan(own(second), without('SUMMARY:C'))).toMatchObject({ changed: 1 });
+    const edited = { ...first, title: 'Mine', updatedAt: '2026-12-24T13:00:00.000Z' };
+    expect(plan(own(edited), without('SUMMARY:B'))).toMatchObject({ changed: 0, kept: 1 });
+  });
+
+  it('moves an occurrence of a series that is already here', () => {
+    const start = 'DTSTART:20261224T100000Z';
+    const weekly = vevent(start, 'RRULE:FREQ=WEEKLY');
+    const moved = vevent('RECURRENCE-ID:20261231T100000Z', 'DTSTART:20261231T150000Z').map((line) =>
+      line.replace('DTSTAMP:20261201', 'DTSTAMP:20261210'),
+    );
+    const [series] = plan(none, file(...weekly)).change.events!.put!;
+    const next = plan({ events: [series!], categories: [] }, file(...weekly, ...moved));
+    expect(next).toMatchObject({ added: 1, changed: 1 });
+    expect(next.change.events?.put?.[0]?.recurrence?.removed).toEqual([1]);
+
+    // A series that was edited here later stays, so the moved occurrence must not be added to it.
+    const edited = { ...series!, title: 'Mine', updatedAt: '2026-12-20T00:00:00.000Z' };
+    const kept = plan({ events: [edited], categories: [] }, file(...weekly, ...moved));
+    expect(kept).toMatchObject({ added: 0, changed: 0, kept: 2 });
   });
 
   it('uses categories of the same name and creates missing ones once', () => {

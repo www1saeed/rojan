@@ -30,5 +30,9 @@ result with `ical.js`, an independent reader that is used in tests only.
 - Zone names of Windows are translated to the main zone of their region. Events without a zone get the
   zone of the user, and the preview says so. Single events in UTC are shown in the user's zone.
 - The UID becomes the ID of the event, so a second import updates instead of adding. An event that was
-  edited in Rojan later than in the file stays as it is. An import never deletes anything.
-- Changed occurrences become single events, as in Rojan itself; cancelled ones are removed.
+  edited in Rojan later than in the file stays as it is. If the file does not say when an event was
+  changed, every edit in Rojan counts as later. An import never deletes anything.
+- Changed occurrences become single events, as in Rojan itself; cancelled ones are removed. If the series
+  was edited in Rojan later and stays as it is, changed occurrences are not added next to it.
+- The file has to be UTF-8, as the format demands. Another encoding is rejected, because letters would
+  be lost.

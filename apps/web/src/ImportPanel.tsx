@@ -8,6 +8,7 @@ import {
 import { useMemo, useState } from 'react';
 import { engine } from './calendar';
 import { useApp } from './context';
+import { decodeCalendarFile } from './decode';
 import { viewerZone } from './settings';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -17,7 +18,7 @@ const LISTED = 20;
 export function ImportPanel() {
   const { l10n, settings, personal } = useApp();
   const [opened, setOpened] = useState<{ name: string; calendar: ReadCalendar } | null>(null);
-  const [problem, setProblem] = useState<FileProblem | null>(null);
+  const [problem, setProblem] = useState<FileProblem | 'encoding' | 'unexpected' | null>(null);
 
   const open = async (file: File) => {
     setOpened(null);
@@ -26,14 +27,24 @@ export function ImportPanel() {
       setProblem('too-large');
       return;
     }
-    const result = readCalendar(await file.text(), {
-      engine,
-      zone: viewerZone(settings),
-      now: Date.now(),
-      untitled: l10n.text('import.untitled'),
-    });
-    if ('problem' in result) setProblem(result.problem);
-    else setOpened({ name: file.name, calendar: result.calendar });
+    try {
+      const text = decodeCalendarFile(new Uint8Array(await file.arrayBuffer()));
+      if (text === undefined) {
+        setProblem('encoding');
+        return;
+      }
+      const result = readCalendar(text, {
+        engine,
+        zone: viewerZone(settings),
+        now: Date.now(),
+        untitled: l10n.text('import.untitled'),
+      });
+      if ('problem' in result) setProblem(result.problem);
+      else setOpened({ name: file.name, calendar: result.calendar });
+    } catch {
+      // For example, the file was moved or deleted after it was chosen.
+      setProblem('unexpected');
+    }
   };
 
   return (

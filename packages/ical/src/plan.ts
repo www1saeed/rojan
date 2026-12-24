@@ -7,7 +7,7 @@ import {
   type PersonalData,
   type PersonalEvent,
 } from '@rojan/event-engine';
-import type { ReadCalendar } from './read';
+import type { ReadCalendar, ReadEvent } from './read';
 import { OCCURRENCE_UID } from './write';
 
 export interface ImportPlan {
@@ -48,22 +48,34 @@ export function planImport(
     return category.id;
   };
 
-  const put: PersonalEvent[] = [];
+  const put = new Map<string, PersonalEvent>();
   let changed = 0;
   let kept = 0;
+  /** Whether the version here stays. */
+  const isNewerHere = ({ event, undated }: ReadEvent, own: PersonalEvent): boolean =>
+    // Without a date in the file, only an event that nobody edited since its import may change.
+    undated ? own.updatedAt !== own.createdAt : own.updatedAt >= event.updatedAt;
+  /** Whether a changed occurrence would appear next to the original one of a series that stays. */
+  const isDuplicate = ({ replaces }: ReadEvent): boolean => {
+    const series = replaces && (put.get(replaces.seriesId) ?? existing.get(replaces.seriesId));
+    return series !== undefined && !series.recurrence?.removed.includes(replaces!.step);
+  };
   for (const read of events) {
-    const { id, updatedAt } = read.event;
+    const { id } = read.event;
     const own = existing.get(id);
     // Rojan wrote this occurrence out of a series that is still here.
     const [, seriesId] = OCCURRENCE_UID.exec(id) ?? [];
-    if ((seriesId && existing.has(seriesId)) || (own && own.updatedAt >= updatedAt)) {
+    if (
+      (seriesId && existing.has(seriesId)) ||
+      (own ? isNewerHere(read, own) : isDuplicate(read))
+    ) {
       kept += 1;
       continue;
     }
     // The check also puts the fields into their fixed order, which the comparison needs.
     const checked = checkEvent(engine, {
       ...read.event,
-      ...(own ? { createdAt: own.createdAt } : {}),
+      ...(own && !read.undated ? { createdAt: own.createdAt } : {}),
       ...(read.category ? { categoryId: categoryId(read.category) } : {}),
     });
     if ('problem' in checked) throw new Error(`Unexpected problem: ${checked.problem}`);
@@ -72,11 +84,11 @@ export function planImport(
       continue;
     }
     if (own) changed += 1;
-    put.push(checked.value);
+    put.set(id, checked.value);
   }
   return {
-    change: { events: { put }, categories: { put: newCategories } },
-    added: put.length - changed,
+    change: { events: { put: [...put.values()] }, categories: { put: newCategories } },
+    added: put.size - changed,
     changed,
     kept,
   };

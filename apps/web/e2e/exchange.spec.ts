@@ -28,11 +28,11 @@ async function saved(page: Page, name: string) {
   return readFile(await download.path(), 'utf8');
 }
 
-const open = (page: Page, text: string) =>
+const open = (page: Page, text: string, encoding: BufferEncoding = 'utf8') =>
   page.getByLabel('Open a calendar file').setInputFiles({
     name: 'work.ics',
     mimeType: 'text/calendar',
-    buffer: Buffer.from(text),
+    buffer: Buffer.from(text, encoding),
   });
 const calendar = (...events: string[][]) =>
   [
@@ -96,6 +96,14 @@ test('changes nothing for a file that is no calendar', async ({ page }) => {
   await page.goto('./#settings');
   await open(page, '<html></html>');
   await expect(page.getByRole('alert').filter({ hasText: 'not a calendar file' })).toBeVisible();
+  const text = calendar(['UID:1', 'SUMMARY:Köln', 'DTSTART:20261224T120000Z']);
+  await open(page, text, 'latin1');
+  await expect(page.getByRole('alert').filter({ hasText: 'not stored as UTF-8' })).toBeVisible();
+  await page.evaluate(() => {
+    File.prototype.arrayBuffer = () => Promise.reject(new Error('gone'));
+  });
+  await open(page, text);
+  await expect(page.getByRole('alert').filter({ hasText: 'could not be read' })).toBeVisible();
   await expect(button(page, 'Import')).toHaveCount(0);
 });
 

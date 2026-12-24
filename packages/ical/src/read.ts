@@ -1,4 +1,4 @@
-import type { DayNumber } from '@rojan/calendar-core';
+import { UnsupportedDateError, type DayNumber } from '@rojan/calendar-core';
 import {
   checkEvent,
   DAY_MINUTES,
@@ -35,6 +35,10 @@ export interface ReadEvent {
   readonly lost: readonly string[];
   /** The file names no time zone for the event. */
   readonly floating: boolean;
+  /** The file does not say when the event was last changed. */
+  readonly undated: boolean;
+  /** The occurrence of a series in the same file that this event takes the place of. */
+  readonly replaces?: { readonly seriesId: string; readonly step: number };
 }
 
 export interface ReadCalendar {
@@ -70,6 +74,14 @@ const textOf = (component: Component, name: string): string =>
   unescapeText(find(component, name)?.value ?? '').trim();
 const isCancelled = (component: Component): boolean =>
   find(component, 'STATUS')?.value.trim().toUpperCase() === 'CANCELLED';
+/** All events of a cancellation are cancelled, whatever they say themselves. */
+const cancelled = (component: Component): Component => ({
+  ...component,
+  properties: [
+    { name: 'STATUS', params: new Map(), value: 'CANCELLED' },
+    ...component.properties.filter(({ name }) => name !== 'STATUS'),
+  ],
+});
 const sequence = (component: Component): number =>
   Number.parseInt(find(component, 'SEQUENCE')?.value ?? '0', 10) || 0;
 
@@ -126,6 +138,8 @@ function readReminders(component: Component, allDay: boolean, lost: Set<string>)
   return [...reminders];
 }
 
+const MODIFIED = ['LAST-MODIFIED', 'DTSTAMP'];
+
 function readTimestamp(context: ReadContext, component: Component, names: string[]): string | null {
   for (const name of names) {
     const property = find(component, name);
@@ -176,8 +190,8 @@ function readEvent(options: ReadOptions, component: Component, id: string): Read
   if (categories.length > 1) lost.add('CATEGORIES');
   const category = categories[0]?.slice(0, MAX_TITLE);
 
-  const created = new Date(now).toISOString();
-  const updatedAt = readTimestamp(options, component, ['LAST-MODIFIED', 'DTSTAMP']) ?? created;
+  const modified = readTimestamp(options, component, MODIFIED);
+  const updatedAt = modified ?? new Date(now).toISOString();
   const checked = checkEvent(engine, {
     id,
     title: limited(textOf(component, 'SUMMARY') || untitled, MAX_TITLE, 'SUMMARY', lost),
@@ -188,7 +202,8 @@ function readEvent(options: ReadOptions, component: Component, id: string): Read
     ...(start.time ? { time: { start: start.time, end: end.time, zone: start.zone } } : {}),
     ...(rules[0] ? { recurrence: readRule(options, rules[0], start) } : {}),
     reminders: readReminders(component, start.time === undefined, lost),
-    createdAt: readTimestamp(options, component, ['CREATED']) ?? updatedAt,
+    // Without a date of change, both are the same until the user edits the event; see planImport.
+    createdAt: (modified && readTimestamp(options, component, ['CREATED'])) ?? updatedAt,
     updatedAt,
   });
   if ('problem' in checked) {
@@ -203,6 +218,7 @@ function readEvent(options: ReadOptions, component: Component, id: string): Read
     ...(category ? { category } : {}),
     lost: [...lost].sort(),
     floating: start.floating === true,
+    undated: modified === null,
   };
 }
 
@@ -222,21 +238,24 @@ function stepAt(options: ReadOptions, event: PersonalEvent, moment: Moment): num
 /** A series or a single event, with the changes to single occurrences that belong to it. */
 interface Group {
   main?: Component;
-  readonly changes: Component[];
+  /** By the start of the occurrence they change. */
+  readonly changes: Map<string, Component>;
 }
 
-function readGroup(options: ReadOptions, uid: string, { main, changes }: Group): ReadEvent[] {
-  const changeId = (change: Component): string =>
-    `${uid}#${find(change, 'RECURRENCE-ID')!.value.trim()}`;
-  const changed = changes
-    .filter((change) => !isCancelled(change))
-    .map((change) => readEvent(options, change, changeId(change)));
-  if (!main) return changed;
-  if (isCancelled(main)) throw new Skipped('cancelled');
+function readGroup(options: ReadOptions, uid: string, group: Group): ReadEvent[] {
+  const { main } = group;
+  const changes = [...group.changes];
+  const changed = new Map(
+    changes
+      .filter(([, change]) => !isCancelled(change))
+      .map(([at, change]) => [at, readEvent(options, change, `${uid}#${at}`)]),
+  );
+  if (!main && changed.size > 0) return [...changed.values()];
+  if (!main || isCancelled(main)) throw new Skipped('cancelled');
 
   const read = readEvent(options, main, uid);
   const { recurrence } = read.event;
-  if (!recurrence) return [read, ...changed];
+  if (!recurrence) return [read, ...changed.values()];
   const lost = new Set(read.lost);
   const removed = new Set<number>();
   const context = { ...options, zone: read.event.time?.zone ?? options.zone };
@@ -247,15 +266,23 @@ function readGroup(options: ReadOptions, uid: string, { main, changes }: Group):
       else removed.add(step);
     }
   }
-  for (const change of changes) {
+  let { updatedAt } = read.event;
+  for (const [at, change] of changes) {
     const property = find(change, 'RECURRENCE-ID')!;
     if (property.params.has('RANGE')) throw new Skipped('recurrence');
     const step = stepAt(options, read.event, readMoment(context, property, property.value));
-    if (step !== undefined) removed.add(step);
+    if (step !== undefined) {
+      removed.add(step);
+      const own = changed.get(at);
+      if (own) changed.set(at, { ...own, replaces: { seriesId: uid, step } });
+    }
+    // Other programs do not always date the series anew when one occurrence changes.
+    const modified = readTimestamp(options, change, MODIFIED);
+    if (!read.undated && modified && modified > updatedAt) updatedAt = modified;
   }
   const steps = [...removed].sort((a, b) => a - b);
-  const event = { ...read.event, recurrence: { ...recurrence, removed: steps } };
-  return [{ ...read, event, lost: [...lost].sort() }, ...changed];
+  const event = { ...read.event, recurrence: { ...recurrence, removed: steps }, updatedAt };
+  return [{ ...read, event, lost: [...lost].sort() }, ...changed.values()];
 }
 
 /** Reads an iCalendar file (RFC 5545). What Rojan cannot keep is reported, never guessed. */
@@ -272,20 +299,26 @@ export function readCalendar(
   let count = 0;
   let others = 0;
   for (const calendar of calendars) {
-    for (const component of calendar.children) {
-      if (component.name !== 'VEVENT') {
-        if (component.name !== 'VTIMEZONE') others += 1;
+    const cancels = find(calendar, 'METHOD')?.value.trim().toUpperCase() === 'CANCEL';
+    for (const child of calendar.children) {
+      if (child.name !== 'VEVENT') {
+        if (child.name !== 'VTIMEZONE') others += 1;
         continue;
       }
+      const component = cancels ? cancelled(child) : child;
       count += 1;
       const uid =
         textOf(component, 'UID') ||
         // The same file must give the same ID again.
         `rojan-import:${find(component, 'DTSTART')?.value}:${textOf(component, 'SUMMARY')}`;
-      const group = groups.get(uid) ?? { changes: [] };
+      const group: Group = groups.get(uid) ?? { changes: new Map() };
       groups.set(uid, group);
-      if (find(component, 'RECURRENCE-ID')) group.changes.push(component);
-      else if (!group.main || sequence(component) >= sequence(group.main)) group.main = component;
+      const at = find(component, 'RECURRENCE-ID')?.value.trim();
+      const known = at === undefined ? group.main : group.changes.get(at);
+      // A file can contain older versions as well.
+      if (known && sequence(component) < sequence(known)) continue;
+      if (at === undefined) group.main = component;
+      else group.changes.set(at, component);
     }
   }
   if (count > MAX_EVENTS) return { problem: 'too-large' };
@@ -296,10 +329,12 @@ export function readCalendar(
     try {
       events.push(...readGroup(options, uid, group));
     } catch (error) {
-      if (!(error instanceof Skipped)) throw error;
-      const component = group.main ?? group.changes[0]!;
+      // A date can also leave the range later, for example at the end of a long duration.
+      const outside = error instanceof UnsupportedDateError;
+      if (!outside && !(error instanceof Skipped)) throw error;
+      const component = group.main ?? [...group.changes.values()][0]!;
       const title = textOf(component, 'SUMMARY').slice(0, MAX_TITLE) || options.untitled;
-      skipped.push({ title, reason: error.reason });
+      skipped.push({ title, reason: outside ? 'date' : error.reason });
     }
   }
   return { calendar: { events, skipped, others } };
