@@ -5,6 +5,7 @@ import {
   ListTodo,
   RefreshCw,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Sun,
   Undo2,
@@ -34,6 +35,7 @@ import { useOnline, useToday, useView, useZone, VIEWS, type View } from './brows
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
+import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
@@ -89,6 +91,13 @@ function ViewLink({ view, current, label }: { view: View; current: View; label: 
   );
 }
 
+interface Message {
+  readonly text: string;
+  readonly undo?: PersonalChange;
+  /** Offers to change copies on the phone in the same way. */
+  readonly copies?: CopyUpdate;
+}
+
 type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
 
 export function App() {
@@ -99,7 +108,7 @@ export function App() {
   const personal = useSyncExternalStore(personalStore.subscribe, personalStore.getState);
   const [occasionSearch, setOccasionSearch] = useState(EMPTY_SEARCH);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const [message, setMessage] = useState<{ text: string; undo?: PersonalChange } | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
   const today = useToday(settings.timeZone);
   const view = useView();
   const online = useOnline();
@@ -144,13 +153,17 @@ export function App() {
     zone,
     l10n.text('device.untitled'),
   );
+  const ownIds = useMemo(() => new Set(events.map(({ id }) => id)), [events]);
   const personalEvents = useCallback(
     (first: DayNumber, last = first) => {
       const own = occurrencesBetween(engine, events, first, last, zone);
-      const others = deviceEvents.filter((o) => o.firstDay <= last && o.lastDay >= first);
+      const others = deviceEvents.filter(
+        // The copy of an event would only repeat it.
+        (o) => o.firstDay <= last && o.lastDay >= first && !ownIds.has(o.device.link),
+      );
       return others.length > 0 ? [...own, ...others].sort(byTime) : own;
     },
-    [events, deviceEvents, zone],
+    [events, ownIds, deviceEvents, zone],
   );
 
   const describe = useCallback(
@@ -195,10 +208,19 @@ export function App() {
     // The texts of events depend on the zone as well.
   }, [loading, settings, occasions, events, today, zone]);
 
-  const change = async (next: PersonalChange, text: string): Promise<boolean> => {
+  const store = async (next: PersonalChange, text: string, canUndo: boolean): Promise<boolean> => {
     try {
       const undo = await personalStore.apply(next);
-      setMessage({ text, undo });
+      const shown: Message = canUndo ? { text, undo } : { text };
+      setMessage(shown);
+      platform.deviceCalendars
+        ?.copies()
+        .then((found) => {
+          const copies = copyUpdate(next, found, events);
+          if (copies) setMessage((current) => (current === shown ? { ...shown, copies } : current));
+        })
+        // Without the permission, there are no copies.
+        .catch(() => undefined);
       // Ask the browser not to clear the data when space runs low. It may refuse.
       if (next.events?.put?.length) void navigator.storage?.persist?.().catch(() => false);
       return true;
@@ -207,8 +229,14 @@ export function App() {
       return false;
     }
   };
-  const undoChange = async (undo: PersonalChange) => {
-    if (await change(undo, l10n.text('undo.done'))) setMessage({ text: l10n.text('undo.done') });
+  const change = (next: PersonalChange, text: string) => store(next, text, true);
+  const updateCopies = async (copies: CopyUpdate) => {
+    try {
+      await applyCopyUpdate(platform.deviceCalendars!, copies, today);
+      setMessage({ text: l10n.text('device.copy.followed') });
+    } catch {
+      setMessage({ text: l10n.text('device.copy.failed') });
+    }
   };
 
   const state: AppState = {
@@ -279,9 +307,18 @@ export function App() {
           <p className="notice toast">
             <span>{message.text}</span>
             {message.undo && (
-              <button type="button" onClick={() => void undoChange(message.undo!)}>
+              <button
+                type="button"
+                onClick={() => void store(message.undo!, l10n.text('undo.done'), false)}
+              >
                 <Undo2 size={16} aria-hidden="true" />
                 {l10n.text('undo')}
+              </button>
+            )}
+            {message.copies && (
+              <button type="button" onClick={() => void updateCopies(message.copies!)}>
+                <Smartphone size={16} aria-hidden="true" />
+                {l10n.text('device.copy.follow')}
               </button>
             )}
             <IconButton icon={X} label={l10n.text('dismiss')} onClick={() => setMessage(null)} />

@@ -13,14 +13,14 @@ import { timeZoneLines } from './time-zone';
 
 export const EXPANDED_YEARS = 5;
 const ZONE_YEARS = 10;
-const YEAR = 366;
+export const YEAR = 366;
 /** UIDs of occurrences written one by one: prefix, ID of the series, step. */
 export const OCCURRENCE_UID = /^rojan-occurrence:(.+):(\d+)$/;
 
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
 
 /** The rule in the words of the format, or undefined if there is none that others understand. */
-function ruleOf(engine: CalendarEngine, event: PersonalEvent): string | undefined {
+export function ruleOf(engine: CalendarEngine, event: PersonalEvent): string | undefined {
   const { frequency, interval, calendar, anchor, missingDay, week, end } = event.recurrence!;
   const parts = [`FREQ=${frequency.toUpperCase()}`];
   if (interval > 1) parts.push(`INTERVAL=${interval}`);

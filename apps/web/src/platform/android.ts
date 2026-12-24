@@ -7,7 +7,8 @@ import {
 } from '../storage/sqlite';
 import { androidNotifier } from './android-notifier';
 import { goBack } from './back';
-import type { DeviceCalendar, DeviceEvent, Platform, TextFile } from './types';
+import type { CalendarRow } from '@rojan/ical';
+import type { DeviceCalendar, DeviceCopy, DeviceEvent, Platform, TextFile } from './types';
 
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
@@ -44,6 +45,9 @@ interface DeviceCalendarPlugin {
     to: number;
   }): Promise<{ events: DeviceEvent[] }>;
   open(event: DeviceEvent): Promise<void>;
+  copies(): Promise<{ copies: DeviceCopy[] }>;
+  write(options: { calendar: string; link: string; rows: readonly CalendarRow[] }): Promise<void>;
+  remove(options: { links: readonly string[] }): Promise<void>;
   addListener(event: 'changed', listener: () => void): Promise<PluginListenerHandle>;
 }
 const deviceCalendar = registerPlugin<DeviceCalendarPlugin>('DeviceCalendar');
@@ -85,6 +89,9 @@ export const platform: Platform = {
     events: async (calendars, from, to) =>
       (await deviceCalendar.events({ calendars, from, to })).events,
     open: (event) => deviceCalendar.open(event),
+    copies: async () => (await deviceCalendar.copies()).copies,
+    write: (calendar, link, rows) => deviceCalendar.write({ calendar, link, rows }),
+    remove: (links) => deviceCalendar.remove({ links }),
     onChange(listener) {
       const handle = deviceCalendar.addListener('changed', listener);
       return () => void handle.then((h) => h.remove());

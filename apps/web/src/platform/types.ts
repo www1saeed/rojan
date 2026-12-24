@@ -1,5 +1,6 @@
 import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
 import type { PersonalDataRepository } from '@rojan/event-engine';
+import type { CalendarRow } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
 import type { WidgetContent } from '../widget';
@@ -54,6 +55,16 @@ export interface DeviceCalendar {
   readonly id: string;
   readonly name: string;
   readonly account: string;
+  /** Whether events can be added. */
+  readonly writable: boolean;
+}
+
+/** A copy of an event of Rojan in a calendar of the device. */
+export interface DeviceCopy {
+  /** ID of the event in Rojan. */
+  readonly link: string;
+  readonly calendarId: string;
+  readonly calendar: string;
 }
 
 /** One occurrence of an event of another app. */
@@ -67,6 +78,8 @@ export interface DeviceEvent {
   readonly location: string;
   /** "#rrggbb" */
   readonly color: string;
+  /** For a copy, the ID of the event in Rojan; otherwise empty. */
+  readonly link: string;
 }
 
 export interface DeviceCalendars {
@@ -75,6 +88,10 @@ export interface DeviceCalendars {
   events(calendars: readonly string[], from: number, to: number): Promise<readonly DeviceEvent[]>;
   /** Shows the event in the app that the user has for calendars. */
   open(event: DeviceEvent): Promise<void>;
+  copies(): Promise<readonly DeviceCopy[]>;
+  /** Replaces the copy of an event, or adds it. */
+  write(calendar: string, link: string, rows: readonly CalendarRow[]): Promise<void>;
+  remove(links: readonly string[]): Promise<void>;
   /** Calls back when another app has changed something. */
   onChange(listener: () => void): () => void;
 }

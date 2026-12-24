@@ -7,4 +7,5 @@ export {
   type ReadEvent,
   type ReadOptions,
 } from './read';
+export { calendarRows, type CalendarRow } from './rows';
 export { EXPANDED_YEARS, writeCalendar, type CalendarFile, type WriteOptions } from './write';

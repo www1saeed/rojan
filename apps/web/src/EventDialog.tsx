@@ -14,6 +14,7 @@ import { asIcsFile, calendarFile } from './calendar-file';
 import { useFiles } from './files';
 import { useApp } from './context';
 import { DateInput } from './DateInput';
+import { DeviceCopy } from './DeviceCopy';
 import {
   buildEvent,
   canLackDay,
@@ -333,6 +334,7 @@ function EventForm(props: {
           onChange={(e) => set({ description: e.target.value })}
         />
       </Labelled>
+      {occurrence && !single && <DeviceCopy event={occurrence.event} />}
       <p role="alert" className="error">
         {problem && l10n.text(`problem.${problem}`)}
       </p>

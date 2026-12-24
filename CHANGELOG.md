@@ -10,6 +10,8 @@ App, data and schema versions are independent of each other.
   Web addresses, for example of an online meeting, open directly.
 - Android: Rojan can show the calendars of the phone, for example those of a Google account, next to your own
   events. It does not copy or change them.
+- Android: an event can be copied to a calendar of the phone. If you change or delete it later, Rojan offers
+  to do the same with the copy.
 
 ## App 0.9.0 (2026-12-24)
 

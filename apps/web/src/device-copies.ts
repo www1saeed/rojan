@@ -1,0 +1,47 @@
+import type { DayNumber } from '@rojan/calendar-core';
+import type { PersonalChange, PersonalEvent } from '@rojan/event-engine';
+import { calendarRows } from '@rojan/ical';
+import { engine } from './calendar';
+import type { DeviceCalendars, DeviceCopy } from './platform/types';
+
+export const deviceRows = (event: PersonalEvent, today: DayNumber) =>
+  calendarRows(engine, event, today);
+
+export interface CopyUpdate {
+  readonly write: readonly { readonly event: PersonalEvent; readonly calendarId: string }[];
+  readonly remove: readonly string[];
+}
+
+/** What a change of the user's events means for their copies on the phone; undefined if nothing. */
+export function copyUpdate(
+  { events }: PersonalChange,
+  copies: readonly DeviceCopy[],
+  before: readonly PersonalEvent[],
+): CopyUpdate | undefined {
+  const calendars = new Map(copies.map(({ link, calendarId }) => [link, calendarId]));
+  const put = events?.put ?? [];
+  const known = new Set(before.map(({ id }) => id));
+  // Editing one occurrence takes it out of its series and stores it as a new event.
+  const series = put.length === 2 ? put.find(({ id }) => calendars.has(id)) : undefined;
+  const write = put.flatMap((event) => {
+    const calendarId =
+      calendars.get(event.id) ??
+      (series && !known.has(event.id) ? calendars.get(series.id) : undefined);
+    return calendarId === undefined ? [] : [{ event, calendarId }];
+  });
+  const remove = (events?.remove ?? []).filter((id) => calendars.has(id));
+  return write.length + remove.length > 0 ? { write, remove } : undefined;
+}
+
+export async function applyCopyUpdate(
+  device: DeviceCalendars,
+  { write, remove }: CopyUpdate,
+  today: DayNumber,
+): Promise<void> {
+  if (remove.length > 0) await device.remove(remove);
+  for (const { event, calendarId } of write) {
+    const rows = deviceRows(event, today);
+    if (rows.length > 0) await device.write(calendarId, event.id, rows);
+    else await device.remove([event.id]);
+  }
+}

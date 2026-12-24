@@ -13,6 +13,7 @@ const read = (begin: string, end: string, allDay = false, zone = 'Europe/Berlin'
       title: '',
       location: '',
       color: '#336699',
+      link: '',
     },
     zone,
     'No title',
