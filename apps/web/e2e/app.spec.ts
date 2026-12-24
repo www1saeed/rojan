@@ -160,7 +160,7 @@ test('lists the occasions of a year and shows or hides groups on request', async
   await page.goto('./#occasions');
   await expect(page.getByText('Ashura', { exact: true })).toBeVisible();
   // 2026 begins before the data does, so both notes apply.
-  await expect(page.getByText('are not officially confirmed')).toBeVisible();
+  await expect(page.getByText('Not every occasion shown is officially confirmed')).toBeVisible();
   await expect(page.getByText('There is no occasion data for this period')).toBeVisible();
   await page.goto('./#settings');
   await setting(page, 'Public holidays').uncheck();

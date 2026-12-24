@@ -5,11 +5,36 @@ sets or publishes the information, otherwise `secondary`.
 
 ## Status on 2026-12-24
 
-| Data                  | Source                                         | Status                                   |
-| --------------------- | ---------------------------------------------- | ---------------------------------------- |
-| Public holidays       | Persian and English Wikipedia                  | Secondary, consistent, **not confirmed** |
-| Other occasions       | `persian-holidays` (MIT) and Persian Wikipedia | Secondary, **not confirmed**             |
-| Official lunar months | none                                           | **Missing**; lunar dates are calculated  |
+| Data                 | Source                                                              | Status                                        |
+| -------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
+| Public holidays      | Official calendar 1406, Wikipedia                                   | **Confirmed** for 1406                        |
+| Other occasions      | Official calendar 1406, `persian-holidays` (MIT), Persian Wikipedia | Partly confirmed, see `isOfficial`            |
+| Lunar months of 1406 | Official calendar 1406                                              | **Official**, Ramadan and Shawwal provisional |
+| Lunar months of 1405 | none                                                                | **Missing**; dates are calculated             |
+
+### The official calendar of 1406
+
+The occasions are approved by the Public Culture Council, and the calendar is compiled by the Calendar
+Center of the University of Tehran. We read the final version (1405-08-20) from the copy of a news site
+and could not compare it with the original. It states no terms of use, so only facts were taken.
+
+- An entry is marked as official if the calendar names every part of its title on that day.
+- The main table and the appendix (provinces, professions, minor events) count alike.
+- Months: Shawwal 1448 to Ramadan 1449. The start of 1 Shawwal 1448 follows from 1 Farvardin 1406 being
+  12 Shawwal. Shawwal 1449 starts on 8 Esfand, but its length is unknown, so it has no record and is
+  still labelled as calculated.
+- Ramadan and Shawwal are provisional, because in Iran a sighting of the moon can still move them. That
+  is our caution; the document says nothing about it.
+
+Known differences that are **not** resolved:
+
+- The nights of Qadr are listed on 18, 20 and 22 Ramadan, the days on whose evening they begin. The app
+  has them on 19, 21 and 23.
+- 9 Esfand is a holiday for two reasons: the day after Eid al-Fitr, and an anniversary of 1404. Whether
+  the second one makes 9 Esfand a holiday in other years is open.
+- The calendar has a "Day of Villages" on 15 Mehr and a "Day of Nomads" on 29 Ordibehesht. The app has
+  both on 15 Mehr. On 20 Mehr it names crisis management instead of disaster risk reduction.
+- About 110 days of the calendar are not in the app, many of them for professions.
 
 Tried without success:
 
@@ -34,11 +59,12 @@ only if Persian Wikipedia supports it for the same day:
 - for the family of the Prophet, as a birth, death or marriage on that day.
 
 Everything else is in [open-occasions.md](open-occasions.md). Titles and translations are our own
-wording. The two sources may share an origin, so nothing is marked as official.
+wording. The two sources may share an origin, so these two alone never make an entry official. Later,
+entries that the official calendar of 1406 confirms were added and marked.
 
 ### Adding an occasion
 
-1. Add it to `occasions.json` with at least two entries in `sourceIds`. Holidays go into
+1. Add it to `occasions.json` with a primary source, or with at least two entries in `sourceIds`. Holidays go into
    `holidays.json`.
 2. Remove it from `open-occasions.md` and continue with step 3 of the next section.
 

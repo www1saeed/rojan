@@ -10,8 +10,8 @@ Date types are in `packages/calendar-core/src/types.ts`, event types in
   holidays at once.
 - **`title` is translated** (`fa`, `en`, `de`).
 - **`sourceIds` is a list**, because an entry can be supported by several sources.
-- **`isOfficial`** means "confirmed by a primary source", and the validation enforces it. All current
-  entries are `false`.
+- **`isOfficial`** means "confirmed by a primary source", and the validation enforces it. The
+  only primary source so far covers 1406; the rules are assumed to hold for 1405 as well.
 
 ## Manifest
 
