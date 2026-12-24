@@ -43,7 +43,7 @@ App, data and schema versions are independent of each other.
 
 ## Data 2026.12.24.1 (schema 1)
 
-- 283 occasions that are not public holidays, each with two secondary sources. Entries without a second
+- 282 occasions that are not public holidays, each with two secondary sources. Entries without a second
   source are listed in `docs/data-sources/open-occasions.md`.
 
 ## Data 2026.12.24 (schema 1)

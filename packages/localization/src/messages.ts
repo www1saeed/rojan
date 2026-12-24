@@ -35,7 +35,7 @@ const en = {
   'day.none': 'No occasions on this day.',
   'occasions.none': 'No occasions in this period.',
   'occasions.uncovered':
-    'There is no holiday data for this period. The data covers {first}–{last} (Solar Hijri).',
+    'There is no occasion data for this period. The data covers {first}–{last} (Solar Hijri).',
   'occasions.unconfirmed':
     'Occasions come from secondary sources and are not officially confirmed.',
   'category.national': 'National days',
@@ -281,9 +281,9 @@ const de: Record<MessageKey, string> = {
   'day.none': 'Keine Anlässe an diesem Tag.',
   'occasions.none': 'Keine Anlässe in diesem Zeitraum.',
   'occasions.uncovered':
-    'Für diesen Zeitraum gibt es keine Feiertagsdaten. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
+    'Für diesen Zeitraum gibt es keine Daten zu Anlässen. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
   'occasions.unconfirmed':
-    'Die Feiertage stammen aus Sekundärquellen und sind nicht amtlich bestätigt.',
+    'Die Anlässe stammen aus Sekundärquellen und sind nicht amtlich bestätigt.',
   'category.national': 'Nationale Tage',
   'category.religious': 'Religiöse Tage',
   'category.ancient': 'Altiranische Feste',
@@ -529,7 +529,7 @@ const fa: Record<MessageKey, string> = {
   'day.none': 'مناسبتی برای این روز ثبت نشده است.',
   'occasions.none': 'در این بازه مناسبتی نیست.',
   'occasions.uncovered':
-    'برای این بازه داده تعطیلات موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
+    'برای این بازه داده‌ای درباره مناسبت‌ها موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
   'occasions.unconfirmed': 'مناسبت‌ها از منابع ثانویه گرفته شده و به‌طور رسمی تأیید نشده‌اند.',
   'category.national': 'مناسبت‌های ملی',
   'category.religious': 'مناسبت‌های مذهبی',

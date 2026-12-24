@@ -36,23 +36,6 @@
       "sourceIds": ["persian-holidays", "wikipedia-fa-occasions"]
     },
     {
-      "id": "ir-sizdah-be-dar",
-      "title": {
-        "fa": "سیزده‌به‌در",
-        "en": "Sizdah Be-dar",
-        "de": "Sisdah Bedar"
-      },
-      "rule": {
-        "calendar": "solar-hijri",
-        "month": 1,
-        "day": 13
-      },
-      "category": "ancient",
-      "isHoliday": false,
-      "isOfficial": false,
-      "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
-    },
-    {
       "id": "ir-genetic-and-biological-resources-day",
       "title": {
         "fa": "روز ذخایر ژنتیکی و زیستی",
@@ -2299,7 +2282,7 @@
     {
       "id": "ir-martyrdom-of-imam-sajjad",
       "title": {
-        "fa": "شهادت امام سجاد (ع)",
+        "fa": "شهادت امام سجاد",
         "en": "Martyrdom of Imam Sajjad",
         "de": "Martyrium von Imam Sadschad"
       },
@@ -2316,7 +2299,7 @@
     {
       "id": "ir-martyrdom-of-imam-sajjad-another-tradition",
       "title": {
-        "fa": "شهادت امام سجاد (ع) (به روایتی)",
+        "fa": "شهادت امام سجاد (به روایتی)",
         "en": "Martyrdom of Imam Sajjad (another tradition)",
         "de": "Martyrium von Imam Sadschad (andere Überlieferung)"
       },
@@ -2333,7 +2316,7 @@
     {
       "id": "ir-birth-of-imam-baqir-another-tradition",
       "title": {
-        "fa": "ولادت امام محمد باقر (ع) (به روایتی)",
+        "fa": "ولادت امام محمد باقر (به روایتی)",
         "en": "Birth of Imam Baqir (another tradition)",
         "de": "Geburt von Imam Baqir (andere Überlieferung)"
       },
@@ -2350,7 +2333,7 @@
     {
       "id": "ir-martyrdom-of-imam-hasan-another-tradition",
       "title": {
-        "fa": "شهادت امام حسن (ع) (به روایتی)",
+        "fa": "شهادت امام حسن (به روایتی)",
         "en": "Martyrdom of Imam Hasan (another tradition)",
         "de": "Martyrium von Imam Hasan (andere Überlieferung)"
       },
@@ -2367,7 +2350,7 @@
     {
       "id": "ir-birth-of-abd-al-azim-al-hasani",
       "title": {
-        "fa": "ولادت عبدالعظیم حسنی (ع)",
+        "fa": "ولادت عبدالعظیم حسنی",
         "en": "Birth of Abd al-Azim al-Hasani",
         "de": "Geburt von Abd al-Azim al-Hasani"
       },
@@ -2382,11 +2365,11 @@
       "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
     },
     {
-      "id": "ir-birth-of-imam-hasan-askari",
+      "id": "ir-birth-of-imam-hasan-al-askari",
       "title": {
-        "fa": "ولادت امام حسن عسکری (ع)",
-        "en": "Birth of Imam Hasan Askari",
-        "de": "Geburt von Imam Hasan Askari"
+        "fa": "ولادت امام حسن عسکری",
+        "en": "Birth of Imam Hasan al-Askari",
+        "de": "Geburt von Imam Hasan al-Askari"
       },
       "rule": {
         "calendar": "lunar-hijri",
@@ -2401,7 +2384,7 @@
     {
       "id": "ir-death-of-fatima-masumeh",
       "title": {
-        "fa": "وفات حضرت معصومه (س)",
+        "fa": "وفات فاطمه معصومه",
         "en": "Death of Fatima Masumeh",
         "de": "Tod von Fatima Masuma"
       },
@@ -2418,7 +2401,7 @@
     {
       "id": "ir-birth-of-zaynab",
       "title": {
-        "fa": "ولادت حضرت زینب (س)",
+        "fa": "ولادت زینب کبری",
         "en": "Birth of Zaynab",
         "de": "Geburt von Zainab"
       },
@@ -2452,7 +2435,7 @@
     {
       "id": "ir-death-of-umm-al-banin",
       "title": {
-        "fa": "وفات حضرت ام‌البنین (س)",
+        "fa": "وفات ام‌البنین",
         "en": "Death of Umm al-Banin",
         "de": "Tod von Umm al-Banin"
       },
@@ -2484,11 +2467,11 @@
       "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
     },
     {
-      "id": "ir-birth-of-fatima",
+      "id": "ir-birth-of-fatima-al-zahra",
       "title": {
-        "fa": "ولادت حضرت فاطمه (س)",
-        "en": "Birth of Fatima",
-        "de": "Geburt von Fatima"
+        "fa": "ولادت فاطمه زهرا",
+        "en": "Birth of Fatima al-Zahra",
+        "de": "Geburt von Fatima az-Zahra"
       },
       "rule": {
         "calendar": "lunar-hijri",
@@ -2520,7 +2503,7 @@
     {
       "id": "ir-birth-of-imam-baqir",
       "title": {
-        "fa": "ولادت امام محمد باقر (ع)",
+        "fa": "ولادت امام محمد باقر",
         "en": "Birth of Imam Baqir",
         "de": "Geburt von Imam Baqir"
       },
@@ -2537,7 +2520,7 @@
     {
       "id": "ir-martyrdom-of-imam-hadi",
       "title": {
-        "fa": "شهادت امام هادی (ع)",
+        "fa": "شهادت امام هادی",
         "en": "Martyrdom of Imam Hadi",
         "de": "Martyrium von Imam Hadi"
       },
@@ -2554,7 +2537,7 @@
     {
       "id": "ir-birth-of-imam-jawad",
       "title": {
-        "fa": "ولادت امام جواد (ع)",
+        "fa": "ولادت امام جواد",
         "en": "Birth of Imam Jawad",
         "de": "Geburt von Imam Dschawad"
       },
@@ -2605,7 +2588,7 @@
     {
       "id": "ir-death-of-zaynab",
       "title": {
-        "fa": "وفات حضرت زینب (س)",
+        "fa": "وفات زینب کبری",
         "en": "Death of Zaynab",
         "de": "Tod von Zainab"
       },
@@ -2622,7 +2605,7 @@
     {
       "id": "ir-birth-of-imam-husayn",
       "title": {
-        "fa": "ولادت امام حسین (ع)",
+        "fa": "ولادت امام حسین",
         "en": "Birth of Imam Husayn",
         "de": "Geburt von Imam Husain"
       },
@@ -2656,7 +2639,7 @@
     {
       "id": "ir-birth-of-abbas-ibn-ali",
       "title": {
-        "fa": "ولادت حضرت ابوالفضل (ع)",
+        "fa": "ولادت ابوالفضل العباس",
         "en": "Birth of Abbas ibn Ali",
         "de": "Geburt von Abbas ibn Ali"
       },
@@ -2690,7 +2673,7 @@
     {
       "id": "ir-birth-of-imam-sajjad",
       "title": {
-        "fa": "ولادت امام سجاد (ع)",
+        "fa": "ولادت امام سجاد",
         "en": "Birth of Imam Sajjad",
         "de": "Geburt von Imam Sadschad"
       },
@@ -2707,7 +2690,7 @@
     {
       "id": "ir-birth-of-ali-al-akbar",
       "title": {
-        "fa": "ولادت حضرت علی‌اکبر (ع)",
+        "fa": "ولادت علی‌اکبر",
         "en": "Birth of Ali al-Akbar",
         "de": "Geburt von Ali al-Akbar"
       },
@@ -2758,7 +2741,7 @@
     {
       "id": "ir-unknown-soldiers-of-the-imam-of-the-age-day",
       "title": {
-        "fa": "روز سربازان گمنام امام زمان (عج)",
+        "fa": "روز سربازان گمنام امام زمان",
         "en": "Unknown Soldiers of the Imam of the Age Day",
         "de": "Tag der unbekannten Soldaten des Imams der Zeit"
       },
@@ -2775,7 +2758,7 @@
     {
       "id": "ir-death-of-khadija",
       "title": {
-        "fa": "وفات حضرت خدیجه (س)",
+        "fa": "وفات خدیجه کبری",
         "en": "Death of Khadija",
         "de": "Tod von Chadidscha"
       },
@@ -2792,7 +2775,7 @@
     {
       "id": "ir-birth-of-imam-hasan",
       "title": {
-        "fa": "ولادت امام حسن مجتبی (ع)",
+        "fa": "ولادت امام حسن مجتبی",
         "en": "Birth of Imam Hasan",
         "de": "Geburt von Imam Hasan"
       },
@@ -2809,7 +2792,7 @@
     {
       "id": "ir-wounding-of-imam-ali",
       "title": {
-        "fa": "ضربت خوردن امام علی (ع)",
+        "fa": "ضربت خوردن امام علی",
         "en": "Wounding of Imam Ali",
         "de": "Verwundung von Imam Ali"
       },
@@ -2894,7 +2877,7 @@
     {
       "id": "ir-birth-of-fatima-masumeh",
       "title": {
-        "fa": "ولادت حضرت معصومه (س)",
+        "fa": "ولادت فاطمه معصومه",
         "en": "Birth of Fatima Masumeh",
         "de": "Geburt von Fatima Masuma"
       },
@@ -2928,7 +2911,7 @@
     {
       "id": "ir-shah-cheragh-day",
       "title": {
-        "fa": "روز بزرگداشت شاهچراغ (ع)",
+        "fa": "روز بزرگداشت شاهچراغ",
         "en": "Shah Cheragh Day",
         "de": "Gedenktag für Schah Tscheragh"
       },
@@ -2945,9 +2928,9 @@
     {
       "id": "ir-birth-of-imam-reza",
       "title": {
-        "fa": "ولادت امام رضا (ع)",
+        "fa": "ولادت امام رضا",
         "en": "Birth of Imam Reza",
-        "de": "Geburt von Imam Resa"
+        "de": "Geburt von Imam Reza"
       },
       "rule": {
         "calendar": "lunar-hijri",
@@ -2962,7 +2945,7 @@
     {
       "id": "ir-martyrdom-of-imam-jawad",
       "title": {
-        "fa": "شهادت امام جواد (ع)",
+        "fa": "شهادت امام جواد",
         "en": "Martyrdom of Imam Jawad",
         "de": "Martyrium von Imam Dschawad"
       },
@@ -2977,11 +2960,11 @@
       "sourceIds": ["persian-holidays", "wikipedia-fa-days"]
     },
     {
-      "id": "ir-marriage-of-imam-ali-and-fatima",
+      "id": "ir-marriage-of-imam-ali-and-fatima-al-zahra",
       "title": {
-        "fa": "سالروز ازدواج امام علی (ع) و حضرت فاطمه (س)",
-        "en": "Marriage of Imam Ali and Fatima",
-        "de": "Hochzeit von Imam Ali und Fatima"
+        "fa": "سالروز ازدواج امام علی و فاطمه زهرا",
+        "en": "Marriage of Imam Ali and Fatima al-Zahra",
+        "de": "Hochzeit von Imam Ali und Fatima az-Zahra"
       },
       "rule": {
         "calendar": "lunar-hijri",
@@ -2996,7 +2979,7 @@
     {
       "id": "ir-martyrdom-of-imam-baqir",
       "title": {
-        "fa": "شهادت امام محمد باقر (ع)",
+        "fa": "شهادت امام محمد باقر",
         "en": "Martyrdom of Imam Baqir",
         "de": "Martyrium von Imam Baqir"
       },
@@ -3030,7 +3013,7 @@
     {
       "id": "ir-birth-of-imam-hadi",
       "title": {
-        "fa": "ولادت امام هادی (ع)",
+        "fa": "ولادت امام هادی",
         "en": "Birth of Imam Hadi",
         "de": "Geburt von Imam Hadi"
       },
@@ -3047,7 +3030,7 @@
     {
       "id": "ir-birth-of-imam-kazim",
       "title": {
-        "fa": "ولادت امام کاظم (ع)",
+        "fa": "ولادت امام کاظم",
         "en": "Birth of Imam Kazim",
         "de": "Geburt von Imam Kazim"
       },
