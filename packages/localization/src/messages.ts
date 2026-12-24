@@ -39,6 +39,13 @@ const en = {
   'occasions.notFound': 'Nothing found this year. Hidden groups are not searched.',
   'occasions.uncovered':
     'There is no occasion data for this period. The data covers {first}–{last} (Solar Hijri).',
+  'occasion.national': 'National',
+  'occasion.religious': 'Religious',
+  'occasion.ancient': 'Ancient',
+  'occasion.international': 'International',
+  'occasion.christian': 'Christian',
+  'occasion.professional': 'Profession',
+  'occasions.uncertain': 'This date follows the moon and can still shift by a day or two.',
   'occasions.unconfirmed': 'Not every occasion shown is officially confirmed.',
   'occasions.holiday': 'Public holidays',
   'occasions.national': 'National days',
@@ -383,6 +390,14 @@ const de: Record<MessageKey, string> = {
     'In diesem Jahr nichts gefunden. Ausgeblendete Gruppen werden nicht durchsucht.',
   'occasions.uncovered':
     'Für diesen Zeitraum gibt es keine Daten zu Anlässen. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
+  'occasion.national': 'National',
+  'occasion.religious': 'Religiös',
+  'occasion.ancient': 'Altiranisch',
+  'occasion.international': 'International',
+  'occasion.christian': 'Christlich',
+  'occasion.professional': 'Beruf',
+  'occasions.uncertain':
+    'Dieses Datum richtet sich nach dem Mond und kann sich noch um ein bis zwei Tage verschieben.',
   'occasions.unconfirmed': 'Nicht jeder angezeigte Anlass ist amtlich bestätigt.',
   'occasions.holiday': 'Feiertage',
   'occasions.national': 'Nationale Tage',
@@ -729,6 +744,14 @@ const fa: Record<MessageKey, string> = {
   'occasions.notFound': 'در این سال چیزی پیدا نشد. گروه‌های پنهان جست‌وجو نمی‌شوند.',
   'occasions.uncovered':
     'برای این بازه داده‌ای درباره مناسبت‌ها موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
+  'occasion.national': 'ملی',
+  'occasion.religious': 'مذهبی',
+  'occasion.ancient': 'باستانی',
+  'occasion.international': 'جهانی',
+  'occasion.christian': 'مسیحی',
+  'occasion.professional': 'صنفی',
+  'occasions.uncertain':
+    'این تاریخ به رؤیت ماه بستگی دارد و ممکن است هنوز یک یا دو روز جابه‌جا شود.',
   'occasions.unconfirmed': 'همه مناسبت‌های نمایش‌داده‌شده به‌طور رسمی تأیید نشده‌اند.',
   'occasions.holiday': 'تعطیلات رسمی',
   'occasions.national': 'مناسبت‌های ملی',

@@ -12,6 +12,8 @@ App, data and schema versions are independent of each other.
   events. It does not copy or change them.
 - Android: an event can be copied to a calendar of the phone. If you change or delete it later, Rojan offers
   to do the same with the copy.
+- Occasions show their kind and, if they follow another calendar than the main one, their date there in the
+  colour of that calendar. This replaces the note "Provisional"; a star marks lunar dates that can still shift.
 
 ## App 0.9.0 (2026-12-24)
 
