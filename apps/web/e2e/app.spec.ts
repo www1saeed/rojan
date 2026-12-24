@@ -207,6 +207,18 @@ test('searches the occasions of the year in any language', async ({ page }) => {
   await expect(page.getByText('Saadi Day')).toBeVisible();
 });
 
+test('shows the kind of an occasion and its date in the calendar it follows', async ({ page }) => {
+  await page.goto('./#occasions');
+  const chips = async (title: string) => {
+    await page.getByRole('searchbox', { name: 'Search occasions' }).fill(title);
+    return page.locator('.occasion-month li').first().locator('.chip');
+  };
+  const lunar = await chips('Ashura');
+  await expect(lunar).toHaveText(['Religious', /^10 Muharram\*?$/]);
+  await expect(lunar.last()).toHaveAttribute('data-calendar', 'lunar-hijri');
+  await expect(await chips('Yalda')).toHaveText(['Ancient', /^\d+ (Azar|Dey)$/]);
+});
+
 test('filters the occasions of the year by group and confirmation', async ({ page }) => {
   await page.goto('./#occasions');
   const filter = page.getByRole('group', { name: 'Filter occasions' });

@@ -323,9 +323,23 @@ input[type='radio'] {
   padding: 0 0.6rem;
   border-radius: 1rem;
   background: var(--sunken);
-  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 450;
+}
+.chip:not([data-calendar]) {
+  color: var(--muted);
+}
+.chip[data-calendar] {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+/* Together on one line, at its start if there is no room next to the title. */
+.chips {
+  display: inline-flex;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.chips .chip {
+  margin: 0;
 }
 .hint {
   color: var(--muted);

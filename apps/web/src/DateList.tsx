@@ -30,17 +30,30 @@ export function DateList({ day }: { day: DayNumber }) {
   );
 }
 
+const isUncertain = ({ dateStatus }: EventOccurrence): boolean =>
+  dateStatus !== undefined && dateStatus !== 'official';
+
+/** With its kind and, if it follows another calendar than the main one, its date there. */
 export function OccasionTitle({ occurrence }: { occurrence: EventOccurrence }) {
-  const { l10n } = useApp();
-  const { event, dateStatus } = occurrence;
+  const { l10n, l10nFor, settings } = useApp();
+  const { event, day } = occurrence;
+  const calendar = 'easter' in event.rule ? 'gregorian' : event.rule.calendar;
+  const uncertain = isUncertain(occurrence);
   return (
     <>
       <span className={event.isHoliday ? 'holiday-title' : undefined}>
         {event.title[l10n.locale]}
+      </span>{' '}
+      <span className="chips">
+        <span className="chip">{l10n.text(`occasion.${event.category}`)}</span>
+        {/* The date in the main calendar is on the screen already. */}
+        {(calendar !== settings.primary || uncertain) && (
+          <span className="chip" data-calendar={calendar}>
+            {l10nFor(calendar).dayAndMonth(engine.fromDayNumber(day, calendar))}
+            {uncertain && '*'}
+          </span>
+        )}
       </span>
-      {dateStatus && dateStatus !== 'official' && (
-        <span className="chip">{l10n.text(`status.${dateStatus}`)}</span>
-      )}
     </>
   );
 }
@@ -64,6 +77,7 @@ export function OccasionNote(props: {
           {l10n.text('occasions.uncovered', { first: firstYear, last: lastYear })}
         </p>
       )}
+      {shown.some(isUncertain) && <p className="hint">* {l10n.text('occasions.uncertain')}</p>}
       {unconfirmed && <p className="hint">{l10n.text('occasions.unconfirmed')}</p>}
     </>
   );
