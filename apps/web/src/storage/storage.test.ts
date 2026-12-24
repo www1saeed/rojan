@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { openDatabase, UPGRADES } from './database';
 import { createIndexedDbRepository } from './indexed-db-repository';
 import { createPersonalStore } from './personal-store';
+import { createReminderLog } from './reminder-log';
 
 const engine = createCalendarEngine();
 const event = (id: string, title = id): PersonalEvent => ({
@@ -75,7 +76,7 @@ describe('upgrades', () => {
     ];
     await expect(openDatabase(name, failing)).rejects.toThrow();
     const same = await openDatabase(name);
-    expect(same.version).toBe(1);
+    expect(same.version).toBe(UPGRADES.length);
     expect(await same.getAll('events')).toEqual([event('a')]);
     same.close();
 
@@ -83,15 +84,26 @@ describe('upgrades', () => {
       ...UPGRADES,
       (database) => void database.createObjectStore('more'),
     ]);
-    expect(next.version).toBe(2);
+    expect(next.version).toBe(UPGRADES.length + 1);
     expect(await next.getAll('events')).toEqual([event('a')]);
     next.close();
+  });
+
+  it('keeps the data of version 0.2', async () => {
+    const old = await openDatabase(name, UPGRADES.slice(0, 1));
+    await old.put('events', event('a'));
+    old.close();
+    const { data, unreadable } = await createIndexedDbRepository(engine, name).load();
+    expect({ data, unreadable }).toEqual({
+      data: { events: [event('a')], categories: [] },
+      unreadable: 0,
+    });
   });
 
   it('is not blocked by a tab with the old version', async () => {
     await openDatabase(name);
     const next = await openDatabase(name, [...UPGRADES, () => undefined]);
-    expect(next.version).toBe(2);
+    expect(next.version).toBe(UPGRADES.length + 1);
     next.close();
   });
 });
@@ -132,5 +144,68 @@ describe('personal store', () => {
       subscribe: () => () => undefined,
     });
     await settled(store, 'failed');
+  });
+});
+
+describe('reminder log', () => {
+  const MINUTE = 60_000;
+  const start = Date.parse('2026-12-24T12:00:00Z');
+  const reminder = (eventId: string, at: number) => ({ eventId, step: 0, day: 1, at });
+
+  it('hands every span of time to one tab only, without gaps', async () => {
+    const [one, two] = [createReminderLog(name), createReminderLog(name)];
+    const spans: [number, number][] = [];
+    const claim = (log: typeof one, now: number) =>
+      log.claim(now, (after) => {
+        spans.push([after, now]);
+        return after < now ? [reminder(`e${now}`, now)] : [];
+      });
+    // Nothing is due before the first start.
+    expect(await claim(one, start)).toEqual([]);
+    const later = start + MINUTE;
+    const results = await Promise.all([claim(one, later), claim(two, later)]);
+    expect(results.map((due) => due.length).sort()).toEqual([0, 1]);
+    await claim(two, later + MINUTE);
+    expect(spans).toEqual([
+      [start, start],
+      [start, later],
+      [later, later],
+      [later, later + MINUTE],
+    ]);
+  });
+
+  it('keeps the newest open reminder per event until it is dismissed or a week old', async () => {
+    const log = createReminderLog(name);
+    await log.claim(start, () => []);
+    const now = start + 30 * 24 * 60 * MINUTE;
+    const due = await log.claim(now, (after) => {
+      expect(after).toBe(now - 7 * 24 * 60 * MINUTE);
+      return [reminder('a', now - 2), reminder('b', now - 1), reminder('a', now)];
+    });
+    expect(due).toEqual([reminder('a', now), reminder('b', now - 1)]);
+    const reopened = createReminderLog(name);
+    expect(await reopened.open()).toEqual([reminder('a', now), reminder('b', now - 1)]);
+    await reopened.dismiss(['a']);
+    expect(await log.open()).toEqual([reminder('b', now - 1)]);
+    await log.claim(now + 8 * 24 * 60 * MINUTE, () => []);
+    expect(await log.open()).toEqual([]);
+  });
+
+  it('does not wait for the old time if the clock was set back', async () => {
+    const log = createReminderLog(name);
+    await log.claim(start, () => []);
+    await log.claim(start - 60 * MINUTE, () => []);
+    await log.claim(start - 59 * MINUTE, (after) => {
+      expect(after).toBe(start - 60 * MINUTE);
+      return [];
+    });
+  });
+
+  it('tells other tabs', async () => {
+    const [one, two] = [createReminderLog(name), createReminderLog(name)];
+    let calls = 0;
+    two.subscribe(() => (calls += 1));
+    await one.claim(start, () => [reminder('a', start)]);
+    await expect.poll(() => calls).toBe(1);
   });
 });

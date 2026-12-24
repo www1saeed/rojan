@@ -14,7 +14,31 @@ export const UPGRADES: readonly Upgrade[] = [
     database.createObjectStore('events', { keyPath: 'id' });
     database.createObjectStore('categories', { keyPath: 'id' });
   },
+  (database) => {
+    // Reminders the user has not dismissed yet, and other state that belongs to this device only.
+    database.createObjectStore('reminders', { keyPath: 'eventId' });
+    database.createObjectStore('device');
+  },
 ];
+
+/** Opens the database on first use and hands the same connection to everyone who asks. */
+export function lazyDatabase(name: string): () => Promise<IDBPDatabase> {
+  let opened: Promise<IDBPDatabase> | undefined;
+  return () => {
+    opened ??= openDatabase(name).then(
+      (db) => {
+        // Open again on next use if the browser or another tab closed the connection.
+        db.addEventListener('close', () => (opened = undefined));
+        return db;
+      },
+      (error: unknown) => {
+        opened = undefined;
+        throw error;
+      },
+    );
+    return opened;
+  };
+}
 
 export function openDatabase(
   name: string,

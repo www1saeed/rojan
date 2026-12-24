@@ -1,6 +1,8 @@
 import type { CalendarKind, DayNumber, Weekday } from '@rojan/calendar-core';
 import {
+  allDayReminder,
   checkEvent,
+  DAY_MINUTES,
   dayToIso,
   firstDayOf,
   isoToDay,
@@ -47,6 +49,14 @@ export function tryReadDate(fields: DateFields, calendar: CalendarKind): DayNumb
   }
 }
 
+/** Timed events use the minutes; all-day events use the days and the time. */
+export interface ReminderDraft {
+  readonly minutes: number;
+  readonly days: number;
+  readonly time: string;
+}
+export const newReminder = (): ReminderDraft => ({ minutes: 10, days: 0, time: '09:00' });
+
 /** The state of the event form. */
 export interface EventDraft {
   readonly title: string;
@@ -70,6 +80,7 @@ export interface EventDraft {
   readonly endKind: 'never' | 'count' | 'until';
   readonly count: string;
   readonly until: DateFields;
+  readonly reminders: readonly ReminderDraft[];
 }
 
 export interface DraftOptions {
@@ -104,6 +115,7 @@ export function newDraft(
     endKind: 'never',
     count: number(10),
     until: date,
+    reminders: [],
   };
 }
 
@@ -126,6 +138,10 @@ export function draftOf(
     location: event.location ?? '',
     description: event.description ?? '',
     categoryId: event.categoryId ?? '',
+    reminders: (event.reminders ?? []).map((minutes) => ({
+      ...newReminder(),
+      ...(event.time ? { minutes } : allDayReminder(minutes)),
+    })),
     end: dateFields(start + length, calendar, number),
     ...(event.time
       ? {
@@ -214,6 +230,12 @@ export interface BuildOptions {
   readonly original?: { readonly event: PersonalEvent; readonly draft: EventDraft };
 }
 
+/** NaN for an empty field, which the check of the event rejects. */
+function clockToMinutes(time: string): number {
+  const [hours = NaN, minutes = NaN] = time.split(':').map(Number);
+  return time === '' ? NaN : hours * 60 + minutes;
+}
+
 /** Turns the form into an event, or names the first problem. */
 export function buildEvent(
   draft: EventDraft,
@@ -266,6 +288,9 @@ export function buildEvent(
       ? {}
       : { time: { start: draft.startTime, end: draft.endTime, zone: draft.zone } }),
     recurrence,
+    reminders: draft.reminders.map(({ minutes, days, time }) =>
+      draft.allDay ? days * DAY_MINUTES - clockToMinutes(time) : minutes,
+    ),
     createdAt: original?.event.createdAt ?? now,
     updatedAt: now,
   });

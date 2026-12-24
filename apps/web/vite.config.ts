@@ -44,7 +44,11 @@ export default defineConfig({
       // A new version waits until the user accepts it.
       registerType: 'prompt',
       injectRegister: null,
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['notification-click.js'],
+        importScripts: ['notification-click.js'],
+      },
       manifest: {
         name: `${brand.name} · ${brand.nativeName}`,
         short_name: brand.name,

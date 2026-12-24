@@ -2,7 +2,10 @@ import { CALENDAR_KINDS, type CalendarEngine, type Weekday } from '@rojan/calend
 import { isoToDay, isTimeZone } from './time';
 import {
   CATEGORY_COLORS,
+  DAY_MINUTES,
   FREQUENCIES,
+  MAX_REMINDERS,
+  MAX_REMINDER_MINUTES,
   MISSING_DAY_POLICIES,
   type Category,
   type PersonalEvent,
@@ -20,7 +23,8 @@ export type Problem =
   | 'interval'
   | 'count'
   | 'until'
-  | 'recurrence';
+  | 'recurrence'
+  | 'reminder';
 
 export type Checked<T> = { readonly value: T } | { readonly problem: Problem };
 
@@ -151,6 +155,13 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       if (!isTimeZone(time.zone)) throw new Rejected('time-zone');
       if (startDate === endDate && time.end < time.start) throw new Rejected('end-before-start');
     }
+    const reminders = (value: unknown): number[] => {
+      if (!Array.isArray(value) || value.length > MAX_REMINDERS) throw new Rejected('reminder');
+      // Only an all-day event can have a reminder after its start: at a time on the day itself.
+      const min = time ? 0 : 1 - DAY_MINUTES;
+      const minutes = value.map((v) => integer(v, min, MAX_REMINDER_MINUTES, 'reminder'));
+      return [...new Set(minutes)].sort((a, b) => b - a);
+    };
     const timestamp = (value: unknown): string => {
       if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
         throw new Rejected('malformed');
@@ -169,6 +180,9 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       endDate,
       ...(time ? { time } : {}),
       ...(f.recurrence === undefined ? {} : { recurrence: recurrence(f.recurrence, startDate) }),
+      ...(f.reminders === undefined || (Array.isArray(f.reminders) && f.reminders.length === 0)
+        ? {}
+        : { reminders: reminders(f.reminders) }),
       createdAt: timestamp(f.createdAt),
       updatedAt: timestamp(f.updatedAt),
     };

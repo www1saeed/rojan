@@ -33,6 +33,24 @@ A series lists removed occurrences by step number, not by date, because a date c
 correction. To change one occurrence, the app removes that step and creates a single event. Changing
 the rule or the start of a series renumbers its steps, so removed occurrences are forgotten then.
 
+## Reminders
+
+A reminder is a number of minutes before the start. An all-day event starts at 00:00 where the user is,
+so a negative number means a time on the day itself.
+
+A web app without a server cannot remind when it is closed: browsers have no dependable way to schedule
+a notification. Rojan therefore checks while it is open, in any tab, and shows missed reminders on the
+next start. The interface says so. How it works:
+
+- `remindedUntil` in the `device` store is the time up to which reminders were handled. Reading it,
+  moving it forward and storing what is due happen in one transaction, so that several tabs neither
+  repeat nor lose a reminder.
+- A due reminder stays open in the app until the user dismisses it, for a week at most, and only the
+  newest one per event is kept. This works without permission for notifications.
+- Notifications show the title and the time, but neither place nor notes. The app asks for permission
+  when the user adds a reminder.
+- Open reminders belong to the device and are not part of a backup.
+
 ## Validation
 
 `checkEvent` accepts data of any shape and returns either a clean event or a problem. Input, stored
