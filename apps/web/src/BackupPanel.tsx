@@ -1,0 +1,166 @@
+import { civilDateAt } from '@rojan/calendar-core';
+import {
+  dayToIso,
+  readBackup,
+  restoreChange,
+  writeBackup,
+  type Backup,
+  type BackupProblem,
+  type RestoreMode,
+} from '@rojan/event-engine';
+import { useState } from 'react';
+import { engine } from './calendar';
+import { useApp } from './context';
+import { parseSettings, viewerZone, type Settings } from './settings';
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+function download(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  // The browser needs the address until the download has started.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) => void }) {
+  const { l10n, settings, personal, today } = useApp();
+  const [opened, setOpened] = useState<Backup | null>(null);
+  const [problem, setProblem] = useState<BackupProblem | null>(null);
+  const { data, status } = personal;
+
+  const open = async (file: File) => {
+    setOpened(null);
+    setProblem(null);
+    if (file.size > MAX_FILE_SIZE) {
+      setProblem('not-a-backup');
+      return;
+    }
+    const result = readBackup(engine, await file.text());
+    if ('problem' in result) setProblem(result.problem);
+    else setOpened(result.backup);
+  };
+
+  return (
+    <section className="panel">
+      <h2>{l10n.text('backup.title')}</h2>
+      <p>{l10n.text('backup.hint')}</p>
+      <p className="hint">{l10n.text('backup.safari')}</p>
+      <div>
+        <button
+          type="button"
+          disabled={status !== 'ready'}
+          onClick={() =>
+            download(
+              `rojan-backup-${dayToIso(engine, today)}.json`,
+              writeBackup({ createdAt: new Date().toISOString(), data, settings }),
+            )
+          }
+        >
+          {l10n.text('backup.export')}
+        </button>
+        <p className="hint">
+          {l10n.text('backup.contents', {
+            events: data.events.length,
+            categories: data.categories.length,
+          })}
+        </p>
+      </div>
+      <label className="file">
+        {l10n.text('backup.import')}
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={status !== 'ready'}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            // Allow choosing the same file again.
+            e.target.value = '';
+            if (file) void open(file);
+          }}
+        />
+      </label>
+      <p role="alert" className="error">
+        {problem && l10n.text(`backup.problem.${problem}`)}
+      </p>
+      {opened && (
+        <Restore backup={opened} onSettings={onSettings} onClose={() => setOpened(null)} />
+      )}
+    </section>
+  );
+}
+
+/** Shows what a restore would change before anything happens. */
+function Restore(props: {
+  backup: Backup;
+  onSettings: (settings: Settings) => void;
+  onClose: () => void;
+}) {
+  const { l10n, settings, personal, change } = useApp();
+  const { backup, onSettings, onClose } = props;
+  const [mode, setMode] = useState<RestoreMode>('merge');
+  const [withSettings, setWithSettings] = useState(false);
+
+  const next = restoreChange(personal.data, backup.data, mode);
+  const existing = new Set(personal.data.events.map(({ id }) => id));
+  const put = next.events.put ?? [];
+  const changed = put.filter(({ id }) => existing.has(id)).length;
+  const date = engine.convert(
+    civilDateAt(new Date(backup.createdAt), viewerZone(settings)),
+    settings.primary,
+  );
+
+  const restore = async () => {
+    if (!(await change(next, l10n.text('backup.restored')))) return;
+    if (withSettings) onSettings(parseSettings(backup.settings, settings));
+    onClose();
+  };
+
+  return (
+    <div className="restore">
+      <h3>{l10n.text('backup.from', { date: l10n.date(date) })}</h3>
+      <fieldset>
+        <legend>{l10n.text('backup.mode')}</legend>
+        {(['merge', 'replace'] as const).map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name="restore-mode"
+              checked={mode === option}
+              onChange={() => setMode(option)}
+            />
+            {l10n.text(`backup.mode.${option}`)}
+          </label>
+        ))}
+      </fieldset>
+      {backup.settings !== undefined && (
+        <label>
+          <input
+            type="checkbox"
+            checked={withSettings}
+            onChange={(e) => setWithSettings(e.target.checked)}
+          />
+          {l10n.text('backup.settings')}
+        </label>
+      )}
+      <dl className="facts">
+        <dt>{l10n.text('backup.preview.new')}</dt>
+        <dd>{l10n.number(put.length - changed)}</dd>
+        <dt>{l10n.text('backup.preview.changed')}</dt>
+        <dd>{l10n.number(changed)}</dd>
+        <dt>{l10n.text('backup.preview.removed')}</dt>
+        <dd>{l10n.number(next.events.remove?.length ?? 0)}</dd>
+      </dl>
+      <div className="actions">
+        <button type="button" className="primary" onClick={() => void restore()}>
+          {l10n.text('backup.restore')}
+        </button>
+        <button type="button" onClick={onClose}>
+          {l10n.text('event.cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}

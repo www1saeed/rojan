@@ -32,6 +32,13 @@ the rule or the start of a series renumbers its steps, so removed occurrences ar
 `checkEvent` accepts data of any shape and returns either a clean event or a problem. Input, stored
 records and backups all go through it.
 
+## Backup
+
+A JSON file with format name, schema version, events, categories and settings. It is not encrypted. A
+file is read completely or not at all: one invalid entry rejects it, and so does a newer schema version.
+The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
+an event; "Replace" restores the exact state. Both can be undone.
+
 ## Not supported yet
 
 Several weekdays in one weekly series, and rules such as "first Monday of the month".
