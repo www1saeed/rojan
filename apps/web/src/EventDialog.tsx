@@ -19,6 +19,7 @@ import {
   withStart,
   type EventDraft,
 } from './event-draft';
+import { ReminderFields } from './ReminderFields';
 import { viewerZone } from './settings';
 
 interface Props {
@@ -268,6 +269,7 @@ function EventForm(props: {
           {repeats && <RepeatFields draft={draft} problem={problem} set={set} />}
         </>
       )}
+      <ReminderFields draft={draft} set={set} />
       <Labelled label={l10n.text('event.category')}>
         <select value={draft.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>
           <option value="">{l10n.text('event.category.none')}</option>

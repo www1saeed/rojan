@@ -28,6 +28,12 @@ describe('checkEvent', () => {
     expect(checkEvent(engine, withWeek({ days: [4] }))).toEqual({ value });
   });
 
+  it('sorts reminders and drops double ones', () => {
+    const value = { ...valid, time, reminders: [1440, 10] };
+    expect(checkEvent(engine, { ...value, reminders: [10, 1440, 10] })).toEqual({ value });
+    expect(checkEvent(engine, { ...valid, reminders: [] })).toEqual({ value: valid });
+  });
+
   it('drops unknown fields and empty text', () => {
     const value = {
       ...valid,
@@ -52,6 +58,11 @@ describe('checkEvent', () => {
     [{ ...valid, time: { ...time, start: '24:00' } }, 'time'],
     [{ ...valid, time: { ...time, zone: 'Mars/Base' } }, 'time-zone'],
     [{ ...valid, updatedAt: 'yesterday' }, 'malformed'],
+    [{ ...valid, time, reminders: [-5] }, 'reminder'],
+    [{ ...valid, reminders: [-1440] }, 'reminder'],
+    [{ ...valid, reminders: [50_000] }, 'reminder'],
+    [{ ...valid, reminders: ['10'] }, 'reminder'],
+    [{ ...valid, reminders: Array(11).fill(5) }, 'reminder'],
     [{ ...yearly, recurrence: { ...recurrence, interval: 0 } }, 'interval'],
     [{ ...yearly, recurrence: { ...recurrence, interval: 1.5 } }, 'interval'],
     [{ ...yearly, recurrence: { ...recurrence, end: { count: 0 } } }, 'count'],

@@ -28,6 +28,8 @@ describe('event form', () => {
     const drafts = [
       draft,
       { ...draft, allDay: false, location: 'Tehran', description: 'Bring cake', categoryId: 'c' },
+      { ...draft, reminders: [{ minutes: 10, days: 2, time: '18:30' }] },
+      { ...draft, allDay: false, reminders: [{ minutes: 45, days: 0, time: '09:00' }] },
       { ...draft, frequency: 'yearly', missingDay: 'skip' } as const,
       { ...draft, frequency: 'weekly', interval: '2', endKind: 'count', count: '5' } as const,
       { ...draft, frequency: 'weekly', otherWeekdays: [6, 1], weekStart: 1 } as const,
@@ -56,6 +58,18 @@ describe('event form', () => {
     expect(renamed.recurrence).toEqual(series.recurrence);
     const changed = value(buildEvent({ ...same, interval: '2' }, { ...build, original }));
     expect(changed.recurrence?.removed).toEqual([]);
+  });
+
+  it('stores reminders relative to the start', () => {
+    const reminders = [
+      { minutes: 30, days: 1, time: '09:00' },
+      { minutes: 5, days: 0, time: '08:15' },
+    ];
+    expect(value(buildEvent({ ...draft, reminders }, build)).reminders).toEqual([900, -495]);
+    const timed = { ...draft, reminders, allDay: false };
+    expect(value(buildEvent(timed, build)).reminders).toEqual([30, 5]);
+    const empty = [{ minutes: 30, days: 1, time: '' }];
+    expect(buildEvent({ ...draft, reminders: empty }, build)).toEqual({ problem: 'reminder' });
   });
 
   it('keeps removed occurrences if a weekday is unticked and ticked again', () => {

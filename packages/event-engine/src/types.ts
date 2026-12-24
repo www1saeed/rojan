@@ -42,6 +42,11 @@ export interface Recurrence {
   readonly removed: readonly number[];
 }
 
+export const DAY_MINUTES = 1440;
+export const MAX_REMINDERS = 10;
+/** Four weeks. */
+export const MAX_REMINDER_MINUTES = 28 * DAY_MINUTES;
+
 export interface PersonalEvent {
   readonly id: string;
   readonly title: string;
@@ -59,6 +64,11 @@ export interface PersonalEvent {
     readonly zone: string;
   };
   readonly recurrence?: Recurrence;
+  /**
+   * Minutes before the start, in descending order. An all-day event starts at 00:00 where the user
+   * is; -540 means 09:00 on that day.
+   */
+  readonly reminders?: readonly number[];
   /** UTC timestamps in ISO format. */
   readonly createdAt: string;
   readonly updatedAt: string;

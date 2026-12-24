@@ -79,13 +79,14 @@ export function toInstant(day: DayNumber, time: ClockTime, zone: string): number
   return matches.length > 0 ? Math.min(...matches) : wall - before;
 }
 
+export function minutesToClock(minutes: number): ClockTime {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
 export function fromInstant(instant: number, zone: string): { day: DayNumber; time: ClockTime } {
   const wall = wallClock(instant, zone);
   const day = Math.floor(wall / DAY);
   const minutes = Math.floor((wall - day * DAY) / MINUTE);
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  return {
-    day: day + UNIX_EPOCH_DAY,
-    time: `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`,
-  };
+  return { day: day + UNIX_EPOCH_DAY, time: minutesToClock(minutes) };
 }

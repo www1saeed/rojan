@@ -4,6 +4,7 @@ import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
 import { useApp } from '../context';
+import { ReminderStatus } from '../ReminderStatus';
 import { DIGIT_STYLES, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
 
 const TIME_ZONE_LABELS: Record<Settings['timeZone'], MessageKey> = {
@@ -127,6 +128,10 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
         <p className="hint">{l10n.text('settings.privacy')}</p>
       </section>
       <CategoryEditor />
+      <section className="panel">
+        <h2>{l10n.text('reminders.title')}</h2>
+        <ReminderStatus />
+      </section>
       <BackupPanel onSettings={onChange} />
       <CalendarDataStatus />
     </div>

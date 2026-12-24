@@ -13,6 +13,8 @@ import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { EventDialog } from './EventDialog';
 import { PeriodNavigation } from './PeriodNavigation';
+import { ReminderNotice } from './ReminderNotice';
+import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
   defaultSettings,
@@ -20,7 +22,9 @@ import {
   type Settings,
 } from './settings';
 import { createIndexedDbRepository } from './storage/indexed-db-repository';
+import { lazyDatabase } from './storage/database';
 import { createPersonalStore } from './storage/personal-store';
+import { createReminderLog } from './storage/reminder-log';
 import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
 import { DayDetails } from './views/DayDetails';
@@ -32,7 +36,10 @@ import { WeekView } from './views/WeekView';
 const repository = createLocalSettingsRepository(() => window.localStorage);
 const loadSettings = () => repository.load(defaultSettings(pickLocale(navigator.languages)));
 
-const personalStore = createPersonalStore(createIndexedDbRepository(engine));
+const DATABASE = 'rojan';
+const database = lazyDatabase(DATABASE);
+const personalStore = createPersonalStore(createIndexedDbRepository(engine, DATABASE, database));
+const reminderLog = createReminderLog(DATABASE, database);
 
 type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
 
@@ -78,6 +85,21 @@ export function App() {
     (first: DayNumber, last = first) => occurrencesBetween(engine, events, first, last, zone),
     [events, zone],
   );
+
+  const describe = useCallback(
+    ({ firstDay, time }: PersonalOccurrence): string => {
+      const date = l10n.date(engine.fromDayNumber(firstDay, settings.primary));
+      return time ? `${date}, ${l10n.number(time.start)}` : date;
+    },
+    [l10n, settings.primary],
+  );
+  const reminders = useReminders({
+    log: reminderLog,
+    events,
+    ready: personal.status === 'ready',
+    zone,
+    describe,
+  });
 
   const change = async (next: PersonalChange, text: string): Promise<boolean> => {
     try {
@@ -152,6 +174,7 @@ export function App() {
             </button>
           </p>
         )}
+        <ReminderNotice reminders={reminders} describe={describe} />
         {personal.status === 'failed' && <p className="notice">{l10n.text('storage.failed')}</p>}
         {personal.unreadable > 0 && (
           <p className="notice">

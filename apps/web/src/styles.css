@@ -404,6 +404,38 @@ dialog::backdrop {
 .event-form textarea {
   max-width: 100%;
 }
+.reminders {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.reminders h2 {
+  font-size: 1rem;
+}
+.reminders ul {
+  display: grid;
+  gap: 0.5rem;
+}
+.reminders li,
+.reminder-fields > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.reminders li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reminder-fields,
+.reminder-status {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.reminder-status {
+  margin-top: 0.5rem;
+}
 .weekdays {
   display: flex;
   flex-wrap: wrap;

@@ -31,6 +31,7 @@ export default tseslint.config(
       ],
     },
   },
+  { files: ['apps/web/public/*.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },

@@ -5,28 +5,13 @@ import {
   type Checked,
   type PersonalDataRepository,
 } from '@rojan/event-engine';
-import type { IDBPDatabase } from 'idb';
-import { openDatabase } from './database';
+import { lazyDatabase } from './database';
 
 export function createIndexedDbRepository(
   engine: CalendarEngine,
-  name = 'rojan',
+  name: string,
+  database = lazyDatabase(name),
 ): PersonalDataRepository {
-  let opened: Promise<IDBPDatabase> | undefined;
-  const database = (): Promise<IDBPDatabase> => {
-    opened ??= openDatabase(name).then(
-      (db) => {
-        // Open again on next use if the browser or another tab closed the connection.
-        db.addEventListener('close', () => (opened = undefined));
-        return db;
-      },
-      (error: unknown) => {
-        opened = undefined;
-        throw error;
-      },
-    );
-    return opened;
-  };
   const channel = new BroadcastChannel(`${name}.changes`);
 
   return {
