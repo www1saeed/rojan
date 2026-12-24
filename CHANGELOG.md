@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.9.0 (2026-12-24)
 
 - Android: a widget shows today in the chosen calendars with its occasions. It can also show the next
   event; that is off at first, because others can see the home screen.
