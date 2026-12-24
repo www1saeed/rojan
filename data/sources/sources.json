@@ -19,6 +19,45 @@
       "authority": "secondary",
       "retrievedAt": "2026-12-24",
       "notes": "Used to cross-check the Persian article."
+    },
+    {
+      "id": "persian-holidays",
+      "name": "persian-holidays 2.5.0",
+      "publisher": "Karfekr",
+      "url": "https://github.com/karfekr/persian-holidays",
+      "license": "MIT",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Starting point for the occasions. The package names no source per entry, so only entries that a second source supports were taken."
+    },
+    {
+      "id": "wikipedia-fa-days",
+      "name": "صفحه‌های روزهای سال",
+      "publisher": "Wikipedia (fa)",
+      "url": "https://fa.wikipedia.org/wiki/رده:روزها",
+      "license": "CC BY-SA 4.0",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24",
+      "notes": "The article about each single day, for example \"۱ اردیبهشت\". Only facts were checked; titles and translations are our own wording."
+    },
+    {
+      "id": "wikipedia-fa-occasions",
+      "name": "مناسبت‌های تقویم در ایران",
+      "publisher": "Wikipedia (fa)",
+      "url": "https://fa.wikipedia.org/wiki/مناسبت‌های_تقویم_در_ایران",
+      "license": "CC BY-SA 4.0",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24",
+      "notes": "Only facts were checked; titles and translations are our own wording."
+    },
+    {
+      "id": "wikipedia-en-workers-day",
+      "name": "International Workers' Day",
+      "publisher": "Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/International_Workers%27_Day",
+      "license": "CC BY-SA 4.0",
+      "authority": "secondary",
+      "retrievedAt": "2026-12-24"
     }
   ]
 }

@@ -5,10 +5,11 @@ sets or publishes the information, otherwise `secondary`.
 
 ## Status on 2026-12-24
 
-| Data                  | Source                        | Status                                   |
-| --------------------- | ----------------------------- | ---------------------------------------- |
-| Public holidays       | Persian and English Wikipedia | Secondary, consistent, **not confirmed** |
-| Official lunar months | none                          | **Missing**; lunar dates are calculated  |
+| Data                  | Source                                         | Status                                   |
+| --------------------- | ---------------------------------------------- | ---------------------------------------- |
+| Public holidays       | Persian and English Wikipedia                  | Secondary, consistent, **not confirmed** |
+| Other occasions       | `persian-holidays` (MIT) and Persian Wikipedia | Secondary, **not confirmed**             |
+| Official lunar months | none                                           | **Missing**; lunar dates are calculated  |
 
 Tried without success:
 
@@ -22,6 +23,24 @@ Not used: `time.ir` and data sets derived from it (rights unclear), and
 
 One point needs particular care: according to Persian Wikipedia, one amendment of 1378 removed
 29 Esfand from the holidays and a later law of the same year restored it.
+
+## Occasions
+
+`data/occasions/iran/occasions.json` started from the npm package `persian-holidays` 2.5.0 (MIT, notice
+in `apps/web/public/licenses/`). The package names no source per entry. An entry was therefore taken
+only if Persian Wikipedia supports it for the same day:
+
+- as an occasion in the article about that day or in the article about calendar occasions, or
+- for the family of the Prophet, as a birth, death or marriage on that day.
+
+Everything else is in [open-occasions.md](open-occasions.md). Titles and translations are our own
+wording. The two sources may share an origin, so nothing is marked as official.
+
+### Adding an occasion
+
+1. Add it to `occasions.json` with at least two entries in `sourceIds`. Holidays go into
+   `holidays.json`.
+2. Remove it from `open-occasions.md` and continue with step 3 of the next section.
 
 ## Confirming a holiday
 

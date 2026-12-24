@@ -66,6 +66,26 @@ describe('event calendar', () => {
     expect(calendar.on(day('solar-hijri', 1407, 1, 1))).toEqual([]);
   });
 
+  it('names occasions of all calendars that are not holidays, after the holidays', () => {
+    expect(ids(day('solar-hijri', 1405, 2, 1))).toContain('ir-saadi-day');
+    expect(ids(day('gregorian', 2026, 5, 1))).toContain('intl-workers-day');
+    expect(ids(day('lunar-hijri', 1448, 5, 5))).toContain('ir-nurses-day');
+    expect(ids(day('solar-hijri', 1405, 1, 13)).slice(0, 2)).toEqual([
+      'ir-nature-day',
+      'ir-sizdah-be-dar',
+    ]);
+  });
+
+  it('takes occasions from the package only with a second source', () => {
+    for (const { id, sourceIds, isHoliday } of bundledData.events) {
+      expect(
+        sourceIds.some((source) => source.startsWith('wikipedia-')),
+        id,
+      ).toBe(true);
+      if (!isHoliday) expect(sourceIds.length, id).toBeGreaterThan(1);
+    }
+  });
+
   it('claims nothing as official without a primary source', () => {
     const primary = new Set(
       bundledData.sources.filter((s) => s.authority === 'primary').map((s) => s.id),

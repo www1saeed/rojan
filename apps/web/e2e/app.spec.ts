@@ -163,7 +163,7 @@ test('lists the occasions of a year and hides categories on request', async ({ p
   await expect(page.getByText('are not officially confirmed')).toBeVisible();
   await expect(page.getByText('There is no holiday data for this period')).toBeVisible();
   await page.goto('./#settings');
-  await setting(page, 'Religious holidays').uncheck();
+  await setting(page, 'Religious days').uncheck();
   await page.goto('./#occasions');
   await expect(page.getByText('Ashura', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Victory of the 1979 Revolution')).toHaveCount(0);
