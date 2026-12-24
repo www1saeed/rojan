@@ -1,3 +1,4 @@
+import { Bell, CalendarDays, Check, CheckCheck } from 'lucide-react';
 import type { PersonalOccurrence } from '@rojan/event-engine';
 import { useApp } from './context';
 import type { Reminders } from './reminders';
@@ -13,7 +14,10 @@ export function ReminderNotice(props: {
   if (open.length === 0) return null;
   return (
     <section className="notice reminders" aria-labelledby="reminders-title">
-      <h2 id="reminders-title">{l10n.text('reminders.title')}</h2>
+      <h2 id="reminders-title">
+        <Bell size={18} aria-hidden="true" />
+        {l10n.text('reminders.title')}
+      </h2>
       <ul>
         {open.map((occurrence) => {
           const { id, title } = occurrence.event;
@@ -32,9 +36,11 @@ export function ReminderNotice(props: {
                   openEvent(occurrence);
                 }}
               >
+                <CalendarDays size={18} aria-hidden="true" />
                 {l10n.text('reminders.open')}
               </button>
               <button type="button" className="quiet" onClick={() => dismiss([id])}>
+                <Check size={18} aria-hidden="true" />
                 {l10n.text('reminders.done')}
               </button>
             </li>
@@ -47,6 +53,7 @@ export function ReminderNotice(props: {
           className="quiet"
           onClick={() => dismiss(open.map(({ event }) => event.id))}
         >
+          <CheckCheck size={18} aria-hidden="true" />
           {l10n.text('reminders.allDone')}
         </button>
       )}

@@ -1,9 +1,12 @@
+import { BellPlus, X } from 'lucide-react';
 import { DAY_MINUTES, MAX_REMINDERS } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
 import { useApp } from './context';
 import { newReminder, type EventDraft, type ReminderDraft } from './event-draft';
 import { requestNotifications } from './notifications';
+import { IconButton } from './IconButton';
 import { ReminderStatus } from './ReminderStatus';
+import { TimeInput } from './TimeInput';
 
 const WEEK_MINUTES = 7 * DAY_MINUTES;
 const MINUTES = [0, 5, 10, 15, 30, 60, 120, DAY_MINUTES, 2 * DAY_MINUTES, WEEK_MINUTES];
@@ -57,11 +60,10 @@ export function ReminderFields(props: {
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="time"
-                    aria-label={l10n.text('reminder.time')}
+                  <TimeInput
+                    label={l10n.text('reminder.time')}
                     value={reminder.time}
-                    onChange={(e) => change(index, { time: e.target.value })}
+                    onChange={(time) => change(index, { time })}
                   />
                 </>
               ) : (
@@ -77,12 +79,11 @@ export function ReminderFields(props: {
                   ))}
                 </select>
               )}
-              <button
-                type="button"
+              <IconButton
+                icon={X}
+                label={l10n.text('reminder.remove')}
                 onClick={() => set({ reminders: reminders.filter((_, i) => i !== index) })}
-              >
-                {l10n.text('reminder.remove')}
-              </button>
+              />
             </div>
           );
         })}
@@ -94,6 +95,7 @@ export function ReminderFields(props: {
               void requestNotifications();
             }}
           >
+            <BellPlus size={18} aria-hidden="true" />
             {l10n.text('reminder.add')}
           </button>
         )}

@@ -1,4 +1,4 @@
-import type { DayNumber } from '@rojan/calendar-core';
+import type { CalendarKind, DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
 import type { Category, PersonalChange, PersonalOccurrence } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
@@ -8,6 +8,8 @@ import type { PersonalState } from './storage/personal-store';
 
 export interface AppState {
   readonly l10n: Localizer;
+  /** For dates of one calendar, which may be written in other digits than the rest. */
+  l10nFor(calendar: CalendarKind): Localizer;
   readonly settings: Settings;
   readonly today: DayNumber;
   readonly selected: DayNumber;

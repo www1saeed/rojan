@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="76 58 360 382">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc93c" />
+      <stop offset="0.55" stop-color="#ff9a3c" />
+      <stop offset="1" stop-color="#f8663f" />
+    </linearGradient>
+  </defs>
+  <!-- A calendar page: the binding on top, a sunrise with one ray for every day of the week. -->
+  <rect x="92" y="108" width="328" height="316" rx="76" fill="url(#dawn)" />
+  <g stroke-linecap="round" fill="none">
+    <path d="M184 88v44M328 88v44" stroke="#0f766e" stroke-width="24" />
+    <path
+      d="M146 344h220M154 284l17 5M174 236l15 11M210 201l8 16M256 189v18M302 201l-8 16M338 236l-15 11M358 284l-17 5"
+      stroke="#ffffff"
+      stroke-width="18"
+    />
+  </g>
+  <path d="M194 316a62 62 0 0 1 124 0z" fill="#ffffff" />
+</svg>

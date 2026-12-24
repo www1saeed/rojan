@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createLocalSettingsRepository, defaultSettings, parseSettings } from './settings';
+import {
+  createLocalSettingsRepository,
+  defaultSettings,
+  digitsFor,
+  parseSettings,
+  switchLanguage,
+} from './settings';
 
 const defaults = defaultSettings('en');
 
@@ -10,6 +16,25 @@ describe('settings', () => {
       digits: 'persian',
       weekStart: 6,
     });
+  });
+
+  it('takes over what is usual in a language, but keeps own choices', () => {
+    expect(switchLanguage(defaults, 'fa')).toEqual({
+      locale: 'fa',
+      primary: 'solar-hijri',
+      digits: 'persian',
+      weekStart: 6,
+    });
+    const own = { ...defaultSettings('de'), primary: 'solar-hijri', weekStart: 0 } as const;
+    expect(switchLanguage(own, 'en')).toEqual({ locale: 'en', digits: 'latin' });
+  });
+
+  it('sets Gregorian dates apart in Persian, unless they are the main ones', () => {
+    const persian = defaultSettings('fa');
+    expect(digitsFor(persian, 'gregorian')).toBe('latin');
+    expect(digitsFor(persian, 'lunar-hijri')).toBe('persian');
+    expect(digitsFor({ ...persian, primary: 'gregorian' }, 'gregorian')).toBe('persian');
+    expect(digitsFor({ ...persian, locale: 'de' }, 'gregorian')).toBe('persian');
   });
 
   it.each([null, 'text', 7, [], { locale: 'xx', weekStart: 9, categories: 'all', extra: 1 }])(

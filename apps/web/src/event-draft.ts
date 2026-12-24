@@ -6,6 +6,7 @@ import {
   dayToIso,
   firstDayOf,
   isoToDay,
+  minutesToClock,
   type Checked,
   type Frequency,
   type MissingDayPolicy,
@@ -237,6 +238,14 @@ export interface BuildOptions {
   readonly now: string;
   /** The event being edited, with the draft that was made from it. */
   readonly original?: { readonly event: PersonalEvent; readonly draft: EventDraft };
+}
+
+/** A typed time such as "9:05", "0905" or "۹:۰۵" as HH:MM; empty if it is none. */
+export function readClock(text: string): string {
+  const [, hours = '', minutes = ''] = /^(.{1,2}?)[:.٫]?(.{2})$/.exec(text.trim()) ?? [];
+  const [h, m] = [parseInteger(hours), parseInteger(minutes)];
+  if (h === undefined || m === undefined || h > 23 || m > 59) return '';
+  return minutesToClock(h * 60 + m);
 }
 
 /** NaN for an empty field, which the check of the event rejects. */

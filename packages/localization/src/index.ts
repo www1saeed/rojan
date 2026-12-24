@@ -7,15 +7,10 @@ export { parseInteger, type DigitStyle } from './digits';
 export type { MessageKey } from './messages';
 
 export type Locale = 'fa' | 'en' | 'de';
+/** The first one is the default. */
 export const LOCALES: readonly Locale[] = ['fa', 'en', 'de'];
 export const LOCALE_NAMES: Record<Locale, string> = { fa: 'فارسی', en: 'English', de: 'Deutsch' };
 export const direction = (locale: Locale): 'rtl' | 'ltr' => (locale === 'fa' ? 'rtl' : 'ltr');
-
-/** The first supported language of a preference list such as navigator.languages. */
-export const pickLocale = (languages: readonly string[]): Locale =>
-  languages
-    .map((tag) => tag.toLowerCase().split('-')[0])
-    .find((tag): tag is Locale => LOCALES.includes(tag as Locale)) ?? 'en';
 
 export interface Localizer {
   readonly locale: Locale;

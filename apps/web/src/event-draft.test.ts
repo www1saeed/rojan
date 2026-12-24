@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { engine } from './calendar';
-import { buildEvent, canLackDay, draftOf, newDraft, withCalendar, withStart } from './event-draft';
+import {
+  buildEvent,
+  canLackDay,
+  draftOf,
+  newDraft,
+  withCalendar,
+  withStart,
+  readClock,
+} from './event-draft';
 
 const number = (n: number) => String(n);
 const options = { calendar: 'solar-hijri', zone: 'Asia/Tehran', number, weekStart: 6 } as const;
@@ -132,4 +140,18 @@ describe('event form', () => {
   ] as const)('reports %j', (change, problem) => {
     expect(buildEvent({ ...draft, ...change }, build)).toEqual({ problem });
   });
+});
+
+describe('readClock', () => {
+  it.each([
+    ['9:05', '09:05'],
+    ['0905', '09:05'],
+    ['905', '09:05'],
+    ['۱۴:۳۰', '14:30'],
+    [' 23.59 ', '23:59'],
+    ['00:00', '00:00'],
+  ])('reads %s', (text, clock) => expect(readClock(text)).toBe(clock));
+  it.each(['', '9', '24:00', '12:60', '1:5', 'noon', '12:3x'])('rejects "%s"', (text) =>
+    expect(readClock(text)).toBe(''),
+  );
 });

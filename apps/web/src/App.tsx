@@ -1,23 +1,42 @@
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  CalendarRange,
+  ListTodo,
+  RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  Undo2,
+  WifiOff,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import type { DayNumber } from '@rojan/calendar-core';
 import {
   occurrencesBetween,
   type PersonalChange,
   type PersonalOccurrence,
 } from '@rojan/event-engine';
-import { createLocalizer, direction, pickLocale } from '@rojan/localization';
+import { createLocalizer, direction } from '@rojan/localization';
 import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import brand from '../../../config/brand.json';
-import { useOnline, useToday, useView, VIEWS } from './browser-state';
+import { useOnline, useToday, useView, VIEWS, type View } from './browser-state';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { EventDialog } from './EventDialog';
 import { PeriodNavigation } from './PeriodNavigation';
+import { Footer } from './Footer';
+import { IconButton } from './IconButton';
 import { ReminderNotice } from './ReminderNotice';
+import { Tooltip } from './Tooltip';
 import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
   defaultSettings,
+  digitsFor,
+  switchLanguage,
   viewerZone,
   type Settings,
 } from './settings';
@@ -34,12 +53,34 @@ import { SettingsView } from './views/SettingsView';
 import { WeekView } from './views/WeekView';
 
 const repository = createLocalSettingsRepository(() => window.localStorage);
-const loadSettings = () => repository.load(defaultSettings(pickLocale(navigator.languages)));
+const loadSettings = () => repository.load(defaultSettings());
 
 const DATABASE = 'rojan';
 const database = lazyDatabase(DATABASE);
 const personalStore = createPersonalStore(createIndexedDbRepository(engine, DATABASE, database));
 const reminderLog = createReminderLog(DATABASE, database);
+
+const VIEW_ICONS: Record<View, LucideIcon> = {
+  month: CalendarDays,
+  week: CalendarRange,
+  day: Sun,
+  agenda: ListTodo,
+  occasions: Sparkles,
+  converter: ArrowLeftRight,
+  settings: SlidersHorizontal,
+};
+/** On small screens these are at the bottom, within reach of the thumb. */
+const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
+
+function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
+  const Icon = VIEW_ICONS[view];
+  return (
+    <a href={`#${view}`} aria-current={view === current ? 'page' : undefined} data-tip={label}>
+      <Icon size={20} aria-hidden="true" />
+      <span className="label">{label}</span>
+    </a>
+  );
+}
 
 type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
 
@@ -65,13 +106,21 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = direction(locale);
+    document.title = locale === 'fa' ? brand.nativeName : brand.name;
   }, [locale]);
+
+  // A view starts at its top, wherever the last one was scrolled to.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
 
   const changeSettings = (change: Partial<Settings>) => {
     const next = { ...settings, ...change };
     setSettings(next);
     setStorageFailed(!repository.save(next));
   };
+
+  const changeLocale = (next: Settings['locale']) => changeSettings(switchLanguage(settings, next));
 
   const occasions = useCallback(
     (first: DayNumber, last = first) =>
@@ -89,7 +138,7 @@ export function App() {
   const describe = useCallback(
     ({ firstDay, time }: PersonalOccurrence): string => {
       const date = l10n.date(engine.fromDayNumber(firstDay, settings.primary));
-      return time ? `${date}, ${l10n.number(time.start)}` : date;
+      return time ? `${date}${l10n.text('list.separator')}${l10n.number(time.start)}` : date;
     },
     [l10n, settings.primary],
   );
@@ -119,6 +168,7 @@ export function App() {
 
   const state: AppState = {
     l10n,
+    l10nFor: (calendar) => createLocalizer(locale, digitsFor(settings, calendar)),
     settings,
     today,
     selected: chosen ?? today,
@@ -137,21 +187,30 @@ export function App() {
     <AppContext value={state}>
       <header className="app-header">
         <a className="brand" href="#month">
-          <img src="./icon.svg" alt="" width="36" height="36" />
+          <img src="./logo.svg" alt="" width="38" height="40" />
           <span>{locale === 'fa' ? brand.nativeName : brand.name}</span>
         </a>
-        <nav aria-label={l10n.text('nav.views')}>
-          {VIEWS.map((item) => (
-            <a key={item} href={`#${item}`} aria-current={item === view ? 'page' : undefined}>
-              {l10n.text(`view.${item}`)}
-            </a>
+        <nav className="nav-main" aria-label={l10n.text('nav.views')}>
+          {MAIN_VIEWS.map((item) => (
+            <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
           ))}
         </nav>
-        {!online && <span className="chip">{l10n.text('app.offline')}</span>}
+        {!online && (
+          <span className="chip offline">
+            <WifiOff size={14} aria-hidden="true" />
+            <span className="label">{l10n.text('app.offline')}</span>
+          </span>
+        )}
+        <nav className="nav-more" aria-label={l10n.text('nav.more')}>
+          {VIEWS.filter((item) => !MAIN_VIEWS.includes(item)).map((item) => (
+            <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
+          ))}
+        </nav>
       </header>
-      <div role="status">
+      <div role="status" className="notices">
         {updateReady && (
           <p className="notice">
+            <RefreshCw size={18} aria-hidden="true" />
             {l10n.text('app.update')}
             <button type="button" onClick={() => void updateServiceWorker(true)}>
               {l10n.text('app.update.apply')}
@@ -162,16 +221,15 @@ export function App() {
           </p>
         )}
         {message && (
-          <p className="notice">
-            {message.text}
+          <p className="notice toast">
+            <span>{message.text}</span>
             {message.undo && (
               <button type="button" onClick={() => void undoChange(message.undo!)}>
+                <Undo2 size={16} aria-hidden="true" />
                 {l10n.text('undo')}
               </button>
             )}
-            <button type="button" className="quiet" onClick={() => setMessage(null)}>
-              {l10n.text('dismiss')}
-            </button>
+            <IconButton icon={X} label={l10n.text('dismiss')} onClick={() => setMessage(null)} />
           </p>
         )}
         <ReminderNotice reminders={reminders} describe={describe} />
@@ -198,6 +256,8 @@ export function App() {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
       </main>
+      <Footer onLocale={changeLocale} />
+      <Tooltip />
       {dialog && (
         <EventDialog
           key={'day' in dialog ? 'new' : dialog.occurrence.event.id}

@@ -69,6 +69,34 @@ test('repeats a Persian date yearly, whatever calendar is shown', async ({ page 
   await expect(agenda.getByRole('heading')).toHaveText('Monday, 19 March 2029');
 });
 
+test('hides the tooltip of a pressed button and shows focused fields above the buttons', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto('./');
+  await newEvent(page, 'Dentist');
+  await page.keyboard.press('Tab');
+  await button(page, 'Close').focus();
+  await expect(page.locator('.tooltip')).toHaveText('Close');
+  await expect(page.locator('.tooltip')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Close')).toHaveCount(0);
+  await expect(page.locator('.tooltip')).toBeHidden();
+
+  await details(page).getByRole('button', { name: 'New event' }).click();
+  const hidden = () =>
+    page.evaluate(() => {
+      const bar = document.querySelector('.actions.sticky')!;
+      const active = document.activeElement!;
+      const covered = active.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+      return !bar.contains(active) && covered;
+    });
+  for (let i = 0; i < 12; i++) {
+    expect(await hidden()).toBe(false);
+    await page.keyboard.press('Tab');
+  }
+});
+
 test('repeats on several weekdays', async ({ page }) => {
   await page.goto('./');
   await newEvent(page, 'Course', async () => {
@@ -164,9 +192,12 @@ test('works offline and keeps two tabs in step', async ({ page, context }) => {
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  for (const locale of ['en-GB', 'fa-IR']) {
-    test.describe(`form ${colorScheme} ${locale}`, () => {
-      test.use({ colorScheme, locale });
+  for (const language of ['English', 'Persian']) {
+    test.describe(`form ${colorScheme} ${language}`, () => {
+      test.use({
+        colorScheme,
+        ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
+      });
       test('is accessible and fits every width', async ({ page }) => {
         await page.goto('./#day');
         const open = page.locator('.section-head button');

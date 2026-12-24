@@ -1,3 +1,4 @@
+import { Bell, BookOpenCheck, Eye, Languages } from 'lucide-react';
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { bundledData, EVENT_CATEGORIES } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
@@ -6,7 +7,8 @@ import { CategoryEditor } from '../CategoryEditor';
 import { useApp } from '../context';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
-import { DIGIT_STYLES, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
+import { PanelTitle } from '../PanelTitle';
+import { DIGIT_STYLES, switchLanguage, TIME_ZONES, WEEK_STARTS, type Settings } from '../settings';
 
 const TIME_ZONE_LABELS: Record<Settings['timeZone'], MessageKey> = {
   system: 'settings.timeZone.system',
@@ -73,70 +75,80 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
   const { l10n, settings } = useApp();
   const others = CALENDAR_KINDS.filter((calendar) => calendar !== settings.primary);
   return (
-    <div className="settings">
-      <section className="panel">
-        <h1>{l10n.text('view.settings')}</h1>
-        <Choice
-          label={l10n.text('settings.language')}
-          value={settings.locale}
-          options={LOCALES}
-          name={(locale) => LOCALE_NAMES[locale]}
-          onChange={(locale) => onChange({ locale })}
-        />
-        <Choice
-          label={l10n.text('settings.primary')}
-          value={settings.primary}
-          options={CALENDAR_KINDS}
-          name={(calendar) => l10n.text(`calendar.${calendar}`)}
-          onChange={(primary) => onChange({ primary })}
-        />
-        <Choices
-          label={l10n.text('settings.secondary')}
-          values={settings.secondary}
-          options={others}
-          name={(calendar) => l10n.text(`calendar.${calendar}`)}
-          // The main calendar stays in the list, so that it is shown again after a switch.
-          onChange={(secondary) => onChange({ secondary: [...secondary, settings.primary] })}
-        />
-        <Choice
-          label={l10n.text('settings.digits')}
-          value={settings.digits}
-          options={DIGIT_STYLES}
-          name={(digits) => l10n.text(`settings.digits.${digits}`)}
-          onChange={(digits) => onChange({ digits })}
-        />
-        <Choice
-          label={l10n.text('settings.weekStart')}
-          value={settings.weekStart}
-          options={WEEK_STARTS}
-          name={(weekday) => l10n.weekday(weekday)}
-          onChange={(weekStart) => onChange({ weekStart })}
-        />
-        <Choice
-          label={l10n.text('settings.timeZone')}
-          value={settings.timeZone}
-          options={TIME_ZONES}
-          name={(zone) => l10n.text(TIME_ZONE_LABELS[zone])}
-          onChange={(timeZone) => onChange({ timeZone })}
-        />
-        <Choices
-          label={l10n.text('settings.categories')}
-          values={settings.categories}
-          options={EVENT_CATEGORIES}
-          name={(category) => l10n.text(`category.${category}`)}
-          onChange={(categories) => onChange({ categories })}
-        />
-        <p className="hint">{l10n.text('settings.privacy')}</p>
-      </section>
-      <CategoryEditor />
-      <section className="panel">
-        <h2>{l10n.text('reminders.title')}</h2>
-        <ReminderStatus />
-      </section>
-      <BackupPanel onSettings={onChange} />
-      <ExchangePanel />
-      <CalendarDataStatus />
-    </div>
+    <>
+      <h1 className="page-title">{l10n.text('view.settings')}</h1>
+      <div className="settings">
+        <div>
+          <section className="panel">
+            <PanelTitle icon={Languages}>{l10n.text('settings.general')}</PanelTitle>
+            <Choice
+              label={l10n.text('settings.language')}
+              value={settings.locale}
+              options={LOCALES}
+              name={(locale) => LOCALE_NAMES[locale]}
+              onChange={(locale) => onChange(switchLanguage(settings, locale))}
+            />
+            <Choice
+              label={l10n.text('settings.primary')}
+              value={settings.primary}
+              options={CALENDAR_KINDS}
+              name={(calendar) => l10n.text(`calendar.${calendar}`)}
+              onChange={(primary) => onChange({ primary })}
+            />
+            <Choices
+              label={l10n.text('settings.secondary')}
+              values={settings.secondary}
+              options={others}
+              name={(calendar) => l10n.text(`calendar.${calendar}`)}
+              // The main calendar stays in the list, so that it is shown again after a switch.
+              onChange={(secondary) => onChange({ secondary: [...secondary, settings.primary] })}
+            />
+            <p className="hint">{l10n.text('settings.privacy')}</p>
+          </section>
+          <section className="panel">
+            <PanelTitle icon={Eye}>{l10n.text('settings.display')}</PanelTitle>
+            <Choice
+              label={l10n.text('settings.digits')}
+              value={settings.digits}
+              options={DIGIT_STYLES}
+              name={(digits) => l10n.text(`settings.digits.${digits}`)}
+              onChange={(digits) => onChange({ digits })}
+            />
+            <Choice
+              label={l10n.text('settings.weekStart')}
+              value={settings.weekStart}
+              options={WEEK_STARTS}
+              name={(weekday) => l10n.weekday(weekday)}
+              onChange={(weekStart) => onChange({ weekStart })}
+            />
+            <Choice
+              label={l10n.text('settings.timeZone')}
+              value={settings.timeZone}
+              options={TIME_ZONES}
+              name={(zone) => l10n.text(TIME_ZONE_LABELS[zone])}
+              onChange={(timeZone) => onChange({ timeZone })}
+            />
+            <Choices
+              label={l10n.text('settings.categories')}
+              values={settings.categories}
+              options={EVENT_CATEGORIES}
+              name={(category) => l10n.text(`category.${category}`)}
+              onChange={(categories) => onChange({ categories })}
+            />
+          </section>
+          <CalendarDataStatus />
+        </div>
+        <div>
+          <CategoryEditor />
+          <section className="panel">
+            <PanelTitle icon={Bell}>{l10n.text('reminders.title')}</PanelTitle>
+            <ReminderStatus />
+          </section>
+          <BackupPanel onSettings={onChange} />
+          <ExchangePanel />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -146,7 +158,7 @@ function CalendarDataStatus() {
   const official = lunarMonths.filter((month) => month.status === 'official').length;
   return (
     <section className="panel">
-      <h2>{l10n.text('data.title')}</h2>
+      <PanelTitle icon={BookOpenCheck}>{l10n.text('data.title')}</PanelTitle>
       <dl className="facts">
         <dt>{l10n.text('data.version')}</dt>
         <dd>{l10n.number(dataVersion)}</dd>

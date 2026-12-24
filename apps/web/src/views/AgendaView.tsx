@@ -1,3 +1,4 @@
+import { ChevronDown, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { engine } from '../calendar';
 import { useApp } from '../context';
@@ -20,7 +21,8 @@ export function AgendaView() {
     <div className="agenda">
       <div className="section-head">
         <p>{l10n.text('agenda.from', { date: date(selected) })}</p>
-        <button type="button" onClick={() => createEvent(selected)}>
+        <button type="button" className="primary" onClick={() => createEvent(selected)}>
+          <Plus size={18} aria-hidden="true" />
           {l10n.text('event.new')}
         </button>
       </div>
@@ -28,7 +30,9 @@ export function AgendaView() {
       {starts.map((day) => (
         <section key={day}>
           <h2>
-            {l10n.weekday(engine.weekday(day))}, {date(day)}
+            {l10n.weekday(engine.weekday(day))}
+            {l10n.text('list.separator')}
+            {date(day)}
           </h2>
           <EventList
             day={day}
@@ -37,6 +41,7 @@ export function AgendaView() {
         </section>
       ))}
       <button type="button" className="agenda-more" onClick={() => setDays(days + PAGE)}>
+        <ChevronDown size={18} aria-hidden="true" />
         {l10n.text('agenda.more')}
       </button>
     </div>

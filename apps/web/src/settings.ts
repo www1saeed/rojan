@@ -17,14 +17,33 @@ export interface Settings {
   readonly categories: readonly EventCategory[];
 }
 
-export function defaultSettings(locale: Locale): Settings {
+/** What is usual in a language. It can be changed independently. */
+function languageSettings(locale: Locale) {
   const persian = locale === 'fa';
   return {
     locale,
     primary: persian ? 'solar-hijri' : 'gregorian',
-    secondary: CALENDAR_KINDS,
     digits: persian ? 'persian' : 'latin',
     weekStart: persian ? 6 : 1,
+  } as const satisfies Partial<Settings>;
+}
+
+/** Another language with what is usual there, except for values the user has chosen differently. */
+export function switchLanguage(settings: Settings, locale: Locale): Partial<Settings> {
+  const before = languageSettings(settings.locale);
+  const after = languageSettings(locale);
+  return {
+    locale,
+    ...(settings.primary === before.primary ? { primary: after.primary } : {}),
+    ...(settings.digits === before.digits ? { digits: after.digits } : {}),
+    ...(settings.weekStart === before.weekStart ? { weekStart: after.weekStart } : {}),
+  };
+}
+
+export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
+  return {
+    ...languageSettings(locale),
+    secondary: CALENDAR_KINDS,
     timeZone: 'system',
     categories: EVENT_CATEGORIES,
   };
@@ -52,6 +71,15 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     categories: many('categories', EVENT_CATEGORIES, defaults.categories),
   };
 }
+
+/**
+ * In Persian, Gregorian dates next to a solar or lunar main calendar have Latin digits, so that the
+ * numbers are easier to tell apart.
+ */
+export const digitsFor = (settings: Settings, calendar: CalendarKind): DigitStyle =>
+  settings.locale === 'fa' && calendar === 'gregorian' && settings.primary !== 'gregorian'
+    ? 'latin'
+    : settings.digits;
 
 export const viewerZone = ({ timeZone }: Settings): string =>
   timeZone === 'system' ? Intl.DateTimeFormat().resolvedOptions().timeZone : timeZone;

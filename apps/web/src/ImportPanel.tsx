@@ -1,3 +1,4 @@
+import { Check, FolderOpen, X } from 'lucide-react';
 import {
   planImport,
   readCalendar,
@@ -49,9 +50,11 @@ export function ImportPanel() {
 
   return (
     <>
-      <label className="file">
+      <label className="file button-like">
+        <FolderOpen size={18} aria-hidden="true" />
         {l10n.text('import.open')}
         <input
+          className="visually-hidden"
           type="file"
           accept=".ics,text/calendar"
           disabled={personal.status !== 'ready'}
@@ -139,9 +142,11 @@ function Preview(props: { name: string; calendar: ReadCalendar; onClose: () => v
           disabled={plan.added + plan.changed === 0}
           onClick={() => void store()}
         >
+          <Check size={18} aria-hidden="true" />
           {l10n.text('import.store')}
         </button>
         <button type="button" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
           {l10n.text('event.cancel')}
         </button>
       </div>

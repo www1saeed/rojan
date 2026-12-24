@@ -1,3 +1,4 @@
+import { ArchiveRestore, DatabaseBackup, Download, FolderOpen, X } from 'lucide-react';
 import { civilDateAt } from '@rojan/calendar-core';
 import {
   dayToIso,
@@ -12,6 +13,7 @@ import { useState } from 'react';
 import { engine } from './calendar';
 import { useApp } from './context';
 import { download } from './download';
+import { PanelTitle } from './PanelTitle';
 import { parseSettings, viewerZone, type Settings } from './settings';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -36,7 +38,7 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
 
   return (
     <section className="panel">
-      <h2>{l10n.text('backup.title')}</h2>
+      <PanelTitle icon={DatabaseBackup}>{l10n.text('backup.title')}</PanelTitle>
       <p>{l10n.text('backup.hint')}</p>
       <p className="hint">{l10n.text('backup.safari')}</p>
       <div>
@@ -51,6 +53,7 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
             )
           }
         >
+          <Download size={18} aria-hidden="true" />
           {l10n.text('backup.export')}
         </button>
         <p className="hint">
@@ -60,9 +63,11 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
           })}
         </p>
       </div>
-      <label className="file">
+      <label className="file button-like">
+        <FolderOpen size={18} aria-hidden="true" />
         {l10n.text('backup.import')}
         <input
+          className="visually-hidden"
           type="file"
           accept=".json,application/json"
           disabled={status !== 'ready'}
@@ -147,9 +152,11 @@ function Restore(props: {
       </dl>
       <div className="actions">
         <button type="button" className="primary" onClick={() => void restore()}>
+          <ArchiveRestore size={18} aria-hidden="true" />
           {l10n.text('backup.restore')}
         </button>
         <button type="button" onClick={onClose}>
+          <X size={18} aria-hidden="true" />
           {l10n.text('event.cancel')}
         </button>
       </div>

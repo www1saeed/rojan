@@ -18,8 +18,7 @@ const brandHtml = (): Plugin => ({
     handler: (html, { server }) => ({
       html: html
         .replaceAll('%BRAND_NAME%', brand.name)
-        .replaceAll('%BRAND_DESCRIPTION%', brand.description)
-        .replaceAll('%BRAND_THEME_COLOR%', brand.themeColor),
+        .replaceAll('%BRAND_DESCRIPTION%', brand.description),
       // The dev server needs inline scripts, so the policy applies to builds only.
       tags: server
         ? []

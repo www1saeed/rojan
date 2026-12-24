@@ -5,7 +5,8 @@ import { engine, isRestDay, moveMonths } from '../calendar';
 import { useApp } from '../context';
 
 export function MonthView() {
-  const { l10n, settings, selected, today, select, occasions, personalEvents, category } = useApp();
+  const { l10n, l10nFor, settings, selected, today, select, occasions, personalEvents, category } =
+    useApp();
   const { primary, weekStart } = settings;
   const { year, month } = engine.fromDayNumber(selected, primary);
   const weeks = engine.monthWeeks(primary, year, month, weekStart);
@@ -50,7 +51,10 @@ export function MonthView() {
             const weekday = engine.weekday(day);
             return (
               <th key={day} scope="col" abbr={l10n.weekday(weekday)}>
-                {l10n.weekday(weekday, 'short')}
+                <span className="weekday-long">{l10n.weekday(weekday)}</span>
+                <span className="weekday-short" aria-hidden="true">
+                  {l10n.weekday(weekday, 'short')}
+                </span>
               </th>
             );
           })}
@@ -92,6 +96,8 @@ export function MonthView() {
                     data-outside={date.month !== month || undefined}
                     data-red={holiday || isRestDay(day, primary) || undefined}
                     data-holiday={holiday || undefined}
+                    // The cell cuts long titles off.
+                    data-tip={lines.map(({ title }) => title).join('\n') || undefined}
                     onClick={() => select(day)}
                   >
                     <span className="visually-hidden">{label}</span>
@@ -101,14 +107,14 @@ export function MonthView() {
                     <span className="day-secondary" aria-hidden="true">
                       {secondary.map((calendar) => (
                         <span key={calendar} data-calendar={calendar}>
-                          {l10n.number(engine.fromDayNumber(day, calendar).day)}
+                          {l10nFor(calendar).number(engine.fromDayNumber(day, calendar).day)}
                         </span>
                       ))}
                     </span>
                     <span className="day-lines" aria-hidden="true">
                       {shown.map(({ key, title, color }) => (
                         <span key={key} data-color={color ?? 'none'}>
-                          {title}
+                          <bdi>{title}</bdi>
                         </span>
                       ))}
                       {lines.length > shown.length && (

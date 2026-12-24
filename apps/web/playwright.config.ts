@@ -9,6 +9,21 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     locale: 'en-GB',
+    // The app starts in Persian; the tests read English texts unless they say otherwise.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [
+            {
+              name: 'rojan.settings',
+              value: '{"locale":"en","primary":"gregorian","digits":"latin","weekStart":1}',
+            },
+          ],
+        },
+      ],
+    },
     timezoneId: 'Europe/Berlin',
     actionTimeout: 5_000,
     trace: 'retain-on-failure',
