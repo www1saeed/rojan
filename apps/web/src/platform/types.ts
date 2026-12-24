@@ -2,6 +2,7 @@ import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
 import type { PersonalDataRepository } from '@rojan/event-engine';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
+import type { WidgetContent } from '../widget';
 import type { PlannedReminder } from './planned';
 
 export type NotificationState = NotificationPermission | 'unsupported';
@@ -58,6 +59,12 @@ export interface Platform {
   };
   readonly notifier: Notifier;
   readonly files: Files;
+  /** The widget on the home screen, if there can be one. */
+  readonly widget?: {
+    update(content: WidgetContent): Promise<void>;
+    /** Asks the home screen to add it. Some home screens cannot; then nothing happens. */
+    add(): Promise<void>;
+  };
   /** Where the data of the user is kept. */
   createStorage(engine: CalendarEngine): {
     readonly personal: PersonalDataRepository;

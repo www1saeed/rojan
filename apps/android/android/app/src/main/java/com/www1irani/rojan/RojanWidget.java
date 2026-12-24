@@ -1,0 +1,182 @@
+package com.www1irani.rojan;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.AtomicFile;
+import android.view.View;
+import android.widget.RemoteViews;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * Today on the home screen. Shows texts that the app has prepared, and draws itself again at
+ * midnight, when an event ends and when the clock or the time zone changes.
+ */
+public class RojanWidget extends AppWidgetProvider {
+
+    private static final String REFRESH = "com.www1irani.rojan.REFRESH_WIDGET";
+
+    /** Below these heights in dp, a line has no room. */
+    private static final int OTHERS_FROM = 90;
+    private static final int OCCASIONS_FROM = 110;
+    private static final int EVENT_FROM = 140;
+
+    static void store(Context context, String content) throws IOException {
+        AtomicFile file = file(context);
+        FileOutputStream out = file.startWrite();
+        try {
+            out.write(content.getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(out);
+        } catch (IOException error) {
+            file.failWrite(out);
+            throw error;
+        }
+        refresh(context);
+    }
+
+    private static AtomicFile file(Context context) {
+        return new AtomicFile(new File(context.getFilesDir(), "widget.json"));
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String action = intent.getAction();
+        boolean clock =
+            REFRESH.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action);
+        if (clock) refresh(context);
+        else super.onReceive(context, intent);
+    }
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        refresh(context);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        refresh(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        context.getSystemService(AlarmManager.class).cancel(refreshIntent(context));
+    }
+
+    private static void refresh(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, RojanWidget.class));
+        if (ids.length == 0) return;
+
+        JSONObject content = null;
+        try {
+            content = new JSONObject(new String(file(context).readFully(), StandardCharsets.UTF_8));
+        } catch (IOException | JSONException error) {
+            // The app was never opened, or the file is damaged: ask to open the app.
+        }
+        long now = System.currentTimeMillis();
+        ZoneId zone = zone(content);
+        LocalDate today = LocalDate.now(zone);
+        JSONObject day = day(content, today);
+        JSONObject event = event(content, now);
+
+        for (int id : ids) {
+            int height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, Integer.MAX_VALUE);
+            manager.updateAppWidget(id, views(context, content, day, event, today, height == 0 ? Integer.MAX_VALUE : height));
+        }
+
+        long next = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+        if (event != null) next = Math.min(next, event.optLong("until"));
+        // Does not wake the device; it is drawn when somebody can see it.
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+            alarms.setExact(AlarmManager.RTC, next, refreshIntent(context));
+        } else {
+            alarms.set(AlarmManager.RTC, next, refreshIntent(context));
+        }
+    }
+
+    private static ZoneId zone(JSONObject content) {
+        String name = content == null ? "system" : content.optString("zone", "system");
+        return name.equals("system") ? ZoneId.systemDefault() : ZoneId.of(name);
+    }
+
+    private static JSONObject day(JSONObject content, LocalDate today) {
+        if (content == null) return null;
+        long index = ChronoUnit.DAYS.between(LocalDate.parse(content.optString("first")), today);
+        JSONArray days = content.optJSONArray("days");
+        return days == null || index < 0 || index >= days.length() ? null : days.optJSONObject((int) index);
+    }
+
+    /** The first one that has not ended; the app has sorted them by their start. */
+    private static JSONObject event(JSONObject content, long now) {
+        JSONArray events = content == null ? null : content.optJSONArray("events");
+        for (int i = 0; events != null && i < events.length(); i++) {
+            JSONObject event = events.optJSONObject(i);
+            if (event != null && event.optLong("until") > now) return event;
+        }
+        return null;
+    }
+
+    private static RemoteViews views(Context context, JSONObject content, JSONObject day, JSONObject event, LocalDate today, int height) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
+        Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE));
+        boolean rtl = content == null
+            ? context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+            : content.optBoolean("rtl");
+        views.setInt(R.id.widget, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+
+        String weekday = day == null ? context.getString(R.string.app_name) : day.optString("weekday");
+        boolean red = day != null && day.optBoolean("red");
+        show(views, R.id.widget_weekday, red ? "" : weekday, rtl);
+        show(views, R.id.widget_weekday_red, red ? weekday : "", rtl);
+        if (day == null) {
+            show(views, R.id.widget_date, "", rtl);
+            show(views, R.id.widget_others, "", rtl);
+            show(views, R.id.widget_occasions, content == null ? context.getString(R.string.widget_open) : content.optString("expired"), rtl);
+            show(views, R.id.widget_event, "", rtl);
+            return views;
+        }
+        show(views, R.id.widget_date, day.optString("date"), rtl);
+        show(views, R.id.widget_others, height < OTHERS_FROM ? "" : day.optString("others"), rtl);
+        show(views, R.id.widget_occasions, height < OCCASIONS_FROM ? "" : day.optString("occasions"), rtl);
+        show(views, R.id.widget_event, event == null || height < EVENT_FROM ? "" : line(content, event, today), rtl);
+        return views;
+    }
+
+    private static String line(JSONObject content, JSONObject event, LocalDate today) {
+        int order = LocalDate.parse(event.optString("day")).compareTo(today);
+        String time = event.optString("time");
+        String title = event.optString("title");
+        // It has been going on for days, so the time of its start says nothing.
+        if (order < 0) return title;
+        String start = order == 0 ? time : event.optString("date") + (time.isEmpty() ? "" : content.optString("separator") + time);
+        return start.isEmpty() ? title : start + "  " + title;
+    }
+
+    private static void show(RemoteViews views, int id, String text, boolean rtl) {
+        // The invisible mark decides the order of words, whatever the text starts with.
+        views.setTextViewText(id, (rtl ? "\u200f" : "\u200e") + text);
+        views.setViewVisibility(id, text.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private static PendingIntent refreshIntent(Context context) {
+        Intent intent = new Intent(context, RojanWidget.class).setAction(REFRESH);
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+}

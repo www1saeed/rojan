@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">روژان</string>
+    <string name="widget_description">امروز در تقویم‌های شما</string>
+    <string name="widget_open">برای دیدن امروز، یک بار روژان را باز کنید.</string>
+    <string name="widget_sample_weekday">یکشنبه</string>
+    <string name="widget_sample_date">۱ فروردین ۱۴۰۶</string>
 </resources>

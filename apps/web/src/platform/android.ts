@@ -19,6 +19,13 @@ interface FilesPlugin {
 }
 const files = registerPlugin<FilesPlugin>('Files');
 
+/** WidgetPlugin.java */
+interface WidgetPlugin {
+  update(options: { content: string }): Promise<void>;
+  add(): Promise<void>;
+}
+const widget = registerPlugin<WidgetPlugin>('Widget');
+
 export const platform: Platform = {
   showsOffline: false,
   texts: {
@@ -35,6 +42,10 @@ export const platform: Platform = {
   files: {
     save: async (file) => void (await files.save(file)),
     share: (file) => files.share(file),
+  },
+  widget: {
+    update: (content) => widget.update({ content: JSON.stringify(content) }),
+    add: () => widget.add(),
   },
   createStorage: (engine) => ({
     personal: createSqliteRepository(engine, database, DATABASE),

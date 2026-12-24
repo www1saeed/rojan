@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Rojan</string>
+    <string name="widget_description">Today in your calendars</string>
+    <string name="widget_open">Open Rojan once to see today here.</string>
+    <string name="widget_sample_weekday">Sunday</string>
+    <string name="widget_sample_date">1 Farvardin 1406</string>
 </resources>

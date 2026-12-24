@@ -55,6 +55,7 @@ import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
 import { SettingsView } from './views/SettingsView';
+import { widgetContent } from './widget';
 import { WeekView } from './views/WeekView';
 
 const repository = createLocalSettingsRepository(() => window.localStorage);
@@ -164,6 +165,14 @@ export function App() {
       }),
     [],
   );
+
+  const loading = personal.status === 'loading';
+  useEffect(() => {
+    if (loading || !platform.widget) return;
+    const content = widgetContent(settings, occasions, events, today);
+    platform.widget.update(content).catch(() => undefined);
+    // The texts of events depend on the zone as well.
+  }, [loading, settings, occasions, events, today, zone]);
 
   const change = async (next: PersonalChange, text: string): Promise<boolean> => {
     try {

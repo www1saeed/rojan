@@ -22,6 +22,8 @@ export interface Settings {
   readonly weekStart: Weekday;
   readonly timeZone: (typeof TIME_ZONES)[number];
   readonly occasions: readonly OccasionGroup[];
+  /** The home screen can be seen by others, so events are shown there only on request. */
+  readonly widgetEvent: boolean;
 }
 
 /** What is usual in a language. It can be changed independently. */
@@ -57,6 +59,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
       (group) =>
         !(['international', 'christian', 'professional'] as OccasionGroup[]).includes(group),
     ),
+    widgetEvent: false,
   };
 }
 
@@ -94,6 +97,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       OCCASION_GROUPS,
       occasionsBefore05(stored['categories'], defaults.occasions),
     ),
+    widgetEvent: one('widgetEvent', [true, false], defaults.widgetEvent),
   };
 }
 
