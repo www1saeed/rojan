@@ -38,6 +38,8 @@ export interface Files {
   save(file: TextFile): Promise<void>;
   /** Hands the file to another app. Missing where saving is enough. */
   share?(file: TextFile): Promise<void>;
+  /** For a file field: which files to offer. Missing where the system may not know the types. */
+  readonly accept?: Record<'backup' | 'calendar', string>;
 }
 
 /**

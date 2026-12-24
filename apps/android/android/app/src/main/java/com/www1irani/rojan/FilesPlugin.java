@@ -19,10 +19,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 /** Saves and shares files with the dialogs of Android, which need no permission. */
 @CapacitorPlugin(name = "Files")
 public class FilesPlugin extends Plugin {
+
+    private static final long KEEP = 24 * 60 * 60 * 1000;
 
     /** Asks where to save the file. "saved" is false if the user cancels. */
     @PluginMethod
@@ -86,14 +89,15 @@ public class FilesPlugin extends Plugin {
 
     /**
      * Writes the text to the cache and drops it from the call: Android keeps the call while another
-     * app is in front, and a large text would be too much for that.
+     * app is in front, and a large text would be too much for that. Every file has its own folder,
+     * because another app may read a shared file much later.
      */
     private File prepare(PluginCall call) throws IOException {
+        File[] folders = cache().listFiles();
+        if (folders != null) for (File folder : folders) deleteIfOld(folder);
+        call.getData().put("folder", UUID.randomUUID().toString());
         File file = file(call);
-        File folder = file.getParentFile();
-        File[] old = folder.listFiles();
-        if (old != null) for (File each : old) each.delete();
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No room for the file");
+        if (!file.getParentFile().mkdirs()) throw new IOException("No room for the file");
         try (OutputStream out = new FileOutputStream(file)) {
             out.write(call.getString("text").getBytes(StandardCharsets.UTF_8));
         }
@@ -101,7 +105,18 @@ public class FilesPlugin extends Plugin {
         return file;
     }
 
+    private static void deleteIfOld(File folder) {
+        if (System.currentTimeMillis() - folder.lastModified() < KEEP) return;
+        File[] files = folder.listFiles();
+        if (files != null) for (File file : files) file.delete();
+        folder.delete();
+    }
+
     private File file(PluginCall call) {
-        return new File(new File(getContext().getCacheDir(), "files"), new File(call.getString("name")).getName());
+        return new File(new File(cache(), call.getString("folder")), new File(call.getString("name")).getName());
+    }
+
+    private File cache() {
+        return new File(getContext().getCacheDir(), "files");
     }
 }

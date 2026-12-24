@@ -20,6 +20,7 @@ export const platform: Platform = {
   },
   notifier: webNotifier,
   files: {
+    accept: { backup: '.json,application/json', calendar: '.ics,text/calendar' },
     save({ name, text, type }) {
       const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
       const link = document.createElement('a');

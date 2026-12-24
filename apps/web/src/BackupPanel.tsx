@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { platform } from '@platform';
 import { engine } from './calendar';
 import { useApp } from './context';
+import { askForReminders } from './notification-state';
 import { useFiles } from './files';
 import { PanelTitle } from './PanelTitle';
 import { parseSettings, viewerZone, type Settings } from './settings';
@@ -79,7 +80,7 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
         <input
           className="visually-hidden"
           type="file"
-          accept=".json,application/json"
+          accept={platform.files.accept?.backup}
           disabled={status !== 'ready'}
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -121,6 +122,7 @@ function Restore(props: {
 
   const restore = async () => {
     if (!(await change(next, l10n.text('backup.restored')))) return;
+    askForReminders(put);
     if (withSettings) onSettings(parseSettings(backup.settings, settings));
     onClose();
   };
