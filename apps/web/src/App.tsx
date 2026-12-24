@@ -49,7 +49,7 @@ import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
 import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
-import { OccasionsView } from './views/OccasionsView';
+import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
 import { SettingsView } from './views/SettingsView';
 import { WeekView } from './views/WeekView';
 
@@ -91,6 +91,7 @@ export function App() {
   // Until a day is chosen, the selection follows the current day.
   const [chosen, setChosen] = useState<DayNumber | null>(null);
   const personal = useSyncExternalStore(personalStore.subscribe, personalStore.getState);
+  const [occasionSearch, setOccasionSearch] = useState(EMPTY_SEARCH);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [message, setMessage] = useState<{ text: string; undo?: PersonalChange } | null>(null);
   const today = useToday(settings.timeZone);
@@ -255,7 +256,9 @@ export function App() {
         {view === 'week' && <WeekView />}
         {view === 'day' && <DayDetails />}
         {view === 'agenda' && <AgendaView key={state.selected} />}
-        {view === 'occasions' && <OccasionsView />}
+        {view === 'occasions' && (
+          <OccasionsView search={occasionSearch} onSearch={setOccasionSearch} />
+        )}
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
       </main>

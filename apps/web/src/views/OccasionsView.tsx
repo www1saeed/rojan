@@ -1,20 +1,30 @@
 import { BadgeCheck, Search, X } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { engine, eventCalendar } from '../calendar';
 import { useApp } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
 import { inGroups, occasionFilter } from '../search';
 import { OCCASION_GROUPS, type OccasionGroup } from '../settings';
 
+export interface OccasionSearch {
+  readonly query: string;
+  /** Empty: the groups chosen in the settings. */
+  readonly groups: readonly OccasionGroup[];
+  readonly officialOnly: boolean;
+}
+export const EMPTY_SEARCH: OccasionSearch = { query: '', groups: [], officialOnly: false };
+
 /** All occasions of a year of the main calendar. */
-export function OccasionsView() {
+export function OccasionsView(props: {
+  /** Kept outside, so that it is still there after a look at one of the days. */
+  search: OccasionSearch;
+  onSearch: (search: OccasionSearch) => void;
+}) {
+  const { search, onSearch } = props;
+  const { query, groups, officialOnly } = search;
   const { l10n, settings, selected, today, select, occasions } = useApp();
   const { primary } = settings;
   const filters = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState('');
-  /** Empty: the groups chosen in the settings. */
-  const [groups, setGroups] = useState<readonly OccasionGroup[]>([]);
-  const [officialOnly, setOfficialOnly] = useState(false);
   const matches = useMemo(() => occasionFilter(query), [query]);
   const { year } = engine.fromDayNumber(selected, primary);
   const months = Array.from({ length: 12 }, (_, i) => {
@@ -32,13 +42,16 @@ export function OccasionsView() {
   const count = months.reduce((sum, { found }) => sum + found.length, 0);
   const filtering = groups.length > 0 || officialOnly;
   const narrowed = filtering || query.trim() !== '';
-  const nothing = filtering ? 'occasions.noMatch' : 'occasions.notFound';
+  // Without a choice of groups, those hidden in the settings are left out, and the message says so.
+  const nothing = groups.length > 0 ? 'occasions.noMatch' : 'occasions.notFound';
   const status = narrowed && l10n.text(count > 0 ? 'occasions.found' : nothing, { count });
   const toggle = (group: OccasionGroup) =>
-    setGroups(groups.includes(group) ? groups.filter((g) => g !== group) : [...groups, group]);
+    onSearch({
+      ...search,
+      groups: groups.includes(group) ? groups.filter((g) => g !== group) : [...groups, group],
+    });
   const reset = () => {
-    setGroups([]);
-    setOfficialOnly(false);
+    onSearch({ ...EMPTY_SEARCH, query });
     // The button disappears, so the focus would be lost.
     filters.current?.querySelector('button')?.focus();
   };
@@ -51,7 +64,7 @@ export function OccasionsView() {
           value={query}
           placeholder={l10n.text('occasions.search')}
           aria-label={l10n.text('occasions.search')}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => onSearch({ ...search, query: e.target.value })}
         />
       </label>
       <div
@@ -73,7 +86,7 @@ export function OccasionsView() {
         <button
           type="button"
           aria-pressed={officialOnly}
-          onClick={() => setOfficialOnly(!officialOnly)}
+          onClick={() => onSearch({ ...search, officialOnly: !officialOnly })}
         >
           <BadgeCheck size={16} aria-hidden="true" />
           {l10n.text('occasions.officialOnly')}

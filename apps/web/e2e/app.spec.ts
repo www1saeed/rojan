@@ -203,6 +203,12 @@ test('filters the occasions of the year by group and confirmation', async ({ pag
   await expect(title('Pilots Day')).toBeVisible();
   await expect(title('Saadi Day')).toHaveCount(0);
 
+  // The filter survives a look at a day.
+  await page.locator('.occasion-month a').first().click();
+  await expect(page).toHaveURL(/#day$/);
+  await page.goBack();
+  await expect(button('Professions and industries')).toHaveAttribute('aria-pressed', 'true');
+
   await button('Religious days').click();
   await expect(title('Pilots Day')).toBeVisible();
   await expect(title('Ashura')).toBeVisible();
@@ -216,6 +222,8 @@ test('filters the occasions of the year by group and confirmation', async ({ pag
   await expect(title('Tirgan')).toHaveCount(0);
   await expect(title('Saadi Day')).toBeVisible();
   await expect(page.getByText('Not every occasion shown')).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'Search occasions' }).fill('Pilots');
+  await expect(page.locator('main').getByRole('status')).toContainText('Hidden groups');
   await button('Ancient Iranian festivals').click();
   await page.getByRole('searchbox', { name: 'Search occasions' }).fill('Tirgan');
   await expect(page.locator('main').getByRole('status')).toContainText('with this filter');
