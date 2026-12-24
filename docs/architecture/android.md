@@ -9,6 +9,11 @@ Android would treat the app as a different one.
   browser. There is no service worker; a new version comes as a new APK.
 - **No cloud copy.** Android would otherwise copy personal events to the account of the user. Moving
   directly to a new device stays possible from Android 12 on.
+- **Storage:** personal data is in SQLite, one table per kind with an ID and the record as JSON.
+  `DatabasePlugin.java` only runs statements; tables and logic are in `apps/web/src/storage/sqlite.ts`. The
+  tests run the same cases against IndexedDB and SQLite (with `node:sqlite` in place of the plugin).
+  A damaged database is kept and reported, not replaced by an empty one. Settings stay in `localStorage`. An own plugin of 100 lines replaces a library that would bring its own
+  encrypted SQLite.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as
   major · 10000 + minor · 100 + patch.

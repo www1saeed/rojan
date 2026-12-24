@@ -1,11 +1,7 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
-import {
-  checkCategory,
-  checkEvent,
-  type Checked,
-  type PersonalDataRepository,
-} from '@rojan/event-engine';
+import type { PersonalDataRepository } from '@rojan/event-engine';
 import { lazyDatabase } from './database';
+import { checkRecords } from './records';
 
 export function createIndexedDbRepository(
   engine: CalendarEngine,
@@ -21,14 +17,7 @@ export function createIndexedDbRepository(
         transaction.objectStore('events').getAll(),
         transaction.objectStore('categories').getAll(),
       ]);
-      const valid = <T>(records: Checked<T>[]): T[] =>
-        records.flatMap((record) => ('value' in record ? [record.value] : []));
-      const data = {
-        events: valid(events.map((record) => checkEvent(engine, record))),
-        categories: valid(categories.map(checkCategory)),
-      };
-      const total = events.length + categories.length;
-      return { data, unreadable: total - data.events.length - data.categories.length };
+      return checkRecords(engine, events, categories);
     },
 
     async apply(change) {
