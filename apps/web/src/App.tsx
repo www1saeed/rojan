@@ -24,6 +24,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -91,6 +92,7 @@ type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalO
 
 export function App() {
   const [settings, setSettings] = useState(loadSettings);
+  const latestSettings = useRef(settings);
   const [storageFailed, setStorageFailed] = useState(false);
   // Until a day is chosen, the selection follows the current day.
   const [chosen, setChosen] = useState<DayNumber | null>(null);
@@ -121,7 +123,9 @@ export function App() {
   }, [view]);
 
   const changeSettings = (change: Partial<Settings>) => {
-    const next = { ...settings, ...change };
+    // A change can come late, for example after a search for the location.
+    const next = { ...latestSettings.current, ...change };
+    latestSettings.current = next;
     setSettings(next);
     setStorageFailed(!repository.save(next));
   };
