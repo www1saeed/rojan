@@ -54,8 +54,9 @@ public class DeviceCalendarPlugin extends Plugin {
         handler.removeCallbacks(changed);
     }
 
-    private synchronized void observe() {
-        if (observer != null || getPermissionState(READ) != PermissionState.GRANTED) return;
+    /** Returns whether the permission is new. It can also be granted in the settings of Android. */
+    private synchronized boolean observe() {
+        if (observer != null || getPermissionState(READ) != PermissionState.GRANTED) return false;
         observer = new ContentObserver(handler) {
             @Override
             public void onChange(boolean self) {
@@ -64,6 +65,7 @@ public class DeviceCalendarPlugin extends Plugin {
             }
         };
         getContext().getContentResolver().registerContentObserver(CalendarContract.CONTENT_URI, true, observer);
+        return true;
     }
 
     /** Asks for the permission only if "ask" is set. */
@@ -76,15 +78,13 @@ public class DeviceCalendarPlugin extends Plugin {
 
     @PermissionCallback
     private void answered(PluginCall call) {
-        if (getPermissionState(READ) != PermissionState.GRANTED) {
-            call.reject("denied");
-            return;
-        }
-        observe();
-        execute(() -> sendList(call));
+        if (getPermissionState(READ) != PermissionState.GRANTED) call.reject("denied");
+        else execute(() -> sendList(call));
     }
 
     private void sendList(PluginCall call) {
+        // Events of calendars that were chosen earlier can be read again.
+        if (observe()) handler.post(changed);
         String[] columns = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME };
         String order = Calendars.ACCOUNT_NAME + ", " + Calendars.IS_PRIMARY + " DESC, " + Calendars.CALENDAR_DISPLAY_NAME;
         JSArray calendars = new JSArray();
@@ -106,6 +106,7 @@ public class DeviceCalendarPlugin extends Plugin {
             call.reject("denied");
             return;
         }
+        observe();
         Uri.Builder uri = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(uri, call.getLong("from", 0L));
         ContentUris.appendId(uri, call.getLong("to", 0L));

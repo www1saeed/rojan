@@ -1,7 +1,7 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import { platform } from '@platform';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { DAY, toOccurrence, UNIX_EPOCH_DAY } from './device-occurrence';
+import { DAY, isSupported, toOccurrence, UNIX_EPOCH_DAY } from './device-occurrence';
 import type { DeviceEvent } from './platform/types';
 
 /** Around what is on the screen, so that turning a page needs no waiting. */
@@ -66,7 +66,20 @@ export function useDeviceEvents(viewerZone: string, untitled: string) {
     });
   }, []);
 
-  useEffect(() => platform.deviceCalendars?.onChange(() => setVersion((v) => v + 1)), []);
+  useEffect(() => {
+    if (!platform.deviceCalendars) return;
+    const reload = () => setVersion((v) => v + 1);
+    // The permission may have been granted or withdrawn in the settings of Android.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') reload();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const stop = platform.deviceCalendars.onChange(reload);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (!platform.deviceCalendars || !range) return;
@@ -92,7 +105,7 @@ export function useDeviceEvents(viewerZone: string, untitled: string) {
   }, [calendars, range, version]);
 
   const occurrences = useMemo(
-    () => events.map((event) => toOccurrence(event, viewerZone, untitled)),
+    () => events.filter(isSupported).map((event) => toOccurrence(event, viewerZone, untitled)),
     [events, viewerZone, untitled],
   );
   return { occurrences, need };

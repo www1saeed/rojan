@@ -17,8 +17,8 @@ const ranges = CALENDAR_KINDS.map((calendar) => {
     last: engine.toDayNumber({ calendar, year: last + 1, month: 1, day: 1 }) - 1,
   };
 });
-const FIRST_DAY = Math.max(...ranges.map(({ first }) => first));
-const LAST_DAY = Math.min(...ranges.map(({ last }) => last));
+export const FIRST_DAY = Math.max(...ranges.map(({ first }) => first));
+export const LAST_DAY = Math.min(...ranges.map(({ last }) => last));
 
 export const isSelectable = (day: DayNumber): boolean => day >= FIRST_DAY && day <= LAST_DAY;
 
