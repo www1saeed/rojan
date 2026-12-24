@@ -1,0 +1,73 @@
+import type { CalendarKind, CivilDate } from '@rojan/calendar-core';
+
+/** Gregorian calendar day as YYYY-MM-DD. */
+export type IsoDate = string;
+/** Wall-clock time as HH:MM, 00:00 to 23:59. */
+export type ClockTime = string;
+
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+export const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'monthly', 'yearly'];
+
+/** What happens in a month that lacks the day, such as 30 Esfand in a common year. */
+export type MissingDayPolicy = 'last-valid-day' | 'next-valid-day' | 'skip';
+export const MISSING_DAY_POLICIES: readonly MissingDayPolicy[] = [
+  'last-valid-day',
+  'next-valid-day',
+  'skip',
+];
+
+export interface Recurrence {
+  readonly frequency: Frequency;
+  /** 1 = every, 2 = every other, … */
+  readonly interval: number;
+  /** Months and years are counted in this calendar. */
+  readonly calendar: CalendarKind;
+  /**
+   * First date in that calendar. For monthly and yearly events this date decides, not startDate, so
+   * a corrected lunar month moves the event.
+   */
+  readonly anchor: CivilDate;
+  readonly missingDay: MissingDayPolicy;
+  /** Without an end, the event repeats for good. A skipped day does not use up the count. */
+  readonly end?: { readonly count: number } | { readonly until: IsoDate };
+  /**
+   * Steps of the series that were removed; step 0 is the first one. Steps stay valid if a lunar
+   * month is corrected, whereas dates would not.
+   */
+  readonly removed: readonly number[];
+}
+
+export interface PersonalEvent {
+  readonly id: string;
+  readonly title: string;
+  readonly description?: string;
+  readonly location?: string;
+  readonly categoryId?: string;
+  /** First and last day. A single event stays on its day, whatever happens to lunar data. */
+  readonly startDate: IsoDate;
+  readonly endDate: IsoDate;
+  /** Absent for all-day events. */
+  readonly time?: {
+    readonly start: ClockTime;
+    readonly end: ClockTime;
+    /** IANA name; the times are wall-clock times in this zone. */
+    readonly zone: string;
+  };
+  readonly recurrence?: Recurrence;
+  /** UTC timestamps in ISO format. */
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export const CATEGORY_COLORS = ['blue', 'green', 'orange', 'purple', 'pink', 'grey'] as const;
+
+export interface Category {
+  readonly id: string;
+  readonly name: string;
+  readonly color: (typeof CATEGORY_COLORS)[number];
+}
+
+export interface PersonalData {
+  readonly events: readonly PersonalEvent[];
+  readonly categories: readonly Category[];
+}
