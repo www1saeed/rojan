@@ -939,6 +939,27 @@ main > .day {
 }
 
 /* Occasions */
+.search {
+  position: relative;
+  display: block;
+  max-width: 28rem;
+  margin-block: 0.5rem 1rem;
+}
+.search svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.8rem;
+  margin-block: auto;
+  color: var(--muted);
+}
+.search input {
+  width: 100%;
+  padding-inline-start: 2.5rem;
+}
+.search ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .occasion-month {
   margin-top: 1rem;
   padding: 1rem clamp(1rem, 3vw, 1.5rem) 0.4rem;
