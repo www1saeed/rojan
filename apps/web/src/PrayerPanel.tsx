@@ -11,6 +11,7 @@ import type { MessageKey } from '@rojan/localization';
 import { useEffect, useRef, useState } from 'react';
 import { Choice } from './Choice';
 import { useApp } from './context';
+import { PrayerAlertChoices } from './PrayerAlertChoices';
 import { PanelTitle } from './PanelTitle';
 import { viewerZone, type Settings } from './settings';
 
@@ -59,6 +60,7 @@ export function PrayerPanel({ onChange }: { onChange: (change: Partial<Settings>
               <p className="hint">{l10n.text('prayer.rule.hint')}</p>
             </>
           )}
+          {platform.prayerAlerts && <PrayerAlertChoices onChange={onChange} />}
         </>
       ) : (
         <PlaceSearch onFound={setPlace} />

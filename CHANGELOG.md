@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Android: a notification at each prayer time you choose, and a notice up to an hour before. The app has to be
+  opened once in 60 days; it reminds you in time.
+
 ## App 0.10.0 (2026-12-24)
 
 - Prayer times (اوقات شرعی) for each day, calculated on the device. Choose a city or your location in the

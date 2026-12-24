@@ -62,6 +62,7 @@ import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
 import { SettingsView } from './views/SettingsView';
+import { alertPlan } from './prayer-alerts';
 import { widgetContent } from './widget';
 import { WeekView } from './views/WeekView';
 
@@ -212,6 +213,11 @@ export function App() {
     platform.widget.update(content).catch(() => undefined);
     // The texts of events depend on the zone as well.
   }, [loading, settings, occasions, events, today, zone]);
+
+  useEffect(() => {
+    const plan = alertPlan(settings, today, Date.now());
+    platform.prayerAlerts?.plan(plan).catch(() => undefined);
+  }, [settings, today]);
 
   const store = async (
     next: PersonalChange,

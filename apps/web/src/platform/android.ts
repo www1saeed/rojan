@@ -30,6 +30,12 @@ interface WidgetPlugin {
 }
 const widget = registerPlugin<WidgetPlugin>('Widget');
 
+/** PrayerAlertsPlugin.java */
+interface PrayerAlertsPlugin {
+  plan(options: { plan: string }): Promise<void>;
+}
+const prayerAlerts = registerPlugin<PrayerAlertsPlugin>('PrayerAlerts');
+
 /** LocationPlugin.java */
 interface LocationPlugin {
   locate(): Promise<{ latitude: number; longitude: number }>;
@@ -89,6 +95,9 @@ export const platform: Platform = {
   widget: {
     update: (content) => widget.update({ content: JSON.stringify(content) }),
     add: () => widget.add(),
+  },
+  prayerAlerts: {
+    plan: (plan) => prayerAlerts.plan({ plan: JSON.stringify(plan) }),
   },
   locate: () => location.locate(),
   openMap: (place) => location.openMap({ place }),

@@ -3,6 +3,7 @@ import type { PersonalDataRepository } from '@rojan/event-engine';
 import type { EventCopy } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
+import type { AlertPlan } from '../prayer-alerts';
 import type { WidgetContent } from '../widget';
 import type { PlannedReminder } from './planned';
 
@@ -117,6 +118,11 @@ export interface Platform {
     update(content: WidgetContent): Promise<void>;
     /** Asks the home screen to add it. Some home screens cannot; then nothing happens. */
     add(): Promise<void>;
+  };
+  /** Shows alerts for prayer times, also while the app is closed. Missing where that is impossible. */
+  readonly prayerAlerts?: {
+    /** Replaces everything planned before. */
+    plan(plan: AlertPlan): Promise<void>;
   };
   /** The approximate location of the device. Asks the user first; rejects without an answer. */
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;

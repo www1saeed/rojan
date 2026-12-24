@@ -1,10 +1,12 @@
 import { isTimeZone } from '@rojan/event-engine';
 import {
   NIGHT_RULE_NAMES,
-  PRAYER_METHODS,
   type NightRule,
+  PRAYER_METHODS,
+  PRAYER_NAMES,
   type Place,
   type PrayerMethod,
+  type PrayerName,
 } from '@rojan/prayer-times';
 import { CALENDAR_KINDS, type CalendarKind, type Weekday } from '@rojan/calendar-core';
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
@@ -21,6 +23,16 @@ export const OCCASION_GROUPS: readonly OccasionGroup[] = ['holiday', ...EVENT_CA
 export const occasionGroup = ({ isHoliday, category }: CalendarEvent): OccasionGroup =>
   isHoliday ? 'holiday' : category;
 
+/** What happens at a prayer time. "azan" is an alarm with the recording that the user has chosen. */
+export const ALERT_KINDS = ['off', 'notification', 'alarm', 'azan'] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+/** Minutes before a prayer time for a notice in advance; 0 is none. */
+export const ALERT_MINUTES = [0, 5, 10, 15, 20, 30, 45, 60] as const;
+export interface PrayerAlert {
+  readonly kind: AlertKind;
+  readonly before: (typeof ALERT_MINUTES)[number];
+}
+
 export interface Settings {
   readonly locale: Locale;
   readonly primary: CalendarKind;
@@ -36,6 +48,8 @@ export interface Settings {
   readonly prayerPlace: Place | null;
   readonly prayerMethod: PrayerMethod;
   readonly nightRule: NightRule;
+  /** Without an entry, nothing happens. */
+  readonly prayerAlerts: Readonly<Partial<Record<PrayerName, PrayerAlert>>>;
 }
 
 /** What is usual in a language. It can be changed independently. */
@@ -75,6 +89,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     prayerPlace: null,
     prayerMethod: 'tehran',
     nightRule: 'middle',
+    prayerAlerts: {},
   };
 }
 
@@ -98,6 +113,18 @@ function parsePlace(value: unknown): Place | null {
   const { fa, en, de } = (names ?? {}) as Record<string, unknown>;
   const named = typeof fa === 'string' && typeof en === 'string' && typeof de === 'string';
   return { ...(named && { names: { fa, en, de } }), latitude, longitude, zone };
+}
+
+function parseAlerts(value: unknown): Settings['prayerAlerts'] {
+  if (typeof value !== 'object' || value === null) return {};
+  const alerts: Partial<Record<PrayerName, PrayerAlert>> = {};
+  for (const name of PRAYER_NAMES) {
+    const stored = (value as Record<string, Partial<PrayerAlert> | null | undefined>)[name];
+    const kind = ALERT_KINDS.find((kind) => kind === stored?.kind) ?? 'off';
+    const before = ALERT_MINUTES.find((minutes) => minutes === stored?.before) ?? 0;
+    if (kind !== 'off' || before > 0) alerts[name] = { kind, before };
+  }
+  return alerts;
 }
 
 /** Accepts stored data of any shape and replaces everything invalid with the default. */
@@ -128,6 +155,8 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     prayerPlace: 'prayerPlace' in stored ? parsePlace(stored['prayerPlace']) : defaults.prayerPlace,
     prayerMethod: one('prayerMethod', PRAYER_METHODS, defaults.prayerMethod),
     nightRule: one('nightRule', NIGHT_RULE_NAMES, defaults.nightRule),
+    prayerAlerts:
+      'prayerAlerts' in stored ? parseAlerts(stored['prayerAlerts']) : defaults.prayerAlerts,
   };
 }
 
