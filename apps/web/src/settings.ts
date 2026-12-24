@@ -125,7 +125,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       occasionsBefore05(stored['categories'], defaults.occasions),
     ),
     widgetEvent: one('widgetEvent', [true, false], defaults.widgetEvent),
-    prayerPlace: parsePlace(stored['prayerPlace']),
+    prayerPlace: 'prayerPlace' in stored ? parsePlace(stored['prayerPlace']) : defaults.prayerPlace,
     prayerMethod: one('prayerMethod', PRAYER_METHODS, defaults.prayerMethod),
     nightRule: one('nightRule', NIGHT_RULE_NAMES, defaults.nightRule),
   };
