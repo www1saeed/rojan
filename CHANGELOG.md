@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## App 0.3.0 (unreleased)
+## App 0.3.0 (2026-12-24)
 
 - Weekly events on several weekdays.
 - Several reminders per event, while the app is open. Missed reminders appear on the next start.
