@@ -10,6 +10,7 @@ import {
   type RestoreMode,
 } from '@rojan/event-engine';
 import { useState } from 'react';
+import { platform } from '@platform';
 import { engine } from './calendar';
 import { useApp } from './context';
 import { download } from './download';
@@ -39,8 +40,11 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
   return (
     <section className="panel">
       <PanelTitle icon={DatabaseBackup}>{l10n.text('backup.title')}</PanelTitle>
-      <p>{l10n.text('backup.hint')}</p>
-      <p className="hint">{l10n.text('backup.safari')}</p>
+      {platform.texts.backup.map((text, index) => (
+        <p key={text} className={index > 0 ? 'hint' : undefined}>
+          {l10n.text(text)}
+        </p>
+      ))}
       <div>
         <button
           type="button"

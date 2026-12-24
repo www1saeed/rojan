@@ -23,6 +23,22 @@ export interface ReminderLog {
   subscribe(listener: () => void): () => void;
 }
 
+/** What a claim stores and removes; "until" is the time of the last one, if there was one. */
+export function planClaim(
+  stored: readonly OpenReminder[],
+  until: number | undefined,
+  now: number,
+  find: (after: number) => readonly OpenReminder[],
+): { due: OpenReminder[]; expired: string[] } {
+  const newest = new Map<string, OpenReminder>();
+  for (const reminder of find(Math.max(Math.min(until ?? now, now), now - WEEK))) {
+    const known = newest.get(reminder.eventId);
+    if (!known || known.at < reminder.at) newest.set(reminder.eventId, reminder);
+  }
+  const expired = stored.filter(({ at }) => at < now - WEEK).map(({ eventId }) => eventId);
+  return { due: [...newest.values()], expired };
+}
+
 export function createReminderLog(name: string, database = lazyDatabase(name)): ReminderLog {
   const channel = new BroadcastChannel(`${name}.reminders`);
   const listeners = new Set<() => void>();
@@ -37,22 +53,16 @@ export function createReminderLog(name: string, database = lazyDatabase(name)): 
       const transaction = (await database()).transaction(['device', 'reminders'], 'readwrite');
       const device = transaction.objectStore('device');
       const reminders = transaction.objectStore('reminders');
-      const until = ((await device.get('remindedUntil')) as number | undefined) ?? now;
+      const until = (await device.get('remindedUntil')) as number | undefined;
       void device.put(now, 'remindedUntil');
 
-      const newest = new Map<string, OpenReminder>();
-      for (const reminder of find(Math.max(Math.min(until, now), now - WEEK))) {
-        const known = newest.get(reminder.eventId);
-        if (!known || known.at < reminder.at) newest.set(reminder.eventId, reminder);
-      }
-      const old = ((await reminders.getAll()) as OpenReminder[]).filter(
-        ({ at }) => at < now - WEEK,
-      );
-      for (const { eventId } of old) void reminders.delete(eventId);
-      for (const reminder of newest.values()) void reminders.put(reminder);
+      const stored = (await reminders.getAll()) as OpenReminder[];
+      const { due, expired } = planClaim(stored, until, now, find);
+      for (const id of expired) void reminders.delete(id);
+      for (const reminder of due) void reminders.put(reminder);
       await transaction.done;
-      if (newest.size > 0 || old.length > 0) changed();
-      return [...newest.values()];
+      if (due.length > 0 || expired.length > 0) changed();
+      return due;
     },
 
     open: async () => (await database()).getAll('reminders') as Promise<OpenReminder[]>,

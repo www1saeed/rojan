@@ -42,10 +42,7 @@ import {
   type Settings,
   occasionGroup,
 } from './settings';
-import { createIndexedDbRepository } from './storage/indexed-db-repository';
-import { lazyDatabase } from './storage/database';
 import { createPersonalStore } from './storage/personal-store';
-import { createReminderLog } from './storage/reminder-log';
 import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
 import { DayDetails } from './views/DayDetails';
@@ -57,10 +54,8 @@ import { WeekView } from './views/WeekView';
 const repository = createLocalSettingsRepository(() => window.localStorage);
 const loadSettings = () => repository.load(defaultSettings());
 
-const DATABASE = 'rojan';
-const database = lazyDatabase(DATABASE);
-const personalStore = createPersonalStore(createIndexedDbRepository(engine, DATABASE, database));
-const reminderLog = createReminderLog(DATABASE, database);
+const storage = platform.createStorage(engine);
+const personalStore = createPersonalStore(storage.personal);
 
 const VIEW_ICONS: Record<View, LucideIcon> = {
   month: CalendarDays,
@@ -148,7 +143,7 @@ export function App() {
     [l10n, settings.primary],
   );
   const reminders = useReminders({
-    log: reminderLog,
+    log: storage.reminders,
     events,
     ready: personal.status === 'ready',
     zone,
@@ -238,13 +233,15 @@ export function App() {
           </p>
         )}
         <ReminderNotice reminders={reminders} describe={describe} />
-        {personal.status === 'failed' && <p className="notice">{l10n.text('storage.failed')}</p>}
+        {personal.status === 'failed' && (
+          <p className="notice">{l10n.text(platform.texts.storageFailed)}</p>
+        )}
         {personal.unreadable > 0 && (
           <p className="notice">
             {l10n.text('storage.unreadable', { count: personal.unreadable })}
           </p>
         )}
-        {storageFailed && <p className="notice">{l10n.text('app.storage')}</p>}
+        {storageFailed && <p className="notice">{l10n.text(platform.texts.settingsFailed)}</p>}
       </div>
       <main>
         {hasPeriod && <PeriodNavigation view={view} />}

@@ -129,6 +129,8 @@ const en = {
   'undo.done': 'The change was undone.',
   dismiss: 'Close',
   'storage.saveFailed': 'Saving failed. Nothing was changed.',
+  'storage.failed.app':
+    'Your events cannot be opened. Nothing was deleted. An update of Rojan may help.',
   'storage.failed':
     'Your events cannot be opened in this browser. Private windows often block storage.',
   'storage.unreadable': '{count} stored entries cannot be read. They were kept, but are not shown.',
@@ -223,6 +225,8 @@ const en = {
     'This file is not a calendar file, or it is damaged. Nothing was changed.',
   'import.problem.too-large': 'This file is too large. Up to 10 MB and 10,000 events are possible.',
   'backup.title': 'Backup',
+  'backup.hint.app':
+    'Your events exist only on this device. Save a backup regularly, and before you uninstall the app.',
   'backup.hint': 'Your events exist only in this browser. Save a backup regularly.',
   'backup.safari':
     'Safari can delete the data after 7 days without use, unless the app is on the Home Screen.',
@@ -248,6 +252,7 @@ const en = {
   'app.update': 'A new version is ready.',
   'app.update.apply': 'Update now',
   'app.update.later': 'Later',
+  'app.storage.app': 'Settings cannot be saved.',
   'app.storage': 'Settings cannot be saved in this browser.',
 };
 
@@ -386,6 +391,8 @@ const de: Record<MessageKey, string> = {
   'undo.done': 'Die Änderung wurde rückgängig gemacht.',
   dismiss: 'Schließen',
   'storage.saveFailed': 'Speichern fehlgeschlagen. Es wurde nichts geändert.',
+  'storage.failed.app':
+    'Deine Termine lassen sich nicht öffnen. Es wurde nichts gelöscht. Ein Update von Rojan kann helfen.',
   'storage.failed':
     'Deine Termine lassen sich in diesem Browser nicht öffnen. Private Fenster sperren oft den Speicher.',
   'storage.unreadable':
@@ -482,6 +489,8 @@ const de: Record<MessageKey, string> = {
   'import.problem.too-large':
     'Diese Datei ist zu groß. Möglich sind bis zu 10 MB und 10.000 Termine.',
   'backup.title': 'Sicherung',
+  'backup.hint.app':
+    'Deine Termine liegen nur auf diesem Gerät. Speichere regelmäßig eine Sicherung, auch bevor du die App deinstallierst.',
   'backup.hint': 'Deine Termine liegen nur in diesem Browser. Speichere regelmäßig eine Sicherung.',
   'backup.safari':
     'Safari kann die Daten nach 7 Tagen ohne Nutzung löschen, außer die App liegt auf dem Home-Bildschirm.',
@@ -508,6 +517,7 @@ const de: Record<MessageKey, string> = {
   'app.update': 'Eine neue Version ist bereit.',
   'app.update.apply': 'Jetzt aktualisieren',
   'app.update.later': 'Später',
+  'app.storage.app': 'Einstellungen können nicht gespeichert werden.',
   'app.storage': 'Einstellungen können in diesem Browser nicht gespeichert werden.',
 };
 
@@ -642,6 +652,8 @@ const fa: Record<MessageKey, string> = {
   'undo.done': 'تغییر بازگردانده شد.',
   dismiss: 'بستن',
   'storage.saveFailed': 'ذخیره انجام نشد و چیزی تغییر نکرد.',
+  'storage.failed.app':
+    'رویدادهای شما باز نمی‌شود. چیزی پاک نشده است. شاید به‌روزرسانی روژان کمک کند.',
   'storage.failed':
     'رویدادهای شما در این مرورگر باز نمی‌شود. پنجره‌های خصوصی معمولاً ذخیره‌سازی را مسدود می‌کنند.',
   'storage.unreadable': '{count} مورد ذخیره‌شده خوانا نیست. حذف نشده‌اند، ولی نمایش داده نمی‌شوند.',
@@ -737,6 +749,8 @@ const fa: Record<MessageKey, string> = {
   'import.problem.too-large':
     'این پرونده بیش از حد بزرگ است. تا ۱۰ مگابایت و ۱۰٬۰۰۰ رویداد ممکن است.',
   'backup.title': 'پشتیبان‌گیری',
+  'backup.hint.app':
+    'رویدادهای شما فقط روی همین دستگاه هستند. مرتب و پیش از حذف برنامه پشتیبان بگیرید.',
   'backup.hint': 'رویدادهای شما فقط در همین مرورگر هستند. مرتب از آن‌ها پشتیبان بگیرید.',
   'backup.safari':
     'سافاری ممکن است داده‌ها را پس از ۷ روز بی‌استفاده پاک کند، مگر آنکه برنامه در صفحه اصلی باشد.',
@@ -761,6 +775,7 @@ const fa: Record<MessageKey, string> = {
   'app.update': 'نسخه تازه آماده است.',
   'app.update.apply': 'به‌روزرسانی',
   'app.update.later': 'بعداً',
+  'app.storage.app': 'ذخیره تنظیمات ممکن نیست.',
   'app.storage': 'ذخیره تنظیمات در این مرورگر ممکن نیست.',
 };
 
