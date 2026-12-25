@@ -43,7 +43,16 @@ test.describe('first visit', () => {
     await expect(page.locator('.period-spans')).toContainText('دسامبر 2026 – ژانویه 2027');
     await expect(page.locator('.month [aria-selected=true] .day-secondary')).toHaveText('24۱۴');
     await expect(page.locator('.dates')).toContainText('24 دسامبر 2026');
-    for (const view of ['month', 'week', 'day', 'agenda', 'occasions', 'converter', 'settings']) {
+    for (const view of [
+      'month',
+      'week',
+      'day',
+      'agenda',
+      'occasions',
+      'converter',
+      'settings',
+      'about',
+    ]) {
       await page.goto(`./#${view}`);
       const text = await page.evaluate(() => {
         // Names of sources keep their own spelling.
@@ -70,7 +79,7 @@ test('names icon buttons in a tooltip and credits the author in the footer', asy
     'href',
     'https://1saeed.com',
   );
-  await expect(footer.getByRole('link')).toHaveCount(1);
+  await expect(footer.getByRole('link')).toHaveCount(2);
   await expect(footer).not.toContainText('1saeed.com');
   await footer.getByRole('button', { name: 'فارسی' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
@@ -138,6 +147,35 @@ test('switches language, direction, calendar and digits independently, and remem
   await page.getByRole('button', { name: /^پنجشنبه، ۳ دی ۱۴۰۵/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('button', { name: /^جمعه، ۴ دی ۱۴۰۵/ })).toBeFocused();
+});
+
+test('says who made it, what it does with data and where contents come from', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Sources and privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Rojan');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Saeed Hatami' })).toBeVisible();
+  await expect(page.getByText('hosted by GitHub Pages')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'GeoNames' })).toBeVisible();
+  await page.getByText('Software libraries').click();
+  await expect(page.getByLabel('Software libraries')).toContainText('adhan');
+  await expect(page.getByLabel('Software libraries')).toContainText('MIT');
+});
+
+test('leads back to the top of a long page', async ({ page }) => {
+  await page.goto('./#occasions');
+  const button = page.getByRole('button', { name: 'Back to top' });
+  await expect(page.getByText('Ashura', { exact: true })).toBeVisible();
+  await expect(button).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(button).toBeVisible();
+  await expect(button.locator('circle').last()).toHaveAttribute('stroke-dasharray', '100 100');
+  // It does not cover the languages at the end of the page.
+  await page.getByRole('button', { name: 'Deutsch' }).click({ trial: true });
+  await button.click();
+  await expect(button).toBeHidden();
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(600);
+  // The focus moved to the start of the page as well.
+  await expect(page.locator('.brand')).toBeFocused();
 });
 
 test('converts dates and rejects days that do not exist', async ({ page }) => {
@@ -318,6 +356,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             'occasions',
             'converter',
             'settings',
+            'about',
           ]) {
             await page.goto(`./#${view}`);
             const { violations } = await new AxeBuilder({ page }).analyze();

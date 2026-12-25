@@ -2,6 +2,7 @@
   "name": "Rojan",
   "nativeName": "روژان",
   "description": "An offline-first calendar for Persian, Gregorian and Islamic dates.",
+  "repository": "https://github.com/www1saeed/rojan",
   "themeColor": "#fff8ec",
   "backgroundColor": "#fbfaf7",
   "author": {

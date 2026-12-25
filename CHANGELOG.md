@@ -8,6 +8,9 @@ App, data and schema versions are independent of each other.
   they are marked as expected. Holidays of the lunar calendar still cover 1405 and 1406 only.
 - 30 Esfand is a holiday in leap years.
 - Android: the widget can show prayer times. A small one shows only the next.
+- A page about Rojan with its sources, licences and what happens to your data. The link is at the end of every page.
+  The list of data sources moved there from the settings.
+- On long pages, a button leads back to the top; its ring shows how much you have read.
 
 ## App 0.11.1 (2026-12-25)
 

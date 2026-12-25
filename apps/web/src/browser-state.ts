@@ -44,6 +44,7 @@ export const VIEWS = [
   'occasions',
   'converter',
   'settings',
+  'about',
 ] as const;
 export type View = (typeof VIEWS)[number];
 

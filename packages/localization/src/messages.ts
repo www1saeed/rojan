@@ -1,4 +1,35 @@
 const en = {
+  'view.about': 'About Rojan',
+  'footer.about': 'Sources and privacy',
+  'nav.top': 'Back to top',
+  'about.what':
+    'A calendar with Solar Hijri, Gregorian and Lunar Hijri dates, public holidays, occasions and prayer times. It works offline and needs no account.',
+  'about.author': 'Developed by',
+  'about.version': 'Version',
+  'about.code': 'Source code',
+  'about.contact': 'Questions and errors',
+  'about.issues': 'Report on GitHub',
+  'about.prayer':
+    'The times are calculated on this device from the position of the sun. Your mosque or a local institution may use slightly different ones.',
+  'privacy.title': 'Privacy',
+  'privacy.local':
+    'Your events, settings and location stay on this device. There is no account, no advertising and no tracking.',
+  'privacy.web':
+    'This website is hosted by GitHub Pages. Like every web server, GitHub sees your IP address when the page loads and may store it in logs.',
+  'privacy.web.links':
+    'If you open the place of an event in a map, Google Maps receives that place. If you let Rojan use your location, your browser determines it, some with an online service of their own.',
+  'privacy.web.delete':
+    'To delete everything, clear the data of this website in your browser. Save a backup first if you want to keep your events.',
+  'privacy.android':
+    'The app has no access to the internet, so it cannot send anything. If you open the place of an event, your map app receives that place.',
+  'privacy.android.permissions':
+    'Android asks before the app may use the approximate location, the calendars of the phone or notifications. Each of them is optional.',
+  'privacy.android.delete':
+    'Uninstalling the app deletes all its data. Copies of events in other calendars of the phone remain. Save a backup first if you want to keep your events.',
+  'licenses.title': 'Licences',
+  'licenses.hint': 'Rojan uses free software and a free font. Thanks to everyone who made them.',
+  'licenses.libraries': 'Software libraries',
+  'licenses.failed': 'This text could not be loaded.',
   'view.month': 'Month',
   'view.week': 'Week',
   'view.day': 'Day',
@@ -392,6 +423,38 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const de: Record<MessageKey, string> = {
+  'view.about': 'Über Rojan',
+  'footer.about': 'Quellen und Datenschutz',
+  'nav.top': 'Nach oben',
+  'about.what':
+    'Ein Kalender mit Daten nach Sonnen-Hidschra, gregorianischem Kalender und Mond-Hidschra, mit Feiertagen, Anlässen und Gebetszeiten. Er funktioniert offline und braucht kein Konto.',
+  'about.author': 'Entwickelt von',
+  'about.version': 'Version',
+  'about.code': 'Quellcode',
+  'about.contact': 'Fragen und Fehler',
+  'about.issues': 'Auf GitHub melden',
+  'about.prayer':
+    'Die Zeiten werden auf diesem Gerät aus dem Stand der Sonne berechnet. Deine Moschee oder eine Einrichtung vor Ort kann leicht andere verwenden.',
+  'privacy.title': 'Datenschutz',
+  'privacy.local':
+    'Deine Termine, Einstellungen und dein Standort bleiben auf diesem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.',
+  'privacy.web':
+    'Diese Website liegt bei GitHub Pages. Wie jeder Webserver sieht GitHub beim Laden der Seite deine IP-Adresse und kann sie in Protokollen speichern.',
+  'privacy.web.links':
+    'Öffnest du den Ort eines Termins in der Karte, erfährt Google Maps diesen Ort. Darf Rojan deinen Standort verwenden, ermittelt ihn dein Browser, je nach Browser mit einem eigenen Onlinedienst.',
+  'privacy.web.delete':
+    'Um alles zu löschen, lösche im Browser die Daten dieser Website. Speichere vorher ein Backup, wenn du deine Termine behalten willst.',
+  'privacy.android':
+    'Die App hat keinen Zugriff auf das Internet und kann deshalb nichts senden. Öffnest du den Ort eines Termins, erfährt deine Karten-App diesen Ort.',
+  'privacy.android.permissions':
+    'Android fragt dich, bevor die App den ungefähren Standort, die Kalender des Handys oder Benachrichtigungen verwenden darf. Nichts davon ist nötig.',
+  'privacy.android.delete':
+    'Beim Deinstallieren werden alle Daten der App gelöscht. Kopien von Terminen in anderen Kalendern des Handys bleiben. Speichere vorher ein Backup, wenn du deine Termine behalten willst.',
+  'licenses.title': 'Lizenzen',
+  'licenses.hint':
+    'Rojan verwendet freie Software und eine freie Schrift. Danke an alle, die sie gemacht haben.',
+  'licenses.libraries': 'Software-Bibliotheken',
+  'licenses.failed': 'Dieser Text konnte nicht geladen werden.',
   'view.month': 'Monat',
   'view.week': 'Woche',
   'view.day': 'Tag',
@@ -792,6 +855,38 @@ const de: Record<MessageKey, string> = {
 };
 
 const fa: Record<MessageKey, string> = {
+  'view.about': 'درباره روژان',
+  'footer.about': 'منابع و حریم خصوصی',
+  'nav.top': 'بازگشت به بالا',
+  'about.what':
+    'تقویمی با تاریخ‌های هجری شمسی، میلادی و هجری قمری، تعطیلات رسمی، مناسبت‌ها و اوقات شرعی. بدون اینترنت کار می‌کند و به حساب کاربری نیاز ندارد.',
+  'about.author': 'توسعه‌دهنده',
+  'about.version': 'نسخه',
+  'about.code': 'کد منبع',
+  'about.contact': 'پرسش‌ها و خطاها',
+  'about.issues': 'گزارش در گیت‌هاب',
+  'about.prayer':
+    'این اوقات روی همین دستگاه و از موقعیت خورشید محاسبه می‌شود. ممکن است مسجد یا نهاد محل شما اوقات کمی متفاوتی داشته باشد.',
+  'privacy.title': 'حریم خصوصی',
+  'privacy.local':
+    'رویدادها، تنظیمات و مکان شما روی همین دستگاه می‌ماند. حساب کاربری، تبلیغات و ردیابی وجود ندارد.',
+  'privacy.web':
+    'این وب‌سایت روی GitHub Pages میزبانی می‌شود. گیت‌هاب مانند هر کارساز وب، هنگام بارگذاری صفحه نشانی IP شما را می‌بیند و ممکن است آن را ثبت کند.',
+  'privacy.web.links':
+    'اگر مکان یک رویداد را در نقشه باز کنید، گوگل مپ آن مکان را دریافت می‌کند. اگر به روژان اجازه استفاده از مکان خود را بدهید، مرورگر آن را تعیین می‌کند؛ بعضی مرورگرها برای این کار از سرویس آنلاین خود استفاده می‌کنند.',
+  'privacy.web.delete':
+    'برای حذف همه‌چیز، داده‌های این وب‌سایت را در مرورگر پاک کنید. اگر می‌خواهید رویدادها را نگه دارید، پیش از آن پشتیبان بگیرید.',
+  'privacy.android':
+    'این برنامه به اینترنت دسترسی ندارد و نمی‌تواند چیزی بفرستد. اگر مکان یک رویداد را باز کنید، برنامه نقشه شما آن مکان را دریافت می‌کند.',
+  'privacy.android.permissions':
+    'اندروید پیش از استفاده برنامه از مکان تقریبی، تقویم‌های گوشی یا اعلان‌ها از شما اجازه می‌گیرد. هیچ‌کدام اجباری نیست.',
+  'privacy.android.delete':
+    'با حذف برنامه همه داده‌های آن پاک می‌شود. رونوشت رویدادها در تقویم‌های دیگر گوشی باقی می‌ماند. اگر می‌خواهید رویدادها را نگه دارید، پیش از آن پشتیبان بگیرید.',
+  'licenses.title': 'مجوزها',
+  'licenses.hint':
+    'روژان از نرم‌افزارهای آزاد و یک قلم آزاد استفاده می‌کند. از همه سازندگان آن‌ها سپاسگزاریم.',
+  'licenses.libraries': 'کتابخانه‌های نرم‌افزاری',
+  'licenses.failed': 'این متن بارگذاری نشد.',
   'view.month': 'ماه',
   'view.week': 'هفته',
   'view.day': 'روز',

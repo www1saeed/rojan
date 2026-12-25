@@ -1,7 +1,6 @@
 import { platform } from '@platform';
-import { AppWindow, Bell, BookOpenCheck, Eye, Languages, Plus } from 'lucide-react';
+import { AppWindow, Bell, Eye, Languages, Plus } from 'lucide-react';
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
-import { bundledData } from '@rojan/calendar-data';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { BackupPanel } from '../BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
@@ -123,7 +122,6 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
             />
           </section>
           <PrayerPanel onChange={onChange} />
-          <CalendarDataStatus />
         </div>
         <div>
           <CategoryEditor />
@@ -169,42 +167,5 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
         </div>
       </div>
     </>
-  );
-}
-
-function CalendarDataStatus() {
-  const { l10n } = useApp();
-  const { dataVersion, supportedRange, lunarMonths, sources } = bundledData;
-  const official = lunarMonths.filter((month) => month.status === 'official').length;
-  return (
-    <section className="panel">
-      <PanelTitle icon={BookOpenCheck}>{l10n.text('data.title')}</PanelTitle>
-      <dl className="facts">
-        <dt>{l10n.text('data.version')}</dt>
-        <dd>{l10n.number(dataVersion)}</dd>
-        <dt>{l10n.text('data.coverage')}</dt>
-        <dd>
-          {l10n.number(supportedRange.firstYear)}–{l10n.number(supportedRange.lastYear)} (
-          {l10n.text('calendar.solar-hijri')})
-        </dd>
-        <dt>{l10n.text('data.lunar')}</dt>
-        <dd>{official > 0 ? l10n.number(official) : l10n.text('data.lunar.none')}</dd>
-      </dl>
-      <h3>{l10n.text('data.sources')}</h3>
-      <ul className="sources">
-        {sources.map((source) => (
-          <li key={source.id}>
-            <a href={source.url} target="_blank" rel="noreferrer">
-              <bdi>{source.name}</bdi>
-            </a>{' '}
-            <bdi>
-              {source.publisher}, {source.license}
-            </bdi>{' '}
-            <span className="chip">{l10n.text(`data.${source.authority}`)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="hint">{l10n.text('occasions.unconfirmed')}</p>
-    </section>
   );
 }

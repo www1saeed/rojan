@@ -44,7 +44,11 @@ export default defineConfig(({ mode }) => ({
       ),
     },
   },
-  build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
+  build: {
+    outDir: mode === 'android' ? 'dist-android' : 'dist',
+    // Shown on the page about Rojan.
+    license: { fileName: 'licenses/libraries.md' },
+  },
   plugins: [
     react(),
     brandHtml(),
@@ -55,7 +59,7 @@ export default defineConfig(({ mode }) => ({
       registerType: 'prompt',
       injectRegister: null,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
         globIgnores: ['notification-click.js'],
         importScripts: ['notification-click.js'],
       },

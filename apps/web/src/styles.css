@@ -1174,6 +1174,59 @@ main > .day {
   gap: 0.5rem;
 }
 
+/* About */
+details summary {
+  padding-block: 0.4rem;
+  cursor: pointer;
+  font-weight: 550;
+}
+details pre {
+  max-height: 20rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  font-size: 0.78rem;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Its ring fills while the user reads. */
+.to-top {
+  position: fixed;
+  z-index: 4;
+  inset-block-end: calc(var(--tabs) + 1rem);
+  inset-inline-end: calc(1rem + max(env(safe-area-inset-left), env(safe-area-inset-right)));
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-high);
+  color: var(--strong);
+}
+.to-top svg:first-child {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+.to-top circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.to-top circle + circle {
+  stroke: light-dark(#e08a00, #f2b94b);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.1s linear;
+}
+/* The end of the page stays free for the languages. */
+body:has(.to-top) .app-footer {
+  padding-inline-end: 4rem;
+}
+
 /* Footer */
 .app-footer {
   display: flex;
