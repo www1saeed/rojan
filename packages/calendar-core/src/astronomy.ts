@@ -72,6 +72,8 @@ export function sunAt(julianDate: number): {
   longitude: number;
   /** Latitude at which the sun is overhead. */
   declination: number;
+  /** Position along the equator in degrees, as sidereal time counts it. */
+  rightAscension: number;
   /** In astronomical units. */
   distance: number;
 } {
@@ -89,8 +91,31 @@ export function sunAt(julianDate: number): {
   return {
     longitude: ((longitude % 360) + 360) % 360,
     declination: (Math.asin(sin(obliquity) * sin(longitude)) * 180) / Math.PI,
+    rightAscension: (Math.atan2(cos(obliquity) * sin(longitude), cos(longitude)) * 180) / Math.PI,
     distance: (1.000001018 * (1 - eccentricity ** 2)) / (1 + eccentricity * cos(anomaly + center)),
   };
+}
+
+/**
+ * The sun in the sky of a place, with the latitude to the north and the longitude to the east. The
+ * altitude is that of its centre, without the refraction of the air.
+ */
+export function sunOver(
+  latitude: number,
+  longitude: number,
+  julianDate: number,
+): {
+  altitude: number;
+  /** Degrees since noon, from -180 to 180; the earth turns 15 degrees in an hour. */
+  hourAngle: number;
+  declination: number;
+} {
+  const { declination, rightAscension } = sunAt(julianDate);
+  const sidereal = 280.46061837 + 360.98564736629 * (julianDate - 2451545);
+  const angle = sidereal + longitude - rightAscension;
+  const hourAngle = ((((angle + 180) % 360) + 360) % 360) - 180;
+  const sine = sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(hourAngle);
+  return { altitude: (Math.asin(sine) * 180) / Math.PI, hourAngle, declination };
 }
 
 /** Coefficient, power of the eccentricity, and multiples of M, M', F for the new moon (chapter 49). */

@@ -41,7 +41,8 @@ export function PrayerTimes({ day }: { day: DayNumber }) {
       )}
       <p className="hint">
         {l10n.text('prayer.calculated')}
-        {times.some(({ limited }) => limited) && ` * ${l10n.text('prayer.limited')}`}
+        {times.some(({ limited }) => limited) && ` * ${l10n.text('prayer.limited')}`}{' '}
+        <a href="#science/sun">{l10n.text('science.link')}</a>
       </p>
     </section>
   );

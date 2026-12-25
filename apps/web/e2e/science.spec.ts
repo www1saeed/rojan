@@ -94,4 +94,25 @@ test('shows every step of a conversion', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Day', exact: true })).toHaveValue('4');
 });
 
+test('shows where the sun is at a prayer time', async ({ page }) => {
+  await page.goto('./#science/sun');
+  const article = page.getByRole('article');
+  await page.getByRole('button', { name: /^05:4\d Fajr/ }).click();
+  await expect(article.locator('.readings')).toContainText(/17\.\d° below the horizon/);
+  await article.getByRole('combobox', { name: 'Method' }).selectOption('muslim-world-league');
+  await page.getByRole('button', { name: /Asr$/ }).click();
+  await expect(article).toContainText('The shadow is 2.7 times as long as the stick.');
+  // The sun does not rise in the north of Norway in December.
+  await article.getByRole('combobox', { name: 'Place' }).selectOption({ label: 'Tromsø' });
+  await expect(article).toContainText('Rojan does not invent any');
+  await page.getByRole('slider', { name: 'Latitude' }).fill('30');
+  await expect(article).toContainText('In every night, the sun goes down 18° or more.');
+});
+
+test('is linked from the results it explains', async ({ page }) => {
+  await page.goto('./#converter');
+  await page.getByRole('link', { name: 'How is this calculated?' }).last().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How is a date converted?');
+});
+
 checkAccessibility(['science', ...CHAPTERS.map((id) => `science/${id}`)]);

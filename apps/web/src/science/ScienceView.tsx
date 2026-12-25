@@ -7,6 +7,7 @@ import { LeapYearsChapter } from './leap-years/LeapYearsChapter';
 import { MoonChapter } from './moon/MoonChapter';
 import { NewYearChapter } from './new-year/NewYearChapter';
 import './science.css';
+import { SunChapter } from './sun/SunChapter';
 import { Thumbnail } from './Thumbnail';
 import { useScience } from './use-science';
 
@@ -15,6 +16,7 @@ const CONTENT: Record<ChapterId, () => ReactElement> = {
   'leap-years': LeapYearsChapter,
   moon: MoonChapter,
   conversion: ConversionChapter,
+  sun: SunChapter,
 };
 
 /** Explains how the calendar is calculated: an overview, or one of its chapters. */

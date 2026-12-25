@@ -24,6 +24,8 @@ const en = {
   conversion: 'How is a date converted?',
   'conversion.about':
     'Every day has a number. It leads into all calendars and to the day of the week.',
+  sun: 'What does a prayer time say about the sun?',
+  'sun.about': 'The arc of the sun, the angles of the methods, and nights that are too short.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -47,6 +49,8 @@ const de: Texts = {
   'moon.about': 'Phasen, die erste Sichel und warum der Ramadan durch alle Jahreszeiten wandert.',
   conversion: 'Wie wird ein Datum umgerechnet?',
   'conversion.about': 'Jeder Tag hat eine Nummer. Sie führt in alle Kalender und zum Wochentag.',
+  sun: 'Was sagt eine Gebetszeit über die Sonne?',
+  'sun.about': 'Der Bogen der Sonne, die Winkel der Methoden und Nächte, die zu kurz sind.',
 };
 
 const fa: Texts = {
@@ -67,6 +71,8 @@ const fa: Texts = {
   'moon.about': 'اهله ماه، نخستین هلال، و این‌که چرا رمضان از همه فصل‌ها می‌گذرد.',
   conversion: 'تاریخ چگونه تبدیل می‌شود؟',
   'conversion.about': 'هر روز شماره‌ای دارد که به همه تقویم‌ها و به روز هفته راه می‌برد.',
+  sun: 'اوقات شرعی از خورشید چه می‌گویند؟',
+  'sun.about': 'کمان خورشید، زاویه‌های روش‌ها، و شب‌هایی که بسیار کوتاه‌اند.',
 };
 
 export const COMMON: Record<Locale, Texts> = { en, de, fa };

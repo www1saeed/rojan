@@ -1,6 +1,7 @@
 const en = {
   'view.about': 'About Rojan',
   'view.science': 'How Rojan calculates',
+  'science.link': 'How is this calculated?',
   'footer.about': 'Sources and privacy',
   'nav.top': 'Back to top',
   'about.what':
@@ -434,6 +435,7 @@ export type MessageKey = keyof typeof en;
 const de: Record<MessageKey, string> = {
   'view.about': 'Über Rojan',
   'view.science': 'So rechnet Rojan',
+  'science.link': 'Wie wird das berechnet?',
   'footer.about': 'Quellen und Datenschutz',
   'nav.top': 'Nach oben',
   'about.what':
@@ -875,6 +877,7 @@ const de: Record<MessageKey, string> = {
 const fa: Record<MessageKey, string> = {
   'view.about': 'درباره روژان',
   'view.science': 'روژان چگونه حساب می‌کند',
+  'science.link': 'این چگونه حساب می‌شود؟',
   'footer.about': 'منابع و حریم خصوصی',
   'nav.top': 'بازگشت به بالا',
   'about.what':

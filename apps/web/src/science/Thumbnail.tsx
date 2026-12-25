@@ -23,6 +23,15 @@ const PICTURES: Record<ChapterId, ReactElement> = {
       <path d="M120 22A38 38 0 0 1 120 98A22 38 0 0 0 120 22Z" className="thumb-moon" />
     </>
   ),
+  sun: (
+    <>
+      <rect y="78" width="240" height="42" className="thumb-dark" />
+      <path d="M0 108C60 108 70 24 120 24S180 108 240 108" className="thumb-line" />
+      <circle cx="120" cy="24" r="10" className="thumb-sun" />
+      <circle cx="58" cy="78" r="5" className="thumb-earth" />
+      <circle cx="182" cy="78" r="5" className="thumb-earth" />
+    </>
+  ),
   conversion: (
     <>
       {[24, 50, 76].map((y, row) =>

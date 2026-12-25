@@ -2,6 +2,12 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- "How Rojan calculates": five short chapters with drawings that you can move. They explain when the year begins,
+  which leap rule fits the sky, how the moon makes a month, how a date is converted, and what a prayer time says
+  about the sun. The link is on the page about Rojan and next to the results they explain.
+
 ## App 0.12.0 (2026-12-25)
 
 - Public holidays with a fixed solar date are shown in all years, as far back as we know them. For future years
