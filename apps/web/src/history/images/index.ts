@@ -1,3 +1,4 @@
+import bull from './bull.webp';
 import susong from './susong.webp';
 import leo from './leo.webp';
 import majles from './majles.webp';
@@ -58,6 +59,13 @@ export const IMAGES = {
     height: 722,
     credit: 'Su Song, 11th century, public domain',
     url: `${COMMONS}Clock_Tower_from_Su_Song%27s_Book_desmear.JPG`,
+  },
+  bull: {
+    src: bull,
+    width: 600,
+    height: 516,
+    credit: 'Gregory XIII, 1582, public domain',
+    url: `${COMMONS}Inter_gravissimas.jpg`,
   },
 } as const satisfies Record<string, Image>;
 export type ImageId = keyof typeof IMAGES;

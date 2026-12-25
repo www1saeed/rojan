@@ -55,6 +55,9 @@ The Chinese calendar exists only in this page, not in the calendar engine. Its m
 compared with the tables of the Hong Kong Observatory for 1901 to 2100. Five of 2461 months differed,
 always within minutes of midnight; there the tables count (`history/chinese/model.ts`).
 
+Easter is calculated for western and orthodox churches and by the sky. The tests compare it with the lists of the
+US Census Bureau and the World Council of Churches (`history/easter/model.test.ts`).
+
 ## Adding months
 
 A day that does not exist in the target month becomes its last day (31 Shahrivar + 1 month =

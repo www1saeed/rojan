@@ -53,6 +53,18 @@ test('finds the leap month of a Chinese year', async ({ page }) => {
   await expect(article).toContainText('32 days before Nowruz');
 });
 
+test('compares the dates of Easter', async ({ page }) => {
+  await page.goto('./#history/easter');
+  const article = page.getByRole('article');
+  const verdict = article.locator('.verdict');
+  await article.getByRole('button', { name: '2025' }).click();
+  await expect(verdict).toContainText('all celebrate together on 20 April 2025');
+  await article.getByRole('button', { name: '2019' }).click();
+  await expect(verdict).toContainText('21 April 2019');
+  await expect(verdict).toContainText('28 April 2019, a week later');
+  await expect(verdict).toContainText('it would be 24 March 2019');
+});
+
 test.describe('without a connection', () => {
   test.use({ serviceWorkers: 'block' });
 
