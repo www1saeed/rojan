@@ -149,6 +149,8 @@ const others = (p, shown) => {
     return isNew;
   });
 };
+/** How far a city extends from its centre, in kilometres, if 5,000 people live on each square one. */
+const reach = (population) => Math.round(Math.sqrt(population / 5000 / Math.PI) * 10) / 10;
 const rows = kept.map((p) => {
   const shown = triple(p.id, englishName(p));
   const more = others(p, shown);
@@ -159,6 +161,7 @@ const rows = kept.map((p) => {
     round(p.latitude),
     round(p.longitude),
     zones.indexOf(p.zone),
+    reach(p.population),
     ...(more.length > 0 ? [more] : []),
   ];
 });

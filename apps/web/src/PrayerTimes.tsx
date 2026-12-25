@@ -2,6 +2,7 @@ import type { DayNumber } from '@rojan/calendar-core';
 import { prayerTimes } from '@rojan/prayer-times';
 import { useMinute } from './browser-state';
 import { engine } from './calendar';
+import { placeName } from './place-name';
 import { useApp } from './context';
 
 /** Shown only after the user has chosen a place. */
@@ -16,7 +17,7 @@ export function PrayerTimes({ day }: { day: DayNumber }) {
     <section className="prayer" aria-labelledby="prayer-title">
       <h3 id="prayer-title">
         {l10n.text('prayer.title')}
-        <bdi>{place.names?.[l10n.locale] ?? l10n.text('prayer.here')}</bdi>
+        <bdi>{placeName(place, l10n)}</bdi>
       </h3>
       {times.length > 0 ? (
         <dl>

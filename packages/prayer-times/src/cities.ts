@@ -17,6 +17,8 @@ type Row = [
   lat: number,
   lon: number,
   zone: number,
+  /** From the centre to the edge, in kilometres, estimated from the population. */
+  reach: number,
   spellings?: string[],
 ];
 
@@ -39,7 +41,7 @@ const normalize = (text: string): string =>
 
 // Sorted by population.
 const cities = (data.cities as unknown as Row[]).map(
-  ([en, fa, de, country, region, latitude, longitude, zone, spellings = []]) => {
+  ([en, fa, de, country, region, latitude, longitude, zone, reach, spellings = []]) => {
     const city: City = {
       names: names([en, fa, de]),
       country,
@@ -48,9 +50,35 @@ const cities = (data.cities as unknown as Row[]).map(
       longitude,
       zone: zones[zone] ?? 'UTC',
     };
-    return { city, keys: [...new Set([en, fa, de, ...spellings].filter(Boolean).map(normalize))] };
+    return {
+      city,
+      reach,
+      keys: [...new Set([en, fa, de, ...spellings].filter(Boolean).map(normalize))],
+    };
   },
 );
+
+const KILOMETRES_PER_DEGREE = 111.2;
+/** Further out, the name would mislead. */
+const MOST_OUTSIDE = 10;
+
+/**
+ * The city around a place, or one close by. Measured from the edge, because in the east of Tehran the
+ * centre of a village is closer than that of the city.
+ */
+export function nearestCity({ latitude, longitude }: Pick<Place, 'latitude' | 'longitude'>) {
+  let nearest: City | undefined;
+  let least = MOST_OUTSIDE;
+  for (const { city, reach } of cities) {
+    const north = city.latitude - latitude;
+    // Across the date line as well.
+    const east = ((city.longitude - longitude + 540) % 360) - 180;
+    const width = Math.cos((latitude * Math.PI) / 180);
+    const outside = Math.hypot(north, east * width) * KILOMETRES_PER_DEGREE - reach;
+    if (outside < least) [nearest, least] = [city, outside];
+  }
+  return nearest;
+}
 
 /** Names that begin with the text come first, then the larger city. */
 export function searchCities(text: string, most: number): readonly City[] {

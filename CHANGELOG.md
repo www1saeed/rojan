@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Prayer times for the own location show the name of the city instead of "My location", also in notifications.
+  The device finds it in the list of cities, without the internet.
+
 ## App 0.11.0 (2026-12-24)
 
 - Android: a notification at each prayer time you choose, and a notice up to an hour before. The app has to be

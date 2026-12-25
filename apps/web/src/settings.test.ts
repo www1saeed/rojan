@@ -84,6 +84,12 @@ describe('settings', () => {
     const here = { ...defaults, prayerPlace: place };
     const city = { ...defaults, prayerPlace: { ...place, names } };
     expect(settingsForBackup(here)).not.toHaveProperty('prayerPlace');
+    // The name of the city there is as private as the location.
+    const near = { ...defaults, prayerPlace: { ...place, near: names } };
+    expect(settingsForBackup(near)).not.toHaveProperty('prayerPlace');
+    expect(parseSettings(near, defaults).prayerPlace).toEqual(near.prayerPlace);
+    const nowhere = { ...defaults, prayerPlace: { ...place, near: null } };
+    expect(parseSettings(nowhere, defaults).prayerPlace).toEqual(nowhere.prayerPlace);
     expect(parseSettings(settingsForBackup(here), here)).toEqual(here);
     expect(settingsForBackup(city)).toEqual(city);
     expect(settingsForBackup(defaults)).toEqual(defaults);
