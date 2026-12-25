@@ -40,7 +40,7 @@ import brand from '../../../config/brand.json';
 import { useOnline, useSubpage, useToday, useView, useZone, type View } from './browser-state';
 import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
-import { AppContext, type AppState } from './context';
+import { AppContext, useApp, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
 import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
@@ -95,7 +95,22 @@ const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
 const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science'];
 
 /** Large, and not needed for the calendar itself. */
-const ScienceView = lazy(() => import('./science/ScienceView'));
+const ScienceView = lazy(() =>
+  // The file can be missing, without a connection or after an update of the website.
+  import('./science/ScienceView').catch(() => ({ default: NotLoaded })),
+);
+
+function NotLoaded() {
+  const { l10n } = useApp();
+  return (
+    <div className="empty">
+      <p role="alert">{l10n.text('load.failed')}</p>
+      <button type="button" onClick={() => window.location.reload()}>
+        {l10n.text('load.again')}
+      </button>
+    </div>
+  );
+}
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const Icon = VIEW_ICONS[view];

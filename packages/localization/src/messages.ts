@@ -2,6 +2,8 @@ const en = {
   'view.about': 'About Rojan',
   'view.science': 'How Rojan calculates',
   'science.link': 'How is this calculated?',
+  'load.failed': 'This page could not be loaded. Check your connection and try again.',
+  'load.again': 'Try again',
   'footer.about': 'Sources and privacy',
   'nav.top': 'Back to top',
   'about.what':
@@ -436,6 +438,9 @@ const de: Record<MessageKey, string> = {
   'view.about': 'Über Rojan',
   'view.science': 'So rechnet Rojan',
   'science.link': 'Wie wird das berechnet?',
+  'load.failed':
+    'Diese Seite konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.',
+  'load.again': 'Erneut versuchen',
   'footer.about': 'Quellen und Datenschutz',
   'nav.top': 'Nach oben',
   'about.what':
@@ -878,6 +883,8 @@ const fa: Record<MessageKey, string> = {
   'view.about': 'درباره روژان',
   'view.science': 'روژان چگونه حساب می‌کند',
   'science.link': 'این چگونه حساب می‌شود؟',
+  'load.failed': 'این صفحه بارگیری نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
+  'load.again': 'تلاش دوباره',
   'footer.about': 'منابع و حریم خصوصی',
   'nav.top': 'بازگشت به بالا',
   'about.what':
