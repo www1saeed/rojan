@@ -1,3 +1,4 @@
+import leo from './leo.webp';
 import majles from './majles.webp';
 import malikshah from './malikshah.webp';
 import persepolis from './persepolis.webp';
@@ -42,6 +43,13 @@ export const IMAGES = {
     height: 661,
     credit: 'World Digital Library, 1906, public domain',
     url: `${COMMONS}Representatives_of_the_First_Iranian_Parliament_WDL11288.png`,
+  },
+  leo: {
+    src: leo,
+    width: 480,
+    height: 822,
+    credit: 'Abd al-Hasan al-Isfahani, Kitab al-Bulhan, Bodleian Libraries, public domain',
+    url: `${COMMONS}Kitab_al-Bulhan,_Leo.jpg`,
   },
 } as const satisfies Record<string, Image>;
 export type ImageId = keyof typeof IMAGES;

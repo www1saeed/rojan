@@ -79,6 +79,7 @@ export function AboutView() {
               <License name="AndroidX, Kotlin, Guava, JSpecify" file="androidx.txt" />
             )}
             <License name="persian-holidays" file="persian-holidays.txt" />
+            <License name="d3-celestial" file="d3-celestial.txt" />
           </section>
         </div>
       </div>

@@ -60,8 +60,8 @@ test.describe('first visit', () => {
         for (const element of others) element.remove();
         return document.body.innerText;
       });
-      // The choice of Latin digits shows them as an example.
-      const latin = text.replace('لاتین (123)', '').match(/.*[0-9].*/g) ?? [];
+      // The choice of Latin digits shows them as an example, and a library has one in its name.
+      const latin = text.replace(/لاتین \(123\)|d3-celestial/g, '').match(/.*[0-9].*/g) ?? [];
       expect(latin, view).toEqual([]);
       await page.reload();
     }
