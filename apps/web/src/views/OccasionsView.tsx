@@ -5,6 +5,7 @@ import { useApp } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
 import { inGroups, occasionFilter } from '../search';
 import { OCCASION_GROUPS, type OccasionGroup } from '../settings';
+import { to } from '../pages/addresses';
 
 export interface OccasionSearch {
   readonly query: string;
@@ -119,7 +120,7 @@ export function OccasionsView(props: {
                   key={`${occurrence.day}-${occurrence.event.id}`}
                   data-past={occurrence.day < today || undefined}
                 >
-                  <a href="#day" onClick={() => select(occurrence.day)}>
+                  <a href={to('day', l10n.locale)} onClick={() => select(occurrence.day)}>
                     <span>{l10n.dayAndMonth(engine.fromDayNumber(occurrence.day, primary))}</span>
                     <span>{l10n.weekday(engine.weekday(occurrence.day))}</span>
                   </a>

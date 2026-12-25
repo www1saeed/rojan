@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.14.0 (2026-12-25)
 
 - "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
   pictures, and a solar year in all their eras.
@@ -14,6 +14,9 @@ App, data and schema versions are independent of each other.
 - Easter: how its date comes from spring, full moon and Sunday, for western and orthodox churches and by the sky.
 - The Maya calendar: three rings that turn into each other, the Long Count, and why 2012 was not the end.
 - Below the month, "Behind the calendar" leads to all chapters and to the page about Rojan.
+- Every page has an address of its own in each language, such as `/en/history/easter/`, and can be read without
+  JavaScript. Search engines get a map of the website, titles and descriptions; programs that read get all texts as
+  Markdown (`llms.txt`). Old links with `#` still work.
 
 ## App 0.13.0 (2026-12-25)
 

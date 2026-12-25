@@ -3,7 +3,7 @@
 An offline-first calendar for Persian (Solar Hijri), Gregorian and Islamic (Lunar Hijri) dates.
 No account, no server, no tracking.
 
-**Version 0.13** contains month, week and day views, personal and repeating events with reminders, an
+**Version 0.14** contains month, week and day views, personal and repeating events with reminders, an
 agenda, a list of occasions, a date converter, explanations of how the calendars are calculated, backups,
 and import and export of calendar files (.ics), in Persian, English and German. For what comes next, see the [roadmap](docs/roadmap.md).
 

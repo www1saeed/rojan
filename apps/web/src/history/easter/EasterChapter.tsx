@@ -8,6 +8,7 @@ import { Dates } from './Dates';
 import { easterOf, FIRST_YEAR, LAST_YEAR, RECKONINGS } from './model';
 import { Spring } from './Spring';
 import { TEXTS } from './texts';
+import { to } from '../../pages/addresses';
 
 /** Why Easter moves, and why there are two of them. */
 export function EasterChapter() {
@@ -116,7 +117,7 @@ export function EasterChapter() {
         <h2>{text('nowruzTitle')}</h2>
         <p>{text('nowruzText')}</p>
         <p>
-          <a href="#science/new-year">{text('nowruzLink')}</a>
+          <a href={to('science/new-year', l10n.locale)}>{text('nowruzLink')}</a>
         </p>
       </section>
     </Chapter>

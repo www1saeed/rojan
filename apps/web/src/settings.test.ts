@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createLocalSettingsRepository,
   defaultSettings,
+  firstSettings,
   digitsFor,
   parseSettings,
   settingsForBackup,
@@ -112,5 +113,30 @@ describe('settings', () => {
     });
     expect(blocked.load(defaults)).toEqual(defaults);
     expect(blocked.save(settings)).toBe(false);
+  });
+});
+
+describe('firstSettings', () => {
+  const storage = (stored?: string) => {
+    const data = new Map(stored ? [['rojan.settings', stored]] : []);
+    return {
+      data,
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    };
+  };
+
+  it('takes the language of the address only from new visitors', () => {
+    const fresh = storage();
+    expect(firstSettings(() => fresh, 'de')).toEqual(defaultSettings('de'));
+    expect(firstSettings(() => fresh, undefined).locale).toBe('de');
+    const known = storage(JSON.stringify(defaultSettings('en')));
+    expect(firstSettings(() => known, 'de').locale).toBe('en');
+  });
+
+  it('stores nothing on the start page', () => {
+    const fresh = storage();
+    expect(firstSettings(() => fresh, undefined)).toEqual(defaultSettings());
+    expect(fresh.data.size).toBe(0);
   });
 });

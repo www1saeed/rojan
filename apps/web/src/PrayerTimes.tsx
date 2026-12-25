@@ -4,6 +4,7 @@ import { useMinute } from './browser-state';
 import { engine } from './calendar';
 import { placeName } from './place-name';
 import { useApp } from './context';
+import { to } from './pages/addresses';
 
 /** Shown only after the user has chosen a place. */
 export function PrayerTimes({ day }: { day: DayNumber }) {
@@ -42,7 +43,7 @@ export function PrayerTimes({ day }: { day: DayNumber }) {
       <p className="hint">
         {l10n.text('prayer.calculated')}
         {times.some(({ limited }) => limited) && ` * ${l10n.text('prayer.limited')}`}{' '}
-        <a href="#science/sun">{l10n.text('science.link')}</a>
+        <a href={to('science/sun', l10n.locale)}>{l10n.text('science.link')}</a>
       </p>
     </section>
   );

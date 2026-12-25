@@ -31,7 +31,7 @@ test.describe('first visit', () => {
     await page.goto('./');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');
-    await expect(page).toHaveTitle('روژان');
+    await expect(page).toHaveTitle(/^روژان: تقویم/);
     await page.getByRole('button', { name: 'رویداد تازه' }).click();
     await page.getByRole('checkbox', { name: 'تمام روز' }).uncheck();
     const start = page.getByRole('textbox', { name: 'ساعت شروع' });

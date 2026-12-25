@@ -22,4 +22,7 @@ The workflow `deploy.yml` publishes `main` to GitHub Pages. Start it by hand und
 2. Repository settings → Pages → Custom domain: `rojan.1irani.com`, then enforce HTTPS.
 3. DNS: a `CNAME` record for `rojan` pointing to `www1saeed.github.io`.
 
-All URLs are relative, so the app also runs below a project path without a custom domain.
+The website expects to be at the root of a domain. Set `BASE_PATH=/rojan/` for the build if it is below a path, and
+`url` in `config/brand.json` to its address.
+
+`pnpm build` also writes the pages for search engines (see `docs/architecture/pages.md`); `vite build` alone does not.

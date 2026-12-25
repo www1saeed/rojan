@@ -1,6 +1,17 @@
 import { civilDateAt, type DayNumber } from '@rojan/calendar-core';
+import type { Locale } from '@rojan/localization';
 import { useSyncExternalStore } from 'react';
 import { engine } from './calendar';
+import {
+  PATHS,
+  asksFor,
+  isOutdated,
+  placeOf,
+  to,
+  type Place,
+  type Target,
+  type View,
+} from './pages/addresses';
 import { viewerZone, type Settings } from './settings';
 
 const listen = (target: EventTarget, types: string[], callback: () => void) => {
@@ -36,28 +47,61 @@ export const useMinute = (): number =>
 export const useZone = (settings: Settings): string =>
   useSyncExternalStore(subscribeClock, () => viewerZone(settings));
 
-export const VIEWS = [
-  'month',
-  'week',
-  'day',
-  'agenda',
-  'occasions',
-  'converter',
-  'settings',
-  'about',
-  'science',
-  'history',
-] as const;
-export type View = (typeof VIEWS)[number];
+/** The first address, and the only one where pages are written before there is a browser. */
+let written: Place = { view: 'month', subpage: '', locale: undefined };
+/** For the program that writes the pages of the website. */
+export const writePage = (place: Place) => {
+  written = place;
+};
 
-const subscribeHash = (callback: () => void) => listen(window, ['hashchange'], callback);
-/** The view is part of the URL, so that the back button and bookmarks work. */
+const MOVED = 'rojan:moved';
+const subscribePlace = (callback: () => void) =>
+  listen(window, ['hashchange', 'popstate', MOVED], callback);
+const here = (): Place => placeOf(window.location.pathname, window.location.hash);
+
+/** The view is part of the address, so that the back button and bookmarks work. */
 export const useView = (): View =>
   useSyncExternalStore(
-    subscribeHash,
-    () => VIEWS.find((view) => window.location.hash.split('/')[0] === `#${view}`) ?? 'month',
+    subscribePlace,
+    () => here().view,
+    () => written.view,
   );
-
-/** The part after the view: "moon" in #science/moon. */
+/** The part after the view: "moon" in science/moon. */
 export const useSubpage = (): string =>
-  useSyncExternalStore(subscribeHash, () => window.location.hash.split('/')[1] ?? '');
+  useSyncExternalStore(
+    subscribePlace,
+    () => here().subpage,
+    () => written.subpage,
+  );
+/** The language of a page whose address names one. */
+export const useAddressLocale = (): Locale | undefined =>
+  useSyncExternalStore(subscribePlace, () => asksFor(here()));
+
+/** Shows another view without loading the website again. */
+export function go(address: string, replace = false): void {
+  if (new URL(address, window.location.href).href !== window.location.href) {
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', address);
+  }
+  window.dispatchEvent(new Event(MOVED));
+}
+
+/** Runs once, before the first render: old addresses get their new form, and links stay in the app. */
+export function startRouting(locale: () => Locale): void {
+  const renew = () => {
+    const { pathname, hash } = window.location;
+    if (isOutdated(pathname, hash)) go(to(hash.slice(1) as Target, locale()), true);
+  };
+  renew();
+  window.addEventListener('hashchange', renew);
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href]');
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const { origin, pathname } = new URL(link.href);
+    // Other files and websites are opened as usual.
+    if (origin !== window.location.origin || !PATHS.has(pathname)) return;
+    event.preventDefault();
+    go(link.href);
+  });
+}

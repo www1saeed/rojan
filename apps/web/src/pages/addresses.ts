@@ -1,0 +1,85 @@
+import { LOCALES, type Locale } from '@rojan/localization';
+import { CHAPTERS as HISTORY } from '../history/chapters';
+import { CHAPTERS as SCIENCE } from '../science/chapters';
+
+export const VIEWS = [
+  'month',
+  'week',
+  'day',
+  'agenda',
+  'occasions',
+  'converter',
+  'settings',
+  'about',
+  'science',
+  'history',
+] as const;
+export type View = (typeof VIEWS)[number];
+
+/** Views that say the same to everyone. On the website, each has an address in every language. */
+const PUBLIC = ['occasions', 'converter', 'about', 'science', 'history'] as const satisfies View[];
+type PublicView = (typeof PUBLIC)[number];
+/** A view, or one of its chapters, such as "history/easter". */
+export type Target = View | `${'science' | 'history'}/${string}`;
+
+const isPublic = (view: string | undefined): view is PublicView =>
+  (PUBLIC as readonly string[]).includes(view ?? '');
+
+/** All pages with an address of their own, besides the calendar itself. */
+export const PAGES: readonly Target[] = [
+  'science',
+  ...SCIENCE.map((id) => `science/${id}` as const),
+  'history',
+  ...HISTORY.map((id) => `history/${id}` as const),
+  'converter',
+  'occasions',
+  'about',
+];
+
+export interface Place {
+  readonly view: View;
+  /** "easter" in "history/easter". */
+  readonly subpage: string;
+  /** The language that the address asks for. */
+  readonly locale: Locale | undefined;
+}
+
+/** The app contains one file only; there, all views are behind a "#". */
+const ONE_FILE = import.meta.env.MODE === 'android';
+/** Where the website begins: "/", or a folder with a slash at its end. */
+const BASE = import.meta.env.BASE_URL;
+
+/** The address of a view: "/de/history/easter/", or "/de/#week" for a view of the calendar. */
+export function to(target: Target, locale: Locale, base = BASE): string {
+  if (ONE_FILE) return `#${target}`;
+  const view = target.split('/')[0];
+  if (isPublic(view)) return `${base}${locale}/${target}/`;
+  // Persian is the language of the start page.
+  const home = locale === 'fa' ? base : `${base}${locale}/`;
+  return target === 'month' ? home : `${home}#${target}`;
+}
+
+/** The view of an address, whether it is written as a path or behind a "#". */
+export function placeOf(pathname: string, hash: string, base = BASE): Place {
+  const path = !ONE_FILE && pathname.startsWith(base) ? pathname.slice(base.length) : '';
+  const [first, view, subpage = ''] = path.split('/');
+  const locale = LOCALES.find((item) => item === first);
+  if (locale && isPublic(view)) return { view, subpage, locale };
+  const [name, part = ''] = hash.slice(1).split('/');
+  return { view: VIEWS.find((item) => item === name) ?? 'month', subpage: part, locale };
+}
+
+/** An address with a "#" that has a page of its own now, as in old links and bookmarks. */
+export function isOutdated(pathname: string, hash: string): boolean {
+  if (ONE_FILE) return false;
+  return isPublic(hash.slice(1).split('/')[0]) && isPublic(placeOf(pathname, hash).view);
+}
+
+/** Whether the language of the address counts more than the one of the settings. */
+export const asksFor = ({ view, locale }: Place): Locale | undefined =>
+  isPublic(view) ? locale : undefined;
+
+/** The paths of all pages in all languages, and of the calendar itself. */
+export const PATHS: ReadonlySet<string> = new Set(
+  LOCALES.flatMap((locale) => (['month', ...PAGES] as const).map((page) => to(page, locale))),
+);

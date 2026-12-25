@@ -10,6 +10,7 @@ import {
 import { useSubpage } from '../browser-state';
 import { COMMON } from './common-texts';
 import { useScience } from './use-science';
+import { to } from '../pages/addresses';
 
 /** A page that is divided into chapters, such as #science with #science/moon. */
 export interface BookContent<Id extends string> {
@@ -48,7 +49,7 @@ export function Book<Id extends string>({ book }: { book: BookContent<Id> }) {
       <ol className="chapters">
         {book.chapters.map((id, i) => (
           <li key={id}>
-            <a href={`#${book.view}/${id}`}>
+            <a href={to(`${book.view}/${id}`, l10n.locale)}>
               <svg viewBox="0 0 240 120" className="sky" aria-hidden="true">
                 {book.pictures[id]}
               </svg>
@@ -60,7 +61,7 @@ export function Book<Id extends string>({ book }: { book: BookContent<Id> }) {
         ))}
       </ol>
       <p>
-        <a href={`#${other}`}>{l10n.text(`view.${other}`)}</a>
+        <a href={to(other, l10n.locale)}>{l10n.text(`view.${other}`)}</a>
       </p>
     </div>
   );
@@ -87,7 +88,8 @@ export function Chapter(props: {
     <article className="science">
       <header className="sky science-hero">
         <p>
-          <a href={`#${view}`}>{text('title')}</a> · {common('chapter', { n: index + 1 })}
+          <a href={to(view, l10n.locale)}>{text('title')}</a> ·{' '}
+          {common('chapter', { n: index + 1 })}
         </p>
         <h1>{text(id)}</h1>
         <p className="lead">{lead}</p>
@@ -100,17 +102,17 @@ export function Chapter(props: {
       </section>
       <nav className="chapter-nav" aria-label={common('chapters')}>
         {previous && (
-          <a className="button-like" href={`#${view}/${previous}`}>
+          <a className="button-like" href={to(`${view}/${previous}`, l10n.locale)}>
             <Back size={18} aria-hidden="true" />
             {common('previous', { title: text(previous) })}
           </a>
         )}
-        <a className="button-like" href={`#${view}`}>
+        <a className="button-like" href={to(view, l10n.locale)}>
           <LayoutGrid size={18} aria-hidden="true" />
           {common('overview')}
         </a>
         {next && (
-          <a className="button" href={`#${view}/${next}`}>
+          <a className="button" href={to(`${view}/${next}`, l10n.locale)}>
             {common('next', { title: text(next) })}
             <Forward size={18} aria-hidden="true" />
           </a>

@@ -3,6 +3,7 @@ const en = {
   'view.science': 'How Rojan calculates',
   'view.history': 'A history of the calendar',
   'science.link': 'How is this calculated?',
+  'page.missing': 'This page does not exist.',
   'explore.title': 'Behind the calendar',
   'explore.lead':
     'Why does the year begin at this moment, and who made our months? Short chapters with drawings to move and pictures from history.',
@@ -445,6 +446,7 @@ const de: Record<MessageKey, string> = {
   'view.science': 'So rechnet Rojan',
   'view.history': 'Geschichte des Kalenders',
   'science.link': 'Wie wird das berechnet?',
+  'page.missing': 'Diese Seite gibt es nicht.',
   'explore.title': 'Hinter dem Kalender',
   'explore.lead':
     'Warum beginnt das Jahr genau in diesem Augenblick, und wer hat unsere Monate gemacht? Kurze Kapitel mit Grafiken zum Bewegen und Bildern aus der Geschichte.',
@@ -896,6 +898,7 @@ const fa: Record<MessageKey, string> = {
   'view.science': 'روژان چگونه حساب می‌کند',
   'view.history': 'تاریخ تقویم',
   'science.link': 'این چگونه حساب می‌شود؟',
+  'page.missing': 'این صفحه وجود ندارد.',
   'explore.title': 'پشت صفحه تقویم',
   'explore.lead':
     'چرا سال درست در این لحظه آغاز می‌شود و ماه‌های ما را چه کسی ساخت؟ فصل‌هایی کوتاه با شکل‌های متحرک و تصویرهایی از تاریخ.',

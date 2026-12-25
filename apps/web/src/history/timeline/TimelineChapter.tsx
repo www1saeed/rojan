@@ -9,6 +9,7 @@ import { useScience } from '../../science/use-science';
 import { Picture } from '../Picture';
 import { eras, placeOf, STATIONS } from './model';
 import { TEXTS } from './texts';
+import { to } from '../../pages/addresses';
 
 const CENTURIES = [-500, 0, 500, 1000, 1500, 2000];
 
@@ -163,7 +164,7 @@ export function TimelineChapter() {
         </div>
         <p>{text('today')}</p>
         <p>
-          <a href="#science/new-year">{text('todayLink')}</a>
+          <a href={to('science/new-year', l10n.locale)}>{text('todayLink')}</a>
         </p>
       </section>
 

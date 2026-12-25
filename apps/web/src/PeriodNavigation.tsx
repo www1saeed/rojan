@@ -1,6 +1,6 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { View } from './browser-state';
+import type { View } from './pages/addresses';
 import { engine, moveMonths, withMonth } from './calendar';
 import { useApp } from './context';
 import { IconButton } from './IconButton';
@@ -36,7 +36,11 @@ export function PeriodNavigation({ view }: { view: View }) {
   return (
     <div className="period">
       <div>
-        <h1>{view === 'occasions' ? l10n.number(date.year) : l10n.monthAndYear(date)}</h1>
+        <h1>
+          {view === 'occasions'
+            ? `${l10n.text('view.occasions')} ${l10n.number(date.year)}`
+            : l10n.monthAndYear(date)}
+        </h1>
         {view === 'month' && (
           <p className="period-spans">
             {CALENDAR_KINDS.filter((c) => c !== primary && settings.secondary.includes(c)).map(

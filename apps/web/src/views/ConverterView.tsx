@@ -13,6 +13,7 @@ import { useApp } from '../context';
 import { DateInput } from '../DateInput';
 import { DateList } from '../DateList';
 import { dateFields, readDate } from '../event-draft';
+import { to } from '../pages/addresses';
 
 export function ConverterView() {
   const { l10n, settings, selected, select } = useApp();
@@ -67,15 +68,15 @@ export function ConverterView() {
             </h2>
             <DateList day={result} />
             {isSelectable(result) && (
-              <a className="button" href="#month" onClick={() => select(result)}>
+              <a className="button" href={to('month', l10n.locale)} onClick={() => select(result)}>
                 <CalendarDays size={18} aria-hidden="true" />
                 {l10n.text('converter.open')}
               </a>
             )}
             <p className="hint">
-              <a href="#science/conversion">{l10n.text('science.link')}</a>
+              <a href={to('science/conversion', l10n.locale)}>{l10n.text('science.link')}</a>
               {' · '}
-              <a href="#history">{l10n.text('view.history')}</a>
+              <a href={to('history', l10n.locale)}>{l10n.text('view.history')}</a>
             </p>
           </>
         )}

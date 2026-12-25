@@ -10,10 +10,10 @@ export function checkAccessibility(pages: readonly string[]): void {
           colorScheme,
           ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
         });
-        test('has no detectable accessibility problems and does not scroll sideways', async ({
-          page,
-        }) => {
-          for (const width of [1280, 360]) {
+        for (const width of [1280, 360]) {
+          test(`has no detectable accessibility problems and does not scroll sideways at ${width}px`, async ({
+            page,
+          }) => {
             await page.setViewportSize({ width, height: 800 });
             for (const name of pages) {
               await page.goto(`./#${name}`);
@@ -29,8 +29,8 @@ export function checkAccessibility(pages: readonly string[]): void {
               );
               expect(overflow, `${name} at ${width}px`).toBe(0);
             }
-          }
-        });
+          });
+        }
       });
     }
   }

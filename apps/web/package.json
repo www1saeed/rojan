@@ -1,11 +1,11 @@
 {
   "name": "@rojan/web",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/pages/write.tsx --outDir node_modules/.pages && node node_modules/.pages/write.js",
     "build:android": "vite build --mode android",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.json",
