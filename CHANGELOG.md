@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.12.0 (2026-12-25)
 
 - Public holidays with a fixed solar date are shown in all years, as far back as we know them. For future years
   they are marked as expected. Holidays of the lunar calendar still cover 1405 and 1406 only.
