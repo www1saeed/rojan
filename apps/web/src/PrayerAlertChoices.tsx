@@ -1,3 +1,6 @@
+import { platform } from '@platform';
+import { BatteryWarning } from 'lucide-react';
+import { useAlarmState } from './alarm-state';
 import { prayerNames, type PrayerName } from '@rojan/prayer-times';
 import { useApp } from './context';
 import { useNotificationState } from './notification-state';
@@ -20,6 +23,8 @@ export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>
   const change = (name: PrayerName, alert: Partial<PrayerAlert>) =>
     props.onChange({ prayerAlerts: withAlert(prayerAlerts, name, alert) });
   const names = prayerNames(prayerMethod);
+  const chosen = names.some((name) => prayerAlerts[name]);
+  const { state: alarm, load } = useAlarmState();
   const kinds = names.map((name) => prayerAlerts[name]?.kind);
   return (
     <>
@@ -61,9 +66,25 @@ export function PrayerAlertChoices(props: { onChange: (change: Partial<Settings>
           </div>
         );
       })}
-      {names.some((name) => prayerAlerts[name]) && state !== 'granted' && <ReminderStatus />}
+      {chosen && state !== 'granted' && <ReminderStatus />}
+      {chosen && alarm?.battery && (
+        <div>
+          <p className={alarm.battery === 'restricted' ? undefined : 'hint'}>
+            {l10n.text(`prayer.battery.${alarm.battery}`)}
+          </p>
+          <button type="button" onClick={() => void platform.prayerAlerts?.openBattery()}>
+            <BatteryWarning size={18} aria-hidden="true" />
+            {l10n.text('prayer.battery.open')}
+          </button>
+        </div>
+      )}
       {kinds.includes('alarm') || kinds.includes('azan') ? (
-        <AlarmOptions azan={kinds.includes('azan')} allowed={state === 'granted'} />
+        <AlarmOptions
+          azan={kinds.includes('azan')}
+          allowed={state === 'granted'}
+          state={alarm}
+          load={load}
+        />
       ) : null}
     </>
   );

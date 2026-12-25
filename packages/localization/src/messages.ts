@@ -153,6 +153,11 @@ const en = {
   'prayer.alarm.test': 'Test the alarm',
   'prayer.alarm.tested': 'It rings in 10 seconds. Lock the phone now to see how it looks.',
   'prayer.alarm.title': 'Test',
+  'prayer.battery.restricted':
+    'Android restricts Rojan in the background, so alarms and notifications may come late or not at all. Allow background usage for Rojan in the battery settings.',
+  'prayer.battery.maker':
+    'On some phones of this maker, saving power stops alarms. If one comes late or not at all, allow Rojan unrestricted background usage in the battery settings, and allow it to start by itself, if there is such a setting.',
+  'prayer.battery.open': 'Battery settings',
   'prayer.sources': 'Cities:',
   'device.copy.title': 'Calendar of this phone',
   'device.copy.choose': 'Copy to a phone calendar',
@@ -540,6 +545,11 @@ const de: Record<MessageKey, string> = {
   'prayer.alarm.tested':
     'Es klingelt in 10 Sekunden. Sperre jetzt das Handy, um zu sehen, wie es aussieht.',
   'prayer.alarm.title': 'Test',
+  'prayer.battery.restricted':
+    'Android schränkt Rojan im Hintergrund ein. Weckrufe und Meldungen können deshalb zu spät kommen oder ausfallen. Erlaube in den Akku-Einstellungen von Rojan die Nutzung im Hintergrund.',
+  'prayer.battery.maker':
+    'Auf manchen Handys dieses Herstellers verhindert das Stromsparen Weckrufe. Kommt einer zu spät oder gar nicht, erlaube Rojan in den Akku-Einstellungen die uneingeschränkte Nutzung im Hintergrund und den Autostart, falls es ihn gibt.',
+  'prayer.battery.open': 'Akku-Einstellungen',
   'prayer.sources': 'Städte:',
   'device.copy.title': 'Kalender dieses Handys',
   'device.copy.choose': 'In Handykalender übernehmen',
@@ -923,6 +933,11 @@ const fa: Record<MessageKey, string> = {
   'prayer.alarm.test': 'آزمایش زنگ',
   'prayer.alarm.tested': '۱۰ ثانیه دیگر زنگ می‌زند. اکنون گوشی را قفل کنید تا ببینید چگونه است.',
   'prayer.alarm.title': 'آزمایش',
+  'prayer.battery.restricted':
+    'اندروید فعالیت روژان در پس‌زمینه را محدود کرده است. برای همین زنگ‌ها و اعلان‌ها ممکن است دیر برسند یا اصلاً نرسند. در تنظیمات باتری، استفاده در پس‌زمینه را برای روژان مجاز کنید.',
+  'prayer.battery.maker':
+    'در بعضی گوشی‌های این سازنده، صرفه‌جویی باتری جلوی زنگ‌ها را می‌گیرد. اگر زنگی دیر رسید یا نرسید، در تنظیمات باتری استفاده نامحدود در پس‌زمینه را برای روژان مجاز کنید و اگر گزینه‌ای برای اجرای خودکار هست، آن را فعال کنید.',
+  'prayer.battery.open': 'تنظیمات باتری',
   'prayer.sources': 'شهرها:',
   'device.copy.title': 'تقویم این گوشی',
   'device.copy.choose': 'کپی در تقویم گوشی',

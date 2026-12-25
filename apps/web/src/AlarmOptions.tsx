@@ -1,27 +1,21 @@
 import { platform } from '@platform';
 import { AlarmClock, Maximize, Music, X } from 'lucide-react';
 import type { MessageKey } from '@rojan/localization';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useApp } from './context';
 import type { AlarmState } from './platform/types';
 
 /** Shown once an alarm is chosen: the recording, what Android still has to allow, and a test. */
-export function AlarmOptions({ azan, allowed }: { azan: boolean; allowed: boolean }) {
+export function AlarmOptions(props: {
+  azan: boolean;
+  allowed: boolean;
+  state: AlarmState | undefined;
+  load: () => Promise<void>;
+}) {
+  const { azan, allowed, state, load } = props;
   const { l10n } = useApp();
   const alarms = platform.prayerAlerts!;
-  const [state, setState] = useState<AlarmState>();
   const [message, setMessage] = useState<MessageKey>();
-  const load = useCallback(
-    () => alarms.state().then(setState, () => setMessage('prayer.alarm.failed')),
-    [alarms],
-  );
-  useEffect(() => {
-    const refresh = () => void load();
-    refresh();
-    // The user may come back from the settings of Android.
-    document.addEventListener('visibilitychange', refresh);
-    return () => document.removeEventListener('visibilitychange', refresh);
-  }, [load]);
 
   const choose = async () => {
     setMessage(undefined);
