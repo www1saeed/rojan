@@ -1,6 +1,16 @@
-The Android app contains AndroidX (AppCompat, CoordinatorLayout, Core and what they need).
-https://developer.android.com/jetpack/androidx
+The Android app contains these libraries. All of them are under the Apache License 2.0.
+
+AndroidX, https://developer.android.com/jetpack/androidx
 Copyright The Android Open Source Project
+
+Kotlin and kotlinx, https://kotlinlang.org
+Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
+
+Guava (ListenableFuture), https://github.com/google/guava
+Copyright The Guava Authors
+
+JSpecify, https://jspecify.dev
+Copyright The JSpecify Authors
 
 Apache License
 

@@ -70,7 +70,9 @@ export function AboutView() {
             <PanelTitle icon={Scale}>{l10n.text('licenses.title')}</PanelTitle>
             <p>{l10n.text('licenses.hint')}</p>
             <License name={l10n.text('licenses.libraries')} file="libraries.md" />
-            {platform.widget && <License name="AndroidX" file="androidx.txt" />}
+            {platform.widget && (
+              <License name="AndroidX, Kotlin, Guava, JSpecify" file="androidx.txt" />
+            )}
             <License name="persian-holidays" file="persian-holidays.txt" />
           </section>
         </div>
