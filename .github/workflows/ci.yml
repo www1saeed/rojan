@@ -53,9 +53,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @rojan/extension build
+      - run: pnpm --filter @rojan/extension package
+      # The same check as in the store of Firefox. Its warnings about innerHTML are from React.
+      - run: pnpm dlx addons-linter@10.18.0 apps/extension/dist/firefox
       - run: pnpm --filter @rojan/extension exec playwright install --with-deps chromium
       - run: pnpm test:extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rojan-extension
+          path: apps/extension/dist/*.zip
+          retention-days: 14
 
   android:
     runs-on: ubuntu-latest

@@ -9,7 +9,7 @@
 | 4 Personal calendar  | Done in 0.3: events, repetition, reminders, categories, backup, ICS |
 | 5 Optional sync      | Open                                                                |
 | 6 Android            | Done in 0.12, first signed version 0.11.1                           |
-| 7 Browser extensions | Open                                                                |
+| 7 Browser extensions | Built, not in the stores yet                                        |
 
 ## Assumptions, open for decision
 
