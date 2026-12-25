@@ -13,11 +13,19 @@ export const VIEWS = [
   'about',
   'science',
   'history',
+  'nowruz',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
 /** Views that say the same to everyone. On the website, each has an address in every language. */
-const PUBLIC = ['occasions', 'converter', 'about', 'science', 'history'] as const satisfies View[];
+const PUBLIC = [
+  'occasions',
+  'converter',
+  'about',
+  'science',
+  'history',
+  'nowruz',
+] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
 export type Target = View | `${'science' | 'history'}/${string}`;
@@ -31,6 +39,7 @@ export const PAGES: readonly Target[] = [
   ...SCIENCE.map((id) => `science/${id}` as const),
   'history',
   ...HISTORY.map((id) => `history/${id}` as const),
+  'nowruz',
   'converter',
   'occasions',
   'about',

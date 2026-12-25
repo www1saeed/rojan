@@ -4,7 +4,8 @@ App, data and schema versions are independent of each other.
 
 ## Unreleased
 
-- The moment at which the Persian year begins, to the second as announced in the official calendar.
+- A page about Nowruz: a countdown to the moment at which the Persian year begins, to the second as announced in the official
+  calendar, the time in cities all over the world, a reminder, a calendar file, and the next years.
 
 ## App 0.15.0 (2026-12-26)
 

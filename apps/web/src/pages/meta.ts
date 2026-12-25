@@ -1,6 +1,7 @@
 import { createLocalizer, type Locale } from '@rojan/localization';
 import brand from '../../../../config/brand.json';
 import { BOOK as HISTORY } from '../history/texts';
+import { nowruzAt } from '../nowruz/model';
 import { BOOK as SCIENCE } from '../science/texts';
 import type { Target, View } from './addresses';
 
@@ -79,6 +80,24 @@ const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about'
   },
 };
 
+const NOWRUZ: Record<Locale, Meta> = {
+  fa: {
+    title: 'نوروز {year}: ساعت دقیق تحویل سال و شمارش معکوس',
+    description:
+      'لحظه تحویل سال {year} به وقت ایران و شهرهای جهان، شمارش معکوس تا نوروز، یادآور و زمان تحویل سال‌های آینده.',
+  },
+  de: {
+    title: 'Nouruz {year}: Datum, Uhrzeit und Countdown',
+    description:
+      'Wann das persische Neujahr {year} beginnt: Datum und genaue Uhrzeit im Iran, in Deutschland und weltweit, mit Countdown, Erinnerung und den nächsten Jahren.',
+  },
+  en: {
+    title: 'Nowruz {year}: date, exact time and countdown',
+    description:
+      'When the Persian new year {year} begins: the date and exact time in Iran and around the world, with a countdown, a reminder and the next years.',
+  },
+};
+
 export const siteName = (locale: Locale) => (locale === 'fa' ? brand.nativeName : brand.name);
 
 /** What the tab, a search engine and a shared link say about a page. */
@@ -86,6 +105,15 @@ export function metaOf(target: Target, locale: Locale): Meta {
   const [view, chapter] = target.split('/') as [View, string | undefined];
   const name = siteName(locale);
   if (view === 'month') return TEXTS[locale].month;
+  if (view === 'nowruz') {
+    const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');
+    const year = l10n.number(nowruzAt(Date.now()).year);
+    const { title, description } = NOWRUZ[locale];
+    return {
+      title: `${title.replace('{year}', year)} | ${name}`,
+      description: description.replace('{year}', year),
+    };
+  }
   if (view === 'science' || view === 'history') {
     const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');
     const texts: Record<string, string> = (view === 'science' ? SCIENCE : HISTORY)[locale];

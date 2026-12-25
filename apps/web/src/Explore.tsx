@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Info, Leaf } from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { Locale } from '@rojan/localization';
 import { useApp } from './context';
@@ -34,6 +34,14 @@ export function Explore() {
         texts={HISTORY_TEXTS}
         picture={HISTORY_PICTURES.zodiac}
       />
+      <a className="explore-about" href={to('nowruz', l10n.locale)}>
+        <Leaf size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.nowruz')}</strong>
+          {l10n.text('explore.nowruz')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
       <a className="explore-about" href={to('about', l10n.locale)}>
         <Info size={24} aria-hidden="true" />
         <span>

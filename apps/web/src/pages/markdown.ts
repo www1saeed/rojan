@@ -11,19 +11,12 @@ const decode = (text: string) => text.replace(/&(amp|lt|gt|quot|#x27);/g, (all) 
 const SKIPPED = new Set(['svg', 'button', 'select', 'input', 'nav', 'script', 'style', 'label']);
 const VOID = new Set(['img', 'input', 'br', 'hr', 'meta', 'link', 'path', 'circle', 'line']);
 const BLOCKS = new Set(
-  [
-    'p',
-    'div',
-    'section',
-    'article',
-    'header',
-    'figure',
-    'figcaption',
-    'ul',
-    'ol',
-    'dl',
-    'table',
-  ].concat(['thead', 'tbody', 'details', 'summary', 'blockquote', 'pre']),
+  ['p', 'div', 'section', 'article', 'header', 'figure', 'figcaption', 'ul', 'ol', 'dl'].concat([
+    'details',
+    'summary',
+    'blockquote',
+    'pre',
+  ]),
 );
 
 /**
@@ -35,9 +28,12 @@ export function toMarkdown(html: string, site: string): string {
   /** Names of the open elements inside one that is skipped. */
   let skipped = 0;
   const links: string[] = [];
+  /** Cells of the current row, and whether it is the first of its table. */
+  let cells = 0;
+  let firstRow = false;
   const tags = /<(\/?)([a-z][\w-]*)((?:\s[^\s=>/]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)|<!--.*?-->/gi;
   /** A button in a list, such as a prayer time, belongs to its text. */
-  const inItem = () => /\n- [^\n]*$/.test(out);
+  const inItem = () => /\n(?:- |\|)[^\n]*$/.test(out);
   const block = (start = '') => {
     out = `${out.trimEnd()}\n\n${start}`;
   };
@@ -67,9 +63,24 @@ export function toMarkdown(html: string, site: string): string {
     if (/^h[1-6]$/.test(name)) block(close ? '' : `${'#'.repeat(Number(name[1]))} `);
     else if (name === 'li') out = `${out.trimEnd()}\n${close ? '' : '- '}`;
     else if (name === 'dt') out = close ? `${out.trimEnd()}: ` : `${out.trimEnd()}\n- `;
-    else if (name === 'tr') out = `${out.trimEnd()}\n${close ? '' : '- '}`;
-    else if (name === 'td' || name === 'th') out += close ? ' ' : '';
-    else if (name === 'strong') out += close ? '** ' : ' **';
+    else if (name === 'table') {
+      block();
+      firstRow = !close;
+    } else if (name === 'thead' || name === 'tbody') continue;
+    else if (name === 'tr') {
+      if (!close) {
+        out = `${out.trimEnd()}${firstRow ? '\n\n' : '\n'}|`;
+        cells = 0;
+      } else if (firstRow) {
+        out += `\n|${' --- |'.repeat(cells)}`;
+        firstRow = false;
+      }
+    } else if (name === 'td' || name === 'th') {
+      if (close) {
+        out = `${out.trimEnd()} |`;
+        cells += 1;
+      } else out += ' ';
+    } else if (name === 'strong') out += close ? '** ' : ' **';
     else if (name === 'br') out += '\n';
     else if (name === 'img') {
       const picture = `![${get('alt')}](${new URL(get('src'), site).href})`;

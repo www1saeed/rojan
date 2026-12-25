@@ -4,6 +4,7 @@ import {
   CalendarRange,
   Info,
   Landmark,
+  Leaf,
   ListTodo,
   Orbit,
   SlidersHorizontal,
@@ -27,6 +28,7 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   about: Info,
   science: Orbit,
   history: Landmark,
+  nowruz: Leaf,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];

@@ -26,6 +26,14 @@ describe('toMarkdown', () => {
     );
   });
 
+  it('writes tables', () => {
+    const head = '<thead><tr><th>Place</th><th>Time</th></tr></thead>';
+    const row = '<tr><th scope="row"><bdi>Berlin</bdi></th><td>21:24</td></tr>';
+    expect(read(`<p>a</p><table>${head}<tbody>${row}${row}</tbody></table><p>b</p>`)).toBe(
+      'a\n\n| Place | Time |\n| --- | --- |\n| Berlin | 21:24 |\n| Berlin | 21:24 |\n\nb\n',
+    );
+  });
+
   it('describes pictures, and does not link to views of the app', () => {
     expect(read('<img src="/a.webp" alt="A clock"/>')).toBe(
       '![A clock](https://example.org/a.webp)\n',
