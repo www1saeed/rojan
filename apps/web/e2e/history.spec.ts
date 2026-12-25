@@ -17,6 +17,15 @@ test('leads through the stations of the calendar', async ({ page }) => {
   await expect
     .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+  // Fast clicks count, although the cards are still moving.
+  const later = article.getByRole('button', { name: 'Later' });
+  await later.evaluate(async (button: HTMLElement) => {
+    for (let i = 0; i < 4; i += 1) {
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+  });
+  await expect(article.locator('.time-head')).toContainText('31 March 1925');
   await article.getByRole('slider', { name: 'Solar hijri year' }).fill('1355');
   await expect(article.locator('.eras')).toContainText('2535');
   await expect(article.locator('.eras')).toContainText('Dragon');

@@ -21,6 +21,11 @@ export function TimelineChapter() {
   const [year, setYear] = useState(current);
   const [shown, setShown] = useState(0);
   const track = useRef<HTMLOListElement>(null);
+  /** The station to which the cards are moving after a click. */
+  const target = useRef<number>(undefined);
+  const byHand = () => {
+    target.current = undefined;
+  };
   const [Back, Forward] =
     l10n.locale === 'fa' ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight];
 
@@ -30,6 +35,7 @@ export function TimelineChapter() {
     const item = track.current?.children[index];
     if (!item) return;
     setShown(index);
+    target.current = index;
     item.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'nearest',
@@ -45,7 +51,9 @@ export function TimelineChapter() {
       const { left, width } = item.getBoundingClientRect();
       return Math.abs(left + width / 2 - middle);
     });
-    setShown(apart.indexOf(Math.min(...apart)));
+    const nearest = apart.indexOf(Math.min(...apart));
+    if (nearest === target.current) target.current = undefined;
+    if (target.current === undefined) setShown(nearest);
   };
 
   const era = eras(year, newYearDay(year));
@@ -128,6 +136,9 @@ export function TimelineChapter() {
             tabIndex={0}
             aria-label={text('stations')}
             onScroll={follow}
+            onPointerDown={byHand}
+            onWheel={byHand}
+            onKeyDown={byHand}
           >
             {STATIONS.map((station) => (
               <li key={station.id}>
