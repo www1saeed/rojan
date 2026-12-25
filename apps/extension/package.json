@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build --mode chrome && vite build --mode firefox",
+    "package": "pnpm build && node scripts/package.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test"
@@ -26,6 +27,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
+    "fflate": "0.8.4",
     "typescript": "6.0.3",
     "vite": "8.4.4",
     "vitest": "5.1.2"

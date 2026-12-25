@@ -40,6 +40,8 @@ const en = {
     'If you open the place of an event in a map, Google Maps receives that place. If you let Rojan use your location, your browser determines it, some with an online service of their own.',
   'privacy.web.delete':
     'To delete everything, clear the data of this website in your browser. Save a backup first if you want to keep your events.',
+  'privacy.extension':
+    'The browser extension keeps only its settings, in your browser. It sends nothing and cannot read the websites you visit.',
   'privacy.android':
     'The app has no access to the internet, so it cannot send anything. If you open the place of an event, your map app receives that place.',
   'privacy.android.permissions':
@@ -493,6 +495,8 @@ const de: Record<MessageKey, string> = {
     'Öffnest du den Ort eines Termins in der Karte, erfährt Google Maps diesen Ort. Darf Rojan deinen Standort verwenden, ermittelt ihn dein Browser, je nach Browser mit einem eigenen Onlinedienst.',
   'privacy.web.delete':
     'Um alles zu löschen, lösche im Browser die Daten dieser Website. Speichere vorher ein Backup, wenn du deine Termine behalten willst.',
+  'privacy.extension':
+    'Die Browser-Erweiterung speichert nur ihre Einstellungen, und zwar in deinem Browser. Sie sendet nichts und kann besuchte Websites nicht lesen.',
   'privacy.android':
     'Die App hat keinen Zugriff auf das Internet und kann deshalb nichts senden. Öffnest du den Ort eines Termins, erfährt deine Karten-App diesen Ort.',
   'privacy.android.permissions':
@@ -953,6 +957,8 @@ const fa: Record<MessageKey, string> = {
     'اگر مکان یک رویداد را در نقشه باز کنید، گوگل مپ آن مکان را دریافت می‌کند. اگر به روژان اجازه استفاده از مکان خود را بدهید، مرورگر آن را تعیین می‌کند؛ بعضی مرورگرها برای این کار از سرویس آنلاین خود استفاده می‌کنند.',
   'privacy.web.delete':
     'برای حذف همه‌چیز، داده‌های این وب‌سایت را در مرورگر پاک کنید. اگر می‌خواهید رویدادها را نگه دارید، پیش از آن پشتیبان بگیرید.',
+  'privacy.extension':
+    'افزونهٔ مرورگر فقط تنظیمات خود را در مرورگر شما نگه می‌دارد. چیزی ارسال نمی‌کند و به وب‌سایت‌هایی که می‌بینید دسترسی ندارد.',
   'privacy.android':
     'این برنامه به اینترنت دسترسی ندارد و نمی‌تواند چیزی بفرستد. اگر مکان یک رویداد را باز کنید، برنامه نقشه شما آن مکان را دریافت می‌کند.',
   'privacy.android.permissions':
