@@ -298,3 +298,68 @@
   border-radius: 4px;
   background: #63d8a0;
 }
+.way {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.way li {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  max-width: 44rem;
+  padding: 0 0 2rem;
+  padding-inline-start: 1.75rem;
+  border-inline-start: 2px solid var(--line);
+}
+.way li:last-child {
+  padding-bottom: 0;
+}
+.way li::before {
+  position: absolute;
+  inset-inline-start: -0.5rem;
+  top: 0.3rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--leap);
+  content: '';
+}
+.way h3 {
+  margin: 0;
+}
+.way-when {
+  color: var(--muted);
+  font-weight: 600;
+}
+.way .picture {
+  max-width: 30rem;
+  margin-top: 0.5rem;
+}
+.cycle-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.cycle-years li {
+  display: grid;
+  padding: 0.35rem 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+.cycle-years small {
+  color: var(--muted);
+}
+.cycle-years [data-leap] {
+  background: var(--soft);
+  font-weight: 700;
+}
+.cycle-years [data-chosen] {
+  border-color: var(--leap);
+}

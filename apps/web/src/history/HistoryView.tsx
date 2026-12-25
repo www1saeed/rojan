@@ -8,6 +8,8 @@ import { TimelineChapter } from './timeline/TimelineChapter';
 import { ZodiacChapter } from './zodiac/ZodiacChapter';
 import { ChineseChapter } from './chinese/ChineseChapter';
 import { EasterChapter } from './easter/EasterChapter';
+import { LunarChapter } from './lunar/LunarChapter';
+
 const HISTORY: BookContent<ChapterId> = {
   view: 'history',
   chapters: CHAPTERS,
@@ -16,6 +18,7 @@ const HISTORY: BookContent<ChapterId> = {
     zodiac: ZodiacChapter,
     chinese: ChineseChapter,
     easter: EasterChapter,
+    lunar: LunarChapter,
   },
   pictures: PICTURES,
   texts: BOOK,
