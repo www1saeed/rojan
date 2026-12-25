@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.14.0 (2026-12-25)
 
 - "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
   pictures, and a solar year in all their eras.
