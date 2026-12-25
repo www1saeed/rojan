@@ -3,6 +3,11 @@ const en = {
   'view.science': 'How Rojan calculates',
   'view.history': 'A history of the calendar',
   'science.link': 'How is this calculated?',
+  'explore.title': 'Behind the calendar',
+  'explore.lead':
+    'Why does the year begin at this moment, and who made our months? Short chapters with drawings to move and pictures from history.',
+  'explore.about':
+    'What Rojan can do, who makes it, where its data comes from and what happens to yours.',
   'load.failed': 'This page could not be loaded. Check your connection and try again.',
   'load.again': 'Try again',
   'footer.about': 'Sources and privacy',
@@ -440,6 +445,11 @@ const de: Record<MessageKey, string> = {
   'view.science': 'So rechnet Rojan',
   'view.history': 'Geschichte des Kalenders',
   'science.link': 'Wie wird das berechnet?',
+  'explore.title': 'Hinter dem Kalender',
+  'explore.lead':
+    'Warum beginnt das Jahr genau in diesem Augenblick, und wer hat unsere Monate gemacht? Kurze Kapitel mit Grafiken zum Bewegen und Bildern aus der Geschichte.',
+  'explore.about':
+    'Was Rojan kann, wer es macht, woher die Daten kommen und was mit deinen geschieht.',
   'load.failed':
     'Diese Seite konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.',
   'load.again': 'Erneut versuchen',
@@ -886,6 +896,11 @@ const fa: Record<MessageKey, string> = {
   'view.science': 'روژان چگونه حساب می‌کند',
   'view.history': 'تاریخ تقویم',
   'science.link': 'این چگونه حساب می‌شود؟',
+  'explore.title': 'پشت صفحه تقویم',
+  'explore.lead':
+    'چرا سال درست در این لحظه آغاز می‌شود و ماه‌های ما را چه کسی ساخت؟ فصل‌هایی کوتاه با شکل‌های متحرک و تصویرهایی از تاریخ.',
+  'explore.about':
+    'روژان چه می‌کند، چه کسی آن را می‌سازد، داده‌هایش از کجاست و با داده‌های شما چه می‌کند.',
   'load.failed': 'این صفحه بارگیری نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
   'load.again': 'تلاش دوباره',
   'footer.about': 'منابع و حریم خصوصی',

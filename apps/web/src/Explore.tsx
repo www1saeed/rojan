@@ -1,0 +1,79 @@
+import { ArrowLeft, ArrowRight, Info } from 'lucide-react';
+import type { ReactElement } from 'react';
+import type { Locale } from '@rojan/localization';
+import { useApp } from './context';
+import './explore.css';
+import { CHAPTERS as HISTORY } from './history/chapters';
+import { PICTURES as HISTORY_PICTURES } from './history/pictures';
+import { BOOK as HISTORY_TEXTS } from './history/texts';
+import { CHAPTERS as SCIENCE } from './science/chapters';
+import { PICTURES as SCIENCE_PICTURES } from './science/pictures';
+import './science/sky.css';
+import { BOOK as SCIENCE_TEXTS } from './science/texts';
+
+/** Leads from the calendar to the pages that explain it. Their contents are loaded only there. */
+export function Explore() {
+  const { l10n } = useApp();
+  const Forward = l10n.locale === 'fa' ? ArrowLeft : ArrowRight;
+  return (
+    <section className="explore" aria-labelledby="explore-title">
+      <header>
+        <h2 id="explore-title">{l10n.text('explore.title')}</h2>
+        <p>{l10n.text('explore.lead')}</p>
+      </header>
+      <BookCard
+        view="science"
+        chapters={SCIENCE}
+        texts={SCIENCE_TEXTS}
+        picture={SCIENCE_PICTURES['new-year']}
+      />
+      <BookCard
+        view="history"
+        chapters={HISTORY}
+        texts={HISTORY_TEXTS}
+        picture={HISTORY_PICTURES.zodiac}
+      />
+      <a className="explore-about" href="#about">
+        <Info size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.about')}</strong>
+          {l10n.text('explore.about')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
+
+function BookCard<Id extends string>(props: {
+  view: 'science' | 'history';
+  chapters: readonly Id[];
+  texts: Record<Locale, Record<Id | 'title' | 'lead', string>>;
+  picture: ReactElement;
+}) {
+  const { view, chapters, texts, picture } = props;
+  const { l10n } = useApp();
+  const text = (key: Id | 'title' | 'lead') => l10n.number(texts[l10n.locale][key]);
+  const Forward = l10n.locale === 'fa' ? ArrowLeft : ArrowRight;
+  return (
+    <article className="sky explore-book">
+      <svg viewBox="0 0 240 120" aria-hidden="true">
+        {picture}
+      </svg>
+      <h3>
+        <a href={`#${view}`}>{text('title')}</a>
+      </h3>
+      <p>{text('lead')}</p>
+      <ol>
+        {chapters.map((id) => (
+          <li key={id}>
+            <a href={`#${view}/${id}`}>
+              {text(id)}
+              <Forward size={16} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </article>
+  );
+}

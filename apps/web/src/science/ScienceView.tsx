@@ -6,6 +6,7 @@ import { MoonChapter } from './moon/MoonChapter';
 import { NewYearChapter } from './new-year/NewYearChapter';
 import { SunChapter } from './sun/SunChapter';
 import { PICTURES } from './pictures';
+import './sky.css';
 import './science.css';
 import { BOOK } from './texts';
 
