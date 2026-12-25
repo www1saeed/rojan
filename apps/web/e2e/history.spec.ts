@@ -37,6 +37,7 @@ test('shows the stars behind the sun', async ({ page }) => {
   await article.getByRole('button', { name: 'At Nowruz' }).click();
   await expect(article.locator('.verdict')).toContainText('constellation Pisces');
   await article.getByRole('button', { name: '2100 years ago' }).click();
+  await expect(article.locator('.verdict')).toContainText('100 BCE');
   await expect(article.locator('.verdict')).toContainText('constellation Aries');
   // The days are dragged to the right, because the sun wanders to the left.
   const before = await article.locator('.orbit-date').textContent();
