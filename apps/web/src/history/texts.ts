@@ -9,6 +9,9 @@ const en = {
   zodiac: 'Signs and constellations',
   'zodiac.about':
     'Why the first month was once called Hamal, and what the sun is really in front of today.',
+  chinese: 'The Chinese calendar',
+  'chinese.about':
+    'Moon and sun at once: when a thirteenth month is needed, and why its new year jumps.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -21,6 +24,9 @@ const de: Texts = {
   zodiac: 'Tierkreis und Sternbilder',
   'zodiac.about':
     'Warum der erste Monat einst Hamal hieß, und vor welchen Sternen die Sonne heute wirklich steht.',
+  chinese: 'Der chinesische Kalender',
+  'chinese.about':
+    'Mond und Sonne zugleich: wann es einen dreizehnten Monat braucht, und warum das Neujahr springt.',
 };
 
 const fa: Texts = {
@@ -31,6 +37,8 @@ const fa: Texts = {
   zodiac: 'برج‌ها و صورت‌های فلکی',
   'zodiac.about':
     'چرا نخستین ماه روزگاری حمل نام داشت و خورشید امروز به‌راستی در برابر کدام ستاره‌هاست.',
+  chinese: 'تقویم چینی',
+  'chinese.about': 'ماه و خورشید با هم: چه هنگام ماه سیزدهمی لازم است و چرا سال نو آن می‌پرد.',
 };
 
 /** Title and overview. */
