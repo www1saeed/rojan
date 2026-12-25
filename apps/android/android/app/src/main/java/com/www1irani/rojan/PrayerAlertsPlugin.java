@@ -1,11 +1,13 @@
 package com.www1irani.rojan;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -15,6 +17,10 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -23,6 +29,10 @@ import org.json.JSONObject;
 public class PrayerAlertsPlugin extends Plugin {
 
     private static final long TEST_IN = 10_000;
+    /** See https://dontkillmyapp.com. */
+    private static final Set<String> STRICT = new HashSet<>(
+        Arrays.asList("xiaomi", "redmi", "poco", "huawei", "honor", "oppo", "realme", "vivo", "oneplus", "samsung", "meizu", "asus", "tecno", "infinix")
+    );
 
     @PluginMethod
     public void plan(PluginCall call) {
@@ -34,13 +44,43 @@ public class PrayerAlertsPlugin extends Plugin {
         }
     }
 
-    /** The name of the azan file, if there is one, and whether an alarm may take the whole screen. */
+    /** The azan file, whether an alarm may take the whole screen, and what could keep it from ringing. */
     @PluginMethod
     public void state(PluginCall call) {
         JSObject state = new JSObject().put("fullScreen", mayFillScreen());
         String azan = AzanFile.name(getContext());
         if (azan != null) state.put("azan", azan);
+        String battery = battery();
+        if (battery != null) state.put("battery", battery);
         call.resolve(state);
+    }
+
+    /**
+     * "restricted": Android holds back the alarms. "maker": the phone comes from a maker whose own rules
+     * are stricter; Android cannot tell whether they apply. Null if there is no reason to worry.
+     */
+    private String battery() {
+        boolean known = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+        if (known && getContext().getSystemService(ActivityManager.class).isBackgroundRestricted()) return "restricted";
+        boolean free = getContext().getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getContext().getPackageName());
+        return !free && STRICT.contains(Build.MANUFACTURER.toLowerCase(Locale.ROOT)) ? "maker" : null;
+    }
+
+    /** Opens the battery settings of Rojan, or, where that page is missing, all its settings. */
+    @PluginMethod
+    public void openBattery(PluginCall call) {
+        Uri app = Uri.parse("package:" + getContext().getPackageName());
+        try {
+            getActivity().startActivity(new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", app));
+        } catch (ActivityNotFoundException | SecurityException missing) {
+            try {
+                getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
+            } catch (ActivityNotFoundException error) {
+                call.reject(error.getMessage(), error);
+                return;
+            }
+        }
+        call.resolve();
     }
 
     private boolean mayFillScreen() {

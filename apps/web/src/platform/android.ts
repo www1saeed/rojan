@@ -42,6 +42,7 @@ interface PrayerAlertsPlugin {
   plan(options: { plan: string }): Promise<void>;
   state(): Promise<AlarmState>;
   allowFullScreen(): Promise<void>;
+  openBattery(): Promise<void>;
   test(alert: { kind: string; title: string; body: string }): Promise<void>;
   chooseAzan(): Promise<void>;
   removeAzan(): Promise<void>;
@@ -112,6 +113,7 @@ export const platform: Platform = {
     plan: (plan) => prayerAlerts.plan({ plan: JSON.stringify(plan) }),
     state: () => prayerAlerts.state(),
     allowFullScreen: () => prayerAlerts.allowFullScreen(),
+    openBattery: () => prayerAlerts.openBattery(),
     test: (alert) => prayerAlerts.test(alert),
     chooseAzan: () => prayerAlerts.chooseAzan(),
     removeAzan: () => prayerAlerts.removeAzan(),

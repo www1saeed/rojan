@@ -105,6 +105,8 @@ export interface AlarmState {
   /** Name of the file with the azan, if the user has chosen one. */
   readonly azan?: string;
   readonly fullScreen: boolean;
+  /** The system holds the app back, or its maker is known to do so. */
+  readonly battery?: 'restricted' | 'maker';
 }
 
 export interface Platform {
@@ -132,6 +134,8 @@ export interface Platform {
     state(): Promise<AlarmState>;
     /** Opens the settings of the system, where the user can let an alarm take the whole screen. */
     allowFullScreen(): Promise<void>;
+    /** Opens the battery settings of the app. */
+    openBattery(): Promise<void>;
     /** Rings after ten seconds. */
     test(alert: Pick<PlannedAlert, 'kind' | 'title' | 'body'>): Promise<void>;
     /** The user picks a recording, or nothing. Rejects if it cannot be used. */

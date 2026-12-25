@@ -6,6 +6,7 @@ App, data and schema versions are independent of each other.
 
 - Prayer times for the own location show the name of the city instead of "My location", also in notifications.
   The device finds it in the list of cities, without the internet.
+- Android: the settings say so if saving power can hold back alarms for prayer times, and open the right page.
 
 ## App 0.11.0 (2026-12-24)
 

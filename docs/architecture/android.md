@@ -47,6 +47,9 @@ Android would treat the app as a different one.
   to apps with exact alarms. It stops after 5 minutes, an azan at its end. During a phone call it only
   vibrates. Without the permission for notifications it does not ring, because nobody could stop it. The
   azan is a file of the user; a recording for everyone needs clear rights first.
+- **Saving power:** if Android restricts the app in the background, or the phone comes from a maker known for
+  stricter rules, the settings for prayer times say so and open the battery page of Rojan. The app does not
+  ask for the exemption itself: Google Play allows that permission only to few kinds of apps.
 - **Whole screen:** Google Play lets only apps for alarms and calls use `USE_FULL_SCREEN_INTENT` from the
   start and asks for a declaration. Without it, the alarm is a notification with sound, and the settings of
   Rojan lead to the switch of Android.
