@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import { engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
-import { DateList, OccasionNote, OccasionTitle } from '../DateList';
+import { DateList, OccasionList, OccasionNote } from '../DateList';
 import { EventList } from '../EventList';
 import { PrayerTimes } from '../PrayerTimes';
 
@@ -39,13 +39,7 @@ export function DayDetails() {
       )}
       <h3>{l10n.text('view.occasions')}</h3>
       {found.length > 0 ? (
-        <ul className="occasions">
-          {found.map((occurrence) => (
-            <li key={occurrence.event.id}>
-              <OccasionTitle occurrence={occurrence} />
-            </li>
-          ))}
-        </ul>
+        <OccasionList occurrences={found} />
       ) : (
         <p className="empty">{l10n.text('day.none')}</p>
       )}

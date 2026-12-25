@@ -1,5 +1,6 @@
 import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
+import { BriefcaseBusiness, Church, Flag, Flame, Globe, MoonStar } from 'lucide-react';
 import { engine, eventCalendar } from './calendar';
 import { useApp } from './context';
 
@@ -18,7 +19,9 @@ export function DateList({ day }: { day: DayNumber }) {
             <dt>{l10n.text(`calendar.${date.calendar}`)}</dt>
             <dd>
               {l10nFor(date.calendar).date(date)}
-              {date.status && <span className="chip">{l10n.text(`status.${date.status}`)}</span>}
+              {date.status && (
+                <span className="date-status">{l10n.text(`status.${date.status}`)}</span>
+              )}
             </dd>
           </div>
         ))}
@@ -56,6 +59,41 @@ export function OccasionTitle({ occurrence }: { occurrence: EventOccurrence }) {
         )}
       </span>
     </>
+  );
+}
+
+const KIND_ICONS = {
+  national: Flag,
+  religious: MoonStar,
+  ancient: Flame,
+  international: Globe,
+  christian: Church,
+  professional: BriefcaseBusiness,
+};
+
+/** The occasions of one day whose dates are on the screen already: only an icon and the title. */
+export function OccasionList({ occurrences }: { occurrences: readonly EventOccurrence[] }) {
+  const { l10n } = useApp();
+  return (
+    <ul className="occasions">
+      {occurrences.map((occurrence) => {
+        const { id, category, isHoliday, title } = occurrence.event;
+        const Icon = KIND_ICONS[category];
+        const kind = l10n.text(`occasion.${category}`);
+        return (
+          <li key={id} data-holiday={isHoliday || undefined}>
+            <span className="occasion-icon" data-tip={kind}>
+              <Icon size={16} aria-hidden="true" />
+              <span className="visually-hidden">{kind}: </span>
+            </span>
+            <span>
+              {title[l10n.locale]}
+              {isUncertain(occurrence) && '*'}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -1,7 +1,7 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { engine, isRestDay } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
-import { OccasionNote, OccasionTitle } from '../DateList';
+import { OccasionList, OccasionNote } from '../DateList';
 import { EventList } from '../EventList';
 
 export function WeekView() {
@@ -38,15 +38,7 @@ export function WeekView() {
                   ))}
                 </p>
                 {own.length > 0 && <EventList day={day} occurrences={own} />}
-                {found.length > 0 && (
-                  <ul className="occasions">
-                    {found.map((occurrence) => (
-                      <li key={occurrence.event.id}>
-                        <OccasionTitle occurrence={occurrence} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {found.length > 0 && <OccasionList occurrences={found} />}
               </div>
             </li>
           );

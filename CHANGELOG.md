@@ -12,6 +12,7 @@ App, data and schema versions are independent of each other.
   The list of data sources moved there from the settings.
 - Search your events in the agenda: by title, place, notes and category, past ones too.
 - Save your events as a table (CSV) for Excel and similar programs.
+- The day and week list occasions with an icon for their kind instead of several labels. Holidays come first, in red.
 - On long pages, a button leads back to the top; its ring shows how much you have read.
 
 ## App 0.11.1 (2026-12-25)

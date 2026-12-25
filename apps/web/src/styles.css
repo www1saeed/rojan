@@ -916,6 +916,41 @@ dialog::backdrop {
   font-size: 0.9rem;
   font-weight: 400;
 }
+.date-status {
+  margin-inline-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.occasions {
+  display: grid;
+  gap: 0.5rem;
+}
+.occasions li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.65rem;
+}
+.occasions li > :last-child {
+  padding-block: 0.1rem;
+}
+.occasion-icon {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.55rem;
+  background: var(--sunken);
+  color: var(--muted);
+}
+.occasions [data-holiday] {
+  color: var(--red);
+  font-weight: 600;
+}
+.occasions [data-holiday] .occasion-icon {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: inherit;
+}
 .holiday-title {
   color: var(--red);
 }

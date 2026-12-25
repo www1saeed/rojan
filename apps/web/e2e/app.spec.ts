@@ -272,6 +272,16 @@ test('shows the kind of an occasion and its date in the calendar it follows', as
   await expect(await chips('Yalda')).toHaveText(['Ancient', /^\d+ (Azar|Dey)$/]);
 });
 
+test('lists the occasions of a day without labels', async ({ page }) => {
+  await page.goto('./#day');
+  const details = page.getByRole('region', { name: 'Selected day' });
+  await expect(details.locator('.occasions li').first()).toBeVisible();
+  await expect(details.locator('.occasions li').first()).toContainText(
+    /^(National|Religious|Ancient|International|Christian|Profession): ./,
+  );
+  await expect(details.locator('.chip')).toHaveCount(0);
+});
+
 test('filters the occasions of the year by group and confirmation', async ({ page }) => {
   await page.goto('./#occasions');
   const filter = page.getByRole('group', { name: 'Filter occasions' });
