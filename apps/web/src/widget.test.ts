@@ -51,6 +51,26 @@ describe('widget', () => {
     expect(days[1]!.others).toMatch(/\(Calculated\)/);
   });
 
+  it('contains prayer times only on request and with a place', () => {
+    const prayerPlace = {
+      names: { fa: 'تهران', en: 'Tehran', de: 'Teheran' },
+      latitude: 35.69,
+      longitude: 51.42,
+      zone: 'Asia/Tehran',
+    };
+    expect(content({ prayerPlace }).days[1]).not.toHaveProperty('prayers');
+    expect(content({ widgetPrayer: true }).days[1]).not.toHaveProperty('prayers');
+    const { days } = content({ prayerPlace, widgetPrayer: true });
+    const { prayers } = days[1]!;
+    expect(prayers).toHaveLength(6);
+    expect(prayers![2]!.text).toMatch(/^Dhuhr\u00a01[12]:\d\d$/);
+    expect(prayers!.map(({ at }) => at)).toEqual(
+      prayers!.map(({ at }) => at).sort((a, b) => a - b),
+    );
+    // Others can see the home screen, so it does not say where.
+    expect(JSON.stringify(days)).not.toContain('Tehran');
+  });
+
   it('contains events only on request', () => {
     expect(content({}, [event({})]).events).toEqual([]);
     expect(JSON.stringify(content({}, [event({})]))).not.toContain('Mum');

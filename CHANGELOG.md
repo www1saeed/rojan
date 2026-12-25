@@ -7,6 +7,7 @@ App, data and schema versions are independent of each other.
 - Public holidays with a fixed solar date are shown in all years, as far back as we know them. For future years
   they are marked as expected. Holidays of the lunar calendar still cover 1405 and 1406 only.
 - 30 Esfand is a holiday in leap years.
+- Android: the widget can show prayer times. A small one shows only the next.
 
 ## App 0.11.1 (2026-12-25)
 

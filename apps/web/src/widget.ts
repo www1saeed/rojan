@@ -8,6 +8,7 @@ import {
   type PersonalOccurrence,
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
+import { prayerTimes } from '@rojan/prayer-times';
 import { clampDay, engine, isRestDay } from './calendar';
 import { digitsFor, viewerZone, type Settings } from './settings';
 
@@ -34,6 +35,12 @@ export interface WidgetContent {
     readonly others: string;
     readonly occasions: string;
     readonly red: boolean;
+    /** In chronological order. Missing unless the user wants them and has chosen a place. */
+    readonly prayers?: readonly {
+      readonly text: string;
+      /** Milliseconds since 1970. */
+      readonly at: number;
+    }[];
   }[];
   /** The texts of the events are for this zone. */
   readonly eventZone: string;
@@ -77,6 +84,15 @@ export function widgetContent(
       ? `${text} (${l10n.text(`status.${value.status}`)})`
       : text;
   };
+  const { prayerPlace: place, prayerMethod, nightRule } = settings;
+  const prayers = (day: DayNumber, chosen: NonNullable<typeof place>) =>
+    prayerTimes(engine.fromDayNumber(day, 'gregorian'), chosen, prayerMethod, nightRule).map(
+      ({ name, at, time }) => ({
+        // Stays on one line.
+        text: `${l10n.text(`prayer.${name}`)} ${l10n.number(time)}`.replaceAll(' ', '\u00a0'),
+        at,
+      }),
+    );
   const coming = comingEvents(settings.widgetEvent ? events : [], today, last, zone);
   const others = CALENDAR_KINDS.filter((kind) => kind !== primary && secondary.includes(kind));
 
@@ -97,6 +113,7 @@ export function widgetContent(
         others: others.map((calendar) => isolate(date(day, calendar))).join(' · '),
         occasions: here.map(({ event }) => event.title[locale]).join(separator),
         red: isRestDay(day, primary) || here.some(({ event }) => event.isHoliday),
+        ...(settings.widgetPrayer && place ? { prayers: prayers(day, place) } : {}),
       };
     }),
     eventZone: zone,

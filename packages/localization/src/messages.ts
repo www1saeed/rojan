@@ -83,6 +83,10 @@ const en = {
   'widget.add': 'Add to home screen',
   'widget.event': 'Show the next event in the widget',
   'widget.event.hint': 'Everyone who sees your home screen can read it.',
+  'widget.prayer': 'Show prayer times in the widget',
+  'widget.prayer.hint':
+    'A small widget shows only the next one. The times are for the place you have chosen.',
+  'widget.prayer.place': 'First choose a place under “Prayer times”.',
   'widget.expired': 'Open Rojan to continue the calendar here.',
   'prayer.title': 'Prayer times',
   'prayer.here': 'Place of residence',
@@ -475,6 +479,10 @@ const de: Record<MessageKey, string> = {
   'widget.add': 'Zum Startbildschirm hinzufügen',
   'widget.event': 'Nächsten Termin im Widget zeigen',
   'widget.event.hint': 'Jeder, der deinen Startbildschirm sieht, kann ihn lesen.',
+  'widget.prayer': 'Gebetszeiten im Widget zeigen',
+  'widget.prayer.hint':
+    'Ein kleines Widget zeigt nur die nächste. Die Zeiten gelten für den gewählten Ort.',
+  'widget.prayer.place': 'Wähle zuerst unter „Gebetszeiten“ einen Ort.',
   'widget.expired': 'Öffne Rojan, damit der Kalender hier weitergeht.',
   'prayer.title': 'Gebetszeiten',
   'prayer.here': 'Wohnort',
@@ -869,6 +877,10 @@ const fa: Record<MessageKey, string> = {
   'widget.add': 'افزودن به صفحه اصلی',
   'widget.event': 'نمایش رویداد بعدی در ابزارک',
   'widget.event.hint': 'هر کس صفحه اصلی شما را ببیند می‌تواند آن را بخواند.',
+  'widget.prayer': 'نمایش اوقات شرعی در ابزارک',
+  'widget.prayer.hint':
+    'ابزارک کوچک فقط وقت بعدی را نشان می‌دهد. وقت‌ها برای مکانی است که انتخاب کرده‌اید.',
+  'widget.prayer.place': 'ابتدا در بخش «اوقات شرعی» یک مکان انتخاب کنید.',
   'widget.expired': 'برای ادامه تقویم در اینجا، روژان را باز کنید.',
   'prayer.title': 'اوقات شرعی',
   'prayer.here': 'مکان اقامت',

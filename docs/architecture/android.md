@@ -61,7 +61,8 @@ Android would treat the app as a different one.
 - **Widget:** the app writes finished texts for the next 400 days to a private file
   (`apps/web/src/widget.ts`); `RojanWidget.java` only picks the day and the event. So there is one
   calendar calculation. When the days run out, the widget asks to open the app. Events are written to the
-  file only if the user has chosen to show them. The widget draws itself again at midnight, when an event
+  file only if the user has chosen to show them, and so are prayer times, without the name of the place. A
+  small widget shows only the next one. The widget draws itself again at midnight, at prayer times, when an event
   ends and when the clock or the time zone changes, without waking the device.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as
