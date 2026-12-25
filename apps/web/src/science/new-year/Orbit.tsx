@@ -1,8 +1,9 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import { Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import { engine } from '../../calendar';
 import { newYearDay, sunOn } from './model';
+import { PlayButton } from '../PlayButton';
+import { usePlayback } from '../use-playback';
 import { useScience } from '../use-science';
 import { TEXTS } from './texts';
 
@@ -35,28 +36,17 @@ export function Orbit({ today }: { today: DayNumber }) {
   const first = newYearDay(year);
   const length = newYearDay(year + 1) - first;
   const [index, setIndex] = useState(today - first);
-  const [playing, setPlaying] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
 
-  useEffect(() => {
-    if (!playing) return;
-    let frame = 0;
-    let last: number | undefined;
-    let position = 0;
-    const step = (now: number) => {
-      position += ((now - (last ?? now)) / PLAY_MS) * length;
-      last = now;
-      const whole = Math.floor(position);
-      if (whole > 0) {
-        position -= whole;
-        setIndex((current) => (current + whole) % length);
-      }
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, length]);
+  const passed = useRef(0);
+  const [playing, setPlaying] = usePlayback((elapsed) => {
+    // Only whole days are shown; the rest counts for the next time.
+    passed.current += (elapsed / PLAY_MS) * length;
+    const whole = Math.floor(passed.current);
+    passed.current -= whole;
+    if (whole > 0) setIndex((current) => (current + whole) % length);
+  });
 
   const orbit = useMemo(() => {
     const days = Array.from({ length: length + 1 }, (_, i) => sunOn(first + i));
@@ -175,14 +165,11 @@ export function Orbit({ today }: { today: DayNumber }) {
           <span>{gregorian(day)}</span>
         </p>
         <div className="orbit-controls">
-          <button type="button" onClick={() => setPlaying(!playing)}>
-            {playing ? (
-              <Pause size={18} aria-hidden="true" />
-            ) : (
-              <Play size={18} aria-hidden="true" />
-            )}
-            {text(playing ? 'pause' : 'play')}
-          </button>
+          <PlayButton
+            playing={playing}
+            label={text(playing ? 'pause' : 'play')}
+            onPlaying={setPlaying}
+          />
           <input
             type="range"
             min={1}

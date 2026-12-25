@@ -51,6 +51,30 @@ test('compares leap rules, also with one of the reader', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
+test('follows the moon through a month and through the seasons', async ({ page }) => {
+  await page.goto('./#science/moon');
+  const phase = page.locator('.moon-now .orbit-date strong');
+  await expect(phase).toHaveText('Full moon');
+  await page.getByRole('slider', { name: 'Days since the new moon' }).fill('0');
+  await expect(phase).toHaveText('New moon');
+  await expect(page.locator('.moon-now')).toContainText('9 December 2026, 04:2');
+  await page.getByRole('slider', { name: 'Days since the new moon' }).fill('4');
+  await expect(phase).toHaveText('Waxing crescent');
+  // The first quarter is at the bottom, because the sun is on the left.
+  await page.locator('.orbit > svg').scrollIntoViewIfNeeded();
+  const moon = (await page.locator('.earth').boundingBox())!;
+  const orbit = (await page.locator('.orbit > svg').boundingBox())!;
+  await page.mouse.move(moon.x + moon.width / 2, moon.y + moon.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(orbit.x + orbit.width / 2, orbit.y + orbit.height * 0.85, { steps: 4 });
+  await page.mouse.up();
+  await expect(phase).toHaveText('First quarter');
+  await page.getByRole('slider', { name: 'Lunar year' }).fill('1464');
+  await expect(page.getByRole('article')).toContainText(
+    'Ramadan 1464: Begins on26 Mordad (17 August 2042)',
+  );
+});
+
 test('shows every step of a conversion', async ({ page }) => {
   await page.goto('./#science/conversion');
   const article = page.getByRole('article');

@@ -630,6 +630,74 @@
   gap: 1rem;
 }
 
+.moon-path {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.25;
+}
+.station {
+  opacity: 0.55;
+}
+.moon-dark {
+  fill: #2a3448;
+}
+.moon-light {
+  fill: #f4ecd2;
+}
+.moon-edge {
+  fill: none;
+  stroke: #ffffff40;
+}
+.orbit .sunlight {
+  fill: #f2b94b;
+  text-anchor: start;
+}
+[dir='rtl'] .orbit .sunlight {
+  text-anchor: end;
+}
+.moon-now {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+.moon-now .orbit-date {
+  display: grid;
+}
+.moon-disc {
+  flex: none;
+  width: 7.5rem;
+}
+.month-start line {
+  stroke: var(--common);
+  stroke-width: 2;
+}
+.month-start circle {
+  fill: var(--common);
+  stroke: var(--common);
+  stroke-width: 2;
+}
+.month-start circle[data-hollow] {
+  fill: var(--surface);
+}
+.legend [data-hollow]::before {
+  border: 2px solid var(--common);
+  background: var(--surface);
+}
+.wandering rect {
+  fill: var(--common);
+}
+.wandering rect {
+  opacity: 0.55;
+  cursor: pointer;
+}
+.wandering .grip {
+  opacity: 0;
+}
+.wandering [data-chosen] rect:not(.grip) {
+  fill: var(--leap);
+  opacity: 1;
+}
+
 .steps {
   display: grid;
   gap: 0.4rem;
@@ -705,6 +773,12 @@
 }
 .thumb-block[data-now] {
   fill: #5b8fd6;
+}
+.thumb-dark {
+  fill: #2a3448;
+}
+.thumb-moon {
+  fill: #f4ecd2;
 }
 .thumb-sun {
   fill: #f2b94b;

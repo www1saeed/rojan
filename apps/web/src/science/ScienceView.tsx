@@ -4,6 +4,7 @@ import { CHAPTERS, type ChapterId } from './chapters';
 import { COMMON } from './common-texts';
 import { ConversionChapter } from './conversion/ConversionChapter';
 import { LeapYearsChapter } from './leap-years/LeapYearsChapter';
+import { MoonChapter } from './moon/MoonChapter';
 import { NewYearChapter } from './new-year/NewYearChapter';
 import './science.css';
 import { Thumbnail } from './Thumbnail';
@@ -12,6 +13,7 @@ import { useScience } from './use-science';
 const CONTENT: Record<ChapterId, () => ReactElement> = {
   'new-year': NewYearChapter,
   'leap-years': LeapYearsChapter,
+  moon: MoonChapter,
   conversion: ConversionChapter,
 };
 

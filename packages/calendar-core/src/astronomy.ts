@@ -1,7 +1,7 @@
 /*
- * March equinox after Jean Meeus, Astronomical Algorithms, 2nd ed., chapter 27 (years 1000–3000).
- * This is an independent reference for the solar-hijri new year; the engine does not use it. The
- * tests compare both, and the app explains the rule with it.
+ * Sun and moon after Jean Meeus, Astronomical Algorithms, 2nd ed. The March equinox (chapter 27,
+ * years 1000–3000) is an independent reference for the solar-hijri new year. The engine does not use
+ * any of this; the tests compare both, and the app explains the calendars with it.
  */
 const TERMS: readonly (readonly [number, number, number])[] = [
   [485, 324.96, 1934.136],
@@ -91,4 +91,91 @@ export function sunAt(julianDate: number): {
     declination: (Math.asin(sin(obliquity) * sin(longitude)) * 180) / Math.PI,
     distance: (1.000001018 * (1 - eccentricity ** 2)) / (1 + eccentricity * cos(anomaly + center)),
   };
+}
+
+/** Coefficient, power of the eccentricity, and multiples of M, M', F for the new moon (chapter 49). */
+const NEW_MOON_TERMS: readonly (readonly [number, number, number, number, number])[] = [
+  [-0.4072, 0, 0, 1, 0],
+  [0.17241, 1, 1, 0, 0],
+  [0.01608, 0, 0, 2, 0],
+  [0.01039, 0, 0, 0, 2],
+  [0.00739, 1, -1, 1, 0],
+  [-0.00514, 1, 1, 1, 0],
+  [0.00208, 2, 2, 0, 0],
+  [-0.00111, 0, 0, 1, -2],
+  [-0.00057, 0, 0, 1, 2],
+  [0.00056, 1, 1, 2, 0],
+  [-0.00042, 0, 0, 3, 0],
+  [0.00042, 1, 1, 0, 2],
+  [0.00038, 1, 1, 0, -2],
+  [-0.00024, 1, -1, 2, 0],
+];
+
+/** Average time from one new moon to the next in days. */
+export const SYNODIC_MONTH = 29.530588861;
+const FIRST_NEW_MOON = 2451550.09766;
+
+/** Julian Date (universal time) of a new moon; number 0 is that of 6 January 2000. */
+export function newMoon(number: number): number {
+  const t = number / 1236.85;
+  const eccentricity = 1 - 0.002516 * t - 0.0000074 * t ** 2;
+  const sun = 2.5534 + 29.1053567 * number - 0.0000014 * t ** 2;
+  const moon = 201.5643 + 385.81693528 * number + 0.0107582 * t ** 2;
+  const latitude = 160.7108 + 390.67050284 * number - 0.0016118 * t ** 2;
+  const periodic = NEW_MOON_TERMS.reduce(
+    (total, [value, power, a, b, c]) =>
+      total + value * eccentricity ** power * sin(a * sun + b * moon + c * latitude),
+    -0.00017 * sin(124.7746 - 1.56375588 * number),
+  );
+  return (
+    FIRST_NEW_MOON +
+    SYNODIC_MONTH * number +
+    0.00015437 * t ** 2 +
+    periodic +
+    0.000325 * sin(299.77 + 0.107408 * number) -
+    deltaT(2000 + number / 12.3685) / 86400
+  );
+}
+
+/** The last new moon at or before a Julian Date. */
+export function newMoonBefore(julianDate: number): { number: number; julianDate: number } {
+  let number = Math.floor((julianDate - FIRST_NEW_MOON) / SYNODIC_MONTH) + 1;
+  while (newMoon(number) > julianDate) number -= 1;
+  return { number, julianDate: newMoon(number) };
+}
+
+/** Coefficient and multiples of D, M, M', F for the longitude of the moon (chapter 47, shortened). */
+const MOON_TERMS: readonly (readonly [number, number, number, number, number])[] = [
+  [6.288774, 0, 0, 1, 0],
+  [1.274027, 2, 0, -1, 0],
+  [0.658314, 2, 0, 0, 0],
+  [0.213618, 0, 0, 2, 0],
+  [-0.185116, 0, 1, 0, 0],
+  [-0.114332, 0, 0, 0, 2],
+  [0.058793, 2, 0, -2, 0],
+  [0.057066, 2, -1, -1, 0],
+  [0.053322, 2, 0, 1, 0],
+  [0.045758, 2, -1, 0, 0],
+  [-0.040923, 0, 1, -1, 0],
+  [-0.03472, 1, 0, 0, 0],
+  [-0.030383, 0, 1, 1, 0],
+  [0.015327, 2, 0, 0, -2],
+];
+
+/**
+ * The angle by which the moon is ahead of the sun, in degrees: 0 at new moon, 180 at full moon.
+ * Accurate to about 0.1 degrees, which the moon covers in a quarter of an hour.
+ */
+export function moonElongation(julianDate: number): number {
+  const t = (julianDate - 2451545) / 36525;
+  const d = 297.8501921 + 445267.1114034 * t;
+  const m = 357.5291092 + 35999.0502909 * t;
+  const moon = 134.9633964 + 477198.8675055 * t;
+  const f = 93.272095 + 483202.0175233 * t;
+  const longitude = MOON_TERMS.reduce(
+    (total, [value, a, b, c, e]) => total + value * sin(a * d + b * m + c * moon + e * f),
+    218.3164477 + 481267.88123421 * t,
+  );
+  const ahead = longitude - sunAt(julianDate).longitude;
+  return ((ahead % 360) + 360) % 360;
 }

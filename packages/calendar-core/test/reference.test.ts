@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createCalendarEngine, SUPPORTED_SOLAR_YEARS, type CalendarKind } from '../src/index';
-import { astronomicalNowruz, marchEquinox, sunAt } from '../src/astronomy';
+import {
+  astronomicalNowruz,
+  marchEquinox,
+  moonElongation,
+  newMoon,
+  newMoonBefore,
+  sunAt,
+} from '../src/astronomy';
 
 const engine = createCalendarEngine();
 const JULIAN_DAY_OF_UNIX_EPOCH = 2440588;
@@ -24,6 +31,28 @@ describe('astronomical reference', () => {
     expect(at(1, 3).distance).toBeCloseTo(0.9833, 3);
     expect(at(7, 6).distance).toBeCloseTo(1.0166, 3);
     expect(at(6, 21).declination).toBeCloseTo(23.44, 1);
+  });
+
+  it('agrees with published phases of the moon', () => {
+    // US Naval Observatory, Astronomical Applications Department, universal time.
+    const published = [
+      '1950-01-18 07:59 1950-05-17 00:54 1950-09-12 03:29 1950-12-09 09:29',
+      '2000-01-06 18:14 2000-07-01 19:20 2000-07-31 02:25 2000-12-25 17:22',
+      '2026-01-18 19:52 2026-02-17 12:01 2026-06-15 02:54 2026-09-11 03:27 2026-12-09 00:52',
+      '2060-01-03 16:40 2060-06-28 02:58 2060-12-22 22:40',
+    ].flatMap((line) => line.match(/\S+ \S+/g)!);
+    const julian = (time: string) =>
+      Date.parse(`${time.replace(' ', 'T')}Z`) / 86400000 + 2440587.5;
+    for (const time of published) {
+      const { julianDate } = newMoonBefore(julian(time) + 1);
+      expect(Math.abs(julianDate - julian(time)) * 1440, time).toBeLessThan(3);
+      expect(Math.abs(((moonElongation(julianDate) + 180) % 360) - 180), time).toBeLessThan(0.2);
+    }
+    // First quarter, full moon and last quarter in January and February 2026.
+    expect(moonElongation(julian('2026-01-26 04:47'))).toBeCloseTo(90, 0);
+    expect(moonElongation(julian('2026-02-01 22:09'))).toBeCloseTo(180, 0);
+    expect(moonElongation(julian('2026-02-09 12:43'))).toBeCloseTo(270, 0);
+    expect(newMoonBefore(newMoon(300)).number).toBe(300);
   });
 
   it('agrees with the new year of every supported solar-hijri year', () => {
