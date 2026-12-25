@@ -46,6 +46,7 @@ export function OccasionTitle({ occurrence }: { occurrence: EventOccurrence }) {
       </span>{' '}
       <span className="chips">
         <span className="chip">{l10n.text(`occasion.${event.category}`)}</span>
+        {occurrence.expected && <span className="chip">{l10n.text('occasions.expected')}</span>}
         {/* The date in the main calendar is on the screen already. */}
         {(calendar !== settings.primary || uncertain) && (
           <span className="chip" data-calendar={calendar}>
@@ -78,6 +79,9 @@ export function OccasionNote(props: {
         </p>
       )}
       {shown.some(isUncertain) && <p className="hint">* {l10n.text('occasions.uncertain')}</p>}
+      {shown.some(({ expected }) => expected) && (
+        <p className="hint">{l10n.text('occasions.expected.hint')}</p>
+      )}
       {unconfirmed && <p className="hint">{l10n.text('occasions.unconfirmed')}</p>}
     </>
   );

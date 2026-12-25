@@ -38,6 +38,11 @@ export interface CalendarEvent {
   readonly id: string;
   readonly title: { readonly fa: string; readonly en: string; readonly de: string };
   readonly rule: EventRule;
+  /**
+   * First solar-hijri year for which a source supports the rule; only for fixed solar days. They are
+   * the only ones known outside the covered years.
+   */
+  readonly since?: number;
   readonly category: EventCategory;
   readonly isHoliday: boolean;
   /** Whether a primary source confirms that this is an official occasion. */
@@ -51,6 +56,8 @@ export interface EventOccurrence {
   readonly day: DayNumber;
   /** Status of the date itself; undefined if the calendar has no uncertainty. */
   readonly dateStatus?: DateStatus;
+  /** After the covered years: the law can still change until then. */
+  readonly expected?: true;
 }
 
 export interface DataSource {
@@ -87,7 +94,10 @@ export const bundledData = {
 export interface EventCalendar {
   /** Solar-hijri years for which event data exists. */
   readonly supportedRange: CalendarDataSet['supportedRange'];
-  /** Whether the event data covers this day. If not, an empty result says nothing. */
+  /**
+   * Whether the event data covers this day. If not, there are only occasions with "since", and an
+   * empty result says nothing.
+   */
   covers(day: DayNumber): boolean;
   /** Occasions of a day, holidays first. */
   on(day: DayNumber): EventOccurrence[];
@@ -111,12 +121,14 @@ export function createEventCalendar(engine: CalendarEngine, data: CalendarDataSe
   // Grouped by month, so that a day is converted once per calendar and not once per event.
   const byMonth = new Map<string, { event: CalendarEvent; rule: FixedRule }[]>();
   const movable: { event: CalendarEvent; rule: MovableRule }[] = [];
+  const lasting: { event: CalendarEvent; rule: FixedRule; since: number }[] = [];
   for (const event of data.events) {
     const { rule } = event;
     if (!isFixed(rule)) {
       movable.push({ event, rule });
       continue;
     }
+    if (event.since !== undefined) lasting.push({ event, rule, since: event.since });
     const key = `${rule.calendar}-${rule.month}`;
     byMonth.set(key, [...(byMonth.get(key) ?? []), { event, rule }]);
   }
@@ -126,8 +138,19 @@ export function createEventCalendar(engine: CalendarEngine, data: CalendarDataSe
     ...(status ? { dateStatus: status } : {}),
   });
 
+  /** What is known about a day for which there is no complete data. */
+  const outside = (day: DayNumber): EventOccurrence[] => {
+    if (day < engine.range.first || day > engine.range.last) return [];
+    const date = engine.fromDayNumber(day, 'solar-hijri');
+    return lasting
+      .filter(
+        ({ rule, since }) => date.year >= since && rule.month === date.month && matches(rule, date),
+      )
+      .map(({ event }) => ({ event, day, ...(day > last ? { expected: true as const } : {}) }));
+  };
+
   const on = (day: DayNumber): EventOccurrence[] => {
-    if (!covers(day)) return [];
+    if (!covers(day)) return outside(day);
     const found: EventOccurrence[] = CALENDAR_KINDS.flatMap((calendar) => {
       const date = engine.fromDayNumber(day, calendar);
       return (byMonth.get(`${calendar}-${date.month}`) ?? [])
@@ -147,7 +170,8 @@ export function createEventCalendar(engine: CalendarEngine, data: CalendarDataSe
     on,
     between(from, to) {
       const occurrences: EventOccurrence[] = [];
-      for (let day = Math.max(from, first); day <= Math.min(to, last); day += 1) {
+      const { range } = engine;
+      for (let day = Math.max(from, range.first); day <= Math.min(to, range.last); day += 1) {
         occurrences.push(...on(day));
       }
       return occurrences;

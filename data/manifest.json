@@ -1,7 +1,7 @@
 {
-  "dataVersion": "2026.12.24.5",
+  "dataVersion": "2026.12.25.1",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T17:06:56.976Z",
+  "generatedAt": "2026-12-25T18:19:15.018Z",
   "supportedRange": {
     "calendar": "solar-hijri",
     "firstYear": 1405,
@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "holidays/iran/holidays.json",
-      "sha256": "6e462f9885d0c5d940fc07519e5263cbf87430e81637a3e5bfdf627c8ff5eddb"
+      "sha256": "fd9c779f079e931d574e701dd1f853827bbda969f2aedbe4e8316f33050c9d65"
     },
     {
       "path": "occasions/iran/occasions.json",

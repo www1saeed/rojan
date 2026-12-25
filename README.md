@@ -14,7 +14,8 @@ Limits to know about:
   on the next start. The [Android app](docs/architecture/android.md) also reminds while it is closed.
 - Lunar dates follow the official calendar in the solar years 1405 and 1406. All others are
   **calculated** and labelled as such. They can differ from the official Iranian date by a day or two.
-- Holidays and occasions cover the solar years 1405–1406. The official calendars confirm the
+- Holidays and occasions cover the solar years 1405–1406. In other years, only holidays on a fixed solar day are
+  shown, for the future as expected. The official calendars confirm the
   holidays, but **not every occasion**. See [data sources](docs/data-sources/README.md).
 
 ## Development

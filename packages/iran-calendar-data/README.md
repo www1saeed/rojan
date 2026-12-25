@@ -35,7 +35,8 @@ const holidays = events.between(day, last).filter(({ event }) => event.isHoliday
 ## What the data covers
 
 - **Holidays and occasions: solar years 1405 and 1406** (March 2026 to March 2028). For other days,
-  `events.covers(day)` is `false` and the result is empty; that does not mean that there is no holiday.
+  `events.covers(day)` is `false`, and there are only holidays on a fixed solar day, from the first year for
+  which we have a source. Later ones are marked as `expected`. Holidays of the lunar calendar are missing.
 - **Conversion: solar years 1200 to 1500.** Outside, the engine throws `UnsupportedDateError`.
 - **Lunar months** follow the official calendars from Shawwal 1447 to Ramadan 1449. Other months are
   calculated and can be a day or two off. `status` tells them apart: `official`, `provisional` or

@@ -91,7 +91,7 @@ test('navigates by buttons, lists and keyboard', async ({ page }) => {
   await setting(page, 'Month').selectOption('February');
   await expect(heading).toHaveText('February 2030');
   await expect(page.getByRole('region', { name: 'Selected day' })).toContainText(
-    'There is no occasion data for this period',
+    'The data is complete only for',
   );
 });
 
@@ -156,12 +156,27 @@ test('converts dates and rejects days that do not exist', async ({ page }) => {
   await expect(page.getByText('This date is outside the supported range.')).toBeVisible();
 });
 
+test('shows holidays with a fixed solar date in other years', async ({ page }) => {
+  await page.goto('./#occasions');
+  await page.getByLabel('Year', { exact: true }).selectOption('2030');
+  const republic = page.getByRole('listitem').filter({ hasText: 'Islamic Republic Day' });
+  await expect(republic).toContainText('1 April');
+  await expect(republic).toContainText('Expected');
+  await expect(page.getByText('Laws can still change')).toBeVisible();
+  // It follows the moon, so its day is not known yet.
+  await expect(page.getByText('Ashura', { exact: true })).toBeHidden();
+  // The day became a holiday after the referendum.
+  await page.getByLabel('Year', { exact: true }).selectOption('1975');
+  await expect(page.getByText('Nature Day', { exact: false })).toBeVisible();
+  await expect(republic).toBeHidden();
+});
+
 test('lists the occasions of a year and shows or hides groups on request', async ({ page }) => {
   await page.goto('./#occasions');
   await expect(page.getByText('Ashura', { exact: true })).toBeVisible();
   // 2026 begins before the data does, so both notes apply.
   await expect(page.getByText('Not every occasion shown is officially confirmed')).toBeVisible();
-  await expect(page.getByText('There is no occasion data for this period')).toBeVisible();
+  await expect(page.getByText('The data is complete only for 1405–1406')).toBeVisible();
   await page.goto('./#settings');
   await setting(page, 'Public holidays').uncheck();
   await page.goto('./#occasions');

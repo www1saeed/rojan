@@ -51,6 +51,18 @@ compare them with the originals. They state no terms of use, so only facts were 
 - Honouring Neighbours Day is on 25 Esfand 1405 and 24 Esfand 1406. The calendars give no rule. The last
   Tuesday of the year fits both and is **our conclusion**; check it against the calendar of 1407.
 
+Holidays on a fixed solar day are shown in other years too, from `since` on. The years come from the laws
+that the article of the Persian Wikipedia on holidays lists, not from the laws themselves:
+
+- 1347: a decision of the government of 16 Esfand 1346 and its circular name 1, 2 and 13 Farvardin. Older rules are not known to us.
+- 1359: the law of 8 Tir 1359 names 29 Esfand to 4 Farvardin, 12 and 13 Farvardin, 15 Khordad and 22 Bahman.
+  Days before 8 Tir start in 1360. So 30 Esfand is a holiday in leap years; 1405 and 1406 have none, so no
+  official calendar here confirms it.
+- 1369: the first anniversary of 14 Khordad 1368. We found no date of the law.
+- 29 Esfand was removed in Mordad 1378 and restored in Aban 1378, so it was a holiday every year.
+
+Holidays of the lunar calendar are left out, because their dates in other years are only calculated.
+
 Left out or open:
 
 - Purely historical events, and the beginning of weeks and decades.
