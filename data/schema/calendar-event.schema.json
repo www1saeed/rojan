@@ -121,6 +121,12 @@
               }
             ]
           },
+          "since": {
+            "type": "integer",
+            "minimum": 1304,
+            "maximum": 1500,
+            "description": "First solar-hijri year for which a source supports the rule. Makes it apply outside the covered years too."
+          },
           "category": {
             "enum": [
               "national",

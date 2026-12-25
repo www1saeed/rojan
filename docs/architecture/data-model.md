@@ -20,5 +20,6 @@ Date types are in `packages/calendar-core/src/types.ts`, event types in
 
 `data/manifest.json` holds the data version, schema version, covered years and SHA-256 checksums.
 `pnpm data:validate` checks schemas, duplicate IDs, unknown sources, impossible days and checksums.
-Holiday rules apply only to the covered years. Outside them, the app says that it has no data instead
-of showing an empty calendar.
+Rules apply only to the covered years. Outside them, only those with `since` do: holidays on a fixed solar
+day, from the first year for which a source supports them. After the covered years they are marked as
+`expected`, and the app says that the list is not complete.

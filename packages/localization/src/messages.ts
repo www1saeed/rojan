@@ -38,7 +38,9 @@ const en = {
   'occasions.found': 'Found: {count}',
   'occasions.notFound': 'Nothing found this year. Hidden groups are not searched.',
   'occasions.uncovered':
-    'There is no occasion data for this period. The data covers {first}–{last} (Solar Hijri).',
+    'The data is complete only for {first}–{last} (Solar Hijri). In other years, only public holidays with a fixed solar date are shown, as far back as we know them.',
+  'occasions.expected': 'Expected',
+  'occasions.expected.hint': 'Laws can still change the holidays of future years.',
   'occasion.national': 'National',
   'occasion.religious': 'Religious',
   'occasion.ancient': 'Ancient',
@@ -426,7 +428,9 @@ const de: Record<MessageKey, string> = {
   'occasions.notFound':
     'In diesem Jahr nichts gefunden. Ausgeblendete Gruppen werden nicht durchsucht.',
   'occasions.uncovered':
-    'Für diesen Zeitraum gibt es keine Daten zu Anlässen. Die Daten umfassen {first}–{last} (Solar-Hidschri).',
+    'Vollständig sind die Daten nur für {first}–{last} (Solar-Hidschri). In anderen Jahren stehen hier nur Feiertage mit festem Sonnendatum, soweit wir sie belegen können.',
+  'occasions.expected': 'Voraussichtlich',
+  'occasions.expected.hint': 'Gesetze können die Feiertage künftiger Jahre noch ändern.',
   'occasion.national': 'National',
   'occasion.religious': 'Religiös',
   'occasion.ancient': 'Altiranisch',
@@ -819,7 +823,9 @@ const fa: Record<MessageKey, string> = {
   'occasions.found': '{count} مورد پیدا شد',
   'occasions.notFound': 'در این سال چیزی پیدا نشد. گروه‌های پنهان جست‌وجو نمی‌شوند.',
   'occasions.uncovered':
-    'برای این بازه داده‌ای درباره مناسبت‌ها موجود نیست. داده‌ها سال‌های {first} تا {last} شمسی را پوشش می‌دهند.',
+    'داده‌ها فقط برای سال‌های {first} تا {last} شمسی کامل است. در سال‌های دیگر فقط تعطیلات رسمی با تاریخ ثابت شمسی، تا جایی که منبعی داریم، نمایش داده می‌شود.',
+  'occasions.expected': 'پیش‌بینی',
+  'occasions.expected.hint': 'ممکن است قانون، تعطیلات سال‌های آینده را تغییر دهد.',
   'occasion.national': 'ملی',
   'occasion.religious': 'مذهبی',
   'occasion.ancient': 'باستانی',

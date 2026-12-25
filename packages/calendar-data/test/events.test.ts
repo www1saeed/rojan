@@ -56,14 +56,52 @@ describe('event calendar', () => {
       day('solar-hijri', 1405, 1, 1),
       day('solar-hijri', 1405, 12, 29),
     );
-    expect(new Set(found.map(({ event }) => event.id)).size).toBe(bundledData.events.length);
+    const missing = new Set(bundledData.events.map(({ id }) => id));
+    for (const { event } of found) missing.delete(event.id);
+    // 1405 is a common year.
+    expect([...missing]).toEqual(['ir-esfand-30']);
   });
 
   it('reports years without data instead of implying that they have no holidays', () => {
     expect(calendar.covers(day('solar-hijri', 1405, 1, 1))).toBe(true);
     expect(calendar.covers(day('solar-hijri', 1404, 12, 29))).toBe(false);
     expect(calendar.covers(day('solar-hijri', 1407, 1, 1))).toBe(false);
-    expect(calendar.on(day('solar-hijri', 1407, 1, 1))).toEqual([]);
+    // The day of a professional group is known for the covered years only.
+    expect(calendar.on(day('solar-hijri', 1407, 2, 1))).toEqual([]);
+  });
+
+  it('shows holidays on fixed solar days in other years, from the first documented one', () => {
+    expect(ids(day('solar-hijri', 1359, 1, 12))).toEqual([]);
+    expect(ids(day('solar-hijri', 1360, 1, 12))).toEqual(['ir-islamic-republic-day']);
+    expect(ids(day('solar-hijri', 1368, 3, 14))).toEqual([]);
+    expect(ids(day('solar-hijri', 1369, 3, 14))).toEqual(['ir-khomeini-death']);
+    expect(ids(day('solar-hijri', 1346, 1, 1))).toEqual([]);
+    // Leap years only.
+    expect(ids(day('solar-hijri', 1403, 12, 30))).toEqual(['ir-esfand-30']);
+  });
+
+  it('marks holidays after the covered years as expected', () => {
+    const expected = (year: number) =>
+      calendar.on(day('solar-hijri', year, 1, 1)).map((found) => found.expected);
+    expect(expected(1404)).toEqual([undefined]);
+    expect(expected(1407)).toEqual([true]);
+    expect(calendar.on(day('solar-hijri', 1406, 1, 1))[0]!.expected).toBeUndefined();
+  });
+
+  it('knows no other occasions outside the covered years', () => {
+    const found = calendar.between(
+      day('solar-hijri', 1408, 1, 1),
+      day('solar-hijri', 1408, 12, 30),
+    );
+    expect(found).toHaveLength(11);
+    expect(found.every(({ event }) => event.isHoliday && event.since)).toBe(true);
+  });
+
+  it('ends with the range of the calendars', () => {
+    const { first, last } = engine.range;
+    expect(calendar.between(first - 10, first)).toEqual([]);
+    expect(calendar.on(first - 1)).toEqual([]);
+    expect(calendar.between(last, last + 10).length).toBeLessThan(2);
   });
 
   it('names occasions of all calendars that are not holidays, after the holidays', () => {

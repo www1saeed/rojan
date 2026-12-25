@@ -6,9 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
-const DATA_VERSION = '2026.12.24.5';
+const DATA_VERSION = '2026.12.25.1';
 const SCHEMA_VERSION = 2;
-/** Solar-hijri years to which the holiday rules apply; the rules were checked for these only. */
+/** Solar-hijri years to which all rules apply. In others, only those with "since" do. */
 const SUPPORTED_RANGE = { calendar: 'solar-hijri', firstYear: 1405, lastYear: 1406 };
 const FILES = {
   'holidays/iran/holidays.json': 'calendar-event',
@@ -74,7 +74,10 @@ function validate() {
     gregorian: (month) => (month === 2 ? 29 : [4, 6, 9, 11].includes(month) ? 30 : 31),
     'lunar-hijri': () => 30,
   };
-  for (const { id, rule, isOfficial, sourceIds } of events) {
+  for (const { id, rule, since, isOfficial, sourceIds } of events) {
+    if (since !== undefined && (rule.calendar !== 'solar-hijri' || rule.day === undefined)) {
+      errors.push(`${id}: since requires a fixed day of the solar-hijri calendar`);
+    }
     for (const source of sourceIds) {
       if (!authority.has(source)) errors.push(`${id}: unknown source ${source}`);
     }
