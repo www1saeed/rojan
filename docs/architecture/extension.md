@@ -4,6 +4,8 @@
 but no storage: an extension cannot see what the website has saved, so personal events are not shown.
 
 - **Popup** (`popup.html`): today, its occasions and the next public holidays, a converter and settings.
+- **Icon** (`src/background.ts`): shows the day of the month, and all dates on hover. It is renewed at midnight in the
+  chosen time zone. A second alarm every 30 minutes notices when the time zone of the device or its clock has changed.
 - **Settings** (`src/storage.ts`): kept with the permission `storage`, in this browser only. They are separate from those
   of the website.
 - **Manifest** (`src/manifest.ts`): written by the build, together with the names for the stores in `_locales`.

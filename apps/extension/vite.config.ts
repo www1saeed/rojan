@@ -26,7 +26,14 @@ export default defineConfig({
     license: { fileName: 'licenses.md' },
     // Everything is on the device already, and the polyfill would only be more code to review.
     modulePreload: false,
-    rolldownOptions: { input: { popup: 'popup.html' } },
+    rolldownOptions: {
+      input: { popup: 'popup.html', background: 'src/background.ts' },
+      output: {
+        // The manifest names this file.
+        entryFileNames: ({ name }) =>
+          name === 'background' ? 'background.js' : 'assets/[name]-[hash].js',
+      },
+    },
   },
   plugins: [react(), extensionFiles()],
 });

@@ -1,7 +1,7 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
 import { usePopup } from './context';
-import { DIGIT_STYLES, OCCASION_GROUPS, switchLanguage, TIME_ZONES } from './settings';
+import { BADGES, DIGIT_STYLES, OCCASION_GROUPS, switchLanguage, TIME_ZONES } from './settings';
 
 function Choice<T extends string>(props: {
   label: MessageKey;
@@ -62,6 +62,13 @@ export function SettingsForm() {
             l10n.text(zone === 'system' ? 'settings.timeZone.system' : 'settings.timeZone.tehran')
           }
           onChange={(timeZone) => change({ ...settings, timeZone })}
+        />
+        <Choice
+          label="extension.badge"
+          value={settings.badge}
+          options={BADGES}
+          name={(badge) => l10n.text(badge === 'off' ? 'extension.badge.off' : `calendar.${badge}`)}
+          onChange={(badge) => change({ ...settings, badge })}
         />
       </div>
       <fieldset>

@@ -5,7 +5,7 @@ App, data and schema versions are independent of each other.
 ## Unreleased
 
 - An extension for Chrome and Edge: a click shows today in the three calendars, its occasions and the next public
-  holidays, and it converts dates that you can copy. It works offline and cannot read websites.
+  holidays, and it converts dates that you can copy. The day is on the icon. It works offline and cannot read websites.
 
 ## App 0.14.0 (2026-12-25)
 
