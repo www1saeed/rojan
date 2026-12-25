@@ -46,6 +46,24 @@ describe('table file', () => {
     expect(lines([event({})], 'fa').text).toContain('"4 دی 1405"');
   });
 
+  it('says in which calendar or on which days a series repeats', () => {
+    const series = {
+      interval: 1,
+      calendar: 'solar-hijri',
+      anchor: { year: 1405, month: 10, day: 4 },
+      missingDay: 'last-valid-day',
+      removed: [],
+    } as const;
+    const { text } = lines([
+      event({ recurrence: { ...series, frequency: 'yearly' } }),
+      event({
+        recurrence: { ...series, frequency: 'weekly', week: { days: [1, 5], start: 1 } },
+      }),
+    ]);
+    expect(text).toContain('"Yearly (Solar Hijri)"');
+    expect(text).toContain('"Weekly (Monday, Friday)"');
+  });
+
   it('separates with semicolons in German', () => {
     expect(lines([event({})], 'de').text).toContain('"A";"2026-12-25"');
   });

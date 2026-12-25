@@ -1,6 +1,6 @@
 import { platform } from '@platform';
 import { ChevronDown, Plus, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { clampDay, engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
 import { searchEvents } from '../event-search';
@@ -15,6 +15,8 @@ const MOST_FOUND = 100;
 export function AgendaView() {
   const { l10n, personal } = useApp();
   const [query, setQuery] = useState('');
+  // Typing goes on while many events are searched.
+  const searched = useDeferredValue(query);
   return (
     <div className="agenda">
       {personal.data.events.length > 0 && (
@@ -29,7 +31,7 @@ export function AgendaView() {
           />
         </label>
       )}
-      {query.trim() ? <Found query={query} /> : <Coming />}
+      {searched.trim() ? <Found query={searched} /> : <Coming />}
     </div>
   );
 }
@@ -50,9 +52,9 @@ function Found({ query }: { query: string }) {
           ? l10n.text('agenda.search.first', { count: found.length, shown: MOST_FOUND })
           : l10n.text(found.length > 0 ? 'occasions.found' : 'agenda.search.none', {
               count: found.length,
-            })}{' '}
-        {platform.deviceCalendars && l10n.text('agenda.search.device')}
+            })}
       </p>
+      {platform.deviceCalendars && <p className="hint">{l10n.text('agenda.search.device')}</p>}
       {found.slice(0, MOST_FOUND).map((occurrence, index) => (
         <section key={occurrence.event.id}>
           <h2>

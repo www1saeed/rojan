@@ -1,5 +1,5 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import { dayToIso, isoToDay, type PersonalData } from '@rojan/event-engine';
+import { dayToIso, isoToDay, type PersonalData, type Recurrence } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
 import { clampDay, engine } from './calendar';
 import type { TextFile } from './platform/types';
@@ -7,6 +7,16 @@ import type { Settings } from './settings';
 
 /** A spreadsheet would run a text that starts like a formula; it may come from an imported file. */
 const harmless = (text: string): string => (/^[=+\-@\t\r]/.test(text) ? `'${text}` : text);
+
+/** Months and years depend on the calendar of the series, which the gregorian dates do not show. */
+function repetition({ frequency, calendar, week }: Recurrence, l10n: Localizer): string {
+  const name = l10n.text(`event.repeat.${frequency}`);
+  const details =
+    frequency === 'monthly' || frequency === 'yearly'
+      ? l10n.text(`calendar.${calendar}`)
+      : week?.days.map((day) => l10n.weekday(day)).join(l10n.locale === 'fa' ? '، ' : ', ');
+  return details ? `${name} (${details})` : name;
+}
 
 /** The events as a table for a spreadsheet, one line per event or series. */
 export function tableFile(
@@ -52,7 +62,7 @@ export function tableFile(
         event.categoryId && names.get(event.categoryId),
         event.location,
         event.description,
-        series && l10n.text(`event.repeat.${series.frequency}`),
+        series && repetition(series, l10n),
         series && String(series.interval),
         end && 'until' in end ? end.until : '',
         end && 'count' in end ? String(end.count) : '',
