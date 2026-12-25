@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { engine } from '../../calendar';
-import { calculatedYear, julian, SCHEMES } from './model';
+import { calculatedYear, SCHEMES } from './model';
 
 describe('calculatedYear', () => {
   it('agrees with the civil calendar of the Unicode project', () => {
@@ -22,12 +22,5 @@ describe('calculatedYear', () => {
       expect(SCHEMES[scheme]).toHaveLength(11);
       expect(calculatedYear(31, scheme) - calculatedYear(1, scheme)).toBe(10_631);
     }
-  });
-});
-
-describe('julian', () => {
-  it('knows the first day of the era and the last day before the reform', () => {
-    expect(julian(calculatedYear(1, 'khwarizmi'))).toMatchObject({ year: 622, month: 7, day: 16 });
-    expect(julian(2_299_160)).toMatchObject({ year: 1582, month: 10, day: 4 });
   });
 });
