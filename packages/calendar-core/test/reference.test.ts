@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCalendarEngine, SUPPORTED_SOLAR_YEARS, type CalendarKind } from '../src/index';
-import { astronomicalNowruz, marchEquinox } from './equinox';
+import { astronomicalNowruz, marchEquinox, sunAt } from '../src/astronomy';
 
 const engine = createCalendarEngine();
 const JULIAN_DAY_OF_UNIX_EPOCH = 2440588;
@@ -10,6 +10,20 @@ describe('astronomical reference', () => {
     // March equinox 2025: 20 March, 09:01 UTC.
     const expected = Date.UTC(2025, 2, 20, 9, 1) / 86400000 + 2440587.5;
     expect(Math.abs(marchEquinox(2025) - expected) * 1440).toBeLessThan(3);
+  });
+
+  it('puts the sun at the equinox at longitude 0, and knows the ends of the orbit', () => {
+    for (const year of [1822, 1950, 2026, 2100]) {
+      const { longitude, declination } = sunAt(marchEquinox(year));
+      expect(Math.abs(((longitude + 180) % 360) - 180), `${year}`).toBeLessThan(0.02);
+      expect(Math.abs(declination)).toBeLessThan(0.01);
+    }
+    const at = (month: number, day: number) =>
+      sunAt(Date.UTC(2026, month - 1, day, 12) / 86400000 + 2440587.5);
+    // Closest to the sun in early January, farthest in early July.
+    expect(at(1, 3).distance).toBeCloseTo(0.9833, 3);
+    expect(at(7, 6).distance).toBeCloseTo(1.0166, 3);
+    expect(at(6, 21).declination).toBeCloseTo(23.44, 1);
   });
 
   it('agrees with the new year of every supported solar-hijri year', () => {

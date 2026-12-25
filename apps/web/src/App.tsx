@@ -4,6 +4,7 @@ import {
   CalendarRange,
   Info,
   ListTodo,
+  Orbit,
   RefreshCw,
   SlidersHorizontal,
   Smartphone,
@@ -22,6 +23,8 @@ import {
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -34,10 +37,10 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import type { DeviceCopy } from './platform/types';
 import brand from '../../../config/brand.json';
-import { useOnline, useToday, useView, useZone, type View } from './browser-state';
+import { useOnline, useSubpage, useToday, useView, useZone, type View } from './browser-state';
 import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
-import { AppContext, type AppState } from './context';
+import { AppContext, useApp, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
 import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
@@ -84,10 +87,30 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   converter: ArrowLeftRight,
   settings: SlidersHorizontal,
   about: Info,
+  science: Orbit,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
 const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
+const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science'];
+
+/** Large, and not needed for the calendar itself. */
+const ScienceView = lazy(() =>
+  // The file can be missing, without a connection or after an update of the website.
+  import('./science/ScienceView').catch(() => ({ default: NotLoaded })),
+);
+
+function NotLoaded() {
+  const { l10n } = useApp();
+  return (
+    <div className="empty">
+      <p role="alert">{l10n.text('load.failed')}</p>
+      <button type="button" onClick={() => window.location.reload()}>
+        {l10n.text('load.again')}
+      </button>
+    </div>
+  );
+}
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const Icon = VIEW_ICONS[view];
@@ -122,6 +145,7 @@ export function App() {
   const [message, setMessage] = useState<Message | null>(null);
   const today = useToday(settings.timeZone);
   const view = useView();
+  const subpage = useSubpage();
   const online = useOnline();
   const {
     needRefresh: [updateReady, setUpdateReady],
@@ -140,7 +164,7 @@ export function App() {
   // A view starts at its top, wherever the last one was scrolled to.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [view]);
+  }, [view, subpage]);
 
   const changeSettings = useCallback((change: Partial<Settings>) => {
     // A change can come late, for example after a search for the location.
@@ -306,7 +330,7 @@ export function App() {
       }
     },
   };
-  const hasPeriod = view !== 'converter' && view !== 'settings' && view !== 'about';
+  const hasPeriod = !WITHOUT_PERIOD.includes(view);
 
   return (
     <AppContext value={state}>
@@ -396,6 +420,11 @@ export function App() {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
         {view === 'about' && <AboutView />}
+        {view === 'science' && (
+          <Suspense fallback={<p role="status">…</p>}>
+            <ScienceView />
+          </Suspense>
+        )}
       </main>
       <Footer onLocale={changeLocale} />
       <BackToTop />

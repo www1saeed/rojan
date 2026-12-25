@@ -25,6 +25,9 @@ export function AboutView() {
           <section className="panel">
             <PanelTitle icon={CalendarHeart}>{persian ? brand.nativeName : brand.name}</PanelTitle>
             <p>{l10n.text('about.what')}</p>
+            <p>
+              <a href="#science">{l10n.text('view.science')}</a>
+            </p>
             <dl className="facts">
               <dt>{l10n.text('about.author')}</dt>
               <dd>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { CHAPTERS } from '../src/science/chapters';
 
 const NOW = new Date('2026-12-24T12:00:00Z');
 
@@ -282,6 +283,36 @@ test('lists the occasions of a day without labels', async ({ page }) => {
   await expect(details.locator('.chip')).toHaveCount(0);
 });
 
+test('explains the new year with drawings that react', async ({ page }) => {
+  await page.goto('./#about');
+  await page.getByRole('link', { name: 'How Rojan calculates' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Rojan calculates');
+  await page.getByRole('link', { name: 'When does the year begin?' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('When does the year begin?');
+  const article = page.getByRole('article');
+  await expect(article).toContainText('20 March 2027, 23:55');
+  await page.getByRole('slider', { name: 'Day of the year' }).fill('1');
+  await expect(page.locator('.orbit-date')).toHaveText('1 Farvardin21 March 2026');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.locator('.orbit-date')).not.toContainText('1 Farvardin');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  // The earth can be dragged; the first day of autumn is at the bottom.
+  const earth = (await page.locator('.earth').boundingBox())!;
+  const orbit = (await page.locator('.orbit > svg').boundingBox())!;
+  await page.mouse.move(earth.x + earth.width / 2, earth.y + earth.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(orbit.x + orbit.width / 2, orbit.y + orbit.height * 0.85, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.orbit-date')).toContainText(/31 Shahrivar|1 Mehr|2 Mehr/);
+  // 1403 began on the day of the equinox itself, and it is a leap year.
+  await page.getByRole('slider', { name: 'Year', exact: true }).fill('1403');
+  await expect(article.getByRole('status')).toContainText('before noon');
+  await expect(article).toContainText('so 1403 is a leap year');
+  await page.getByRole('button', { name: 'Next year' }).click();
+  await expect(article.getByRole('status')).toContainText('after noon');
+  await expect(article).toContainText('so 1404 is a common year');
+});
+
 test('filters the occasions of the year by group and confirmation', async ({ page }) => {
   await page.goto('./#occasions');
   const filter = page.getByRole('group', { name: 'Filter occasions' });
@@ -353,22 +384,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         colorScheme,
         ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
       });
-      test('has no detectable accessibility problems and does not scroll sideways', async ({
-        page,
-      }) => {
+      const check = async (page: Page, views: readonly string[]) => {
         for (const width of [1280, 360]) {
           await page.setViewportSize({ width, height: 800 });
-          for (const view of [
-            'month',
-            'week',
-            'day',
-            'agenda',
-            'occasions',
-            'converter',
-            'settings',
-            'about',
-          ]) {
+          for (const view of views) {
             await page.goto(`./#${view}`);
+            // This page is loaded only when it is needed.
+            if (view.startsWith('science')) await expect(page.locator('.science')).toBeVisible();
             const { violations } = await new AxeBuilder({ page }).analyze();
             const found = violations.map(
               ({ id, nodes }) => `${view} ${width} ${id}: ${nodes[0]?.html}`,
@@ -380,7 +402,36 @@ for (const colorScheme of ['light', 'dark'] as const) {
             expect(overflow, `${view} at ${width}px`).toBe(0);
           }
         }
-      });
+      };
+      const title = 'has no detectable accessibility problems and does not scroll sideways';
+      test(title, ({ page }) =>
+        check(page, [
+          'month',
+          'week',
+          'day',
+          'agenda',
+          'occasions',
+          'converter',
+          'settings',
+          'about',
+        ]),
+      );
+      test(`${title}: explanations`, ({ page }) =>
+        check(page, ['science', ...CHAPTERS.map((id) => `science/${id}`)]));
     });
   }
 }
+
+test.describe('without the file of a page', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('stays usable', async ({ page }) => {
+    const file = /ScienceView.*\.js/;
+    await page.route(file, (route) => route.abort());
+    await page.goto('./#science');
+    await expect(page.getByRole('alert')).toContainText('could not be loaded');
+    await page.unroute(file);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Rojan calculates');
+  });
+});

@@ -1,0 +1,517 @@
+.science {
+  --leap: light-dark(#a86a00, #c98a1a);
+  --common: light-dark(#23508f, #5b8fd6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.science section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.science section > p,
+.science-hero .lead {
+  max-width: 44rem;
+}
+.science h2 {
+  font-size: clamp(1.3rem, 3.5vw, 1.65rem);
+}
+.science h3 {
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+}
+.science input[type='range'] {
+  flex: 1;
+  min-width: 8rem;
+  min-height: 2.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The night sky is dark in both themes. */
+.sky {
+  color-scheme: dark;
+  border-radius: var(--radius-large);
+  background: radial-gradient(circle at 25% 0%, #1d3557, #0c1424 70%);
+  color: #eef3fa;
+}
+.science-hero {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+}
+.science-hero > p:first-child {
+  color: #f2b94b;
+  font-weight: 600;
+}
+.science-hero h1 {
+  font-size: clamp(1.9rem, 6vw, 3.1rem);
+}
+.science-hero .lead {
+  font-size: 1.1rem;
+}
+.science-hero dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 0.5rem 0 0;
+}
+.science dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.sky dt {
+  color: #b4c2d6;
+}
+.science dd {
+  margin: 0;
+}
+.science-hero dd {
+  font-size: 1.3rem;
+  font-weight: 650;
+}
+
+.orbit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  align-items: center;
+  padding: clamp(0.75rem, 3vw, 1.75rem);
+}
+.orbit > svg {
+  width: 100%;
+  overflow: visible;
+}
+.orbit text {
+  fill: #d5dfec;
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.star {
+  fill: #fff;
+  opacity: 0.45;
+}
+.spoke {
+  stroke: #fff;
+  stroke-opacity: 0.16;
+}
+.orbit .season {
+  fill: #aebcd0;
+  font-size: 14px;
+}
+.orbit-month path {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-width: 6;
+  opacity: 0.7;
+}
+.orbit-month[data-now] path {
+  stroke-width: 10;
+  opacity: 1;
+}
+.orbit-month[data-now] text {
+  fill: #fff;
+  font-weight: 700;
+}
+[data-season='spring'] {
+  stroke: #63d8a0;
+}
+[data-season='summer'] {
+  stroke: #f2b94b;
+}
+[data-season='autumn'] {
+  stroke: #ef8a5b;
+}
+[data-season='winter'] {
+  stroke: #8fb8f5;
+}
+.apsis circle {
+  fill: #fff;
+}
+.orbit .apsis text {
+  fill: #aebcd0;
+  font-size: 11.5px;
+}
+/* Inside the orbit, which is on the right for the one and on the left for the other. */
+.orbit .apsis[data-side='near'] text {
+  text-anchor: end;
+}
+.orbit .apsis[data-side='far'] text {
+  text-anchor: start;
+}
+[dir='rtl'] .orbit .apsis[data-side='near'] text {
+  text-anchor: start;
+}
+[dir='rtl'] .orbit .apsis[data-side='far'] text {
+  text-anchor: end;
+}
+.earth {
+  cursor: grab;
+  touch-action: none;
+}
+.grip {
+  fill: transparent;
+}
+.earth-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.earth-day {
+  fill: #3d8fe0;
+}
+.earth-night {
+  fill: #0b1b33;
+}
+.orbit-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.orbit-date {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+}
+.orbit-date strong {
+  font-size: 1.7rem;
+}
+.orbit-date span {
+  color: #b4c2d6;
+}
+.orbit-controls,
+.year-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.orbit-controls button {
+  border-color: #ffffff40;
+  background: #ffffff14;
+  color: inherit;
+}
+.orbit-controls input {
+  accent-color: #f2b94b;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.readings dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.orbit figure {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 0;
+}
+.orbit figcaption {
+  color: #b4c2d6;
+  font-size: 0.875rem;
+}
+.globe {
+  flex: none;
+  width: 8.5rem;
+}
+.ray {
+  fill: none;
+  stroke: #f2b94b;
+  stroke-width: 1.5;
+}
+.axis {
+  stroke: #d5dfec;
+  stroke-width: 1.5;
+}
+.equator {
+  stroke: #fff;
+  stroke-opacity: 0.3;
+}
+.latitude-day {
+  stroke: #ffd166;
+  stroke-width: 4;
+}
+.latitude-night {
+  stroke: #7f93b3;
+  stroke-width: 4;
+}
+
+.year-choice strong {
+  min-width: 3.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+.noon {
+  display: block;
+}
+.noon text {
+  fill: var(--text);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.noon-day {
+  fill: var(--sunken);
+}
+[data-new] .noon-day {
+  fill: var(--soft);
+}
+.noon .noon-date {
+  font-size: 15px;
+  font-weight: 650;
+}
+.noon .noon-other,
+.noon .noon-label {
+  fill: var(--muted);
+}
+.noon .noon-label {
+  font-size: 12px;
+}
+.noon-line {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+.noon-window {
+  fill: light-dark(#a86a00, #c98a1a);
+  opacity: 0.3;
+}
+.noon-pin {
+  transition: transform 0.35s ease-out;
+}
+.noon-pin line {
+  stroke: var(--leap);
+  stroke-width: 2;
+}
+.noon-pin circle {
+  fill: var(--leap);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.noon .noon-time {
+  font-size: 16px;
+  font-weight: 700;
+}
+.verdict {
+  font-weight: 550;
+}
+
+.leap-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875rem;
+}
+.legend span::before {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-inline-end: 0.45rem;
+  border-radius: 50%;
+  background: var(--common);
+  content: '';
+}
+.legend [data-leap]::before {
+  background: var(--leap);
+}
+.plot svg {
+  display: block;
+}
+.plot text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.tick-y {
+  text-anchor: end;
+}
+.tick-x {
+  text-anchor: middle;
+}
+.grid {
+  stroke: var(--line);
+}
+.limit {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+.run {
+  fill: none;
+  stroke: var(--field);
+  stroke-opacity: 0.55;
+  stroke-width: 2;
+}
+.crosshair {
+  stroke: var(--field);
+}
+.dot {
+  cursor: pointer;
+}
+.dot rect {
+  fill: transparent;
+}
+.dot circle {
+  fill: var(--common);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.dot[data-leap] circle {
+  fill: var(--leap);
+}
+.dot[data-chosen] circle {
+  stroke: var(--text);
+}
+.chart-tip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-height: 1.6rem;
+}
+.chart-tip span {
+  color: var(--muted);
+}
+.science .table {
+  max-height: 20rem;
+  overflow: auto;
+}
+.science table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.science th,
+.science td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.formula {
+  font-size: clamp(1.1rem, 4.5vw, 1.6rem);
+  text-align: center;
+}
+.formula strong {
+  padding: 0.1em 0.45em;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.cycle {
+  display: grid;
+  grid-template-columns: repeat(33, minmax(0, 1fr));
+  gap: 2px;
+}
+.cycle span {
+  height: 1.6rem;
+  border-radius: 3px;
+  background: var(--common);
+  opacity: 0.35;
+}
+.cycle [data-leap] {
+  background: var(--leap);
+}
+.cycle [data-chosen] {
+  opacity: 1;
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.steps {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li:has(b) {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.steps b {
+  font-variant-numeric: tabular-nums;
+}
+.science-hero a {
+  color: inherit;
+}
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.chapter-nav a {
+  text-decoration: none;
+}
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapters a {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  height: 100%;
+  padding: 0.75rem 0.75rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+}
+.chapters a:hover {
+  border-color: var(--strong);
+}
+.chapters svg {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+.chapters strong {
+  font-size: 1.15rem;
+}
+.chapter-number {
+  color: var(--strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.thumb-line {
+  fill: none;
+  stroke: #8fb8f5;
+  stroke-width: 3;
+}
+.thumb-sun {
+  fill: #f2b94b;
+}
+.thumb-earth {
+  fill: #3d8fe0;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+@media (max-width: 48rem) {
+  .orbit text {
+    font-size: 15px;
+  }
+  .orbit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
