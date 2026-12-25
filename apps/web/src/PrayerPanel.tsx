@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Choice } from './Choice';
 import { useApp } from './context';
 import { PrayerAlertChoices } from './PrayerAlertChoices';
+import { placeName } from './place-name';
 import { PanelTitle } from './PanelTitle';
 import { viewerZone, type Settings } from './settings';
 
@@ -35,7 +36,7 @@ export function PrayerPanel({ onChange }: { onChange: (change: Partial<Settings>
         <>
           <p className="place">
             <MapPin size={18} aria-hidden="true" />
-            <bdi>{place.names?.[l10n.locale] ?? l10n.text('prayer.here')}</bdi>
+            <bdi>{placeName(place, l10n)}</bdi>
             <button type="button" onClick={() => setPlace(null)}>
               <X size={18} aria-hidden="true" />
               {l10n.text('prayer.remove')}

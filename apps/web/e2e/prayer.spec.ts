@@ -34,7 +34,7 @@ test.describe('location', () => {
   test('uses the approximate location of the device', async ({ page }) => {
     await page.goto('./#settings');
     await page.getByRole('button', { name: 'Use my location' }).click();
-    await expect(page.getByText('My location', { exact: true })).toBeVisible();
+    await expect(page.locator('.place')).toContainText('Berlin');
     await page.getByRole('combobox', { name: 'Method' }).selectOption('muslim-world-league');
     await expect(page.getByRole('combobox', { name: 'Short nights' })).toBeVisible();
     const stored = await page.evaluate(() => localStorage.getItem('rojan.settings'));
@@ -43,6 +43,13 @@ test.describe('location', () => {
     });
     await page.goto('./#day');
     await expect(page.getByRole('region', { name: /Prayer times/ })).toContainText('Isha');
+  });
+
+  test('has a general name far from any city', async ({ page, context }) => {
+    await context.setGeolocation({ latitude: 33.5, longitude: 55.5 });
+    await page.goto('./#settings');
+    await page.getByRole('button', { name: 'Use my location' }).click();
+    await expect(page.locator('.place')).toContainText('Place of residence');
   });
 });
 
@@ -65,7 +72,7 @@ test('a late location changes nothing else', async ({ page }) => {
   await page.getByRole('button', { name: 'Use my location' }).click();
   await page.getByRole('combobox', { name: 'Main calendar' }).selectOption('solar-hijri');
   await answer();
-  await expect(page.getByText('My location', { exact: true })).toBeVisible();
+  await expect(page.locator('.place')).toContainText('Tehran');
   await expect(page.getByRole('region', { name: 'Prayer times' })).toBeFocused();
   await expect(page.getByRole('combobox', { name: 'Main calendar' })).toHaveValue('solar-hijri');
 

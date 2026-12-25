@@ -11,6 +11,8 @@ import {
 export interface Place {
   /** Absent for the location of the device. */
   readonly names?: { readonly fa: string; readonly en: string; readonly de: string };
+  /** For the location of the device: the city there, or null if none is close. Absent until looked up. */
+  readonly near?: Place['names'] | null;
   readonly latitude: number;
   readonly longitude: number;
   /** IANA name; the times are wall-clock times in this zone. */

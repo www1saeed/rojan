@@ -9,6 +9,7 @@ Android would treat the app as a different one.
   browser. There is no service worker; a new version comes as a new APK.
 - **Approximate location.** Only when the user asks for prayer times at the own location. `LocationPlugin.java`
   reads it once; the page rounds it to about a kilometre and keeps it in the settings.
+  The name of the city comes from the list in the app (`nearestCity`); nothing is asked on the internet.
 - **Maps.** `geo:` links with the text of the place, so every map app that supports them is offered. Rojan
   itself looks nothing up.
 - **Calendars of the phone.** `DeviceCalendarPlugin.java` reads the occurrences that Android calculates, for

@@ -7,7 +7,7 @@ import {
   type Place,
   type PrayerMethod,
 } from '../src/index';
-import { searchCities } from '../src/cities';
+import { nearestCity, searchCities } from '../src/cities';
 
 const iso = (text: string): GregorianDay => {
   const [year = 0, month = 0, day = 0] = text.split('-').map(Number);
@@ -168,5 +168,29 @@ describe('cities', () => {
       expect(Math.abs(latitude)).toBeLessThanOrEqual(90);
       expect(Math.abs(longitude)).toBeLessThanOrEqual(180);
     }
+  });
+});
+
+describe('the city at a location', () => {
+  const near = (latitude: number, longitude: number) =>
+    nearestCity({ latitude, longitude })?.names.en;
+
+  it('knows the parts of a large city that are far from its centre', () => {
+    expect(near(35.7, 51.42)).toBe('Tehran');
+    // Tehranpars and Tajrish.
+    expect(near(35.73, 51.53)).toBe('Tehran');
+    expect(near(35.8, 51.43)).toBe('Tehran');
+    expect(near(50.96, 7.01)).toBe('Cologne');
+  });
+
+  it('prefers a town to the large city next to it', () => {
+    expect(near(35.83, 50.96)).toBe('Karaj');
+    expect(near(50.82, 6.9)).toBe('Brühl');
+  });
+
+  it('gives no name far from any city, and works at the date line', () => {
+    expect(near(33.5, 55.5)).toBeUndefined();
+    expect(near(0, -140)).toBeUndefined();
+    expect(near(-18.14, 178.44 - 360)).toBe(near(-18.14, 178.44));
   });
 });

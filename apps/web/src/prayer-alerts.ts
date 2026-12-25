@@ -1,6 +1,7 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import { createLocalizer } from '@rojan/localization';
 import { prayerTimes, type PrayerName } from '@rojan/prayer-times';
+import { placeName } from './place-name';
 import { clampDay, engine } from './calendar';
 import type { AlertKind, Settings } from './settings';
 
@@ -48,7 +49,7 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
   };
   const alerts: PlannedAlert[] = [];
   if (!place || Object.keys(prayerAlerts).length === 0) return { ...texts, alerts };
-  const where = place.names?.[locale] ?? l10n.text('prayer.here');
+  const where = placeName(place, l10n);
   // The place can be a day ahead or behind.
   for (let day = clampDay(today - 1); day <= clampDay(today + ALERT_DAYS); day += 1) {
     const date = engine.fromDayNumber(day, 'gregorian');

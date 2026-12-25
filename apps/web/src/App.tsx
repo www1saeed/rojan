@@ -137,13 +137,27 @@ export function App() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  const changeSettings = (change: Partial<Settings>) => {
+  const changeSettings = useCallback((change: Partial<Settings>) => {
     // A change can come late, for example after a search for the location.
     const next = { ...latestSettings.current, ...change };
     latestSettings.current = next;
     setSettings(next);
     setStorageFailed(!repository.save(next));
-  };
+  }, []);
+
+  const { prayerPlace } = settings;
+  useEffect(() => {
+    if (!prayerPlace || prayerPlace.names || prayerPlace.near !== undefined) return;
+    // The location of the device gets the name of its city; the list is large.
+    void import('@rojan/prayer-times/cities').then(
+      ({ nearestCity }) => {
+        if (latestSettings.current.prayerPlace !== prayerPlace) return;
+        const near = nearestCity(prayerPlace)?.names ?? null;
+        changeSettings({ prayerPlace: { ...prayerPlace, near } });
+      },
+      () => undefined,
+    );
+  }, [prayerPlace, changeSettings]);
 
   const changeLocale = (next: Settings['locale']) => changeSettings(switchLanguage(settings, next));
 

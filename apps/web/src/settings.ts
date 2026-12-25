@@ -103,16 +103,27 @@ function occasionsBefore05(categories: unknown, fallback: readonly OccasionGroup
   );
 }
 
+function parseNames(value: unknown): Place['names'] {
+  const { fa, en, de } = (value ?? {}) as Record<string, unknown>;
+  const complete = typeof fa === 'string' && typeof en === 'string' && typeof de === 'string';
+  return complete ? { fa, en, de } : undefined;
+}
+
 function parsePlace(value: unknown): Place | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { names, latitude, longitude, zone } = value as Record<string, unknown>;
+  const { names, near, latitude, longitude, zone } = value as Record<string, unknown>;
   const within = (number: unknown, limit: number): number is number =>
     typeof number === 'number' && Math.abs(number) <= limit;
   if (!within(latitude, 90) || !within(longitude, 180)) return null;
   if (typeof zone !== 'string' || !isTimeZone(zone)) return null;
-  const { fa, en, de } = (names ?? {}) as Record<string, unknown>;
-  const named = typeof fa === 'string' && typeof en === 'string' && typeof de === 'string';
-  return { ...(named && { names: { fa, en, de } }), latitude, longitude, zone };
+  const named = parseNames(names);
+  const found = near === null ? null : parseNames(near);
+  return {
+    ...(named ? { names: named } : found !== undefined && { near: found }),
+    latitude,
+    longitude,
+    zone,
+  };
 }
 
 function parseAlerts(value: unknown): Settings['prayerAlerts'] {
