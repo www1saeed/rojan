@@ -4,6 +4,7 @@ import {
   CalendarRange,
   Info,
   ListTodo,
+  Orbit,
   RefreshCw,
   SlidersHorizontal,
   Smartphone,
@@ -22,6 +23,8 @@ import {
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -84,10 +87,15 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   converter: ArrowLeftRight,
   settings: SlidersHorizontal,
   about: Info,
+  science: Orbit,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
 const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
+const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science'];
+
+/** Large, and not needed for the calendar itself. */
+const ScienceView = lazy(() => import('./science/ScienceView'));
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const Icon = VIEW_ICONS[view];
@@ -306,7 +314,7 @@ export function App() {
       }
     },
   };
-  const hasPeriod = view !== 'converter' && view !== 'settings' && view !== 'about';
+  const hasPeriod = !WITHOUT_PERIOD.includes(view);
 
   return (
     <AppContext value={state}>
@@ -396,6 +404,11 @@ export function App() {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
         {view === 'about' && <AboutView />}
+        {view === 'science' && (
+          <Suspense fallback={<p role="status">…</p>}>
+            <ScienceView />
+          </Suspense>
+        )}
       </main>
       <Footer onLocale={changeLocale} />
       <BackToTop />

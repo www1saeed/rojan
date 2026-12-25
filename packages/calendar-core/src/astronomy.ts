@@ -1,6 +1,7 @@
 /*
  * March equinox after Jean Meeus, Astronomical Algorithms, 2nd ed., chapter 27 (years 1000–3000).
- * This is an independent reference for the solar-hijri new year; the engine does not use it.
+ * This is an independent reference for the solar-hijri new year; the engine does not use it. The
+ * tests compare both, and the app explains the rule with it.
  */
 const TERMS: readonly (readonly [number, number, number])[] = [
   [485, 324.96, 1934.136],
@@ -58,4 +59,36 @@ export function astronomicalNowruz(gregorianYear: number): { day: number; margin
   // A Julian Date is a whole number at noon, so shifting by the offset puts local noon there.
   const local = marchEquinox(gregorianYear) + 3.5 / 24;
   return { day: Math.ceil(local), margin: Math.abs(local - Math.round(local)) * 1440 };
+}
+
+const sin = (degrees: number): number => Math.sin((degrees * Math.PI) / 180);
+
+/**
+ * The sun as seen from the earth at a Julian Date, after Meeus, chapter 25 (low accuracy, about
+ * 0.01 degrees). The difference between dynamical and universal time does not matter here.
+ */
+export function sunAt(julianDate: number): {
+  /** Ecliptic longitude in degrees, 0 at the March equinox. */
+  longitude: number;
+  /** Latitude at which the sun is overhead. */
+  declination: number;
+  /** In astronomical units. */
+  distance: number;
+} {
+  const t = (julianDate - 2451545) / 36525;
+  const mean = 280.46646 + 36000.76983 * t + 0.0003032 * t ** 2;
+  const anomaly = 357.52911 + 35999.05029 * t - 0.0001537 * t ** 2;
+  const eccentricity = 0.016708634 - 0.000042037 * t;
+  const center =
+    (1.914602 - 0.004817 * t) * sin(anomaly) +
+    (0.019993 - 0.000101 * t) * sin(2 * anomaly) +
+    0.000289 * sin(3 * anomaly);
+  const node = 125.04 - 1934.136 * t;
+  const longitude = mean + center - 0.00569 - 0.00478 * sin(node);
+  const obliquity = 23.439291 - 0.0130042 * t + 0.00256 * cos(node);
+  return {
+    longitude: ((longitude % 360) + 360) % 360,
+    declination: (Math.asin(sin(obliquity) * sin(longitude)) * 180) / Math.PI,
+    distance: (1.000001018 * (1 - eccentricity ** 2)) / (1 + eccentricity * cos(anomaly + center)),
+  };
 }
