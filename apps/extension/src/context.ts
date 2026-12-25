@@ -5,6 +5,8 @@ import type { Settings } from './settings';
 
 export interface Popup {
   readonly settings: Settings;
+  /** Shows and saves other settings. */
+  change(settings: Settings): void;
   readonly l10n: Localizer;
   /** In Persian, Gregorian dates next to another main calendar have Latin digits. */
   l10nFor(calendar: CalendarKind): Localizer;

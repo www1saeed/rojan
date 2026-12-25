@@ -1,5 +1,6 @@
 import type { EventOccurrence } from '@rojan/calendar-data';
 import { usePopup } from './context';
+import { occasionGroup } from './settings';
 import { DateList } from './DateList';
 import { engine, eventCalendar, holidaysAfter } from './days';
 
@@ -8,7 +9,9 @@ const isUncertain = ({ dateStatus }: EventOccurrence): boolean =>
 
 export function Today() {
   const { l10n, l10nFor, settings, today } = usePopup();
-  const occasions = eventCalendar.on(today);
+  const occasions = eventCalendar
+    .on(today)
+    .filter(({ event }) => settings.occasions.includes(occasionGroup(event)));
   const holidays = holidaysAfter(today, 4);
   const listed = [...occasions, ...holidays.flatMap(({ occurrences }) => occurrences)];
   const { firstYear, lastYear } = eventCalendar.supportedRange;
