@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { engine } from '../../calendar';
-import { DAYS, gregorianDate, MONTHS, mayaDate, ROUND, START } from './model';
+import { DAYS, MONTHS, mayaDate, ROUND, START } from './model';
+import { gregorianDate } from '../dates';
 
 const gregorian = (year: number, month: number, day: number) =>
   engine.toDayNumber({ calendar: 'gregorian', year, month, day });
@@ -36,13 +37,5 @@ describe('mayaDate', () => {
     const first = names(START);
     for (let i = 1; i < ROUND; i += 1) expect(names(START + i)).not.toBe(first);
     expect(names(START + ROUND)).toBe(first);
-  });
-});
-
-describe('gregorianDate', () => {
-  it('agrees with the engine', () => {
-    for (let day = gregorian(1900, 1, 1); day < gregorian(2100, 1, 1); day += 97) {
-      expect(gregorianDate(day)).toEqual(engine.fromDayNumber(day, 'gregorian'));
-    }
   });
 });
