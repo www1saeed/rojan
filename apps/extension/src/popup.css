@@ -56,9 +56,13 @@ a {
   outline: 3px solid var(--strong);
   outline-offset: 2px;
 }
+/* Only the content scrolls: a scroll bar of the whole popup would need more than its width. */
+#root {
+  display: flex;
+  flex-direction: column;
+  max-height: 600px;
+}
 header {
-  position: sticky;
-  top: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -73,6 +77,8 @@ header a {
   margin-inline-start: auto;
 }
 main {
+  overflow-y: auto;
+  scrollbar-width: thin;
   padding: 0.8rem 1rem 1rem;
 }
 .hint {

@@ -26,7 +26,8 @@ export function Popup({ settings, now }: { settings: Settings; now: Date }) {
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       </header>
-      <main>
+      {/* Scrolls, so the keyboard has to reach it. */}
+      <main tabIndex={0}>
         <Today />
       </main>
     </PopupContext>
