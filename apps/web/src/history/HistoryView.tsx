@@ -9,7 +9,7 @@ import { ZodiacChapter } from './zodiac/ZodiacChapter';
 import { ChineseChapter } from './chinese/ChineseChapter';
 import { EasterChapter } from './easter/EasterChapter';
 import { LunarChapter } from './lunar/LunarChapter';
-
+import { MayaChapter } from './maya/MayaChapter';
 const HISTORY: BookContent<ChapterId> = {
   view: 'history',
   chapters: CHAPTERS,
@@ -19,6 +19,7 @@ const HISTORY: BookContent<ChapterId> = {
     chinese: ChineseChapter,
     easter: EasterChapter,
     lunar: LunarChapter,
+    maya: MayaChapter,
   },
   pictures: PICTURES,
   texts: BOOK,

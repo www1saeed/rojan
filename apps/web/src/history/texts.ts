@@ -18,6 +18,9 @@ const en = {
   lunar: 'The Hijri lunar calendar',
   'lunar.about':
     'Why no month is added, who chose the year one, and how astronomers tamed the moon.',
+  maya: 'The Maya calendar',
+  'maya.about':
+    'Three rings that turn into each other, a count of days over thousands of years, and what happened in 2012.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -39,6 +42,9 @@ const de: Texts = {
   lunar: 'Der islamische Mondkalender',
   'lunar.about':
     'Warum kein Monat eingeschoben wird, wer das Jahr eins wählte, und wie Astronomen den Mond zähmten.',
+  maya: 'Der Maya-Kalender',
+  'maya.about':
+    'Drei Ringe, die ineinandergreifen, eine Zählung über Jahrtausende, und was 2012 geschah.',
 };
 
 const fa: Texts = {
@@ -57,6 +63,8 @@ const fa: Texts = {
   lunar: 'تقویم هجری قمری',
   'lunar.about':
     'چرا ماهی افزوده نمی‌شود، سال یک را چه کسی برگزید و اخترشناسان ماه را چگونه رام کردند.',
+  maya: 'تقویم مایا',
+  'maya.about': 'سه حلقه که در هم می‌چرخند، شمارش روزها در هزاران سال و آنچه در ۲۰۱۲ گذشت.',
 };
 
 /** Title and overview. */

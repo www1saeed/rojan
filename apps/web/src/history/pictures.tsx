@@ -64,4 +64,12 @@ export const PICTURES: Record<ChapterId, ReactElement> = {
       <path d="M128 22a40 40 0 1 0 28 66a34 34 0 1 1 -28 -66z" className="thumb-moon" />
     </>
   ),
+  maya: (
+    <>
+      <circle cx="96" cy="60" r="40" className="thumb-line" fill="none" />
+      <circle cx="96" cy="60" r="24" className="thumb-sun" />
+      <circle cx="162" cy="60" r="26" className="thumb-line" fill="none" />
+      <circle cx="162" cy="60" r="13" className="thumb-moon" />
+    </>
+  ),
 };

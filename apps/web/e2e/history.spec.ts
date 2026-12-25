@@ -90,6 +90,20 @@ test('compares the dates of Easter', async ({ page }) => {
   await expect(verdict).toContainText('it would be 24 March 2019');
 });
 
+test('turns the rings of the Maya calendar', async ({ page }) => {
+  await page.goto('./#history/maya');
+  const article = page.getByRole('article');
+  const verdict = article.locator('.verdict');
+  await article.getByRole('button', { name: '21 December 2012' }).click();
+  await expect(verdict).toContainText('13.0.0.0.0');
+  await expect(verdict).toContainText("4 Ajaw 3 K'ank'in");
+  await article.getByRole('button', { name: '1 on', exact: true }).click();
+  await expect(verdict).toContainText('13.0.0.0.1');
+  await article.getByRole('button', { name: 'Start of the count' }).click();
+  await expect(verdict).toContainText('11 August 3114 BCE');
+  await expect(article.getByRole('button', { name: '1 back', exact: true })).toBeDisabled();
+});
+
 test.describe('without a connection', () => {
   test.use({ serviceWorkers: 'block' });
 
