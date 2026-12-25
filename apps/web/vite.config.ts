@@ -62,6 +62,14 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
         globIgnores: ['notification-click.js'],
         importScripts: ['notification-click.js'],
+        // The pictures of the history are large, so each is kept only after it has been shown.
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.endsWith('.webp'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pictures', expiration: { maxEntries: 40 } },
+          },
+        ],
       },
       manifest: {
         name: `${brand.name} · ${brand.nativeName}`,

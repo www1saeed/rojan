@@ -46,6 +46,7 @@ export const VIEWS = [
   'settings',
   'about',
   'science',
+  'history',
 ] as const;
 export type View = (typeof VIEWS)[number];
 

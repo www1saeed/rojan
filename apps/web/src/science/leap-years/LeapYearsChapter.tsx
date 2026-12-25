@@ -1,6 +1,6 @@
 import { marchEquinox } from '@rojan/calendar-core/astronomy';
 import { useState } from 'react';
-import { Chapter, Workings } from '../Chapter';
+import { Chapter, Workings } from '../Book';
 import { useScience } from '../use-science';
 import { DriftChart, NAMES, type Name } from './DriftChart';
 import {

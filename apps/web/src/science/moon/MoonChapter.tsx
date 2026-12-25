@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { engine } from '../../calendar';
 import { useApp } from '../../context';
 import { IconButton } from '../../IconButton';
-import { Chapter } from '../Chapter';
+import { Chapter } from '../Book';
 import { useScience } from '../use-science';
 import { MonthStarts } from './MonthStarts';
 import { Phases } from './Phases';

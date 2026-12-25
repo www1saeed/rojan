@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { engine } from '../../calendar';
 import { useApp } from '../../context';
 import { placeName } from '../../place-name';
-import { Chapter, Workings } from '../Chapter';
+import { Chapter, Workings } from '../Book';
 import { newYearDay } from '../new-year/model';
 import { useScience } from '../use-science';
 import { altitudeOf, compare, dawnBy, EXAMPLES, sunDay, TEHRAN } from './model';

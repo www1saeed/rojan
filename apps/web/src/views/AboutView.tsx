@@ -27,6 +27,8 @@ export function AboutView() {
             <p>{l10n.text('about.what')}</p>
             <p>
               <a href="#science">{l10n.text('view.science')}</a>
+              {' · '}
+              <a href="#history">{l10n.text('view.history')}</a>
             </p>
             <dl className="facts">
               <dt>{l10n.text('about.author')}</dt>
