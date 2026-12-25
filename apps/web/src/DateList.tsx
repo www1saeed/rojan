@@ -3,6 +3,7 @@ import type { EventOccurrence } from '@rojan/calendar-data';
 import { BriefcaseBusiness, Church, Flag, Flame, Globe, MoonStar } from 'lucide-react';
 import { engine, eventCalendar } from './calendar';
 import { useApp } from './context';
+import { to } from './pages/addresses';
 
 /** One day in all three calendars, the main one first. */
 export function DateList({ day }: { day: DayNumber }) {
@@ -29,7 +30,7 @@ export function DateList({ day }: { day: DayNumber }) {
       {dates.some((date) => date.status === 'calculated') && (
         <p className="hint">
           {l10n.text('status.calculated.hint')}{' '}
-          <a href="#science/moon">{l10n.text('science.link')}</a>
+          <a href={to('science/moon', l10n.locale)}>{l10n.text('science.link')}</a>
         </p>
       )}
     </>

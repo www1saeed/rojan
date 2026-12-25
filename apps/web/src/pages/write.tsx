@@ -1,0 +1,381 @@
+/// <reference types="node" />
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createLocalizer, direction, LOCALES, type Locale } from '@rojan/localization';
+import { civilDateAt } from '@rojan/calendar-core';
+import { renderToStaticMarkup } from 'react-dom/server';
+import brand from '../../../../config/brand.json';
+import { writePage } from '../browser-state';
+import { engine, eventCalendar } from '../calendar';
+import { AppContext, type AppState } from '../context';
+import { Explore } from '../Explore';
+import { Footer } from '../Footer';
+import { Header } from '../Header';
+import HistoryView from '../history/HistoryView';
+import { PeriodNavigation } from '../PeriodNavigation';
+import ScienceView from '../science/ScienceView';
+import { defaultSettings, digitsFor, occasionGroup } from '../settings';
+import { AboutView } from '../views/AboutView';
+import { ConverterView } from '../views/ConverterView';
+import { EMPTY_SEARCH, OccasionsView } from '../views/OccasionsView';
+import { PAGES, placeOf, to, type Target } from './addresses';
+import { toMarkdown } from './markdown';
+import { metaOf, siteName } from './meta';
+
+/**
+ * Writes the pages of the website after it has been built, so that search engines, programs that
+ * read and people without JavaScript get their text. In a browser, the app then takes over.
+ */
+
+const DIST = 'dist';
+const TARGETS: readonly Target[] = ['month', ...PAGES];
+const full = (target: Target, locale: Locale) => new URL(to(target, locale), brand.url).href;
+const IMAGE = new URL(`${import.meta.env.BASE_URL}share.png`, brand.url).href;
+
+const nothing = () => undefined;
+const today = engine.toDayNumber(civilDateAt(new Date(), 'Asia/Tehran'));
+
+function state(locale: Locale): AppState {
+  const settings = { ...defaultSettings(locale), timeZone: 'Asia/Tehran' as const };
+  return {
+    l10n: createLocalizer(locale, settings.digits),
+    l10nFor: (calendar) => createLocalizer(locale, digitsFor(settings, calendar)),
+    settings,
+    today,
+    selected: today,
+    select: nothing,
+    occasions: (first, last = first) =>
+      eventCalendar
+        .between(first, last)
+        .filter(({ event }) => settings.occasions.includes(occasionGroup(event))),
+    personal: { status: 'ready', data: { events: [], categories: [] }, unreadable: 0 },
+    personalEvents: () => [],
+    needEvents: nothing,
+    category: nothing,
+    incoming: undefined,
+    incomingShown: nothing,
+    change: () => Promise.resolve(false),
+    createEvent: nothing,
+    openEvent: nothing,
+  };
+}
+
+/** The start page says what this is; the calendar itself depends on the day and the visitor. */
+function Welcome({ locale }: { locale: Locale }) {
+  const { title, description } = metaOf('month', locale);
+  return (
+    <>
+      <section className="welcome">
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </section>
+      <Explore />
+    </>
+  );
+}
+
+function Content({ target, locale }: { target: Target; locale: Locale }) {
+  const view = target.split('/')[0];
+  if (view === 'science') return <ScienceView />;
+  if (view === 'history') return <HistoryView />;
+  if (view === 'converter') return <ConverterView />;
+  if (view === 'about') return <AboutView />;
+  if (view === 'occasions') {
+    return (
+      <>
+        <PeriodNavigation view="occasions" />
+        <OccasionsView search={EMPTY_SEARCH} onSearch={nothing} />
+      </>
+    );
+  }
+  return <Welcome locale={locale} />;
+}
+
+function render(target: Target, locale: Locale): { page: string; main: string } {
+  const { view, subpage } = placeOf(to(target, locale), '');
+  writePage({ view, subpage, locale });
+  const value = state(locale);
+  const show = (children: React.ReactNode) =>
+    renderToStaticMarkup(<AppContext value={value}>{children}</AppContext>);
+  const main = show(<Content target={target} locale={locale} />);
+  return {
+    main,
+    // React also asks for the logo in advance, which only makes sense in the head.
+    page: `${show(<Header view={view} />).replace(/^<link [^>]*>/, '')}<main>${main}</main>${show(<Footer onLocale={nothing} />)}`,
+  };
+}
+
+const escape = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+const element = (tag: string, attributes: Record<string, string>) =>
+  `<${tag} ${Object.entries(attributes)
+    .map(([key, value]) => `${key}="${escape(value)}"`)
+    .join(' ')} />`;
+
+/** Tells search engines what a page is, in the vocabulary of schema.org. */
+function description(target: Target, locale: Locale): object {
+  const url = full(target, locale);
+  const { title, description } = metaOf(target, locale);
+  const { author } = brand;
+  const person = {
+    '@type': 'Person',
+    name: locale === 'fa' ? author.nativeName : author.name,
+    url: author.url,
+  };
+  const site = {
+    '@type': 'WebSite',
+    '@id': `${brand.url}/#website`,
+    name: siteName(locale),
+    url: full('month', locale),
+  };
+  if (target === 'month') {
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          ...site,
+          alternateName: [brand.name, brand.nativeName],
+          inLanguage: LOCALES,
+          publisher: person,
+        },
+        {
+          '@type': 'WebApplication',
+          name: siteName(locale),
+          url,
+          description,
+          inLanguage: LOCALES,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Web, Android',
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+          image: IMAGE,
+          author: person,
+          sameAs: [brand.repository],
+        },
+      ],
+    };
+  }
+  const parts = target.split('/');
+  const path = [
+    'month' as Target,
+    ...parts.map((_, i) => parts.slice(0, i + 1).join('/') as Target),
+  ];
+  const name = (item: Target) =>
+    item === 'month' ? siteName(locale) : metaOf(item, locale).title.split(/ [|·] /)[0]!;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': parts.length > 1 ? 'Article' : target === 'about' ? 'AboutPage' : 'WebPage',
+        '@id': url,
+        url,
+        name: title,
+        ...(parts.length > 1 ? { headline: name(target), mainEntityOfPage: url } : {}),
+        description,
+        inLanguage: locale,
+        image: IMAGE,
+        author: person,
+        publisher: person,
+        isAccessibleForFree: true,
+        isPartOf: site,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: path.map((item, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: name(item),
+          item: full(item, locale),
+        })),
+      },
+    ],
+  };
+}
+
+const alternates = (target: Target) => [
+  ...LOCALES.map((locale) => [locale, full(target, locale)] as const),
+  ['x-default', full(target, target === 'month' ? 'fa' : 'en')] as const,
+];
+const OG_LOCALES = { fa: 'fa_IR', de: 'de_DE', en: 'en_US' };
+
+function head(target: Target, locale: Locale, styles: readonly string[]): string {
+  const { title, description: text } = metaOf(target, locale);
+  const url = full(target, locale);
+  return [
+    `<title>${escape(title)}</title>`,
+    element('meta', { name: 'description', content: text }),
+    element('link', { rel: 'canonical', href: url }),
+    ...alternates(target).map(([hreflang, href]) =>
+      element('link', { rel: 'alternate', hreflang, href }),
+    ),
+    element('link', { rel: 'alternate', type: 'text/markdown', href: `${url}index.md` }),
+    ...Object.entries({
+      'og:type': target.includes('/') ? 'article' : 'website',
+      'og:site_name': siteName(locale),
+      'og:title': title,
+      'og:description': text,
+      'og:url': url,
+      'og:image': IMAGE,
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'og:image:alt': metaOf('month', locale).title,
+      'og:locale': OG_LOCALES[locale],
+    }).map(([property, content]) => element('meta', { property, content })),
+    ...LOCALES.filter((other) => other !== locale).map((other) =>
+      element('meta', { property: 'og:locale:alternate', content: OG_LOCALES[other] }),
+    ),
+    element('meta', { name: 'twitter:card', content: 'summary_large_image' }),
+    ...styles.map((href) => element('link', { rel: 'stylesheet', crossorigin: '', href })),
+    // This is data and not a program, so the security policy has nothing against it.
+    `<script type="application/ld+json">${JSON.stringify(description(target, locale)).replaceAll('<', '\\u003c')}</script>`,
+  ].join('\n    ');
+}
+
+interface Chunk {
+  readonly css?: readonly string[];
+  readonly imports?: readonly string[];
+}
+function stylesOf(manifest: Record<string, Chunk>, entry: string): string[] {
+  const seen = new Set<string>();
+  const css = new Set<string>();
+  const visit = (key: string) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    manifest[key]?.imports?.forEach(visit);
+    manifest[key]?.css?.forEach((file) => css.add(`${import.meta.env.BASE_URL}${file}`));
+  };
+  visit(entry);
+  return [...css];
+}
+
+function replaceOnce(text: string, search: string | RegExp, value: string): string {
+  if (typeof search === 'string' ? !text.includes(search) : !search.test(text)) {
+    throw new Error(`index.html has no ${String(search)}`);
+  }
+  return text.replace(search, () => value);
+}
+
+async function write(address: string, file: string, text: string): Promise<void> {
+  const path = decodeURI(new URL(address, brand.url).pathname).slice(
+    import.meta.env.BASE_URL.length,
+  );
+  await mkdir(join(DIST, path), { recursive: true });
+  await writeFile(join(DIST, path, file), text);
+}
+
+const shell = await readFile(join(DIST, 'index.html'), 'utf8');
+const manifest = JSON.parse(await readFile(join(DIST, '.vite/manifest.json'), 'utf8')) as Record<
+  string,
+  Chunk
+>;
+const VIEW_FILES: Record<string, string> = {
+  science: 'src/science/ScienceView.tsx',
+  history: 'src/history/HistoryView.tsx',
+};
+// The service worker answers with this one, whatever the address is.
+await cp(join(DIST, 'index.html'), join(DIST, 'app.html'));
+
+const guide: string[] = [];
+for (const locale of LOCALES) {
+  for (const target of TARGETS) {
+    const { page, main } = render(target, locale);
+    const entry = VIEW_FILES[target.split('/')[0]!];
+    const styles = entry ? stylesOf(manifest, entry).filter((href) => !shell.includes(href)) : [];
+    let html = shell;
+    html = replaceOnce(html, /<html [^>]*>/, `<html lang="${locale}" dir="${direction(locale)}">`);
+    html = replaceOnce(html, /<meta name="description"[^>]*>\s*/, '');
+    html = replaceOnce(html, /<title>.*?<\/title>/, head(target, locale, styles));
+    html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${page}</div>`);
+    const address = to(target, locale);
+    const { title, description: text } = metaOf(target, locale);
+    const heading = main.includes('<h1') ? '' : `# ${title}\n\n`;
+    const markdown = `${heading}${toMarkdown(main, brand.url)}\n---\n${full(target, locale)}\n`;
+    await write(address, 'index.html', html);
+    await write(address, 'index.md', markdown);
+    // Persian visitors may write the language by hand, as in the other addresses.
+    if (target === 'month' && locale === 'fa') await write(`${address}fa/`, 'index.html', html);
+    if (locale === 'en') guide.push(`<!-- ${title}: ${text} -->\n\n${markdown}`);
+  }
+}
+
+const languages = { fa: 'Persian', de: 'German', en: 'English' };
+const list = (targets: readonly Target[], locale: Locale) =>
+  targets
+    .map((target) => {
+      const { title, description: text } = metaOf(target, locale);
+      return `- [${title.split(' | ')[0]}](${full(target, locale)}index.md): ${text}`;
+    })
+    .join('\n');
+const chapters = (book: string) => PAGES.filter((page) => page.split('/')[0] === book);
+const root = import.meta.env.BASE_URL;
+await write(
+  root,
+  'llms.txt',
+  `# ${brand.name} (${brand.nativeName})
+
+> ${metaOf('month', 'en').description}
+
+${brand.name} is a free calendar with public source code (${brand.repository}) by ${brand.author.name}. Every page exists in Persian, German and English under /fa/, /de/ and /en/, and as Markdown under the same address with "index.md". Examples for "today" and the year of the occasions are from the day on which the website was last updated. All pages in one file: ${new URL(`${root}llms-full.txt`, brand.url).href}
+
+## How calendars are calculated
+
+${list(chapters('science'), 'en')}
+
+## History of calendars
+
+${list(chapters('history'), 'en')}
+
+## Calendar
+
+${list(['month', 'converter', 'occasions', 'about'], 'en')}
+
+## Optional
+
+${LOCALES.filter((locale) => locale !== 'en')
+  .map((locale) => `- [${languages[locale]} version](${full('month', locale)}index.md)`)
+  .join('\n')}
+`,
+);
+await write(root, 'llms-full.txt', guide.join('\n\n'));
+await write(
+  root,
+  'robots.txt',
+  `# Everyone is welcome, also programs that answer questions. For them, there is ${new URL(`${root}llms.txt`, brand.url).href}
+User-agent: *
+Allow: /
+
+Sitemap: ${new URL(`${root}sitemap.xml`, brand.url).href}
+`,
+);
+await write(
+  root,
+  'sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${TARGETS.flatMap((target) =>
+  LOCALES.map(
+    (locale) => `  <url>
+    <loc>${full(target, locale)}</loc>
+${alternates(target)
+  .map(([hreflang, href]) => `    ${element('xhtml:link', { rel: 'alternate', hreflang, href })}`)
+  .join('\n')}
+  </url>`,
+  ),
+).join('\n')}
+</urlset>
+`,
+);
+await write(
+  root,
+  '404.html',
+  replaceOnce(
+    replaceOnce(shell, /<script type="module"[^>]*><\/script>\s*/, ''),
+    '<div id="root"></div>',
+    `<div id="root"><main class="missing">${LOCALES.map((locale) => {
+      const l10n = createLocalizer(locale, 'latin');
+      return `<p lang="${locale}" dir="${direction(locale)}">${escape(l10n.text('page.missing'))} <a href="${to('month', locale)}">${siteName(locale)}</a></p>`;
+    }).join('')}</main></div>`,
+  ),
+);
+await rm(join(DIST, '.vite'), { recursive: true });
+console.log(`${LOCALES.length * TARGETS.length} pages written`);

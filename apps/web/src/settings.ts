@@ -225,3 +225,15 @@ export function createLocalSettingsRepository(
     },
   };
 }
+
+/** The stored settings, or for a new visitor what is usual in the language of the address. */
+export function firstSettings(
+  storage: () => Pick<Storage, 'getItem' | 'setItem'>,
+  asked: Locale | undefined,
+): Settings {
+  const repository = createLocalSettingsRepository(storage);
+  const settings = repository.load(defaultSettings(asked));
+  // Otherwise, the calendar would be Persian again on the next visit of the start page.
+  if (asked) repository.save(settings);
+  return settings;
+}

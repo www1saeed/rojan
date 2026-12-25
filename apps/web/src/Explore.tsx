@@ -10,6 +10,7 @@ import { CHAPTERS as SCIENCE } from './science/chapters';
 import { PICTURES as SCIENCE_PICTURES } from './science/pictures';
 import './science/sky.css';
 import { BOOK as SCIENCE_TEXTS } from './science/texts';
+import { to } from './pages/addresses';
 
 /** Leads from the calendar to the pages that explain it. Their contents are loaded only there. */
 export function Explore() {
@@ -33,7 +34,7 @@ export function Explore() {
         texts={HISTORY_TEXTS}
         picture={HISTORY_PICTURES.zodiac}
       />
-      <a className="explore-about" href="#about">
+      <a className="explore-about" href={to('about', l10n.locale)}>
         <Info size={24} aria-hidden="true" />
         <span>
           <strong>{l10n.text('view.about')}</strong>
@@ -61,13 +62,13 @@ function BookCard<Id extends string>(props: {
         {picture}
       </svg>
       <h3>
-        <a href={`#${view}`}>{text('title')}</a>
+        <a href={to(view, l10n.locale)}>{text('title')}</a>
       </h3>
       <p>{text('lead')}</p>
       <ol>
         {chapters.map((id) => (
           <li key={id}>
-            <a href={`#${view}/${id}`}>
+            <a href={to(`${view}/${id}`, l10n.locale)}>
               {text(id)}
               <Forward size={16} aria-hidden="true" />
             </a>

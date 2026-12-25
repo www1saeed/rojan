@@ -1,21 +1,4 @@
-import {
-  ArrowLeftRight,
-  CalendarDays,
-  CalendarRange,
-  Info,
-  Landmark,
-  ListTodo,
-  Orbit,
-  RefreshCw,
-  SlidersHorizontal,
-  Smartphone,
-  Sparkles,
-  Sun,
-  Undo2,
-  WifiOff,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { RefreshCw, Smartphone, Undo2, X } from 'lucide-react';
 import type { DayNumber } from '@rojan/calendar-core';
 import {
   occurrencesBetween,
@@ -25,6 +8,7 @@ import {
 import { createLocalizer, direction } from '@rojan/localization';
 import {
   lazy,
+  type ComponentType,
   Suspense,
   useCallback,
   useEffect,
@@ -37,8 +21,15 @@ import {
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import type { DeviceCopy } from './platform/types';
-import brand from '../../../config/brand.json';
-import { useOnline, useSubpage, useToday, useView, useZone, type View } from './browser-state';
+import {
+  go,
+  useAddressLocale,
+  useOnline,
+  useSubpage,
+  useToday,
+  useView,
+  useZone,
+} from './browser-state';
 import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, useApp, type AppState } from './context';
@@ -49,18 +40,20 @@ import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
 import { PeriodNavigation } from './PeriodNavigation';
 import { Footer } from './Footer';
+import { Header } from './Header';
 import { IconButton } from './IconButton';
 import { ReminderNotice } from './ReminderNotice';
 import { Tooltip } from './Tooltip';
 import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
-  defaultSettings,
   digitsFor,
   switchLanguage,
   type Settings,
   occasionGroup,
 } from './settings';
+import { metaOf } from './pages/meta';
+import { to, type Target, type View } from './pages/addresses';
 import { Explore } from './Explore';
 import { createPersonalStore } from './storage/personal-store';
 import { AboutView } from './views/AboutView';
@@ -75,36 +68,33 @@ import { widgetContent } from './widget';
 import { WeekView } from './views/WeekView';
 
 const repository = createLocalSettingsRepository(() => window.localStorage);
-const loadSettings = () => repository.load(defaultSettings());
 
 const storage = platform.createStorage(engine);
 const personalStore = createPersonalStore(storage.personal);
 
-const VIEW_ICONS: Record<View, LucideIcon> = {
-  month: CalendarDays,
-  week: CalendarRange,
-  day: Sun,
-  agenda: ListTodo,
-  occasions: Sparkles,
-  converter: ArrowLeftRight,
-  settings: SlidersHorizontal,
-  about: Info,
-  science: Orbit,
-  history: Landmark,
-};
-/** On small screens these are at the bottom, within reach of the thumb. */
-const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
-const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
 const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science', 'history'];
 
-/** Large, and not needed for the calendar itself. */
-const ScienceView = lazy(() =>
+const ScienceView = later(() => import('./science/ScienceView'));
+const HistoryView = later(() => import('./history/HistoryView'));
+
+/** A view that is large, and not needed for the calendar itself. */
+function later(load: () => Promise<{ default: ComponentType }>) {
+  let Loaded: ComponentType | undefined;
+  const get = () =>
+    load().then((found) => {
+      Loaded = found.default;
+      return found;
+    });
   // The file can be missing, without a connection or after an update of the website.
-  import('./science/ScienceView').catch(() => ({ default: NotLoaded })),
-);
-const HistoryView = lazy(() =>
-  import('./history/HistoryView').catch(() => ({ default: NotLoaded })),
-);
+  const Lazy = lazy(() => get().catch(() => ({ default: NotLoaded })));
+  return { get, show: () => (Loaded ? <Loaded /> : <Lazy />) };
+}
+
+/** Loads what the first view needs, so that its text does not disappear for a moment. */
+export async function prepare(view: View): Promise<void> {
+  const needed = { science: ScienceView, history: HistoryView }[view as string];
+  await needed?.get().catch(() => undefined);
+}
 
 function NotLoaded() {
   const { l10n } = useApp();
@@ -115,16 +105,6 @@ function NotLoaded() {
         {l10n.text('load.again')}
       </button>
     </div>
-  );
-}
-
-function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
-  const Icon = VIEW_ICONS[view];
-  return (
-    <a href={`#${view}`} aria-current={view === current ? 'page' : undefined} data-tip={label}>
-      <Icon size={20} aria-hidden="true" />
-      <span className="label">{label}</span>
-    </a>
   );
 }
 
@@ -139,9 +119,9 @@ interface Message {
 
 type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
 
-export function App() {
-  const [settings, setSettings] = useState(loadSettings);
-  const latestSettings = useRef(settings);
+export function App({ initial }: { initial: Settings }) {
+  const [stored, setSettings] = useState(initial);
+  const latestSettings = useRef(stored);
   const [storageFailed, setStorageFailed] = useState(false);
   // Until a day is chosen, the selection follows the current day.
   const [chosen, setChosen] = useState<DayNumber | null>(null);
@@ -149,9 +129,17 @@ export function App() {
   const [occasionSearch, setOccasionSearch] = useState(EMPTY_SEARCH);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  // A link to a German page shows it in German, whatever language the calendar has.
+  const asked = useAddressLocale();
+  const settings = useMemo(
+    () =>
+      asked && asked !== stored.locale ? { ...stored, ...switchLanguage(stored, asked) } : stored,
+    [stored, asked],
+  );
   const today = useToday(settings.timeZone);
   const view = useView();
   const subpage = useSubpage();
+  const target = (subpage ? `${view}/${subpage}` : view) as Target;
   const online = useOnline();
   const {
     needRefresh: [updateReady, setUpdateReady],
@@ -164,8 +152,8 @@ export function App() {
   useLayoutEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = direction(locale);
-    document.title = locale === 'fa' ? brand.nativeName : brand.name;
-  }, [locale]);
+    document.title = metaOf(target, locale).title;
+  }, [locale, target]);
 
   // A view starts at its top, wherever the last one was scrolled to.
   useLayoutEffect(() => {
@@ -194,7 +182,10 @@ export function App() {
     );
   }, [prayerPlace, changeSettings]);
 
-  const changeLocale = (next: Settings['locale']) => changeSettings(switchLanguage(settings, next));
+  const changeLocale = (next: Settings['locale']) => {
+    changeSettings(switchLanguage(latestSettings.current, next));
+    go(to(target, next), true);
+  };
 
   const occasions = useCallback(
     (first: DayNumber, last = first) =>
@@ -240,7 +231,7 @@ export function App() {
     () =>
       platform.notifier.onOpen?.((day) => {
         setChosen(clampDay(day));
-        window.location.hash = 'day';
+        go(to('day', latestSettings.current.locale));
       }),
     [],
   );
@@ -250,7 +241,7 @@ export function App() {
     () =>
       platform.files.onIncoming?.((file) => {
         setIncoming({ file });
-        window.location.hash = 'settings';
+        go(to('settings', latestSettings.current.locale));
       }, MAX_CALENDAR_FILE),
     [],
   );
@@ -340,28 +331,7 @@ export function App() {
 
   return (
     <AppContext value={state}>
-      <header className="app-header">
-        <a className="brand" href="#month">
-          <img src="./logo.svg" alt="" width="38" height="40" />
-          <span>{locale === 'fa' ? brand.nativeName : brand.name}</span>
-        </a>
-        <nav className="nav-main" aria-label={l10n.text('nav.views')}>
-          {MAIN_VIEWS.map((item) => (
-            <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
-          ))}
-        </nav>
-        {platform.showsOffline && !online && (
-          <span className="chip offline">
-            <WifiOff size={14} aria-hidden="true" />
-            <span className="label">{l10n.text('app.offline')}</span>
-          </span>
-        )}
-        <nav className="nav-more" aria-label={l10n.text('nav.more')}>
-          {MORE_VIEWS.map((item) => (
-            <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
-          ))}
-        </nav>
-      </header>
+      <Header view={view} offline={platform.showsOffline && !online} />
       <div role="status" className="notices">
         {updateReady && (
           <p className="notice">
@@ -431,7 +401,7 @@ export function App() {
         {view === 'about' && <AboutView />}
         {(view === 'science' || view === 'history') && (
           <Suspense fallback={<p role="status">…</p>}>
-            {view === 'science' ? <ScienceView /> : <HistoryView />}
+            {view === 'science' ? ScienceView.show() : HistoryView.show()}
           </Suspense>
         )}
       </main>

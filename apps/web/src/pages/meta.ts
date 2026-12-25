@@ -1,0 +1,108 @@
+import { createLocalizer, type Locale } from '@rojan/localization';
+import brand from '../../../../config/brand.json';
+import { BOOK as HISTORY } from '../history/texts';
+import { BOOK as SCIENCE } from '../science/texts';
+import type { Target, View } from './addresses';
+
+export interface Meta {
+  readonly title: string;
+  readonly description: string;
+}
+
+/** For the start page, and for pages without a text of their own that could be shown in a list. */
+const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about', Meta>> = {
+  fa: {
+    month: {
+      title: 'روژان: تقویم شمسی، میلادی و قمری با مناسبت‌ها و اوقات شرعی',
+      description:
+        'تقویم رایگان و بدون تبلیغ با تاریخ هجری شمسی، میلادی و هجری قمری، تعطیلات رسمی، مناسبت‌ها، اوقات شرعی، رویدادهای شخصی و یادآور. بدون اینترنت و بدون حساب کاربری.',
+    },
+    converter: {
+      title: 'تبدیل تاریخ شمسی، میلادی و قمری',
+      description:
+        'هر تاریخ هجری شمسی، میلادی یا هجری قمری را به دو تقویم دیگر تبدیل کنید و روز هفته آن را ببینید.',
+    },
+    occasions: {
+      title: 'تعطیلات رسمی و مناسبت‌های سال',
+      description:
+        'فهرست تعطیلات رسمی و مناسبت‌های ملی، مذهبی، باستانی و جهانی سال با تاریخ شمسی، میلادی و قمری، با منبع.',
+    },
+    about: {
+      title: 'درباره روژان',
+      description:
+        'روژان چه می‌کند، چه کسی آن را می‌سازد، داده‌های تقویم از کجاست و با داده‌های شما چه می‌کند. کد آن عمومی است و تبلیغ ندارد.',
+    },
+  },
+  de: {
+    month: {
+      title: 'Rojan: Persischer Kalender mit gregorianischem Datum und Hidschri',
+      description:
+        'Kostenloser Kalender ohne Werbung: persisches (Schamsi), gregorianisches und islamisches Datum, iranische Feiertage, Gebetszeiten, eigene Termine und Erinnerungen. Offline und ohne Konto.',
+    },
+    converter: {
+      title: 'Persisches, gregorianisches und islamisches Datum umrechnen',
+      description:
+        'Rechne jedes Datum zwischen Sonnen-Hidschra (Schamsi), gregorianischem Kalender und Mond-Hidschra um, mit Wochentag.',
+    },
+    occasions: {
+      title: 'Iranische Feiertage und Anlässe des Jahres',
+      description:
+        'Gesetzliche Feiertage Irans und nationale, religiöse, altiranische und internationale Anlässe, mit persischem, gregorianischem und islamischem Datum und Quellen.',
+    },
+    about: {
+      title: 'Über Rojan',
+      description:
+        'Was Rojan kann, wer es macht, woher die Kalenderdaten kommen und was mit deinen Daten geschieht. Mit öffentlichem Quellcode und ohne Werbung.',
+    },
+  },
+  en: {
+    month: {
+      title: 'Rojan: Persian calendar with Gregorian and Hijri dates',
+      description:
+        'A free calendar without ads: Persian (Shamsi), Gregorian and Islamic dates, Iranian public holidays, prayer times, your own events and reminders. It works offline and needs no account.',
+    },
+    converter: {
+      title: 'Convert Persian, Gregorian and Islamic dates',
+      description:
+        'Convert any date between the Solar Hijri (Shamsi), Gregorian and Lunar Hijri calendars, and see its day of the week.',
+    },
+    occasions: {
+      title: 'Iranian public holidays and occasions of the year',
+      description:
+        'Public holidays of Iran and national, religious, ancient and international occasions, with Persian, Gregorian and Islamic dates and their sources.',
+    },
+    about: {
+      title: 'About Rojan',
+      description:
+        'What Rojan can do, who makes it, where its calendar data comes from and what happens to yours. With public source code and without ads.',
+    },
+  },
+};
+
+export const siteName = (locale: Locale) => (locale === 'fa' ? brand.nativeName : brand.name);
+
+/** What the tab, a search engine and a shared link say about a page. */
+export function metaOf(target: Target, locale: Locale): Meta {
+  const [view, chapter] = target.split('/') as [View, string | undefined];
+  const name = siteName(locale);
+  if (view === 'month') return TEXTS[locale].month;
+  if (view === 'science' || view === 'history') {
+    const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');
+    const texts: Record<string, string> = (view === 'science' ? SCIENCE : HISTORY)[locale];
+    const title = l10n.number(texts['title']!);
+    if (chapter && texts[chapter]) {
+      return {
+        title: `${l10n.number(texts[chapter])} · ${title} | ${name}`,
+        description: l10n.number(texts[`${chapter}.about`]!),
+      };
+    }
+    return { title: `${title} | ${name}`, description: l10n.number(texts['lead']!) };
+  }
+  if (view === 'converter' || view === 'occasions' || view === 'about') {
+    const { title, description } = TEXTS[locale][view];
+    return { title: title.includes(name) ? title : `${title} | ${name}`, description };
+  }
+  // Views of the own calendar, which are not meant to be found.
+  const label = createLocalizer(locale, 'latin').text(`view.${view}`);
+  return { title: `${label} | ${name}`, description: TEXTS[locale].month.description };
+}

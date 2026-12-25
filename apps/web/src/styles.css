@@ -1537,3 +1537,20 @@ body:has(.to-top) .app-footer {
 .toast:has(> button ~ button ~ button) > button:not(:last-child) {
   order: 1;
 }
+
+/* Shown until the app has started, and to those without JavaScript. */
+.welcome {
+  max-width: 44rem;
+  padding-block: 2rem;
+}
+.welcome p {
+  margin-top: 1rem;
+  font-size: 1.1rem;
+}
+.missing {
+  display: grid;
+  gap: 1rem;
+  place-content: center;
+  min-height: 80dvh;
+  font-size: 1.2rem;
+}

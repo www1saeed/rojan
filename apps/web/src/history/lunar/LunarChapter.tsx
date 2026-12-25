@@ -7,6 +7,7 @@ import { Picture } from '../Picture';
 import { Cycle } from './Cycle';
 import { calculatedYear, isLong, julian, type Scheme } from './model';
 import { TEXTS } from './texts';
+import { to } from '../../pages/addresses';
 
 const STEPS = ['before', 'farewell', 'era', 'papyrus', 'tax', 'tables', 'today'] as const;
 
@@ -99,7 +100,7 @@ export function LunarChapter() {
         <h2>{text('seasonsTitle')}</h2>
         <p>{text('seasonsText')}</p>
         <p>
-          <a href="#science/moon">{text('seasonsLink')}</a>
+          <a href={to('science/moon', l10n.locale)}>{text('seasonsLink')}</a>
         </p>
       </section>
     </Chapter>

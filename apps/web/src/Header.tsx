@@ -1,0 +1,78 @@
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  CalendarRange,
+  Info,
+  Landmark,
+  ListTodo,
+  Orbit,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+  WifiOff,
+  type LucideIcon,
+} from 'lucide-react';
+import { useApp } from './context';
+import { to, type View } from './pages/addresses';
+import { siteName } from './pages/meta';
+
+const VIEW_ICONS: Record<View, LucideIcon> = {
+  month: CalendarDays,
+  week: CalendarRange,
+  day: Sun,
+  agenda: ListTodo,
+  occasions: Sparkles,
+  converter: ArrowLeftRight,
+  settings: SlidersHorizontal,
+  about: Info,
+  science: Orbit,
+  history: Landmark,
+};
+/** On small screens these are at the bottom, within reach of the thumb. */
+const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
+const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
+
+function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
+  const { l10n } = useApp();
+  const Icon = VIEW_ICONS[view];
+  return (
+    <a
+      href={to(view, l10n.locale)}
+      aria-current={view === current ? 'page' : undefined}
+      data-tip={label}
+    >
+      <Icon size={20} aria-hidden="true" />
+      <span className="label">{label}</span>
+    </a>
+  );
+}
+
+/** The name of the app, and the way to its views. */
+export function Header({ view, offline = false }: { view: View; offline?: boolean }) {
+  const { l10n } = useApp();
+  const { locale } = l10n;
+  return (
+    <header className="app-header">
+      <a className="brand" href={to('month', locale)}>
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width="38" height="40" />
+        <span>{siteName(locale)}</span>
+      </a>
+      <nav className="nav-main" aria-label={l10n.text('nav.views')}>
+        {MAIN_VIEWS.map((item) => (
+          <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
+        ))}
+      </nav>
+      {offline && (
+        <span className="chip offline">
+          <WifiOff size={14} aria-hidden="true" />
+          <span className="label">{l10n.text('app.offline')}</span>
+        </span>
+      )}
+      <nav className="nav-more" aria-label={l10n.text('nav.more')}>
+        {MORE_VIEWS.map((item) => (
+          <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
+        ))}
+      </nav>
+    </header>
+  );
+}

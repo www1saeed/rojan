@@ -6,6 +6,7 @@ import brand from '../../../../config/brand.json';
 import { version } from '../../package.json';
 import { useApp } from '../context';
 import { PanelTitle } from '../PanelTitle';
+import { to } from '../pages/addresses';
 
 const Link = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer">
@@ -26,9 +27,9 @@ export function AboutView() {
             <PanelTitle icon={CalendarHeart}>{persian ? brand.nativeName : brand.name}</PanelTitle>
             <p>{l10n.text('about.what')}</p>
             <p>
-              <a href="#science">{l10n.text('view.science')}</a>
+              <a href={to('science', l10n.locale)}>{l10n.text('view.science')}</a>
               {' · '}
-              <a href="#history">{l10n.text('view.history')}</a>
+              <a href={to('history', l10n.locale)}>{l10n.text('view.history')}</a>
             </p>
             <dl className="facts">
               <dt>{l10n.text('about.author')}</dt>
@@ -92,7 +93,7 @@ function License({ name, file }: { name: string; file: string }) {
   const { l10n } = useApp();
   const [text, setText] = useState('');
   const load = () =>
-    fetch(`./licenses/${file}`)
+    fetch(`${import.meta.env.BASE_URL}licenses/${file}`)
       .then((response) => (response.ok ? response.text() : Promise.reject(new Error(file))))
       .catch(() => l10n.text('licenses.failed'))
       .then(setText);

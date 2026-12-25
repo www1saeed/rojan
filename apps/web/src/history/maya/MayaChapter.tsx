@@ -8,6 +8,7 @@ import { DAYS, END, gregorianDate, mayaDate, MONTHS, ROUND, START, UNITS } from 
 import { Numeral } from './Numeral';
 import { TEXTS } from './texts';
 import { Wheels } from './Wheels';
+import { to } from '../../pages/addresses';
 
 /** The last day of the 13th bak'tun, and a victory that is carved in a lintel in Tikal. */
 const EXAMPLES = { end2012: START + 13 * 144_000, tikal: START + 1_390_838, start: START } as const;
@@ -118,7 +119,7 @@ export function MayaChapter() {
             <p>{text('year1')}</p>
             <p>{text('year2')}</p>
             <p>
-              <a href="#history/timeline">{text('yearLink')}</a>
+              <a href={to('history/timeline', l10n.locale)}>{text('yearLink')}</a>
             </p>
           </div>
           <Picture id="dresden" alt={text('codexAlt')} caption={text('codexCaption')} />

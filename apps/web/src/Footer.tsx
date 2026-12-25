@@ -2,6 +2,7 @@ import { LOCALE_NAMES, LOCALES, type Locale } from '@rojan/localization';
 import { Globe } from 'lucide-react';
 import brand from '../../../config/brand.json';
 import { useApp } from './context';
+import { to } from './pages/addresses';
 
 export function Footer({ onLocale }: { onLocale: (locale: Locale) => void }) {
   const { l10n } = useApp();
@@ -14,7 +15,7 @@ export function Footer({ onLocale }: { onLocale: (locale: Locale) => void }) {
           {l10n.locale === 'fa' ? nativeName : name}
         </a>
         {' · '}
-        <a href="#about">{l10n.text('footer.about')}</a>
+        <a href={to('about', l10n.locale)}>{l10n.text('footer.about')}</a>
       </p>
       <div className="languages" role="group" aria-label={l10n.text('footer.languages')}>
         <Globe size={16} aria-hidden="true" />

@@ -34,9 +34,10 @@ const brandHtml = (): Plugin => ({
   },
 });
 
-export default defineConfig(({ mode }) => ({
-  // Relative URLs work both on a custom domain and below a GitHub Pages project path.
-  base: './',
+export default defineConfig(({ mode, isSsrBuild }) => ({
+  // The pages of the website are in folders, so they need to know where it begins. BASE_PATH is for a
+  // website below a path, such as "/rojan/". The app has one page only.
+  base: mode === 'android' ? './' : (process.env.BASE_PATH ?? '/'),
   resolve: {
     alias: {
       '@platform': fileURLToPath(
@@ -47,20 +48,35 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: mode === 'android' ? 'dist-android' : 'dist',
     // Shown on the page about Rojan.
-    license: { fileName: 'licenses/libraries.md' },
+    license: isSsrBuild ? false : { fileName: 'licenses/libraries.md' },
+    copyPublicDir: !isSsrBuild,
+    // Tells the program that writes the pages which files they need.
+    manifest: mode !== 'android' && !isSsrBuild,
   },
   plugins: [
     react(),
     brandHtml(),
     VitePWA({
       // The Android app contains all files and is updated as a whole.
-      disable: mode === 'android',
+      disable: mode === 'android' || Boolean(isSsrBuild),
       // A new version waits until the user accepts it.
       registerType: 'prompt',
       injectRegister: null,
       workbox: {
+        // Without a connection, and on the next visit, every address gets this empty page. The start
+        // page already has a text, in Persian.
+        manifestTransforms: [
+          (entries) => ({
+            manifest: entries.map((entry) =>
+              entry.url === 'index.html' ? { ...entry, url: 'app.html' } : entry,
+            ),
+          }),
+        ],
+        navigateFallback: 'app.html',
+        // Files such as the map of the website are not views of the app.
+        navigateFallbackDenylist: [/\.\w+$/],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
-        globIgnores: ['notification-click.js'],
+        globIgnores: ['notification-click.js', 'share.png'],
         importScripts: ['notification-click.js'],
         // The pictures of the history are large, so each is kept only after it has been shown.
         runtimeCaching: [
