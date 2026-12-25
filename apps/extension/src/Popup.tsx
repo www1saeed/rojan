@@ -59,7 +59,8 @@ export function Popup({ initial, now }: { initial: Settings; now: Date }) {
           ))}
         </nav>
       </header>
-      <main>
+      {/* Scrolls, so the keyboard has to reach it. Each view begins at its top. */}
+      <main key={view} tabIndex={0}>
         {failed && (
           <p role="alert" className="error">
             {l10n.text('app.storage')}
