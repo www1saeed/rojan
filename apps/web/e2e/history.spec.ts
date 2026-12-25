@@ -17,6 +17,15 @@ test('leads through the stations of the calendar', async ({ page }) => {
   await expect
     .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+  // Fast clicks count, although the cards are still moving.
+  const later = article.getByRole('button', { name: 'Later' });
+  await later.evaluate(async (button: HTMLElement) => {
+    for (let i = 0; i < 4; i += 1) {
+      button.click();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+  });
+  await expect(article.locator('.time-head')).toContainText('31 March 1925');
   await article.getByRole('slider', { name: 'Solar hijri year' }).fill('1355');
   await expect(article.locator('.eras')).toContainText('2535');
   await expect(article.locator('.eras')).toContainText('Dragon');
@@ -28,6 +37,7 @@ test('shows the stars behind the sun', async ({ page }) => {
   await article.getByRole('button', { name: 'At Nowruz' }).click();
   await expect(article.locator('.verdict')).toContainText('constellation Pisces');
   await article.getByRole('button', { name: '2100 years ago' }).click();
+  await expect(article.locator('.verdict')).toContainText('100 BCE');
   await expect(article.locator('.verdict')).toContainText('constellation Aries');
   // The days are dragged to the right, because the sun wanders to the left.
   const before = await article.locator('.orbit-date').textContent();

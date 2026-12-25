@@ -58,8 +58,11 @@ export function passage(solarYear: number) {
   const shift = precession(solarYear + 621);
   return CONSTELLATIONS.map(({ id, from }, i) => {
     const day = dayOf(from + shift, solarYear);
-    const next = CONSTELLATIONS[(i + 1) % CONSTELLATIONS.length]!;
-    const end = dayOf(next.from + shift, solarYear);
-    return { id, day, length: end > day ? end - day : end - day + 365 };
+    // The last one ends in the next year.
+    const next = CONSTELLATIONS[i + 1];
+    const end = next
+      ? dayOf(next.from + shift, solarYear)
+      : dayOf(CONSTELLATIONS[0].from + shift, solarYear + 1);
+    return { id, day, length: end - day };
   });
 }
