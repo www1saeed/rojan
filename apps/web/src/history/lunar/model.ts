@@ -1,4 +1,4 @@
-import type { CalendarDate, DayNumber } from '@rojan/calendar-core';
+import type { DayNumber } from '@rojan/calendar-core';
 
 /** Friday, 16 July 622 (Julian). Astronomers begin on the evening before, so on Thursday, 15 July. */
 const EPOCH = 1_948_440;
@@ -20,18 +20,4 @@ export function calculatedYear(year: number, scheme: Scheme): DayNumber {
   const place = cyclePlace(year);
   const extra = SCHEMES[scheme].filter((item) => item < place).length;
   return EPOCH + cycles * 10_631 + (place - 1) * 354 + extra;
-}
-
-/** A date in the Julian calendar, as history books use it. */
-export function julian(day: DayNumber): CalendarDate {
-  const c = day + 32_082;
-  const d = Math.floor((4 * c + 3) / 1461);
-  const e = c - Math.floor((1461 * d) / 4);
-  const m = Math.floor((5 * e + 2) / 153);
-  return {
-    calendar: 'gregorian',
-    year: d - 4800 + Math.floor(m / 10),
-    month: m + 3 - 12 * Math.floor(m / 10),
-    day: e - Math.floor((153 * m + 2) / 5) + 1,
-  };
 }

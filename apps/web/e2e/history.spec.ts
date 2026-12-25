@@ -67,6 +67,8 @@ test('shows the longer years of the lunar calendar', async ({ page }) => {
   const verdict = article.locator('.verdict');
   await article.getByRole('slider', { name: 'Lunar hijri year' }).fill('1');
   await expect(verdict).toContainText('16 July 622 and has 354 days');
+  await article.getByRole('slider', { name: 'Lunar hijri year' }).fill('1200');
+  await expect(verdict).toContainText('4 November 1785');
   await article.getByRole('slider', { name: 'Lunar hijri year' }).fill('1448');
   await expect(verdict).toContainText('17 June 2026');
   await expect(verdict).toContainText('a day apart');

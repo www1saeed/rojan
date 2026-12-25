@@ -3,9 +3,10 @@ import { engine } from '../../calendar';
 import { useApp } from '../../context';
 import { Chapter } from '../../science/Book';
 import { useScience } from '../../science/use-science';
+import { historicalDate } from '../dates';
 import { Picture } from '../Picture';
 import { Cycle } from './Cycle';
-import { calculatedYear, isLong, julian, type Scheme } from './model';
+import { calculatedYear, isLong, type Scheme } from './model';
 import { TEXTS } from './texts';
 import { to } from '../../pages/addresses';
 
@@ -14,7 +15,7 @@ const STEPS = ['before', 'farewell', 'era', 'papyrus', 'tax', 'tables', 'today']
 /** How the months of the moon became the calendar of the Islamic world. */
 export function LunarChapter() {
   const { today, l10nFor } = useApp();
-  const { l10n, text, gregorian } = useScience(TEXTS);
+  const { l10n, text } = useScience(TEXTS);
   const { year: current } = engine.fromDayNumber(today, 'lunar-hijri');
   const [year, setYear] = useState(current);
   const [scheme, setScheme] = useState<Scheme>('khwarizmi');
@@ -87,7 +88,7 @@ export function LunarChapter() {
           <p className="verdict" aria-live="polite">
             {text('verdict', {
               year,
-              start: start < REFORM ? l10nFor('gregorian').date(julian(start)) : gregorian(start),
+              start: l10nFor('gregorian').date(historicalDate(start)),
               days: isLong(year, scheme) ? 355 : 354,
             })}{' '}
             {text(start === other ? 'same' : 'differs')}
@@ -107,8 +108,6 @@ export function LunarChapter() {
   );
 }
 
-/** 15 October 1582, the first day of the Gregorian calendar. */
-const REFORM = 2_299_161;
 const LINKS = [
   [
     'Encyclopaedia Iranica: Calendars ii. In the Islamic period',
