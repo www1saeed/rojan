@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { engine } from '../../calendar';
 import { useApp } from '../../context';
 import { IconButton } from '../../IconButton';
-import { Chapter, Workings } from '../Chapter';
+import { Chapter, Workings } from '../Book';
 import { LeapChart } from './LeapChart';
 import { cycleRemainder, newYear, yearsAround } from './model';
 import { Noon } from './Noon';

@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test';
+import { CHAPTERS } from '../src/history/chapters';
+import { checkAccessibility } from './accessibility';
+
+test('leads through the stations of the calendar', async ({ page }) => {
+  await page.goto('./#about');
+  await page.getByRole('link', { name: 'A history of the calendar' }).click();
+  await page.getByRole('link', { name: /Iranian calendars/ }).click();
+  const article = page.getByRole('article');
+  const earlier = article.getByRole('button', { name: 'Earlier' });
+  await expect(earlier).toBeDisabled();
+  for (let i = 0; i < 4; i += 1) await article.getByRole('button', { name: 'Later' }).click();
+  await expect(article.locator('.time-head')).toContainText('1079');
+  const picture = article.getByRole('img', { name: /Malik-Shah on his throne/ });
+  await expect(picture).toBeInViewport();
+  // It has been loaded.
+  await expect
+    .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await article.getByRole('slider', { name: 'Solar hijri year' }).fill('1355');
+  await expect(article.locator('.eras')).toContainText('2535');
+  await expect(article.locator('.eras')).toContainText('Dragon');
+});
+
+test.describe('without a connection', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('says what a missing picture shows', async ({ page }) => {
+    await page.route(/\.webp$/, (route) => route.abort());
+    await page.goto('./#history/timeline');
+    await expect(page.getByText('Relief with figures on a staircase in Persepolis')).toBeVisible();
+  });
+});
+
+checkAccessibility(['history', ...CHAPTERS.map((id) => `history/${id}`)]);

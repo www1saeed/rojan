@@ -43,6 +43,14 @@ published by the US Naval Observatory: new moons within three minutes, sunrise, 
 within about a minute. The tests of the page check that what it claims is true for every supported
 year, for example that the shown leap rule agrees with the engine.
 
+## History in the app
+
+The page "A history of the calendar" (`apps/web/src/history`) has the same frame. Its events and dates
+follow Encyclopaedia Iranica; where the encyclopedia contradicts itself, the page says so. Pictures are in
+the public domain or were released under CC0; `history/images/index.ts` names the origin of each. They
+are not loaded in advance: the website keeps a picture once it has been shown, the Android app
+contains all of them.
+
 ## Adding months
 
 A day that does not exist in the target month becomes its last day (31 Shahrivar + 1 month =

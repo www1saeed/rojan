@@ -13,7 +13,7 @@ import { useApp } from '../../context';
 import { DateInput } from '../../DateInput';
 import { dateFields, readDate } from '../../event-draft';
 import { IconButton } from '../../IconButton';
-import { Chapter } from '../Chapter';
+import { Chapter } from '../Book';
 import { useScience } from '../use-science';
 import { partsOf, wayBack, type Part } from './model';
 import { Ribbons } from './Ribbons';

@@ -1,0 +1,47 @@
+import majles from './majles.webp';
+import malikshah from './malikshah.webp';
+import persepolis from './persepolis.webp';
+import tusi from './tusi.webp';
+
+interface Image {
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  /** Who made it, who has it, and the licence. */
+  readonly credit: string;
+  readonly url: string;
+}
+const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
+
+/** Only pictures that are in the public domain or were released under CC0. */
+export const IMAGES = {
+  persepolis: {
+    src: persepolis,
+    width: 900,
+    height: 728,
+    credit: 'Luigi Pesce, 1840s–60s, The Metropolitan Museum of Art, CC0',
+    url: `${COMMONS}(16)_-Apadana_Hall_Eastern_Stairway,_Persepolis,_Fars-_MET_DP203044.jpg`,
+  },
+  malikshah: {
+    src: malikshah,
+    width: 900,
+    height: 451,
+    credit: 'Jami al-tawarikh, Tabriz, 1317, Topkapı Palace Library (Hazine 1654), public domain',
+    url: `${COMMONS}Seljuk_Sultan_Malik_Shah_at_his_court_J%C4%81mi%CA%BF_al-Taw%C4%81rikh,_Tabriz,_1317._Topkap%C4%B1_Saray%C4%B1_Library_(Hazine_1654).jpg`,
+  },
+  tusi: {
+    src: tusi,
+    width: 331,
+    height: 550,
+    credit: 'Unknown artist, 1562, public domain',
+    url: `${COMMONS}Nasir_al-Din_al-Tusi_at_observatory.jpg`,
+  },
+  majles: {
+    src: majles,
+    width: 900,
+    height: 661,
+    credit: 'World Digital Library, 1906, public domain',
+    url: `${COMMONS}Representatives_of_the_First_Iranian_Parliament_WDL11288.png`,
+  },
+} as const satisfies Record<string, Image>;
+export type ImageId = keyof typeof IMAGES;

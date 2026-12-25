@@ -1,0 +1,140 @@
+.past {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: clamp(0.75rem, 3vw, 1.5rem) 0;
+}
+.time-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+  text-align: center;
+}
+.time-head strong {
+  font-size: 1.15rem;
+}
+.time-line {
+  position: relative;
+  height: 3.2rem;
+  margin-inline: clamp(1rem, 4vw, 2rem);
+  background: linear-gradient(#8fb8f5, #8fb8f5) 0 0.9rem / 100% 2px no-repeat;
+}
+.time-tick,
+.time-dot {
+  position: absolute;
+  translate: -50% 0;
+}
+[dir='rtl'] :is(.time-tick, .time-dot) {
+  translate: 50% 0;
+}
+.time-tick {
+  top: 1.7rem;
+  color: #b4c2d6;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.time-dot {
+  top: 0.45rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid #0c1424;
+  border-radius: 50%;
+  background: #8fb8f5;
+  cursor: pointer;
+}
+.time-dot[data-now] {
+  z-index: 1;
+  background: #f2b94b;
+  scale: 1.35;
+}
+.stations {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 clamp(0.75rem, 3vw, 1.5rem) 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-color: #5b8fd6 transparent;
+  list-style: none;
+}
+.stations li {
+  display: grid;
+  flex: 0 0 min(84%, 24rem);
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 7%);
+  scroll-snap-align: center;
+}
+/* Room beside the first and the last card, so that they too can be in the middle. */
+.stations li:first-child {
+  margin-inline-start: max(0rem, 50% - 12rem);
+}
+.stations li:last-child {
+  margin-inline-end: max(0rem, 50% - 12rem);
+}
+.station-when {
+  color: #f2b94b;
+  font-weight: 600;
+}
+.stations h3 {
+  margin: 0;
+}
+.picture {
+  margin: 0;
+}
+.picture img,
+.picture-missing {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+.picture-missing {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+.picture figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.sky .picture figcaption,
+.sky .picture a {
+  color: #b4c2d6;
+}
+.stations .picture img,
+.station-figure {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+.station-figure {
+  display: grid;
+  gap: 0.25rem;
+  align-content: center;
+  justify-items: center;
+  align-self: start;
+  padding: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.5rem;
+  text-align: center;
+}
+.station-figure b {
+  color: #f2b94b;
+  font-size: 2rem;
+}
+.eras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+.eras dd:nth-of-type(1) {
+  font-size: 1.5rem;
+  font-weight: 700;
+}

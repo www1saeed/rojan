@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
+  pictures, and a solar year in all their eras.
+
 ## App 0.13.0 (2026-12-25)
 
 - "How Rojan calculates": five short chapters with drawings that you can move. They explain when the year begins,

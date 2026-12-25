@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CalendarRange,
   Info,
+  Landmark,
   ListTodo,
   Orbit,
   RefreshCw,
@@ -88,16 +89,20 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   settings: SlidersHorizontal,
   about: Info,
   science: Orbit,
+  history: Landmark,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
 const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
-const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science'];
+const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science', 'history'];
 
 /** Large, and not needed for the calendar itself. */
 const ScienceView = lazy(() =>
   // The file can be missing, without a connection or after an update of the website.
   import('./science/ScienceView').catch(() => ({ default: NotLoaded })),
+);
+const HistoryView = lazy(() =>
+  import('./history/HistoryView').catch(() => ({ default: NotLoaded })),
 );
 
 function NotLoaded() {
@@ -420,9 +425,9 @@ export function App() {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
         {view === 'about' && <AboutView />}
-        {view === 'science' && (
+        {(view === 'science' || view === 'history') && (
           <Suspense fallback={<p role="status">…</p>}>
-            <ScienceView />
+            {view === 'science' ? <ScienceView /> : <HistoryView />}
           </Suspense>
         )}
       </main>
