@@ -14,6 +14,8 @@ export function Today() {
     .filter(({ event }) => settings.occasions.includes(occasionGroup(event)));
   const holidays = holidaysAfter(today, 4);
   const listed = [...occasions, ...holidays.flatMap(({ occurrences }) => occurrences)];
+  const { firstYear, lastYear } = eventCalendar.supportedRange;
+  const complete = [today, ...holidays.map(({ day }) => day)].every(eventCalendar.covers);
   const title = (occurrence: EventOccurrence) =>
     occurrence.event.title[l10n.locale] + (isUncertain(occurrence) ? '*' : '');
 
@@ -58,6 +60,11 @@ export function Today() {
             ))}
           </ul>
         </>
+      )}
+      {!complete && (
+        <p className="hint">
+          {l10n.text('occasions.uncovered', { first: firstYear, last: lastYear })}
+        </p>
       )}
       {listed.some(isUncertain) && <p className="hint">* {l10n.text('occasions.uncertain')}</p>}
       {listed.some(({ expected }) => expected) && (
