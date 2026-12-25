@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
   pictures, and a solar year in all their eras.
+- The Hijri lunar calendar: from the months before Islam to the tables of the astronomers, with the longer years of
+  their cycle of 30.
 - Signs and constellations: where the sun is on a day, why the months were once named after the signs, and why these no
   longer agree with the stars.
 - The Chinese calendar: its months, leap months and new years from 1901 to 2100, next to Nowruz.

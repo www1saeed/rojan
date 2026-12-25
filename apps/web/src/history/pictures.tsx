@@ -59,4 +59,9 @@ export const PICTURES: Record<ChapterId, ReactElement> = {
       <rect x="184" y="44" width="32" height="32" rx="8" className="thumb-block" data-now="true" />
     </>
   ),
+  lunar: (
+    <>
+      <path d="M128 22a40 40 0 1 0 28 66a34 34 0 1 1 -28 -66z" className="thumb-moon" />
+    </>
+  ),
 };

@@ -15,6 +15,9 @@ const en = {
   easter: 'Why Easter moves',
   'easter.about':
     'Spring, full moon, Sunday: how the date is found, and why the orthodox churches often celebrate later.',
+  lunar: 'The Hijri lunar calendar',
+  'lunar.about':
+    'Why no month is added, who chose the year one, and how astronomers tamed the moon.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -33,6 +36,9 @@ const de: Texts = {
   easter: 'Warum Ostern wandert',
   'easter.about':
     'Frühling, Vollmond, Sonntag: wie der Termin entsteht, und warum orthodoxe Kirchen oft später feiern.',
+  lunar: 'Der islamische Mondkalender',
+  'lunar.about':
+    'Warum kein Monat eingeschoben wird, wer das Jahr eins wählte, und wie Astronomen den Mond zähmten.',
 };
 
 const fa: Texts = {
@@ -48,6 +54,9 @@ const fa: Texts = {
   easter: 'چرا عید پاک جابه‌جا می‌شود',
   'easter.about':
     'بهار، ماه کامل، یک‌شنبه: تاریخ آن چگونه پیدا می‌شود و چرا کلیساهای ارتدوکس اغلب دیرتر جشن می‌گیرند.',
+  lunar: 'تقویم هجری قمری',
+  'lunar.about':
+    'چرا ماهی افزوده نمی‌شود، سال یک را چه کسی برگزید و اخترشناسان ماه را چگونه رام کردند.',
 };
 
 /** Title and overview. */

@@ -50,6 +50,19 @@ test('shows the stars behind the sun', async ({ page }) => {
   await expect(article.locator('.orbit-date')).not.toHaveText(before!);
 });
 
+test('shows the longer years of the lunar calendar', async ({ page }) => {
+  await page.goto('./#history/lunar');
+  const article = page.getByRole('article');
+  const verdict = article.locator('.verdict');
+  await article.getByRole('slider', { name: 'Lunar hijri year' }).fill('1');
+  await expect(verdict).toContainText('16 July 622 and has 354 days');
+  await article.getByRole('slider', { name: 'Lunar hijri year' }).fill('1448');
+  await expect(verdict).toContainText('17 June 2026');
+  await expect(verdict).toContainText('a day apart');
+  await article.getByRole('button', { name: 'Another way' }).click();
+  await expect(verdict).toContainText('16 June 2026');
+});
+
 test('finds the leap month of a Chinese year', async ({ page }) => {
   await page.goto('./#history/chinese');
   const article = page.getByRole('article');
