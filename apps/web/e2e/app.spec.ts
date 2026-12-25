@@ -421,3 +421,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test.describe('without the file of a page', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('stays usable', async ({ page }) => {
+    const file = /ScienceView.*\.js/;
+    await page.route(file, (route) => route.abort());
+    await page.goto('./#science');
+    await expect(page.getByRole('alert')).toContainText('could not be loaded');
+    await page.unroute(file);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Rojan calculates');
+  });
+});
