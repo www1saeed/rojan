@@ -29,6 +29,8 @@ export function useScience<Key extends string>(all: Record<Locale, Record<Key, s
     decimal: (value: number, digits: number) =>
       l10n.number(value.toFixed(digits).replace('.', separator)),
     clock,
+    /** For a label in a drawing, where left and right are the same in every language. */
+    label: (value: string) => (l10n.locale === 'fa' ? `\u2067${value}\u2069` : value),
     gregorian,
     solar: (day: DayNumber) => l10n.dayAndMonth(engine.fromDayNumber(day, 'solar-hijri')),
   };

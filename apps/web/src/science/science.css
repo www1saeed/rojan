@@ -431,6 +431,205 @@
   outline-offset: 1px;
 }
 
+/* The same colour for the same rule in every drawing of the chapter. */
+[data-rule='persian'] {
+  --rule: var(--leap);
+}
+[data-rule='gregorian'] {
+  --rule: var(--common);
+}
+[data-rule='julian'] {
+  --rule: light-dark(#b3203a, #e0596e);
+}
+[data-rule='own'] {
+  --rule: var(--text);
+}
+[data-rule='sky'],
+[data-rule='none'] {
+  --rule: var(--field);
+}
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.rules strong {
+  font-size: 1.1rem;
+}
+.rules span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.rules dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+}
+.rules dd,
+.shifts dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.drift {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.drift polyline {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+.drift [data-rule='own'] polyline {
+  stroke-dasharray: 3 4;
+}
+.drift circle {
+  fill: var(--rule);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.tick-x[data-end] {
+  text-anchor: end;
+}
+.shifts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.shifts div {
+  padding-inline-start: 0.7rem;
+  border-inline-start: 4px solid var(--rule);
+}
+.shifts [data-rule='own'] {
+  border-inline-start-style: dotted;
+}
+.own-rule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem 2rem;
+}
+.own-rule label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.science button[aria-pressed='true'] {
+  border-color: var(--strong);
+  background: var(--soft);
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.spread {
+  margin: 0;
+}
+.spread figcaption {
+  margin-bottom: 0.4rem;
+  font-weight: 550;
+}
+.spread circle {
+  fill: var(--rule);
+}
+
+.ribbon {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ribbon text {
+  fill: var(--text);
+  font-size: 13px;
+}
+.ribbon rect {
+  fill: var(--sunken);
+}
+.ribbon [data-now] rect {
+  fill: var(--soft);
+}
+.ribbon [data-now] text {
+  font-weight: 700;
+}
+.ribbon .ribbon-day {
+  text-anchor: middle;
+}
+.ribbon .ribbon-cursor {
+  stroke: var(--leap);
+  stroke-width: 2;
+}
+.ribbon .ribbon-dot {
+  fill: var(--leap);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.ribbon .ribbon-number {
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.day-choice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.sum {
+  width: 100%;
+  border-collapse: collapse;
+}
+.sum td {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.sum tr:last-child {
+  font-weight: 700;
+}
+.sum th {
+  font-weight: inherit;
+}
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.weekdays li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  font-size: 0.875rem;
+}
+.weekdays b {
+  font-size: 1.15rem;
+}
+.weekdays [data-now] {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+.back {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
 .steps {
   display: grid;
   gap: 0.4rem;
@@ -497,6 +696,15 @@
   fill: none;
   stroke: #8fb8f5;
   stroke-width: 3;
+}
+.thumb-line[data-color='warm'] {
+  stroke: #ef8a5b;
+}
+.thumb-block {
+  fill: #2c456b;
+}
+.thumb-block[data-now] {
+  fill: #5b8fd6;
 }
 .thumb-sun {
   fill: #f2b94b;

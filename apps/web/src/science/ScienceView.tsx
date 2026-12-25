@@ -2,6 +2,8 @@ import type { ReactElement } from 'react';
 import { useSubpage } from '../browser-state';
 import { CHAPTERS, type ChapterId } from './chapters';
 import { COMMON } from './common-texts';
+import { ConversionChapter } from './conversion/ConversionChapter';
+import { LeapYearsChapter } from './leap-years/LeapYearsChapter';
 import { NewYearChapter } from './new-year/NewYearChapter';
 import './science.css';
 import { Thumbnail } from './Thumbnail';
@@ -9,6 +11,8 @@ import { useScience } from './use-science';
 
 const CONTENT: Record<ChapterId, () => ReactElement> = {
   'new-year': NewYearChapter,
+  'leap-years': LeapYearsChapter,
+  conversion: ConversionChapter,
 };
 
 /** Explains how the calendar is calculated: an overview, or one of its chapters. */
