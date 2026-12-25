@@ -363,3 +363,59 @@
 .cycle-years [data-chosen] {
   border-color: var(--leap);
 }
+.wheels {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  margin: 0.5rem auto 1rem;
+}
+.wheels path {
+  fill: rgb(255 255 255 / 8%);
+}
+.wheels text {
+  fill: #dbe3f0;
+  direction: ltr;
+  font-size: 10.5px;
+  text-anchor: middle;
+}
+.wheels [data-chosen] path {
+  fill: #ffb547;
+}
+.wheels [data-chosen] text {
+  fill: #12161c;
+  font-weight: 700;
+}
+.wheels .wheel-mark {
+  fill: #ffb547;
+}
+.long-count {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.long-count li {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.25rem;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+.long-count strong {
+  font-size: 1.4rem;
+}
+.long-count small {
+  color: var(--muted);
+}
+.numeral {
+  width: min(100%, 4rem);
+  fill: var(--leap);
+}
+.numeral-shell {
+  fill: none;
+  stroke: var(--leap);
+  stroke-width: 2.5;
+}

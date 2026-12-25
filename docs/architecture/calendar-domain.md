@@ -62,6 +62,9 @@ always within minutes of midnight; there the tables count (`history/chinese/mode
 Easter is calculated for western and orthodox churches and by the sky. The tests compare it with the lists of the
 US Census Bureau and the World Council of Churches (`history/easter/model.test.ts`).
 
+The Maya calendar uses the correlation 584283 (Goodman, Martínez, Thompson). The tests compare it with the examples of
+the Penn Museum and of Kennett and others (`history/maya/model.test.ts`).
+
 ## Adding months
 
 A day that does not exist in the target month becomes its last day (31 Shahrivar + 1 month =

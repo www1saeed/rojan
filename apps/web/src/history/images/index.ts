@@ -1,3 +1,4 @@
+import dresden from './dresden.webp';
 import papyrus from './papyrus.webp';
 import bull from './bull.webp';
 import susong from './susong.webp';
@@ -74,6 +75,13 @@ export const IMAGES = {
     height: 622,
     credit: 'PERF 558, Austrian National Library, 643, public domain',
     url: `${COMMONS}PERF_558,_recto.jpg`,
+  },
+  dresden: {
+    src: dresden,
+    width: 400,
+    height: 859,
+    credit: 'Dresden Codex, facsimile of 1880, public domain',
+    url: `${COMMONS}Dresden_Codex_p09.jpg`,
   },
 } as const satisfies Record<string, Image>;
 export type ImageId = keyof typeof IMAGES;
