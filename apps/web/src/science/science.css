@@ -698,6 +698,148 @@
   opacity: 1;
 }
 
+.sun {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: clamp(0.75rem, 3vw, 1.75rem);
+}
+.sun-arc {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.sun-arc text {
+  fill: #b4c2d6;
+  font-size: 12px;
+}
+.sun-arc .ground {
+  fill: #060b16;
+  opacity: 0.6;
+}
+.sky-grid {
+  stroke: #fff;
+  stroke-opacity: 0.1;
+}
+.horizon {
+  stroke: #d5dfec;
+  stroke-width: 1.5;
+}
+.angle {
+  stroke: #f2b94b;
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+.sun-path {
+  fill: none;
+  stroke: #8fb8f5;
+  stroke-width: 2;
+}
+.mark {
+  fill: #fff;
+  stroke: #0c1424;
+  stroke-width: 2;
+}
+.the-sun {
+  fill: #ffc93c;
+  stroke: #0c1424;
+  stroke-width: 2;
+}
+.the-sun[data-down] {
+  fill: #a87b1f;
+}
+.sun-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.25rem 2rem;
+  accent-color: #f2b94b;
+}
+.sun-sliders label,
+.slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sun-times,
+.methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sun-times li {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+.sun-times button {
+  justify-content: start;
+}
+.sun-times b,
+.methods b {
+  font-variant-numeric: tabular-nums;
+}
+.shadow {
+  width: 100%;
+  max-width: 40rem;
+}
+.shadow line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.shadow text {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.shadow .stick {
+  stroke: var(--text);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.shadow .cast {
+  stroke: var(--common);
+  stroke-width: 6;
+}
+.shadow .sunbeam {
+  stroke: var(--leap);
+  stroke-dasharray: 6 4;
+}
+.methods li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+}
+.methods svg,
+.methods small {
+  grid-column: 1 / -1;
+}
+.methods small {
+  color: var(--muted);
+}
+.methods rect {
+  fill: var(--common);
+}
+.methods [data-chosen] span {
+  font-weight: 700;
+}
+.methods [data-chosen] rect {
+  fill: var(--leap);
+}
+.month-tick {
+  text-anchor: start;
+}
+.bright-nights {
+  fill: var(--leap);
+  opacity: 0.3;
+}
+.night-line {
+  fill: none;
+  stroke: var(--common);
+  stroke-width: 2;
+}
+
 .steps {
   display: grid;
   gap: 0.4rem;
@@ -790,6 +932,9 @@
 }
 
 @media (max-width: 48rem) {
+  .sun-times li {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .orbit text {
     font-size: 15px;
   }

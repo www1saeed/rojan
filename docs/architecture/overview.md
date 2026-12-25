@@ -24,7 +24,9 @@ Rules:
 - Packages below `packages/` use no React, DOM, storage or Node APIs. ESLint enforces this.
 - Packages are consumed as TypeScript source; Vite bundles them. They have no build step of their own.
 - Name, colours and store texts live in `config/brand.json`.
-- User interface texts live in `packages/localization/src/messages.ts` only.
+- User interface texts live in `packages/localization/src/messages.ts` only. The one exception are the
+  long texts of the explanations in `apps/web/src/science`: they are next to their chapter and are
+  loaded only with that page.
 
 The specification proposes more packages. They are added when there is code for them; see
 [ADR 0001](../decisions/0001-package-structure.md).

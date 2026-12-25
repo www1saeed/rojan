@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PRAYER_METHODS,
+  prayerAngles,
   prayerTimes,
   type GregorianDay,
   type NightRule,
@@ -49,6 +50,13 @@ describe('prayer times', () => {
       const difference = Math.abs(minutes(calculated[i] ?? '') - minutes(clock));
       expect(difference, `${calculated.join(' ')} / ${published}`).toBeLessThanOrEqual(1);
     }
+  });
+
+  it('tells the angles of a method', () => {
+    expect(prayerAngles('tehran')).toEqual({ fajr: 17.7, maghrib: 4.5 });
+    expect(prayerAngles('jafari')).toEqual({ fajr: 16, maghrib: 4 });
+    expect(prayerAngles('muslim-world-league')).toEqual({ fajr: 18, isha: 17 });
+    expect(prayerAngles('umm-al-qura')).toEqual({ fajr: 18.5, ishaInterval: 90 });
   });
 
   it('follows the clocks of the place', () => {

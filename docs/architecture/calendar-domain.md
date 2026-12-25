@@ -33,6 +33,16 @@ to occasions on that date and is shown in the user interface.
 
 Solar Hijri and Gregorian dates have no status, because they do not depend on announcements.
 
+## Explanations in the app
+
+The page "How Rojan calculates" (`apps/web/src/science`) explains the rules with drawings. It reads
+its dates from the engine. Positions of the sun and the moon come from
+`@rojan/calendar-core/astronomy` (Meeus, chapters 25, 27, 47 and 49, shortened). This module is only
+for tests and explanations and never decides about a date. The reference tests compare it with times
+published by the US Naval Observatory: new moons within three minutes, sunrise, noon and sunset
+within about a minute. The tests of the page check that what it claims is true for every supported
+year, for example that the shown leap rule agrees with the engine.
+
 ## Adding months
 
 A day that does not exist in the target month becomes its last day (31 Shahrivar + 1 month =

@@ -7,6 +7,7 @@ import {
   newMoon,
   newMoonBefore,
   sunAt,
+  sunOver,
 } from '../src/astronomy';
 
 const engine = createCalendarEngine();
@@ -31,6 +32,28 @@ describe('astronomical reference', () => {
     expect(at(1, 3).distance).toBeCloseTo(0.9833, 3);
     expect(at(7, 6).distance).toBeCloseTo(1.0166, 3);
     expect(at(6, 21).declination).toBeCloseTo(23.44, 1);
+  });
+
+  it('agrees with published times of sunrise, noon and sunset', () => {
+    // US Naval Observatory: latitude, longitude, zone, date, rise, upper transit and set.
+    for (const [latitude, longitude, zone, date, ...times] of [
+      [35.7, 51.4, 3.5, '2026-06-21', '04:49', '12:06', '19:24'],
+      [35.7, 51.4, 3.5, '2026-12-21', '07:10', '12:02', '16:55'],
+      [52.52, 13.4, 1, '2026-03-20', '06:09', '12:14', '18:19'],
+      [-34.6, -58.38, -3, '2026-06-21', '08:00', '12:55', '17:50'],
+    ] as const) {
+      const [rise, noon, set] = times.map((time) =>
+        sunOver(
+          latitude,
+          longitude,
+          Date.parse(`${date}T${time}:00Z`) / 86400000 + 2440587.5 - zone / 24,
+        ),
+      );
+      // The upper edge is on the horizon: 16 minutes of arc, and 34 more for the air.
+      expect(Math.abs(rise!.altitude + 0.833), date).toBeLessThan(0.2);
+      expect(Math.abs(set!.altitude + 0.833), date).toBeLessThan(0.2);
+      expect(Math.abs(noon!.hourAngle), date).toBeLessThan(0.3);
+    }
   });
 
   it('agrees with published phases of the moon', () => {

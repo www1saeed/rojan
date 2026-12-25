@@ -27,7 +27,10 @@ export function DateList({ day }: { day: DayNumber }) {
         ))}
       </dl>
       {dates.some((date) => date.status === 'calculated') && (
-        <p className="hint">{l10n.text('status.calculated.hint')}</p>
+        <p className="hint">
+          {l10n.text('status.calculated.hint')}{' '}
+          <a href="#science/moon">{l10n.text('science.link')}</a>
+        </p>
       )}
     </>
   );

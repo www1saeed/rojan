@@ -59,6 +59,24 @@ export const PRAYER_NAMES: readonly PrayerName[] = [...new Set([...SHIA, ...SUNN
 export const prayerNames = (method: PrayerMethod): readonly PrayerName[] =>
   METHODS[method].shia ? SHIA : SUNNI;
 
+export interface PrayerAngles {
+  /** Degrees of the sun below the horizon at dawn. */
+  readonly fajr: number;
+  /** The same for the evening, if the method does not use the sunset or a fixed time. */
+  readonly maghrib?: number;
+  readonly isha?: number;
+  /** Minutes from sunset to Isha. */
+  readonly ishaInterval?: number;
+}
+
+/** What the institution of a method has published. */
+export function prayerAngles(method: PrayerMethod): PrayerAngles {
+  const { shia, create } = METHODS[method];
+  const { fajrAngle: fajr, maghribAngle, ishaAngle, ishaInterval } = create();
+  if (shia) return { fajr, maghrib: maghribAngle };
+  return ishaInterval > 0 ? { fajr, ishaInterval } : { fajr, isha: ishaAngle };
+}
+
 export interface PrayerTime {
   readonly name: PrayerName;
   /** Milliseconds since 1970, a full minute. */
