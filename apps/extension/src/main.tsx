@@ -3,12 +3,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Popup } from './Popup';
 import './popup.css';
-import { defaultSettings } from './settings';
+import { loadSettings } from './storage';
 
-const settings = defaultSettings(chrome.i18n.getUILanguage());
+// Without the settings, the popup would first appear in another language.
+const initial = await loadSettings();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Popup settings={settings} now={new Date()} />
+    <Popup initial={initial} now={new Date()} />
   </StrictMode>,
 );

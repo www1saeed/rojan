@@ -35,13 +35,53 @@ for (const language of ['fa', 'de']) {
         await popup.emulateMedia({ colorScheme });
         await expect(popup.locator('html')).toHaveAttribute('lang', language);
         await expect(popup.locator('.dates dd')).toHaveCount(3);
-        const { violations } = await new AxeBuilder({ page: popup }).analyze();
-        expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
-        const overflow = await popup.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow).toBe(0);
+        for (const view of [0, 1, 2]) {
+          await popup.locator('nav button').nth(view).click();
+          const { violations } = await new AxeBuilder({ page: popup }).analyze();
+          expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual([]);
+          const overflow = await popup.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow).toBe(0);
+        }
       });
     });
   }
 }
+
+test('converts a date and copies it', async ({ browserWithExtension, popup }) => {
+  await browserWithExtension.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await popup.getByRole('button', { name: 'Converter' }).click();
+  await popup.getByLabel('Day').fill('1');
+  await popup.getByLabel('Month').selectOption('Farvardin');
+  await popup.getByLabel('Year').fill('۱۴۰۶');
+  await expect(popup.locator('.dates')).toContainText('21 March 2027');
+  await popup.getByRole('button', { name: 'Copy 21 March 2027' }).click();
+  await expect(popup.getByRole('button', { name: 'Copied: 21 March 2027' })).toBeVisible();
+  expect(await popup.evaluate(() => navigator.clipboard.readText())).toBe('21 March 2027');
+
+  // The same day in another calendar.
+  await popup.getByRole('combobox', { name: 'Calendar' }).selectOption('Gregorian');
+  await expect(popup.getByLabel('Year')).toHaveValue('2027');
+  await popup.getByLabel('Day').fill('32');
+  await expect(popup.getByText('This date does not exist')).toBeVisible();
+});
+
+test('keeps the settings', async ({ popup }) => {
+  await popup.clock.setFixedTime('2026-12-25T22:00:00+01:00');
+  await popup.reload();
+  await expect(popup.getByText('Christmas')).toHaveCount(0);
+  await popup.getByRole('button', { name: 'Settings' }).click();
+  await popup.getByLabel('Christian days').check();
+  // In Tehran, the next day has begun.
+  await popup.getByLabel('Time zone').selectOption('Tehran');
+  await popup.getByLabel('Main calendar').selectOption('Gregorian');
+  await popup.getByLabel('Language').selectOption('Deutsch');
+  await popup.reload();
+  await expect(popup.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(popup.locator('.dates dd').first()).toHaveText('26. Dezember 2026');
+  await popup.getByRole('button', { name: 'Einstellungen' }).click();
+  await popup.getByLabel('Zeitzone').selectOption('Dieses Gerät');
+  await popup.getByRole('button', { name: 'Heute' }).click();
+  await expect(popup.getByText('Weihnachten')).toBeVisible();
+});

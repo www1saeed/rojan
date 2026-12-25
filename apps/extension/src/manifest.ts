@@ -29,6 +29,7 @@ export const manifest = {
   version: packageJson.version,
   default_locale: 'en',
   icons,
+  permissions: ['storage'],
   action: { default_popup: 'popup.html', default_icon: icons, default_title: '__MSG_name__' },
   minimum_chrome_version: '123',
 };
