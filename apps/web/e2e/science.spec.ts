@@ -102,6 +102,13 @@ test('shows where the sun is at a prayer time', async ({ page }) => {
   await article.getByRole('combobox', { name: 'Method' }).selectOption('muslim-world-league');
   await page.getByRole('button', { name: /Asr$/ }).click();
   await expect(article).toContainText('The shadow is 2.7 times as long as the stick.');
+  // In June, the time in Berlin comes from the rule for the night and not from the sun.
+  const day = page.getByRole('slider', { name: 'Day of the year' });
+  await article.getByRole('combobox', { name: 'Place' }).selectOption({ label: 'Berlin' });
+  await day.fill('93');
+  await expect(article).toContainText('In this short night, the sun does not reach 18°');
+  await day.fill('275');
+  await expect(article).not.toContainText('In this short night');
   // The sun does not rise in the north of Norway in December.
   await article.getByRole('combobox', { name: 'Place' }).selectOption({ label: 'Tromsø' });
   await expect(article).toContainText('Rojan does not invent any');

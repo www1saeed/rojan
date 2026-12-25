@@ -54,7 +54,9 @@ export function SunChapter() {
   const set = at('sunset') ?? at('maghrib');
   const daylight = rise && set ? Math.round((set - rise) / 60_000) : undefined;
   const angle = (value: number) => decimal(value, value % 1 ? 1 : 0);
-  const meaning = (name: PrayerName): string => {
+  const meaning = (name: PrayerName, limited: boolean): string => {
+    const depth = name === 'fajr' ? angles.fajr : name === 'isha' ? angles.isha : angles.maghrib;
+    if (limited && depth) return text('bounded', { n: angle(depth) });
     if (name === 'fajr') return text('fajr', { n: angle(angles.fajr) });
     if (name === 'maghrib')
       return angles.maghrib
@@ -174,7 +176,7 @@ export function SunChapter() {
                   <b>{l10n.number(time.time)}</b> {l10n.text(`prayer.${time.name}`)}
                   {time.limited && '*'}
                 </button>
-                <span>{meaning(time.name)}</span>
+                <span>{meaning(time.name, time.limited)}</span>
               </li>
             ))}
           </ul>

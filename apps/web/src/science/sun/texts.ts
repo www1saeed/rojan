@@ -31,6 +31,8 @@ const en = {
   isha: 'The last light in the west is gone. By the chosen method, the sun is {n}° below the horizon.',
   'isha.interval':
     'By the chosen method, a fixed time after sunset: {n} minutes, and 120 in Ramadan.',
+  bounded:
+    'In this short night, the sun does not reach {n}° below the horizon, or not in time. The rule for short nights from your settings gives the time.',
   midnight: 'Halfway between sunset and the next dawn.',
   workings: 'How dawn is calculated',
   workDeclination: 'latitude over which the sun stands (declination δ)',
@@ -107,6 +109,8 @@ const de: Texts = {
   isha: 'Das letzte Licht im Westen ist verschwunden. Nach der gewählten Methode steht die Sonne {n}° unter dem Horizont.',
   'isha.interval':
     'Nach der gewählten Methode eine feste Zeit nach Sonnenuntergang: {n} Minuten, im Ramadan 120.',
+  bounded:
+    'In dieser kurzen Nacht erreicht die Sonne {n}° unter dem Horizont nicht oder nicht rechtzeitig. Die Zeit kommt aus der Regel für kurze Nächte in deinen Einstellungen.',
   midnight: 'Halber Weg zwischen Sonnenuntergang und der nächsten Morgendämmerung.',
   workings: 'So wird die Morgendämmerung berechnet',
   workDeclination: 'Breitengrad, über dem die Sonne steht (Deklination δ)',
@@ -180,6 +184,8 @@ const fa: Texts = {
   'maghrib.sunset': 'لبه بالایی خورشید ناپدید می‌شود.',
   isha: 'آخرین روشنایی در غرب از میان رفته است. در روش انتخاب‌شده خورشید {n} درجه زیر افق است.',
   'isha.interval': 'در روش انتخاب‌شده زمانی ثابت پس از غروب: {n} دقیقه و در رمضان ۱۲۰ دقیقه.',
+  bounded:
+    'در این شب کوتاه خورشید به {n} درجه زیر افق نمی‌رسد یا به‌موقع نمی‌رسد. زمان از قاعده شب‌های کوتاه در تنظیمات شما به دست می‌آید.',
   midnight: 'نیمه راه میان غروب آفتاب و سپیده‌دم بعدی.',
   workings: 'سپیده‌دم چگونه حساب می‌شود',
   workDeclination: 'عرض جغرافیایی جایی که خورشید بر فراز آن است (میل δ)',
