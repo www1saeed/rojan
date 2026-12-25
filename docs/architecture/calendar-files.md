@@ -36,3 +36,10 @@ result with `ical.js`, an independent reader that is used in tests only.
   was edited in Rojan later and stays as it is, changed occurrences are not added next to it.
 - The file has to be UTF-8, as the format demands. Another encoding is rejected, because letters would
   be lost.
+
+## Table
+
+"Save as table" writes a CSV file for spreadsheets (`apps/web/src/table-file.ts`), one line per event or series, with
+Gregorian dates. It is not meant to be imported again. Texts that a spreadsheet would run as a formula get an
+apostrophe in front, because an event can come from a file of somebody else. German files use semicolons, as
+Excel expects there.

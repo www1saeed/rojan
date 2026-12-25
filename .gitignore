@@ -8,5 +8,6 @@ playwright-report/
 .env*
 .claude/settings.local.json
 *.apk
+*.apk.idsig
 *.jks
 *.keystore

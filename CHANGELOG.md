@@ -10,6 +10,8 @@ App, data and schema versions are independent of each other.
 - Android: the widget can show prayer times. A small one shows only the next.
 - A page about Rojan with its sources, licences and what happens to your data. The link is at the end of every page.
   The list of data sources moved there from the settings.
+- Search your events in the agenda: by title, place, notes and category, past ones too.
+- Save your events as a table (CSV) for Excel and similar programs.
 - On long pages, a button leads back to the top; its ring shows how much you have read.
 
 ## App 0.11.1 (2026-12-25)
