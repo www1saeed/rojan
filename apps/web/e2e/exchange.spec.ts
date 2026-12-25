@@ -20,11 +20,11 @@ async function add(page: Page, title: string, fill?: () => Promise<unknown>) {
 const choose = (page: Page, name: string, option: string) =>
   page.getByRole('combobox', { name, exact: true }).selectOption(option);
 
-async function saved(page: Page, name: string) {
+async function saved(page: Page, name: string, type = 'ics') {
   const downloading = page.waitForEvent('download');
   await button(page, name).click();
   const download = await downloading;
-  expect(download.suggestedFilename()).toBe('rojan-2026-12-24.ics');
+  expect(download.suggestedFilename()).toBe(`rojan-2026-12-24.${type}`);
   return readFile(await download.path(), 'utf8');
 }
 
@@ -149,4 +149,12 @@ test('saves nothing if a series has no dates left', async ({ page }) => {
   await page.reload();
   await expect(button(page, 'Save calendar file')).toBeDisabled();
   await expect(page.getByText('no dates from today on')).toBeVisible();
+});
+
+test('saves the events as a table for a spreadsheet', async ({ page }) => {
+  await add(page, '=1+1');
+  await page.goto('./#settings');
+  const lines = (await saved(page, 'Save as table (CSV)', 'csv')).split('\r\n');
+  expect(lines).toHaveLength(3);
+  expect(lines[1]).toContain(`"'=1+1","2026-12-24"`);
 });

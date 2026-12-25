@@ -258,3 +258,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('finds events in the agenda, also those that are over', async ({ page }) => {
+  await page.goto('./');
+  await newEvent(page, 'Dentist', () => field(page, 'Location').fill('Main Street'));
+  await page.goto('./#month');
+  await page.getByRole('button', { name: /^Tuesday, 1 December 2026/ }).click();
+  await newEvent(page, 'Dentist before');
+  await page.goto('./#agenda');
+  const search = page.getByRole('searchbox', { name: 'Search your events' });
+  await search.fill('dentist');
+  const headings = page.locator('.agenda').getByRole('heading');
+  await expect(headings).toHaveText(['24 December 2026', '1 December 2026over']);
+  await search.fill('street');
+  await expect(headings).toHaveCount(1);
+  await page.getByRole('button', { name: /Dentist/ }).click();
+  await expect(field(page, 'Title')).toHaveValue('Dentist');
+  await button(page, 'Cancel').click();
+  await search.fill('nothing like this');
+  await expect(page.getByText('Nothing found.')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

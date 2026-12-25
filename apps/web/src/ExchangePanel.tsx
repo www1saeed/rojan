@@ -1,4 +1,4 @@
-import { CalendarSync, Download, Share2 } from 'lucide-react';
+import { CalendarSync, Download, Share2, Table } from 'lucide-react';
 import { EXPANDED_YEARS } from '@rojan/ical';
 import { useMemo, useState } from 'react';
 import { asIcsFile, calendarFile } from './calendar-file';
@@ -6,6 +6,7 @@ import { useApp } from './context';
 import { useFiles } from './files';
 import { ImportPanel } from './ImportPanel';
 import { PanelTitle } from './PanelTitle';
+import { tableFile } from './table-file';
 
 /** Calendar files for other apps. */
 export function ExchangePanel() {
@@ -21,7 +22,7 @@ export function ExchangePanel() {
 }
 
 function Export() {
-  const { l10n, personal, today } = useApp();
+  const { l10n, personal, settings, today } = useApp();
   const { data, status } = personal;
   const [categoryId, setCategoryId] = useState('');
   const chosen = useMemo(
@@ -65,10 +66,19 @@ function Export() {
           {l10n.text('file.share')}
         </button>
       )}
+      <button
+        type="button"
+        disabled={status !== 'ready' || chosen.events.length === 0}
+        onClick={() => save(tableFile(chosen, l10n, settings.primary, today))}
+      >
+        <Table size={18} aria-hidden="true" />
+        {l10n.text('exchange.table')}
+      </button>
       <p role="alert" className="error">
         {problem}
       </p>
       <p className="hint">{l10n.text('exchange.contents', { events: chosen.events.length })}</p>
+      <p className="hint">{l10n.text('exchange.table.hint')}</p>
       {chosen.events.length > 0 && written === 0 && (
         <p className="hint">{l10n.text('exchange.nothing')}</p>
       )}
