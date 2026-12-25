@@ -6,6 +6,9 @@ const en = {
   timeline: 'Two and a half thousand years of Iranian calendars',
   'timeline.about':
     'Kings, astronomers, a tax reform and three laws, and your year in all their eras.',
+  zodiac: 'Signs and constellations',
+  'zodiac.about':
+    'Why the first month was once called Hamal, and what the sun is really in front of today.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -15,6 +18,9 @@ const de: Texts = {
   timeline: 'Zweieinhalb Jahrtausende iranischer Kalender',
   'timeline.about':
     'Könige, Astronomen, eine Steuerreform und drei Gesetze, und dein Jahr in all ihren Zählungen.',
+  zodiac: 'Tierkreis und Sternbilder',
+  'zodiac.about':
+    'Warum der erste Monat einst Hamal hieß, und vor welchen Sternen die Sonne heute wirklich steht.',
 };
 
 const fa: Texts = {
@@ -22,6 +28,9 @@ const fa: Texts = {
   lead: 'تقویم از کجا آمده است؟ از نام ماه‌ها روی سفال‌های کهن تا قانون ۱۳۰۴، و همسایگانی که همین مسئله را به شیوه‌ای دیگر حل کرده‌اند.',
   timeline: 'دو هزار و پانصد سال تقویم ایرانی',
   'timeline.about': 'شاهان، اخترشناسان، یک اصلاح مالیاتی و سه قانون، و سال شما در همه این مبدأها.',
+  zodiac: 'برج‌ها و صورت‌های فلکی',
+  'zodiac.about':
+    'چرا نخستین ماه روزگاری حمل نام داشت و خورشید امروز به‌راستی در برابر کدام ستاره‌هاست.',
 };
 
 /** Title and overview. */

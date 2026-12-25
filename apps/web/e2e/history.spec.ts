@@ -31,6 +31,25 @@ test('leads through the stations of the calendar', async ({ page }) => {
   await expect(article.locator('.eras')).toContainText('Dragon');
 });
 
+test('shows the stars behind the sun', async ({ page }) => {
+  await page.goto('./#history/zodiac');
+  const article = page.getByRole('article');
+  await article.getByRole('button', { name: 'At Nowruz' }).click();
+  await expect(article.locator('.verdict')).toContainText('constellation Pisces');
+  await article.getByRole('button', { name: '2100 years ago' }).click();
+  await expect(article.locator('.verdict')).toContainText('100 BCE');
+  await expect(article.locator('.verdict')).toContainText('constellation Aries');
+  // The days are dragged to the right, because the sun wanders to the left.
+  const before = await article.locator('.orbit-date').textContent();
+  await article.locator('.zodiac').scrollIntoViewIfNeeded();
+  const sky = (await article.locator('.zodiac').boundingBox())!;
+  await page.mouse.move(sky.x + 100, sky.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(sky.x + 240, sky.y + 150, { steps: 5 });
+  await page.mouse.up();
+  await expect(article.locator('.orbit-date')).not.toHaveText(before!);
+});
+
 test.describe('without a connection', () => {
   test.use({ serviceWorkers: 'block' });
 

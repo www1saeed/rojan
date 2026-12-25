@@ -138,3 +138,70 @@
   font-size: 1.5rem;
   font-weight: 700;
 }
+.zodiac {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.zodiac svg {
+  display: block;
+}
+.zodiac text {
+  fill: #eef3fa;
+  font-size: 13px;
+}
+.zodiac rect {
+  fill: #ffffff17;
+}
+.zodiac [data-now] rect {
+  fill: #f2b94b;
+}
+.zodiac [data-now] text {
+  fill: #0c1424;
+  font-weight: 700;
+}
+.figure polyline {
+  fill: none;
+  stroke: #8fb8f5;
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+}
+.figure circle {
+  fill: #fff;
+}
+.zodiac-now {
+  stroke: #f2b94b;
+  stroke-width: 1.5;
+}
+.zodiac-key {
+  display: grid;
+  gap: 0.2rem;
+  color: #b4c2d6;
+  font-size: 0.875rem;
+}
+.with-picture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  gap: 1.5rem;
+  align-items: start;
+}
+.table-wide {
+  overflow-x: auto;
+}
+.bar-cell {
+  width: 45%;
+}
+.bar {
+  display: inline-block;
+  height: 0.7rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 3px;
+  background: var(--common);
+}
+@media (max-width: 48rem) {
+  .with-picture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .with-picture .picture {
+    max-width: 17rem;
+  }
+}

@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
   pictures, and a solar year in all their eras.
+- Signs and constellations: where the sun is on a day, why the months were once named after the signs, and why these no
+  longer agree with the stars.
 
 ## App 0.13.0 (2026-12-25)
 

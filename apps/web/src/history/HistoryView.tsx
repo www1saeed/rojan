@@ -5,11 +5,11 @@ import './history.css';
 import { PICTURES } from './pictures';
 import { BOOK } from './texts';
 import { TimelineChapter } from './timeline/TimelineChapter';
-
+import { ZodiacChapter } from './zodiac/ZodiacChapter';
 const HISTORY: BookContent<ChapterId> = {
   view: 'history',
   chapters: CHAPTERS,
-  content: { timeline: TimelineChapter },
+  content: { timeline: TimelineChapter, zodiac: ZodiacChapter },
   pictures: PICTURES,
   texts: BOOK,
 };

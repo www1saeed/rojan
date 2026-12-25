@@ -17,4 +17,20 @@ export const PICTURES: Record<ChapterId, ReactElement> = {
       ))}
     </>
   ),
+  zodiac: (
+    <>
+      <line x1="16" x2="224" y1="74" y2="74" className="thumb-line" />
+      <polyline points="60,34 92,28 120,44 150,36 170,20" className="thumb-line" />
+      {[
+        [60, 34],
+        [92, 28],
+        [120, 44],
+        [150, 36],
+        [170, 20],
+      ].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="4" className="thumb-moon" />
+      ))}
+      <circle cx="120" cy="74" r="13" className="thumb-sun" />
+    </>
+  ),
 };
