@@ -1,133 +1,43 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { engine } from '../calendar';
-import { useApp } from '../context';
-import { IconButton } from '../IconButton';
-import { LeapChart } from './LeapChart';
-import { cycleRemainder, newYear, yearsAround } from './model';
-import { Noon } from './Noon';
-import { Orbit } from './Orbit';
+import type { ReactElement } from 'react';
+import { useSubpage } from '../browser-state';
+import { CHAPTERS, type ChapterId } from './chapters';
+import { COMMON } from './common-texts';
+import { NewYearChapter } from './new-year/NewYearChapter';
 import './science.css';
+import { Thumbnail } from './Thumbnail';
 import { useScience } from './use-science';
 
-/** As many as the cycle has, so that every kind of year is in view. */
-const YEARS = 33;
+const CONTENT: Record<ChapterId, () => ReactElement> = {
+  'new-year': NewYearChapter,
+};
 
-/** Explains how the calendar is calculated. This chapter is about the new year. */
+/** Explains how the calendar is calculated: an overview, or one of its chapters. */
 export default function ScienceView() {
-  const { today } = useApp();
-  const { l10n, text, moment, gregorian } = useScience();
-  const next = newYear(engine.fromDayNumber(today, 'solar-hijri').year + 1);
-  const [year, setYear] = useState(next.year);
-  const { first, last } = engine.yearRange('solar-hijri');
-  const chosen = newYear(year);
-  // The row of years moves only when the chosen one leaves it.
-  const [start, setStart] = useState(() => yearsAround(next.year, YEARS)[0]!);
-  const years = useMemo(() => Array.from({ length: YEARS }, (_, i) => newYear(start + i)), [start]);
-  const choose = (value: number) => {
-    const valid = Math.max(first, Math.min(last, value));
-    setYear(valid);
-    if (valid < start || valid >= start + YEARS) setStart(yearsAround(valid, YEARS)[0]!);
-  };
-  const remainder = cycleRemainder(year);
+  const page = useSubpage();
+  const { text } = useScience(COMMON);
+  const chapter = CHAPTERS.find((id) => id === page);
+  if (chapter) {
+    const Content = CONTENT[chapter];
+    return <Content />;
+  }
   return (
-    <article className="science">
+    <div className="science">
       <header className="sky science-hero">
-        <p>
-          {text('title')} · {text('chapter', { n: 1 })}
-        </p>
-        <h1>{text('heading')}</h1>
+        <h1>{text('title')}</h1>
         <p className="lead">{text('lead')}</p>
-        <dl>
-          <div>
-            <dt>{text('nextEquinox')}</dt>
-            <dd>{moment(next.equinox)}</dd>
-          </div>
-          <div>
-            <dt>{text('nextDay', { year: next.year })}</dt>
-            <dd>{gregorian(next.day)}</dd>
-          </div>
-        </dl>
       </header>
-
-      <section>
-        <h2>{text('orbitTitle')}</h2>
-        <p>{text('orbitText')}</p>
-        <Orbit today={today} />
-        <p className="hint">{text('orbitScale')}</p>
-        <h3>{text('monthsTitle')}</h3>
-        <p>{text('monthsText')}</p>
-      </section>
-
-      <section>
-        <h2>{text('noonTitle')}</h2>
-        <p>{text('noonText')}</p>
-        <div className="panel">
-          <div className="year-choice">
-            <IconButton
-              icon={l10n.locale === 'fa' ? ChevronRight : ChevronLeft}
-              label={text('earlier')}
-              onClick={() => choose(year - 1)}
-            />
-            <strong>{l10n.number(year)}</strong>
-            <IconButton
-              icon={l10n.locale === 'fa' ? ChevronLeft : ChevronRight}
-              label={text('later')}
-              onClick={() => choose(year + 1)}
-            />
-            <input
-              type="range"
-              min={first}
-              max={last}
-              value={year}
-              aria-label={text('year')}
-              aria-valuetext={l10n.number(year)}
-              onChange={(e) => choose(Number(e.target.value))}
-            />
-          </div>
-          <Noon value={chosen} />
-        </div>
-      </section>
-
-      <section>
-        <h2>{text('leapTitle')}</h2>
-        <p>{text('leapText')}</p>
-        <div className="panel">
-          <LeapChart years={years} chosen={year} onChoose={choose} />
-        </div>
-      </section>
-
-      <section>
-        <h2>{text('ruleTitle')}</h2>
-        <p>{text('ruleText', { year })}</p>
-        <div className="panel rule">
-          <p dir="ltr" className="formula">
-            ({l10n.number(8)} × <b>{l10n.number(year)}</b> + {l10n.number(21)}) mod{' '}
-            {l10n.number(33)} = <strong>{l10n.number(remainder)}</strong>
-          </p>
-          <div
-            dir="ltr"
-            className="cycle"
-            role="img"
-            aria-label={`${text('remainder')}: ${l10n.number(remainder)}`}
-          >
-            {Array.from({ length: 33 }, (_, i) => (
-              <span
-                key={i}
-                data-leap={i >= 25 || undefined}
-                data-chosen={i === remainder || undefined}
-              />
-            ))}
-          </div>
-          <p>{text(remainder >= 25 ? 'ruleLeap' : 'ruleCommon', { year })}</p>
-        </div>
-        <p>{text('ruleCheck', { first, last })}</p>
-      </section>
-
-      <section>
-        <h2>{text('sourcesTitle')}</h2>
-        <p className="hint">{text('sources')}</p>
-      </section>
-    </article>
+      <ol className="chapters">
+        {CHAPTERS.map((id, i) => (
+          <li key={id}>
+            <a href={`#science/${id}`}>
+              <Thumbnail chapter={id} />
+              <span className="chapter-number">{text('chapter', { n: i + 1 })}</span>
+              <strong>{text(id)}</strong>
+              <span>{text(`${id}.about`)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

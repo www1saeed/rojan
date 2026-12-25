@@ -1,9 +1,10 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { engine } from '../calendar';
+import { engine } from '../../calendar';
 import { newYearDay, sunOn } from './model';
-import { useScience } from './use-science';
+import { useScience } from '../use-science';
+import { TEXTS } from './texts';
 
 const SIZE = 440;
 const CENTER = SIZE / 2;
@@ -29,7 +30,7 @@ const STARS = Array.from({ length: 70 }, (_, i) => ({
 }));
 
 export function Orbit({ today }: { today: DayNumber }) {
-  const { l10n, text, decimal, solar, gregorian } = useScience();
+  const { l10n, text, decimal, solar, gregorian } = useScience(TEXTS);
   const { year } = engine.fromDayNumber(today, 'solar-hijri');
   const first = newYearDay(year);
   const length = newYearDay(year + 1) - first;

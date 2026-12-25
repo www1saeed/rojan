@@ -1,17 +1,18 @@
 import { direction } from '@rojan/localization';
 import type { NewYear } from './model';
-import { useScience, useWidth } from './use-science';
+import { useScience, useWidth } from '../use-science';
+import { TEXTS } from './texts';
 
 const HEIGHT = 178;
 const EDGE = 8;
 
 /** The last day of the old year and the first of the new one, with the moment between their noons. */
 export function Noon({ value }: { value: NewYear }) {
-  const { l10n, text, clock, solar, gregorian } = useScience();
+  const { l10n, text, clock, solar, gregorian } = useScience(TEXTS);
   const [ref, width] = useWidth<HTMLDivElement>();
   const { day, equinox, hours } = value;
   const middle = width / 2;
-  const span = middle - EDGE;
+  const span = Math.max(0, middle - EDGE);
   const noons = [EDGE + span / 2, middle + span / 2] as const;
   const pin = noons[0] + (Math.min(24, Math.max(0, hours)) / 24) * span;
   const label = Math.min(width - 62, Math.max(62, pin));

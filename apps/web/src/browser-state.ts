@@ -54,5 +54,9 @@ const subscribeHash = (callback: () => void) => listen(window, ['hashchange'], c
 export const useView = (): View =>
   useSyncExternalStore(
     subscribeHash,
-    () => VIEWS.find((view) => window.location.hash === `#${view}`) ?? 'month',
+    () => VIEWS.find((view) => window.location.hash.split('/')[0] === `#${view}`) ?? 'month',
   );
+
+/** The part after the view: "moon" in #science/moon. */
+export const useSubpage = (): string =>
+  useSyncExternalStore(subscribeHash, () => window.location.hash.split('/')[1] ?? '');

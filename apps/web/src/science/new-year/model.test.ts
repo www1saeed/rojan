@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { engine } from '../calendar';
+import { engine } from '../../calendar';
 import { cycleRemainder, newYear, sunOn, yearsAround } from './model';
 
 const gregorian = (day: number) => {

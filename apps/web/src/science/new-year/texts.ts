@@ -1,10 +1,6 @@
 import type { Locale } from '@rojan/localization';
 
-/** Kept apart from the other texts, so that they are loaded only with this page. */
 const en = {
-  title: 'How Rojan calculates',
-  chapter: 'Chapter {n}',
-  heading: 'When does the year begin?',
   lead: 'The Persian year does not begin at midnight on a fixed date. It begins at a moment in the sky, and one question decides which day becomes 1 Farvardin: was it before noon or after?',
   nextEquinox: 'Next equinox, time in Tehran',
   nextDay: 'So the year {year} begins on',
@@ -67,20 +63,20 @@ const en = {
   remainder: 'Remainder after division by 33',
   ruleCheck:
     'Is a rule like this good enough? A test compares it with the astronomical calculation for every year from {first} to {last}. All of them agree. In 1309, the equinox came within seconds of noon, and only the published calendar can settle such a case. Much further away, the rule would fail, which is why Rojan stops there.',
-  table: 'Show as a table',
   date: 'Date',
   time: 'Time',
   length: 'Days',
-  sourcesTitle: 'Sources and accuracy',
+  workings: 'Calculation for {year}',
+  workEquinox: 'March equinox, Julian Date in universal time',
+  workTehran: 'plus 3.5 hours for Tehran',
+  workNoon: 'rounded up to the next noon: the day number of 1 Farvardin',
+  workClose: 'So close to noon, the result of this calculation is not certain.',
   sources:
     'Equinox and position of the sun follow Jean Meeus, “Astronomical Algorithms”, 2nd edition, chapters 25 and 27. The times shown can be off by a few minutes. The time is the standard time of Iran, UTC+3:30, also for years in which clocks showed something else. The solar calendar has been official in Iran since 1304 (1925), so earlier years are calculated back.',
 };
-export type ScienceTexts = Record<keyof typeof en, string>;
+type Texts = Record<keyof typeof en, string>;
 
-const de: ScienceTexts = {
-  title: 'So rechnet Rojan',
-  chapter: 'Kapitel {n}',
-  heading: 'Wann beginnt das Jahr?',
+const de: Texts = {
   lead: 'Das persische Jahr beginnt nicht um Mitternacht an einem festen Datum. Es beginnt mit einem Augenblick am Himmel. Welcher Tag der 1. Farwardin wird, entscheidet eine einzige Frage: War es vor oder nach Mittag?',
   nextEquinox: 'Nächster Frühlingspunkt, Uhrzeit in Teheran',
   nextDay: 'Das Jahr {year} beginnt deshalb am',
@@ -143,19 +139,19 @@ const de: ScienceTexts = {
   remainder: 'Rest beim Teilen durch 33',
   ruleCheck:
     'Reicht so eine Regel? Ein Test vergleicht sie für jedes Jahr von {first} bis {last} mit der astronomischen Rechnung. Alle stimmen überein. 1309 lag der Frühlingspunkt nur Sekunden vom Mittag entfernt, und so einen Fall klärt nur der veröffentlichte Kalender. Viel weiter weg würde die Regel versagen, deshalb hört Rojan dort auf.',
-  table: 'Als Tabelle zeigen',
   date: 'Datum',
   time: 'Uhrzeit',
   length: 'Tage',
-  sourcesTitle: 'Quellen und Genauigkeit',
+  workings: 'Rechnung für {year}',
+  workEquinox: 'Frühlingspunkt als Julianisches Datum in Weltzeit',
+  workTehran: 'plus 3,5 Stunden für Teheran',
+  workNoon: 'aufgerundet auf den nächsten Mittag: Tageszahl des 1. Farwardin',
+  workClose: 'So nah am Mittag ist das Ergebnis dieser Rechnung nicht sicher.',
   sources:
     'Frühlingspunkt und Sonnenstand folgen Jean Meeus, „Astronomical Algorithms“, 2. Auflage, Kapitel 25 und 27. Die gezeigten Uhrzeiten können um wenige Minuten abweichen. Es gilt die Normalzeit des Iran, UTC+3:30, auch für Jahre, in denen die Uhren etwas anderes zeigten. Der Sonnenkalender ist im Iran seit 1304 (1925) amtlich, frühere Jahre sind zurückgerechnet.',
 };
 
-const fa: ScienceTexts = {
-  title: 'روژان چگونه حساب می‌کند',
-  chapter: 'فصل {n}',
-  heading: 'سال از کی آغاز می‌شود؟',
+const fa: Texts = {
   lead: 'سال ایرانی در نیمه‌شبِ یک تاریخ ثابت آغاز نمی‌شود؛ با لحظه‌ای در آسمان آغاز می‌شود. این‌که کدام روز اول فروردین باشد به یک پرسش بستگی دارد: آن لحظه پیش از ظهر بود یا پس از آن؟',
   nextEquinox: 'لحظه تحویل سال بعد، به وقت تهران',
   nextDay: 'پس سال {year} آغاز می‌شود در',
@@ -216,13 +212,16 @@ const fa: ScienceTexts = {
   remainder: 'باقی‌مانده تقسیم بر ۳۳',
   ruleCheck:
     'آیا چنین قاعده‌ای کافی است؟ یک آزمون آن را برای همه سال‌ها از {first} تا {last} با محاسبه نجومی می‌سنجد و همه یکسان‌اند. در سال ۱۳۰۹ تحویل سال تنها چند ثانیه با ظهر فاصله داشت و چنین موردی را فقط تقویم منتشرشده روشن می‌کند. در سال‌های بسیار دورتر این قاعده خطا می‌کند؛ از همین رو روژان آن‌جا می‌ایستد.',
-  table: 'نمایش به‌صورت جدول',
   date: 'تاریخ',
   time: 'ساعت',
   length: 'روزها',
-  sourcesTitle: 'منابع و دقت',
+  workings: 'محاسبه برای سال {year}',
+  workEquinox: 'لحظه اعتدال بهاری به تاریخ ژولینی و وقت جهانی',
+  workTehran: 'به‌اضافه ۳٫۵ ساعت برای تهران',
+  workNoon: 'گرد شده به ظهر بعدی: شماره روز اول فروردین',
+  workClose: 'با این نزدیکی به ظهر، نتیجه این محاسبه قطعی نیست.',
   sources:
     'لحظه اعتدال و جایگاه خورشید بر پایه کتاب «الگوریتم‌های نجومی» ژان میوس، ویراست دوم، فصل‌های ۲۵ و ۲۷ محاسبه شده است. ساعت‌ها ممکن است چند دقیقه خطا داشته باشند. ساعت رسمی ایران (سه‌ونیم ساعت جلوتر از ساعت جهانی) مبناست، حتی برای سال‌هایی که ساعت‌ها چیز دیگری نشان می‌دادند. تقویم خورشیدی از سال ۱۳۰۴ در ایران رسمی است و سال‌های پیش از آن به عقب حساب شده‌اند.',
 };
 
-export const SCIENCE_TEXTS: Record<Locale, ScienceTexts> = { en, de, fa };
+export const TEXTS: Record<Locale, Texts> = { en, de, fa };

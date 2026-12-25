@@ -1,6 +1,6 @@
 import { marchEquinox, sunAt } from '@rojan/calendar-core/astronomy';
 import type { DayNumber } from '@rojan/calendar-core';
-import { engine } from '../calendar';
+import { engine } from '../../calendar';
 
 const CALENDAR = 'solar-hijri';
 /** Standard time of Iran, on which the rule is based, in days. */
@@ -17,6 +17,8 @@ export interface NewYear {
   /** From the noon before 1 Farvardin to the equinox, 0 to 24. */
   readonly hours: number;
   readonly uncertain: boolean;
+  /** Julian Date in universal time. */
+  readonly julianDate: number;
   /** Whether this year has 366 days. */
   readonly leap: boolean;
 }
@@ -27,7 +29,8 @@ export const newYearDay = (year: number): DayNumber =>
 export function newYear(year: number): NewYear {
   const day = newYearDay(year);
   // A Julian Date is a whole number at noon.
-  const local = marchEquinox(year + 621) + TEHRAN;
+  const julianDate = marchEquinox(year + 621);
+  const local = julianDate + TEHRAN;
   const minutes = Math.round((local + 0.5) * 1440);
   const hours = (local - (day - 1)) * 24;
   return {
@@ -35,6 +38,7 @@ export function newYear(year: number): NewYear {
     day,
     equinox: { day: Math.floor(minutes / 1440), minute: minutes % 1440 },
     hours,
+    julianDate,
     uncertain: Math.min(Math.abs(hours), Math.abs(24 - hours)) * 60 < UNCERTAIN_MINUTES,
     leap: engine.monthLength(CALENDAR, year, 12) === 30,
   };

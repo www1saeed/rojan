@@ -431,6 +431,82 @@
   outline-offset: 1px;
 }
 
+.steps {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li:has(b) {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.steps b {
+  font-variant-numeric: tabular-nums;
+}
+.science-hero a {
+  color: inherit;
+}
+.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.chapter-nav a {
+  text-decoration: none;
+}
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapters a {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  height: 100%;
+  padding: 0.75rem 0.75rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+}
+.chapters a:hover {
+  border-color: var(--strong);
+}
+.chapters svg {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+.chapters strong {
+  font-size: 1.15rem;
+}
+.chapter-number {
+  color: var(--strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.thumb-line {
+  fill: none;
+  stroke: #8fb8f5;
+  stroke-width: 3;
+}
+.thumb-sun {
+  fill: #f2b94b;
+}
+.thumb-earth {
+  fill: #3d8fe0;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
 @media (max-width: 48rem) {
   .orbit text {
     font-size: 15px;

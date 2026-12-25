@@ -37,7 +37,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import type { DeviceCopy } from './platform/types';
 import brand from '../../../config/brand.json';
-import { useOnline, useToday, useView, useZone, type View } from './browser-state';
+import { useOnline, useSubpage, useToday, useView, useZone, type View } from './browser-state';
 import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
@@ -130,6 +130,7 @@ export function App() {
   const [message, setMessage] = useState<Message | null>(null);
   const today = useToday(settings.timeZone);
   const view = useView();
+  const subpage = useSubpage();
   const online = useOnline();
   const {
     needRefresh: [updateReady, setUpdateReady],
@@ -148,7 +149,7 @@ export function App() {
   // A view starts at its top, wherever the last one was scrolled to.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [view]);
+  }, [view, subpage]);
 
   const changeSettings = useCallback((change: Partial<Settings>) => {
     // A change can come late, for example after a search for the location.

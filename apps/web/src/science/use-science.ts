@@ -1,16 +1,15 @@
 import type { DayNumber } from '@rojan/calendar-core';
+import type { Locale } from '@rojan/localization';
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { engine } from '../calendar';
 import { useApp } from '../context';
-import type { NewYear } from './model';
-import { SCIENCE_TEXTS, type ScienceTexts } from './texts';
 
 const two = (value: number) => String(value).padStart(2, '0');
 
-/** Texts, numbers and dates of this page. */
-export function useScience() {
+/** The texts of a chapter, and numbers and dates as this page shows them. */
+export function useScience<Key extends string>(all: Record<Locale, Record<Key, string>>) {
   const { l10n, l10nFor } = useApp();
-  const texts = SCIENCE_TEXTS[l10n.locale];
+  const texts = all[l10n.locale];
   const separator = { fa: '٫', de: ',', en: '.' }[l10n.locale];
   const clock = (minute: number) =>
     l10n.number(`${two(Math.floor(minute / 60))}:${two(minute % 60)}`);
@@ -19,13 +18,13 @@ export function useScience() {
   return {
     l10n,
     /** Values that are texts keep their digits, because gregorian dates have their own. */
-    text: (key: keyof ScienceTexts, values: Record<string, number | string> = {}) =>
+    text: (key: Key, values: Record<string, number | string> = {}) =>
       l10n.number(texts[key]).replace(/\{(\w+)\}/g, (match, name: string) => {
         const value = values[name] ?? match;
         return typeof value === 'number' ? l10n.number(value) : value;
       }),
     /** Day and time of an equinox. */
-    moment: ({ day, minute }: NewYear['equinox']) =>
+    moment: ({ day, minute }: { day: DayNumber; minute: number }) =>
       `${gregorian(day)}${l10n.text('list.separator')}${clock(minute)}`,
     decimal: (value: number, digits: number) =>
       l10n.number(value.toFixed(digits).replace('.', separator)),

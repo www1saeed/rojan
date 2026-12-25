@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { NewYear } from './model';
-import { useScience, useWidth } from './use-science';
+import { useScience, useWidth } from '../use-science';
+import { COMMON } from '../common-texts';
+import { TEXTS } from './texts';
 
 const HEIGHT = 300;
 const TOP = 16;
@@ -15,7 +17,8 @@ export function LeapChart(props: {
   onChoose: (year: number) => void;
 }) {
   const { years, chosen, onChoose } = props;
-  const { text, clock, gregorian, moment, l10n } = useScience();
+  const { text, clock, gregorian, moment, l10n } = useScience(TEXTS);
+  const { text: common } = useScience(COMMON);
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
   const step = Math.max(0, width - START - END) / years.length;
@@ -96,9 +99,9 @@ export function LeapChart(props: {
       )}
       <p className="hint">{text('chartHint')}</p>
       <details>
-        <summary>{text('table')}</summary>
+        <summary>{common('table')}</summary>
         {/* Can be scrolled, so it has to be reachable with the keyboard. */}
-        <div className="table" tabIndex={0} role="group" aria-label={text('table')}>
+        <div className="table" tabIndex={0} role="group" aria-label={common('table')}>
           <table>
             <thead>
               <tr>
