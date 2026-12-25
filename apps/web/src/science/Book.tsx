@@ -13,7 +13,7 @@ import { useScience } from './use-science';
 
 /** A page that is divided into chapters, such as #science with #science/moon. */
 export interface BookContent<Id extends string> {
-  readonly view: string;
+  readonly view: 'science' | 'history';
   /** In the order in which they are read. */
   readonly chapters: readonly Id[];
   readonly content: Record<Id, () => ReactElement>;
@@ -27,7 +27,8 @@ const BookContext = createContext<BookContent<string> | null>(null);
 /** An overview, or one of the chapters. */
 export function Book<Id extends string>({ book }: { book: BookContent<Id> }) {
   const page = useSubpage();
-  const { text } = useScience<'title' | 'lead' | Id | `${Id}.about`>(book.texts);
+  const { l10n, text } = useScience<'title' | 'lead' | Id | `${Id}.about`>(book.texts);
+  const other = book.view === 'science' ? 'history' : 'science';
   const { text: common } = useScience(COMMON);
   const chapter = book.chapters.find((id) => id === page);
   if (chapter) {
@@ -58,6 +59,9 @@ export function Book<Id extends string>({ book }: { book: BookContent<Id> }) {
           </li>
         ))}
       </ol>
+      <p>
+        <a href={`#${other}`}>{l10n.text(`view.${other}`)}</a>
+      </p>
     </div>
   );
 }

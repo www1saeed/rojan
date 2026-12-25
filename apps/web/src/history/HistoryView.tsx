@@ -7,10 +7,16 @@ import { BOOK } from './texts';
 import { TimelineChapter } from './timeline/TimelineChapter';
 import { ZodiacChapter } from './zodiac/ZodiacChapter';
 import { ChineseChapter } from './chinese/ChineseChapter';
+import { EasterChapter } from './easter/EasterChapter';
 const HISTORY: BookContent<ChapterId> = {
   view: 'history',
   chapters: CHAPTERS,
-  content: { timeline: TimelineChapter, zodiac: ZodiacChapter, chinese: ChineseChapter },
+  content: {
+    timeline: TimelineChapter,
+    zodiac: ZodiacChapter,
+    chinese: ChineseChapter,
+    easter: EasterChapter,
+  },
   pictures: PICTURES,
   texts: BOOK,
 };

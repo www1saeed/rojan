@@ -74,6 +74,8 @@ export function ConverterView() {
             )}
             <p className="hint">
               <a href="#science/conversion">{l10n.text('science.link')}</a>
+              {' · '}
+              <a href="#history">{l10n.text('view.history')}</a>
             </p>
           </>
         )}

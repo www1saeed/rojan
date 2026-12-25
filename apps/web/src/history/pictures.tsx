@@ -51,4 +51,12 @@ export const PICTURES: Record<ChapterId, ReactElement> = {
       ))}
     </>
   ),
+  easter: (
+    <>
+      <line x1="40" x2="200" y1="60" y2="60" className="thumb-line" />
+      <circle cx="40" cy="60" r="12" className="thumb-sun" />
+      <circle cx="118" cy="60" r="17" className="thumb-moon" />
+      <rect x="184" y="44" width="32" height="32" rx="8" className="thumb-block" data-now="true" />
+    </>
+  ),
 };

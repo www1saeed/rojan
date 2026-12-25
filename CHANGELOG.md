@@ -9,6 +9,7 @@ App, data and schema versions are independent of each other.
 - Signs and constellations: where the sun is on a day, why the months were once named after the signs, and why these no
   longer agree with the stars.
 - The Chinese calendar: its months, leap months and new years from 1901 to 2100, next to Nowruz.
+- Easter: how its date comes from spring, full moon and Sunday, for western and orthodox churches and by the sky.
 
 ## App 0.13.0 (2026-12-25)
 

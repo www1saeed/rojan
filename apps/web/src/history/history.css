@@ -258,3 +258,43 @@
   border-color: #f2b94b;
   background: #f2b94b33;
 }
+.spring text {
+  fill: #b4c2d6;
+  font-size: 13px;
+}
+.spring .spring-name {
+  fill: #eef3fa;
+  font-weight: 600;
+}
+.spring-name[data-end] {
+  text-anchor: end;
+}
+.spring-line {
+  stroke: #8fb8f5;
+  stroke-width: 2;
+}
+.spring-easter {
+  fill: #63d8a0;
+}
+.spring-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875rem;
+}
+.spring-key span::before {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-inline-end: 0.45rem;
+  border-radius: 50%;
+  background: #ffc93c;
+  content: '';
+}
+.spring-key [data-mark='moon']::before {
+  background: #f4ecd2;
+}
+.spring-key [data-mark='easter']::before {
+  border-radius: 4px;
+  background: #63d8a0;
+}

@@ -12,6 +12,9 @@ const en = {
   chinese: 'The Chinese calendar',
   'chinese.about':
     'Moon and sun at once: when a thirteenth month is needed, and why its new year jumps.',
+  easter: 'Why Easter moves',
+  'easter.about':
+    'Spring, full moon, Sunday: how the date is found, and why the orthodox churches often celebrate later.',
 };
 type Texts = Record<keyof typeof en, string>;
 
@@ -27,6 +30,9 @@ const de: Texts = {
   chinese: 'Der chinesische Kalender',
   'chinese.about':
     'Mond und Sonne zugleich: wann es einen dreizehnten Monat braucht, und warum das Neujahr springt.',
+  easter: 'Warum Ostern wandert',
+  'easter.about':
+    'Frühling, Vollmond, Sonntag: wie der Termin entsteht, und warum orthodoxe Kirchen oft später feiern.',
 };
 
 const fa: Texts = {
@@ -39,6 +45,9 @@ const fa: Texts = {
     'چرا نخستین ماه روزگاری حمل نام داشت و خورشید امروز به‌راستی در برابر کدام ستاره‌هاست.',
   chinese: 'تقویم چینی',
   'chinese.about': 'ماه و خورشید با هم: چه هنگام ماه سیزدهمی لازم است و چرا سال نو آن می‌پرد.',
+  easter: 'چرا عید پاک جابه‌جا می‌شود',
+  'easter.about':
+    'بهار، ماه کامل، یک‌شنبه: تاریخ آن چگونه پیدا می‌شود و چرا کلیساهای ارتدوکس اغلب دیرتر جشن می‌گیرند.',
 };
 
 /** Title and overview. */
