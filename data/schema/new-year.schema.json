@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["newYears"],
+  "properties": {
+    "newYears": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["year", "moment", "sourceId"],
+        "properties": {
+          "year": { "type": "integer", "minimum": 1200, "maximum": 1500 },
+          "moment": {
+            "description": "The announced moment of the equinox in universal time.",
+            "type": "string",
+            "pattern": "^\\d{4}-03-(19|20|21)T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "sourceId": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

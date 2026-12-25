@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
-const DATA_VERSION = '2026.12.25.1';
+const DATA_VERSION = '2026.12.26.1';
 const SCHEMA_VERSION = 2;
 /** Solar-hijri years to which all rules apply. In others, only those with "since" do. */
 const SUPPORTED_RANGE = { calendar: 'solar-hijri', firstYear: 1405, lastYear: 1406 };
@@ -14,6 +14,7 @@ const FILES = {
   'holidays/iran/holidays.json': 'calendar-event',
   'occasions/iran/occasions.json': 'calendar-event',
   'lunar-hijri/iran-months.json': 'lunar-months',
+  'new-year/iran.json': 'new-year',
   'sources/sources.json': 'sources',
 };
 
@@ -96,6 +97,17 @@ function validate() {
     }
     const date = new Date(Date.UTC(start.year, start.month - 1, start.day));
     if (date.getUTCMonth() !== start.month - 1) errors.push(`${label}: invalid start date`);
+  }
+
+  const { newYears } = json('new-year/iran.json');
+  duplicates(
+    'new years',
+    newYears.map(({ year }) => year),
+  );
+  for (const { year, moment, sourceId } of newYears) {
+    if (authority.get(sourceId) !== 'primary') errors.push(`new year ${year}: no primary source`);
+    if (new Date(moment).getUTCFullYear() !== year + 621)
+      errors.push(`new year ${year}: ${moment}`);
   }
 
   const manifest = json('manifest.json');

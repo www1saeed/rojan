@@ -140,3 +140,9 @@ placeholders, not real data:
 ```
 
 Use `provisional` for months announced in advance and still subject to a sighting of the moon.
+
+## Adding the moment of a new year
+
+The first page of each official calendar announces it to the second, in the official time of Iran. Add it to
+`data/new-year/iran.json` in universal time, then continue with step 3 above. Other years are calculated and shown to the
+minute only: the calculation was 32 seconds off for 1405 and 3 seconds for 1406.
