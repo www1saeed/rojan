@@ -61,6 +61,7 @@ import {
   type Settings,
   occasionGroup,
 } from './settings';
+import { Explore } from './Explore';
 import { createPersonalStore } from './storage/personal-store';
 import { AboutView } from './views/AboutView';
 import { AgendaView } from './views/AgendaView';
@@ -411,10 +412,13 @@ export function App() {
       <main>
         {hasPeriod && <PeriodNavigation view={view} />}
         {view === 'month' && (
-          <div className="month-layout">
-            <MonthView />
-            <DayDetails />
-          </div>
+          <>
+            <div className="month-layout">
+              <MonthView />
+              <DayDetails />
+            </div>
+            <Explore />
+          </>
         )}
         {view === 'week' && <WeekView />}
         {view === 'day' && <DayDetails />}

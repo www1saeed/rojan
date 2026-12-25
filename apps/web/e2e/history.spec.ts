@@ -31,6 +31,17 @@ test('leads through the stations of the calendar', async ({ page }) => {
   await expect(article.locator('.eras')).toContainText('Dragon');
 });
 
+test('is presented below the month', async ({ page }) => {
+  await page.goto('./');
+  const explore = page.getByRole('region', { name: 'Behind the calendar' });
+  await expect(explore.getByRole('listitem')).toHaveCount(CHAPTERS.length + 5);
+  await explore.getByRole('link', { name: 'The Maya calendar' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Maya calendar');
+  await page.goBack();
+  await explore.getByRole('link', { name: /About Rojan/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About Rojan');
+});
+
 test('shows the stars behind the sun', async ({ page }) => {
   await page.goto('./#history/zodiac');
   const article = page.getByRole('article');

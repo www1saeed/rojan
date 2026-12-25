@@ -1,4 +1,5 @@
 import { Book, type BookContent } from '../science/Book';
+import '../science/sky.css';
 import '../science/science.css';
 import { CHAPTERS, type ChapterId } from './chapters';
 import './history.css';

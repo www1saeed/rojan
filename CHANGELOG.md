@@ -13,6 +13,7 @@ App, data and schema versions are independent of each other.
 - The Chinese calendar: its months, leap months and new years from 1901 to 2100, next to Nowruz.
 - Easter: how its date comes from spring, full moon and Sunday, for western and orthodox churches and by the sky.
 - The Maya calendar: three rings that turn into each other, the Long Count, and why 2012 was not the end.
+- Below the month, "Behind the calendar" leads to all chapters and to the page about Rojan.
 
 ## App 0.13.0 (2026-12-25)
 

@@ -1,0 +1,37 @@
+/* The night sky is dark in both themes. */
+.sky {
+  color-scheme: dark;
+  border-radius: var(--radius-large);
+  background: radial-gradient(circle at 25% 0%, #1d3557, #0c1424 70%);
+  color: #eef3fa;
+}
+
+/* Small pictures of the chapters. */
+.thumb-line {
+  fill: none;
+  stroke: #8fb8f5;
+  stroke-width: 3;
+}
+.thumb-line[data-color='warm'] {
+  stroke: #ef8a5b;
+}
+.thumb-block {
+  fill: #2c456b;
+}
+.thumb-block[data-now] {
+  fill: #5b8fd6;
+}
+.thumb-dark {
+  fill: #2a3448;
+}
+.thumb-moon {
+  fill: #f4ecd2;
+}
+.thumb-sun {
+  fill: #f2b94b;
+}
+.thumb-earth {
+  fill: #3d8fe0;
+  stroke: #fff;
+  stroke-width: 2;
+}
