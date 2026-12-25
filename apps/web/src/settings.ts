@@ -44,6 +44,8 @@ export interface Settings {
   readonly occasions: readonly OccasionGroup[];
   /** The home screen can be seen by others, so events are shown there only on request. */
   readonly widgetEvent: boolean;
+  /** Needs a place. */
+  readonly widgetPrayer: boolean;
   /** Where the prayer times are for; without a place, they are not shown. */
   readonly prayerPlace: Place | null;
   readonly prayerMethod: PrayerMethod;
@@ -86,6 +88,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
         !(['international', 'christian', 'professional'] as OccasionGroup[]).includes(group),
     ),
     widgetEvent: false,
+    widgetPrayer: false,
     prayerPlace: null,
     prayerMethod: 'tehran',
     nightRule: 'middle',
@@ -163,6 +166,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       occasionsBefore05(stored['categories'], defaults.occasions),
     ),
     widgetEvent: one('widgetEvent', [true, false], defaults.widgetEvent),
+    widgetPrayer: one('widgetPrayer', [true, false], defaults.widgetPrayer),
     prayerPlace: 'prayerPlace' in stored ? parsePlace(stored['prayerPlace']) : defaults.prayerPlace,
     prayerMethod: one('prayerMethod', PRAYER_METHODS, defaults.prayerMethod),
     nightRule: one('nightRule', NIGHT_RULE_NAMES, defaults.nightRule),

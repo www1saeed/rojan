@@ -46,6 +46,14 @@
         android:textSize="13sp" />
 
     <TextView
+        android:id="@+id/widget_prayer"
+        style="@style/WidgetLine"
+        android:layout_marginTop="2dp"
+        android:maxLines="3"
+        android:textColor="@color/strong"
+        android:textSize="13sp" />
+
+    <TextView
         android:id="@+id/widget_occasions"
         style="@style/WidgetLine"
         android:layout_marginTop="2dp"

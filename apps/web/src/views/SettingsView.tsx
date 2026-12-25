@@ -150,6 +150,17 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
                 {l10n.text('widget.event')}
               </label>
               <p className="hint">{l10n.text('widget.event.hint')}</p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={settings.widgetPrayer}
+                  onChange={(e) => onChange({ widgetPrayer: e.target.checked })}
+                />{' '}
+                {l10n.text('widget.prayer')}
+              </label>
+              <p className="hint">
+                {l10n.text(settings.prayerPlace ? 'widget.prayer.hint' : 'widget.prayer.place')}
+              </p>
             </section>
           )}
           <DeviceCalendarPanel />
