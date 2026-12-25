@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createLocalizer, direction, LOCALES, type Locale } from '@rojan/localization';
 import { civilDateAt } from '@rojan/calendar-core';
@@ -273,7 +273,10 @@ const VIEW_FILES: Record<string, string> = {
   history: 'src/history/HistoryView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
-await cp(join(DIST, 'index.html'), join(DIST, 'app.html'));
+await writeFile(
+  join(DIST, 'app.html'),
+  replaceOnce(shell, '<title>', '<meta name="robots" content="noindex" />\n    <title>'),
+);
 
 const guide: string[] = [];
 for (const locale of LOCALES) {

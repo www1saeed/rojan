@@ -23,6 +23,9 @@ components as the app and writes:
 - `app.html`: the empty page. The service worker answers every address with it, so that all of them open offline and
   no text in another language appears for a moment.
 
+The service worker of 0.13 and before answers the new addresses with its own start page, which stays empty there.
+`public/leave-old-version.js` lets the new version take over at once in this one case.
+
 In a browser, the app loads the needed part first and then replaces the written text, so nothing disappears. The values
 for "today" in these files are from the day of the build.
 

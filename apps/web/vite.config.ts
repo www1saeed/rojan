@@ -76,8 +76,8 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
         // Files such as the map of the website are not views of the app.
         navigateFallbackDenylist: [/\.\w+$/],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
-        globIgnores: ['notification-click.js', 'share.png'],
-        importScripts: ['notification-click.js'],
+        globIgnores: ['notification-click.js', 'leave-old-version.js', 'share.png'],
+        importScripts: ['notification-click.js', 'leave-old-version.js'],
         // The pictures of the history are large, so each is kept only after it has been shown.
         runtimeCaching: [
           {
