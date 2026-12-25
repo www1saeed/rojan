@@ -9,6 +9,33 @@ const PICTURES: Record<ChapterId, ReactElement> = {
       <circle cx="120" cy="18" r="7" className="thumb-earth" />
     </>
   ),
+  'leap-years': (
+    <>
+      <line x1="30" x2="210" y1="34" y2="34" className="thumb-line" />
+      <line x1="30" x2="210" y1="34" y2="96" className="thumb-line" data-color="warm" />
+      <circle cx="210" cy="34" r="7" className="thumb-earth" />
+      <circle cx="210" cy="96" r="7" className="thumb-sun" />
+    </>
+  ),
+  conversion: (
+    <>
+      {[24, 50, 76].map((y, row) =>
+        [0, 1, 2].map((i) => (
+          <rect
+            key={i}
+            x={14 + i * 74 - row * 9}
+            y={y}
+            width="70"
+            height="18"
+            rx="4"
+            className="thumb-block"
+            data-now={i === 1 || undefined}
+          />
+        )),
+      )}
+      <line x1="120" x2="120" y1="14" y2="106" className="thumb-line" data-color="warm" />
+    </>
+  ),
 };
 
 /** A small picture for the overview; the title next to it says everything. */

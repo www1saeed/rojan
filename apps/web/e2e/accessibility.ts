@@ -1,0 +1,37 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+/** Opens each page in both color schemes, both directions of writing, and on two screens. */
+export function checkAccessibility(pages: readonly string[]): void {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const language of ['English', 'Persian']) {
+      test.describe(`${colorScheme} ${language}`, () => {
+        test.use({
+          colorScheme,
+          ...(language === 'Persian' ? { storageState: { cookies: [], origins: [] } } : {}),
+        });
+        test('has no detectable accessibility problems and does not scroll sideways', async ({
+          page,
+        }) => {
+          for (const width of [1280, 360]) {
+            await page.setViewportSize({ width, height: 800 });
+            for (const name of pages) {
+              await page.goto(`./#${name}`);
+              // This part is loaded only when it is needed.
+              if (name.startsWith('science')) await expect(page.locator('.science')).toBeVisible();
+              const { violations } = await new AxeBuilder({ page }).analyze();
+              const found = violations.map(
+                ({ id, nodes }) => `${name} ${width} ${id}: ${nodes[0]?.html}`,
+              );
+              expect(found).toEqual([]);
+              const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              );
+              expect(overflow, `${name} at ${width}px`).toBe(0);
+            }
+          }
+        });
+      });
+    }
+  }
+}

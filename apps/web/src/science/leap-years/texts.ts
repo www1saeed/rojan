@@ -1,0 +1,190 @@
+import type { Locale } from '@rojan/localization';
+
+const en = {
+  lead: 'A year has no whole number of days. Every solar calendar needs a rule for the rest, and some rules are better than others. Which one follows the sky best? And could you invent a better one?',
+  restTitle: 'The awkward quarter of a day',
+  restText:
+    'From one March equinox to the next, about 365.2424 days pass. With 365 days every year, spring would come a day later after only four years. So a leap day is added now and then. The question is how often.',
+  rule: 'Rule',
+  length: 'Average year',
+  error: 'Wrong by a day after about',
+  none: 'No leap years',
+  julian: 'Julian',
+  gregorian: 'Gregorian',
+  persian: 'Persian, 33 years',
+  own: 'Your rule',
+  sky: 'The sky',
+  'none.about': 'As in ancient Egypt',
+  'julian.about': '1 in 4 years, since Julius Caesar',
+  'gregorian.about': '97 in 400 years, since 1582',
+  'persian.about': '8 in 33 years, as in Rojan',
+  'own.about': '{leaps} in {cycle} years',
+  'sky.about': 'From equinox to equinox',
+  days: '{n} days',
+  years: '{n} years',
+  manyYears: 'more than {n} years',
+  driftTitle: 'How calendars drift',
+  driftText:
+    'A small error adds up. The drawing shows by how many days the equinox has moved in each calendar since the year 1000. On the line at 0, the seasons stay where they are.',
+  driftLabel: 'Shift of the equinox in days from {first} to {last}, for each rule',
+  axis: 'Shift of the equinox in days',
+  year: 'Year',
+  earlier: '{n} days earlier',
+  later: '{n} days later',
+  same: 'not moved',
+  dates:
+    'In the year {year}, the equinox is on {gregorian} in the Gregorian calendar and on {julian} in the Julian one.',
+  outside: 'Your rule leaves the drawing.',
+  ownTitle: 'Invent a rule',
+  ownText:
+    'Choose how many leap years there are in a round of years. Can you get closer to the sky than the others?',
+  cycle: 'Years in a round',
+  leaps: 'Leap years among them',
+  try: 'Examples',
+  example: '{leaps} in {cycle}',
+  reform:
+    'In 1582, the equinox had moved to about 11 March. Pope Gregory XIII had ten days left out: 4 October was followed by 15 October. And of the years that end in 00, only every fourth has been a leap year since then.',
+  spreadTitle: 'Good on average is not everything',
+  spreadText:
+    'The Gregorian rule is good on average, but it corrects late: only at the turn of a century. Until then, the equinox wanders. The Persian calendar corrects as soon as it is necessary. Each dot is one year.',
+  spreadLabel: 'Equinox in the {name} calendar, for each year from {first} to {last}',
+  gregorianSpread: 'Gregorian: the equinox wanders over {h} h {m} min.',
+  persianSpread: 'Persian: it always stays within {h} h {m} min, from noon to noon.',
+  noLeap: '{year} is not a leap year',
+  noon: 'Noon',
+  truth:
+    'In fact, the Persian calendar cannot drift at all: it is defined by the sky and not by a rule. The 33 years are a short form that fits our time very well. Other short forms are known, with rounds of 29, 33 or 37 years, because the leap years follow the equinox and no fixed pattern.',
+  workings: 'How the shift is calculated',
+  workDays: 'days from the equinox in {first} to that in {year}',
+  workRule: 'days in the Julian calendar: {years} years of 365.25 days',
+  workDrift: 'days are missing: the equinox comes earlier in the calendar',
+  sources:
+    'The equinox follows Jean Meeus, “Astronomical Algorithms”, 2nd edition, chapter 27, which is valid from 1000 to 3000. The rotation of the earth slows down in a way nobody can predict exactly, so for distant years the result can be off by an hour or so. The dates of the reform come from the papal bull “Inter gravissimas” of 1582. Shifts are averages: within a round, the equinox moves back and forth.',
+};
+type Texts = Record<keyof typeof en, string>;
+
+const de: Texts = {
+  lead: 'Ein Jahr hat keine ganze Zahl von Tagen. Jeder Sonnenkalender braucht deshalb eine Regel für den Rest, und nicht alle sind gleich gut. Welche folgt dem Himmel am besten? Und findest du eine bessere?',
+  restTitle: 'Der lästige Vierteltag',
+  restText:
+    'Von einem Frühlingspunkt zum nächsten vergehen etwa 365,2424 Tage. Mit 365 Tagen in jedem Jahr käme der Frühling schon nach vier Jahren einen Tag später. Deshalb kommt ab und zu ein Schalttag dazu. Die Frage ist, wie oft.',
+  rule: 'Regel',
+  length: 'Mittleres Jahr',
+  error: 'Ein Tag Fehler nach etwa',
+  none: 'Ohne Schaltjahre',
+  julian: 'Julianisch',
+  gregorian: 'Gregorianisch',
+  persian: 'Persisch, 33 Jahre',
+  own: 'Deine Regel',
+  sky: 'Der Himmel',
+  'none.about': 'Wie im alten Ägypten',
+  'julian.about': '1 in 4 Jahren, seit Julius Cäsar',
+  'gregorian.about': '97 in 400 Jahren, seit 1582',
+  'persian.about': '8 in 33 Jahren, wie in Rojan',
+  'own.about': '{leaps} in {cycle} Jahren',
+  'sky.about': 'Von Frühlingspunkt zu Frühlingspunkt',
+  days: '{n} Tage',
+  years: '{n} Jahren',
+  manyYears: 'mehr als {n} Jahren',
+  driftTitle: 'Wie Kalender davonlaufen',
+  driftText:
+    'Ein kleiner Fehler summiert sich. Die Grafik zeigt, um wie viele Tage der Frühlingspunkt seit dem Jahr 1000 in jedem Kalender gewandert ist. Auf der Linie bei 0 bleiben die Jahreszeiten, wo sie sind.',
+  driftLabel: 'Verschiebung des Frühlingspunkts in Tagen von {first} bis {last}, je Regel',
+  axis: 'Verschiebung des Frühlingspunkts in Tagen',
+  year: 'Jahr',
+  earlier: '{n} Tage früher',
+  later: '{n} Tage später',
+  same: 'nicht gewandert',
+  dates:
+    'Im Jahr {year} liegt der Frühlingspunkt im gregorianischen Kalender auf dem {gregorian} und im julianischen auf dem {julian}.',
+  outside: 'Deine Regel verlässt die Grafik.',
+  ownTitle: 'Erfinde eine Regel',
+  ownText:
+    'Wähle, wie viele Schaltjahre es in einer Runde von Jahren gibt. Kommst du näher an den Himmel als die anderen?',
+  cycle: 'Jahre in einer Runde',
+  leaps: 'Davon Schaltjahre',
+  try: 'Beispiele',
+  example: '{leaps} in {cycle}',
+  reform:
+    '1582 war der Frühlingspunkt auf etwa den 11. März gewandert. Papst Gregor XIII. ließ zehn Tage ausfallen: Auf den 4. Oktober folgte der 15. Oktober. Und von den Jahren, die auf 00 enden, ist seitdem nur noch jedes vierte ein Schaltjahr.',
+  spreadTitle: 'Im Mittel gut ist nicht alles',
+  spreadText:
+    'Die gregorianische Regel ist im Mittel gut, aber sie korrigiert spät: erst zur Jahrhundertwende. Bis dahin wandert der Frühlingspunkt. Der persische Kalender korrigiert, sobald es nötig ist. Jeder Punkt ist ein Jahr.',
+  spreadLabel: 'Frühlingspunkt im Kalender „{name}“, für jedes Jahr von {first} bis {last}',
+  gregorianSpread: 'Gregorianisch: Der Frühlingspunkt wandert über {h} Std. {m} Min.',
+  persianSpread: 'Persisch: Er bleibt immer innerhalb von {h} Std. {m} Min., von Mittag zu Mittag.',
+  noLeap: '{year} ist kein Schaltjahr',
+  noon: 'Mittag',
+  truth:
+    'Eigentlich kann der persische Kalender gar nicht davonlaufen: Ihn bestimmt der Himmel und keine Regel. Die 33 Jahre sind eine Kurzform, die sehr gut zu unserer Zeit passt. Es gibt andere Kurzformen mit Runden von 29, 33 oder 37 Jahren, denn die Schaltjahre folgen dem Frühlingspunkt und keinem festen Muster.',
+  workings: 'So wird die Verschiebung berechnet',
+  workDays: 'Tage vom Frühlingspunkt {first} bis zu dem von {year}',
+  workRule: 'Tage im julianischen Kalender: {years} Jahre zu 365,25 Tagen',
+  workDrift: 'Tage fehlen: Der Frühlingspunkt kommt im Kalender früher',
+  sources:
+    'Der Frühlingspunkt folgt Jean Meeus, „Astronomical Algorithms“, 2. Auflage, Kapitel 27, gültig von 1000 bis 3000. Die Erde dreht sich allmählich langsamer, und niemand kann genau vorhersagen, wie sehr. Für ferne Jahre kann das Ergebnis deshalb um etwa eine Stunde abweichen. Die Daten der Reform stammen aus der päpstlichen Bulle „Inter gravissimas“ von 1582. Die Verschiebungen sind Mittelwerte: Innerhalb einer Runde pendelt der Frühlingspunkt.',
+};
+
+const fa: Texts = {
+  lead: 'سال تعداد روزهای کاملی ندارد. هر تقویم خورشیدی برای این باقی‌مانده به قاعده‌ای نیاز دارد و همه قاعده‌ها به یک اندازه خوب نیستند. کدام‌یک بهتر از آسمان پیروی می‌کند؟ و آیا شما قاعده بهتری پیدا می‌کنید؟',
+  restTitle: 'یک‌چهارم روزِ دردسرساز',
+  restText:
+    'از یک اعتدال بهاری تا بعدی حدود ۳۶۵٫۲۴۲۴ روز می‌گذرد. اگر هر سال ۳۶۵ روز داشت، بهار پس از چهار سال یک روز دیرتر می‌رسید. برای همین گاهی یک روز کبیسه افزوده می‌شود. پرسش این است که هر چند وقت یک بار.',
+  rule: 'قاعده',
+  length: 'میانگین سال',
+  error: 'یک روز خطا پس از حدود',
+  none: 'بدون کبیسه',
+  julian: 'ژولینی',
+  gregorian: 'میلادی گریگوری',
+  persian: 'ایرانی، ۳۳ ساله',
+  own: 'قاعده شما',
+  sky: 'آسمان',
+  'none.about': 'مانند مصر باستان',
+  'julian.about': '۱ در ۴ سال، از زمان ژولیوس سزار',
+  'gregorian.about': '۹۷ در ۴۰۰ سال، از ۱۵۸۲ میلادی',
+  'persian.about': '۸ در ۳۳ سال، مانند روژان',
+  'own.about': '{leaps} در {cycle} سال',
+  'sky.about': 'از اعتدال تا اعتدال',
+  days: '{n} روز',
+  years: '{n} سال',
+  manyYears: 'بیش از {n} سال',
+  driftTitle: 'تقویم‌ها چگونه جابه‌جا می‌شوند',
+  driftText:
+    'خطای کوچک روی هم جمع می‌شود. این شکل نشان می‌دهد که اعتدال بهاری از سال ۱۰۰۰ میلادی در هر تقویم چند روز جابه‌جا شده است. روی خط صفر، فصل‌ها سر جای خود می‌مانند.',
+  driftLabel: 'جابه‌جایی اعتدال بهاری به روز، از {first} تا {last}، برای هر قاعده',
+  axis: 'جابه‌جایی اعتدال بهاری به روز',
+  year: 'سال میلادی',
+  earlier: '{n} روز زودتر',
+  later: '{n} روز دیرتر',
+  same: 'بدون جابه‌جایی',
+  dates:
+    'در سال {year} میلادی، اعتدال بهاری در تقویم گریگوری {gregorian} و در تقویم ژولینی {julian} است.',
+  outside: 'قاعده شما از شکل بیرون می‌رود.',
+  ownTitle: 'قاعده‌ای بسازید',
+  ownText:
+    'انتخاب کنید که در هر دور چند سال و چند سال کبیسه باشد. آیا بیشتر از دیگران به آسمان نزدیک می‌شوید؟',
+  cycle: 'سال‌های هر دور',
+  leaps: 'سال‌های کبیسه آن',
+  try: 'نمونه‌ها',
+  example: '{leaps} در {cycle}',
+  reform:
+    'در سال ۱۵۸۲ میلادی اعتدال بهاری به حدود ۱۱ مارس رسیده بود. پاپ گریگوری سیزدهم ده روز را حذف کرد: پس از ۴ اکتبر، ۱۵ اکتبر آمد. از آن پس از سال‌هایی که به ۰۰ ختم می‌شوند تنها یکی از هر چهار تا کبیسه است.',
+  spreadTitle: 'میانگین خوب کافی نیست',
+  spreadText:
+    'قاعده گریگوری در میانگین خوب است، اما دیر اصلاح می‌کند: تنها در پایان سده‌ها. تا آن زمان اعتدال جابه‌جا می‌شود. تقویم ایرانی همین که لازم باشد اصلاح می‌کند. هر نقطه یک سال است.',
+  spreadLabel: 'اعتدال بهاری در تقویم {name}، برای هر سال از {first} تا {last}',
+  gregorianSpread: 'گریگوری: اعتدال در بازه‌ای به طول {h} ساعت و {m} دقیقه جابه‌جا می‌شود.',
+  persianSpread: 'ایرانی: همیشه در بازه {h} ساعت و {m} دقیقه، از ظهر تا ظهر، می‌ماند.',
+  noLeap: '{year} کبیسه نیست',
+  noon: 'ظهر',
+  truth:
+    'در واقع تقویم ایرانی اصلاً نمی‌تواند جابه‌جا شود، چون آسمان آن را تعیین می‌کند نه یک قاعده. دور ۳۳ ساله صورت کوتاهی است که با روزگار ما بسیار خوب جور درمی‌آید. صورت‌های کوتاه دیگری هم با دورهای ۲۹، ۳۳ یا ۳۷ ساله هست، زیرا سال‌های کبیسه پیرو اعتدال‌اند و الگوی ثابتی ندارند.',
+  workings: 'جابه‌جایی چگونه حساب می‌شود',
+  workDays: 'روز از اعتدال سال {first} تا اعتدال سال {year}',
+  workRule: 'روز در تقویم ژولینی: {years} سالِ ۳۶۵٫۲۵ روزه',
+  workDrift: 'روز کم می‌آید: اعتدال در تقویم زودتر می‌رسد',
+  sources:
+    'لحظه اعتدال بر پایه کتاب «الگوریتم‌های نجومی» ژان میوس، ویراست دوم، فصل ۲۷ است که از سال ۱۰۰۰ تا ۳۰۰۰ میلادی اعتبار دارد. چرخش زمین کم‌کم کندتر می‌شود و کسی نمی‌تواند اندازه آن را دقیق پیش‌بینی کند؛ پس برای سال‌های دور ممکن است نتیجه حدود یک ساعت خطا داشته باشد. تاریخ‌های اصلاح تقویم از فرمان پاپ در سال ۱۵۸۲ (Inter gravissimas) است. جابه‌جایی‌ها میانگین‌اند: درون هر دور، اعتدال پس و پیش می‌رود.',
+};
+
+export const TEXTS: Record<Locale, Texts> = { en, de, fa };
