@@ -1,4 +1,9 @@
 const en = {
+  'extension.today': 'Today’s occasions',
+  'extension.upcoming': 'Next public holidays',
+  'extension.tomorrow': 'Tomorrow',
+  'extension.inDays': 'in {count} days',
+  'extension.open': 'Open calendar',
   'view.about': 'About Rojan',
   'view.science': 'How Rojan calculates',
   'view.history': 'A history of the calendar',
@@ -442,6 +447,11 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const de: Record<MessageKey, string> = {
+  'extension.today': 'Anlässe heute',
+  'extension.upcoming': 'Nächste Feiertage',
+  'extension.tomorrow': 'Morgen',
+  'extension.inDays': 'in {count} Tagen',
+  'extension.open': 'Kalender öffnen',
   'view.about': 'Über Rojan',
   'view.science': 'So rechnet Rojan',
   'view.history': 'Geschichte des Kalenders',
@@ -894,6 +904,11 @@ const de: Record<MessageKey, string> = {
 };
 
 const fa: Record<MessageKey, string> = {
+  'extension.today': 'مناسبت‌های امروز',
+  'extension.upcoming': 'تعطیلات رسمی بعدی',
+  'extension.tomorrow': 'فردا',
+  'extension.inDays': '{count} روز دیگر',
+  'extension.open': 'باز کردن تقویم',
   'view.about': 'درباره روژان',
   'view.science': 'روژان چگونه حساب می‌کند',
   'view.history': 'تاریخ تقویم',

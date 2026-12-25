@@ -1,0 +1,142 @@
+/* The colours of the website: each calendar keeps its own, and red means holiday. */
+:root {
+  font-size: 14px;
+  color-scheme: light dark;
+  --ground: light-dark(#fbfaf7, #12161c);
+  --surface: light-dark(#ffffff, #1b2129);
+  --line: light-dark(#e6e2d8, #303945);
+  --field: light-dark(#8b8a84, #6d7988);
+  --text: light-dark(#1d2530, #eceff3);
+  --muted: light-dark(#5b6470, #a9b3c0);
+  --lapis: light-dark(#23508f, #8fb8f5);
+  --saffron: light-dark(#8a5300, #f2b94b);
+  --violet: light-dark(#6b45a8, #c3a6f5);
+  --red: light-dark(#b3203a, #ff8f9f);
+  --strong: light-dark(#0f6b64, #63d8cb);
+  --soft: light-dark(#e3f2ef, #17383a);
+  accent-color: var(--strong);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  /* Browsers make a popup as large as its content, up to 800 × 600 pixels. */
+  width: 340px;
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  /* Chrome sets another font and size here for extensions. */
+  font-family: 'Vazirmatn Variable', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+h1,
+h2,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+h1 {
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+h2 {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+a {
+  color: var(--strong);
+  text-underline-offset: 0.25em;
+}
+:focus-visible {
+  outline: 3px solid var(--strong);
+  outline-offset: 2px;
+}
+header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline-start: auto;
+}
+main {
+  padding: 0.8rem 1rem 1rem;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+p.hint {
+  margin-top: 0.5rem;
+}
+[data-calendar='solar-hijri'] {
+  --calendar: var(--saffron);
+}
+[data-calendar='gregorian'] {
+  --calendar: var(--lapis);
+}
+[data-calendar='lunar-hijri'] {
+  --calendar: var(--violet);
+}
+.dates {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.dates > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-inline-start: 3px solid var(--calendar);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.dates dt {
+  color: var(--muted);
+}
+.dates dd {
+  color: var(--calendar);
+  font-weight: 650;
+}
+.dates > div:first-child dd {
+  font-size: 1.2rem;
+}
+.occasions li {
+  margin-top: 0.3rem;
+}
+[data-holiday] {
+  color: var(--red);
+  font-weight: 650;
+}
+.upcoming li {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr;
+  gap: 0.6rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.upcoming li:last-child {
+  border: 0;
+}
+.when {
+  display: grid;
+  align-content: start;
+}
+.when time {
+  font-weight: 650;
+}

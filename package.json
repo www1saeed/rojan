@@ -13,6 +13,7 @@
     "test": "turbo run test",
     "test:package": "pnpm --filter iran-calendar-data build && pnpm --filter iran-calendar-data test:package",
     "test:e2e": "pnpm --filter @rojan/web test:e2e",
+    "test:extension": "pnpm --filter @rojan/extension test:e2e",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

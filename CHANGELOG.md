@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- An extension for Chrome and Edge: a click shows today in the three calendars, its occasions and the next public
+  holidays. It works offline and cannot read websites.
+
 ## App 0.14.0 (2026-12-25)
 
 - "A history of the calendar": a line of time with ten stations, from Darius to the law of 1925, with historical
