@@ -50,6 +50,19 @@ test('shows the stars behind the sun', async ({ page }) => {
   await expect(article.locator('.orbit-date')).not.toHaveText(before!);
 });
 
+test('finds the leap month of a Chinese year', async ({ page }) => {
+  await page.goto('./#history/chinese');
+  const article = page.getByRole('article');
+  const verdict = article.locator('.verdict').first();
+  await article.getByRole('button', { name: '2025' }).click();
+  await expect(verdict).toContainText('29 January 2025');
+  await expect(verdict).toContainText('leap month after month 6');
+  await article.getByRole('button', { name: '2026' }).click();
+  await expect(verdict).toContainText('year of the Horse');
+  await expect(verdict).toContainText('no leap month');
+  await expect(article).toContainText('32 days before Nowruz');
+});
+
 test.describe('without a connection', () => {
   test.use({ serviceWorkers: 'block' });
 

@@ -1,3 +1,4 @@
+import susong from './susong.webp';
 import leo from './leo.webp';
 import majles from './majles.webp';
 import malikshah from './malikshah.webp';
@@ -50,6 +51,13 @@ export const IMAGES = {
     height: 822,
     credit: 'Abd al-Hasan al-Isfahani, Kitab al-Bulhan, Bodleian Libraries, public domain',
     url: `${COMMONS}Kitab_al-Bulhan,_Leo.jpg`,
+  },
+  susong: {
+    src: susong,
+    width: 480,
+    height: 722,
+    credit: 'Su Song, 11th century, public domain',
+    url: `${COMMONS}Clock_Tower_from_Su_Song%27s_Book_desmear.JPG`,
   },
 } as const satisfies Record<string, Image>;
 export type ImageId = keyof typeof IMAGES;

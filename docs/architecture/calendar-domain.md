@@ -51,6 +51,10 @@ the public domain or were released under CC0; `history/images/index.ts` names th
 are not loaded in advance: the website keeps a picture once it has been shown, the Android app
 contains all of them.
 
+The Chinese calendar exists only in this page, not in the calendar engine. Its months are calculated and were
+compared with the tables of the Hong Kong Observatory for 1901 to 2100. Five of 2461 months differed,
+always within minutes of midnight; there the tables count (`history/chinese/model.ts`).
+
 ## Adding months
 
 A day that does not exist in the target month becomes its last day (31 Shahrivar + 1 month =

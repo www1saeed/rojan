@@ -205,3 +205,56 @@
     max-width: 17rem;
   }
 }
+.chinese-month rect {
+  fill: #2c456b;
+}
+.chinese-month[data-leap] rect {
+  fill: #f2b94b;
+}
+.chinese-months text {
+  fill: #d5dfec;
+  font-size: 13px;
+}
+.chinese-months .chinese-month text {
+  fill: #fff;
+  font-weight: 700;
+}
+.chinese-months .chinese-month[data-leap] text {
+  fill: #0c1424;
+}
+.animals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 9rem), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.animals li {
+  display: grid;
+  align-content: start;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.animals span,
+.animals small {
+  color: var(--muted);
+}
+.animals [data-now] {
+  border-color: var(--strong);
+  background: var(--soft);
+}
+.prose {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+.sky input[type='range'] {
+  accent-color: #f2b94b;
+}
+.sky .orbit-controls button[aria-pressed='true'] {
+  border-color: #f2b94b;
+  background: #f2b94b33;
+}

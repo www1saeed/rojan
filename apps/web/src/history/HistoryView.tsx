@@ -6,10 +6,11 @@ import { PICTURES } from './pictures';
 import { BOOK } from './texts';
 import { TimelineChapter } from './timeline/TimelineChapter';
 import { ZodiacChapter } from './zodiac/ZodiacChapter';
+import { ChineseChapter } from './chinese/ChineseChapter';
 const HISTORY: BookContent<ChapterId> = {
   view: 'history',
   chapters: CHAPTERS,
-  content: { timeline: TimelineChapter, zodiac: ZodiacChapter },
+  content: { timeline: TimelineChapter, zodiac: ZodiacChapter, chinese: ChineseChapter },
   pictures: PICTURES,
   texts: BOOK,
 };

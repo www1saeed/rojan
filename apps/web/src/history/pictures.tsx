@@ -33,4 +33,22 @@ export const PICTURES: Record<ChapterId, ReactElement> = {
       <circle cx="120" cy="74" r="13" className="thumb-sun" />
     </>
   ),
+  chinese: (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect
+          key={i}
+          x={24 + i * 40}
+          y="62"
+          width="36"
+          height="30"
+          rx="5"
+          className={i === 3 ? 'thumb-sun' : 'thumb-block'}
+        />
+      ))}
+      {[40, 84, 126, 198].map((x) => (
+        <circle key={x} cx={x} cy="36" r="7" className="thumb-sun" />
+      ))}
+    </>
+  ),
 };
