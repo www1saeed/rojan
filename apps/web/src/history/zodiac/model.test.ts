@@ -34,7 +34,14 @@ describe('constellations', () => {
       const entry = found.find((item) => item.id === id)!;
       expect(Math.abs(entry.day - expected), id).toBeLessThanOrEqual(1);
     }
-    expect(found.reduce((sum, { length }) => sum + length, 0)).toBe(365);
+  });
+
+  it('cover the whole year', () => {
+    const days = (year: number) => passage(year).reduce((sum, { length }) => sum + length, 0);
+    const lengths = [1403, 1404, 1405, 1406].map(days);
+    // Four times around the sky take 1461 days.
+    expect(lengths.reduce((sum, length) => sum + length, 0)).toBe(1461);
+    expect([...new Set(lengths)].sort()).toEqual([365, 366]);
   });
 
   it('move against the equinox', () => {

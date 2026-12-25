@@ -113,7 +113,7 @@ export function ZodiacChapter() {
             <button type="button" onClick={() => setDay(today)}>
               {text('today')}
             </button>
-            <button type="button" onClick={() => setEpoch(-100)}>
+            <button type="button" onClick={() => setEpoch(-99)}>
               {text('then')}
             </button>
             <button type="button" onClick={() => setEpoch(now)}>
