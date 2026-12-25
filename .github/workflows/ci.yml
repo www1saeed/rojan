@@ -42,6 +42,21 @@ jobs:
       - run: pnpm --filter @rojan/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
 
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rojan/extension build
+      - run: pnpm --filter @rojan/extension exec playwright install --with-deps chromium
+      - run: pnpm test:extension
+
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 20

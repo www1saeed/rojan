@@ -42,7 +42,7 @@ export default tseslint.config(
   },
   { files: ['apps/web/public/*.js'], languageOptions: { globals: globals.serviceworker } },
   {
-    files: ['apps/web/src/**/*.{ts,tsx}'],
+    files: ['apps/{web,extension}/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: { ...reactHooks.configs.recommended.rules },
     languageOptions: { globals: globals.browser },
