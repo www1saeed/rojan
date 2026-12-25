@@ -19,6 +19,8 @@ const en = {
   'leap-years': 'Which leap rule fits the sky?',
   'leap-years.about':
     'Julian, Gregorian, Persian: how far each one drifts, and a rule of your own.',
+  moon: 'How does the moon make a month?',
+  'moon.about': 'Phases, the first crescent, and why Ramadan passes through all seasons.',
   conversion: 'How is a date converted?',
   'conversion.about':
     'Every day has a number. It leads into all calendars and to the day of the week.',
@@ -41,6 +43,8 @@ const de: Texts = {
   'leap-years': 'Welche Schaltregel trifft den Himmel?',
   'leap-years.about':
     'Julianisch, gregorianisch, persisch: wie weit jede davonläuft, und eine eigene Regel.',
+  moon: 'Wie macht der Mond einen Monat?',
+  'moon.about': 'Phasen, die erste Sichel und warum der Ramadan durch alle Jahreszeiten wandert.',
   conversion: 'Wie wird ein Datum umgerechnet?',
   'conversion.about': 'Jeder Tag hat eine Nummer. Sie führt in alle Kalender und zum Wochentag.',
 };
@@ -59,6 +63,8 @@ const fa: Texts = {
   'new-year.about': 'مدار زمین، اعتدال بهاری و ظهری که درباره نوروز تصمیم می‌گیرد.',
   'leap-years': 'کدام قاعده کبیسه با آسمان می‌خواند؟',
   'leap-years.about': 'ژولینی، گریگوری، ایرانی: هرکدام چقدر جابه‌جا می‌شود، و قاعده‌ای از خودتان.',
+  moon: 'ماه آسمان چگونه ماه تقویم را می‌سازد؟',
+  'moon.about': 'اهله ماه، نخستین هلال، و این‌که چرا رمضان از همه فصل‌ها می‌گذرد.',
   conversion: 'تاریخ چگونه تبدیل می‌شود؟',
   'conversion.about': 'هر روز شماره‌ای دارد که به همه تقویم‌ها و به روز هفته راه می‌برد.',
 };
