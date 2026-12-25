@@ -29,7 +29,8 @@ export const manifest = {
   version: packageJson.version,
   default_locale: 'en',
   icons,
-  permissions: ['storage'],
+  permissions: ['storage', 'alarms'],
+  background: { service_worker: 'background.js', type: 'module' },
   action: { default_popup: 'popup.html', default_icon: icons, default_title: '__MSG_name__' },
   minimum_chrome_version: '123',
 };

@@ -1,27 +1,13 @@
-import type { CalendarKind, DayNumber } from '@rojan/calendar-core';
-import { createLocalizer, type Localizer } from '@rojan/localization';
+import type { DayNumber } from '@rojan/calendar-core';
 import { createContext, use } from 'react';
+import type { Localizers } from './localizers';
 import type { Settings } from './settings';
 
-export interface Popup {
+export interface Popup extends Localizers {
   readonly settings: Settings;
   /** Shows and saves other settings. */
   change(settings: Settings): void;
-  readonly l10n: Localizer;
-  /** In Persian, Gregorian dates next to another main calendar have Latin digits. */
-  l10nFor(calendar: CalendarKind): Localizer;
   readonly today: DayNumber;
-}
-
-export function localizers(settings: Settings): Pick<Popup, 'l10n' | 'l10nFor'> {
-  const { locale, digits, primary } = settings;
-  const l10n = createLocalizer(locale, digits);
-  const latin = createLocalizer(locale, 'latin');
-  return {
-    l10n,
-    l10nFor: (calendar) =>
-      locale === 'fa' && calendar === 'gregorian' && primary !== 'gregorian' ? latin : l10n,
-  };
 }
 
 export const PopupContext = createContext<Popup | null>(null);

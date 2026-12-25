@@ -12,12 +12,16 @@ export const OCCASION_GROUPS: readonly OccasionGroup[] = ['holiday', ...EVENT_CA
 export const occasionGroup = ({ isHoliday, category }: CalendarEvent): OccasionGroup =>
   isHoliday ? 'holiday' : category;
 
+/** Whose day of the month is on the icon. */
+export const BADGES = ['off', ...CALENDAR_KINDS] as const;
+
 export interface Settings {
   readonly locale: Locale;
   readonly primary: CalendarKind;
   readonly digits: DigitStyle;
   readonly timeZone: (typeof TIME_ZONES)[number];
   readonly occasions: readonly OccasionGroup[];
+  readonly badge: (typeof BADGES)[number];
 }
 
 const usualDigits = (locale: Locale): DigitStyle => (locale === 'fa' ? 'persian' : 'latin');
@@ -33,6 +37,7 @@ export function defaultSettings(browserLanguage: string): Settings {
     timeZone: 'system',
     // There are many of the others, and few of them matter to everyone.
     occasions: ['holiday', 'national', 'religious', 'ancient'],
+    badge: 'solar-hijri',
   };
 }
 
@@ -60,6 +65,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     occasions: Array.isArray(occasions)
       ? OCCASION_GROUPS.filter((group) => occasions.includes(group))
       : defaults.occasions,
+    badge: one('badge', BADGES, defaults.badge),
   };
 }
 
