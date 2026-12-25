@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   CalendarDays,
   CalendarRange,
+  Info,
   ListTodo,
   RefreshCw,
   SlidersHorizontal,
@@ -33,7 +34,8 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { platform } from '@platform';
 import type { DeviceCopy } from './platform/types';
 import brand from '../../../config/brand.json';
-import { useOnline, useToday, useView, useZone, VIEWS, type View } from './browser-state';
+import { useOnline, useToday, useView, useZone, type View } from './browser-state';
+import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
 import { AppContext, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
@@ -56,6 +58,7 @@ import {
   occasionGroup,
 } from './settings';
 import { createPersonalStore } from './storage/personal-store';
+import { AboutView } from './views/AboutView';
 import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
 import { DayDetails } from './views/DayDetails';
@@ -80,9 +83,11 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   occasions: Sparkles,
   converter: ArrowLeftRight,
   settings: SlidersHorizontal,
+  about: Info,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
+const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const Icon = VIEW_ICONS[view];
@@ -301,7 +306,7 @@ export function App() {
       }
     },
   };
-  const hasPeriod = view !== 'converter' && view !== 'settings';
+  const hasPeriod = view !== 'converter' && view !== 'settings' && view !== 'about';
 
   return (
     <AppContext value={state}>
@@ -322,7 +327,7 @@ export function App() {
           </span>
         )}
         <nav className="nav-more" aria-label={l10n.text('nav.more')}>
-          {VIEWS.filter((item) => !MAIN_VIEWS.includes(item)).map((item) => (
+          {MORE_VIEWS.map((item) => (
             <ViewLink key={item} view={item} current={view} label={l10n.text(`view.${item}`)} />
           ))}
         </nav>
@@ -390,8 +395,10 @@ export function App() {
         )}
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
+        {view === 'about' && <AboutView />}
       </main>
       <Footer onLocale={changeLocale} />
+      <BackToTop />
       <Tooltip />
       {dialog && (
         <EventDialog

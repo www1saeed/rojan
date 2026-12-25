@@ -117,6 +117,7 @@ export interface Platform {
     readonly storageFailed: MessageKey;
     readonly settingsFailed: MessageKey;
     readonly backup: readonly MessageKey[];
+    readonly privacy: readonly MessageKey[];
     readonly reminders: Record<'limit' | 'denied' | 'unsupported', MessageKey>;
   };
   readonly notifier: Notifier;

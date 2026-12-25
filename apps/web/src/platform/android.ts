@@ -85,6 +85,12 @@ export const platform: Platform = {
     storageFailed: 'storage.failed.app',
     settingsFailed: 'app.storage.app',
     backup: ['backup.hint.app'],
+    privacy: [
+      'privacy.local',
+      'privacy.android',
+      'privacy.android.permissions',
+      'privacy.android.delete',
+    ],
     reminders: {
       limit: 'reminders.limit.app',
       denied: 'reminders.denied.app',

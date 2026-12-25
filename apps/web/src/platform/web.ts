@@ -12,6 +12,7 @@ export const platform: Platform = {
     storageFailed: 'storage.failed',
     settingsFailed: 'app.storage',
     backup: ['backup.hint', 'backup.safari'],
+    privacy: ['privacy.local', 'privacy.web', 'privacy.web.links', 'privacy.web.delete'],
     reminders: {
       limit: 'reminders.limit',
       denied: 'reminders.denied',
