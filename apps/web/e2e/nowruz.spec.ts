@@ -1,0 +1,53 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { checkAccessibility } from './accessibility';
+
+test('counts down to the new year and then greets', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-03-19T19:24:40Z') });
+  await page.goto('./');
+  await page.getByRole('link', { name: /^Nowruz/ }).click();
+  await expect(page).toHaveURL(/\/en\/nowruz\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nowruz 1406');
+  const timer = page.getByRole('timer');
+  await expect(timer).toHaveText(/1 day\s*01 hour\s*00 minutes\s*0\d seconds/);
+  await expect(page.getByRole('article')).toContainText('Saturday, 20 March 2027, at 23:54:43');
+  await expect(page.getByRole('article')).toContainText(
+    'Where you are: Saturday, 20 March 2027, 21:24',
+  );
+  await expect(page.getByRole('row', { name: /Kabul/ })).toContainText(/Sunday, 21 March\s*00:54/);
+  await expect(page.getByRole('row', { name: /^1407/ })).toContainText('about 05:46');
+
+  await page.clock.fastForward('25:01:00');
+  await expect(timer).toHaveCount(0);
+  await expect(page.getByText('Happy Nowruz! The year 1406 has begun.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to my events' })).toHaveCount(0);
+});
+
+test('shows the time in any city', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+  await page.goto('en/nowruz/');
+  await page.getByRole('searchbox').fill('Tokyo');
+  await page.getByRole('button', { name: /^Tokyo/ }).click();
+  await expect(page.getByRole('row', { name: /Tokyo/ })).toContainText(/Sunday, 21 March\s*05:24/);
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+});
+
+test('puts the moment into the events and into a file', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+  await page.goto('en/nowruz/');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save for another calendar' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('nowruz-1406.ics');
+  const text = await readFile(await file.path(), 'utf8');
+  expect(text).toContain('SUMMARY:Nowruz 1406: the year begins');
+  expect(text).toMatch(/DTSTART[^\r\n]*20270320T(235400|202400Z)/);
+  expect(text.match(/BEGIN:VALARM/g)).toHaveLength(2);
+
+  await page.getByRole('button', { name: 'Add to my events' }).click();
+  await expect(page.getByRole('button', { name: 'In your events' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Add to my events' })).toBeEnabled();
+});
+
+checkAccessibility(['nowruz']);

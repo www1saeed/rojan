@@ -12,6 +12,7 @@ import { Explore } from '../Explore';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 import HistoryView from '../history/HistoryView';
+import NowruzView from '../nowruz/NowruzView';
 import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
 import { defaultSettings, digitsFor, occasionGroup } from '../settings';
@@ -78,6 +79,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   const view = target.split('/')[0];
   if (view === 'science') return <ScienceView />;
   if (view === 'history') return <HistoryView />;
+  if (view === 'nowruz') return <NowruzView />;
   if (view === 'converter') return <ConverterView />;
   if (view === 'about') return <AboutView />;
   if (view === 'occasions') {
@@ -271,6 +273,7 @@ const manifest = JSON.parse(await readFile(join(DIST, '.vite/manifest.json'), 'u
 const VIEW_FILES: Record<string, string> = {
   science: 'src/science/ScienceView.tsx',
   history: 'src/history/HistoryView.tsx',
+  nowruz: 'src/nowruz/NowruzView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(
@@ -330,7 +333,7 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', 'converter', 'occasions', 'about'], 'en')}
+${list(['month', 'nowruz', 'converter', 'occasions', 'about'], 'en')}
 
 ## Optional
 

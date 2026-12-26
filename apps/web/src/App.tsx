@@ -72,10 +72,18 @@ const repository = createLocalSettingsRepository(() => window.localStorage);
 const storage = platform.createStorage(engine);
 const personalStore = createPersonalStore(storage.personal);
 
-const WITHOUT_PERIOD: readonly View[] = ['converter', 'settings', 'about', 'science', 'history'];
+const WITHOUT_PERIOD: readonly View[] = [
+  'converter',
+  'settings',
+  'about',
+  'science',
+  'history',
+  'nowruz',
+];
 
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
+const NowruzView = later(() => import('./nowruz/NowruzView'));
 
 /** A view that is large, and not needed for the calendar itself. */
 function later(load: () => Promise<{ default: ComponentType }>) {
@@ -92,7 +100,7 @@ function later(load: () => Promise<{ default: ComponentType }>) {
 
 /** Loads what the first view needs, so that its text does not disappear for a moment. */
 export async function prepare(view: View): Promise<void> {
-  const needed = { science: ScienceView, history: HistoryView }[view as string];
+  const needed = { science: ScienceView, history: HistoryView, nowruz: NowruzView }[view as string];
   await needed?.get().catch(() => undefined);
 }
 
@@ -399,9 +407,9 @@ export function App({ initial }: { initial: Settings }) {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
         {view === 'about' && <AboutView />}
-        {(view === 'science' || view === 'history') && (
+        {(view === 'science' || view === 'history' || view === 'nowruz') && (
           <Suspense fallback={<p role="status">…</p>}>
-            {view === 'science' ? ScienceView.show() : HistoryView.show()}
+            {{ science: ScienceView, history: HistoryView, nowruz: NowruzView }[view].show()}
           </Suspense>
         )}
       </main>

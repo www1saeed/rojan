@@ -1,0 +1,62 @@
+.nowruz-hero {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  padding: clamp(1.2rem, 4vw, 2.4rem);
+  text-align: center;
+}
+.nowruz-hero p {
+  max-width: 44rem;
+}
+.nowruz-hero .greeting {
+  color: #f2b94b;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 7rem));
+  gap: clamp(0.4rem, 2vw, 1rem);
+}
+.countdown span {
+  display: grid;
+  padding: 0.7rem 0.3rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 7%);
+  font-size: clamp(0.72rem, 3vw, 0.95rem);
+}
+.countdown strong {
+  color: #f2b94b;
+  font-size: clamp(1.6rem, 8vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.nowruz table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.nowruz th,
+.nowruz td {
+  padding: 0.45rem 0.3rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: baseline;
+}
+.nowruz thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.nowruz tbody th {
+  font-weight: 600;
+}
+.nowruz [data-chosen] {
+  background: var(--soft);
+}
+.nowruz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
