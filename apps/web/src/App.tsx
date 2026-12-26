@@ -8,8 +8,6 @@ import {
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import {
-  lazy,
-  type ComponentType,
   Suspense,
   useCallback,
   useEffect,
@@ -33,12 +31,11 @@ import {
 } from './browser-state';
 import { BackToTop } from './BackToTop';
 import { clampDay, engine, eventCalendar } from './calendar';
-import { AppContext, useApp, type AppState } from './context';
+import { AppContext, type AppState } from './context';
 import { useDeviceEvents } from './device-calendars';
 import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
-import { EventDialog } from './EventDialog';
-import { MAX_CALENDAR_FILE } from './ImportPanel';
+import { MAX_CALENDAR_FILE } from './calendar-file-size';
 import { InstallNotice } from './install/InstallNotice';
 import { ThemeHero } from './themes/ThemeHero';
 import { NowruzNotice } from './nowruz/NowruzNotice';
@@ -48,7 +45,6 @@ import { Header } from './Header';
 import { IconButton } from './IconButton';
 import { ReminderNotice } from './ReminderNotice';
 import { Tooltip } from './Tooltip';
-import { PersonDialog } from './people/PersonDialog';
 import { titleOf } from './people/titles';
 import { useReminders } from './reminders';
 import {
@@ -61,20 +57,16 @@ import {
 import { metaOf } from './pages/meta';
 import { manifestOf, to, type Target, type View } from './pages/addresses';
 import { Explore } from './Explore';
+import { later, laterDialog, type Later } from './later';
 import { createPersonalStore } from './storage/personal-store';
-import { AboutView } from './views/AboutView';
-import { AgendaView } from './views/AgendaView';
-import { ConverterView } from './views/ConverterView';
 import type { EventDraft } from './event-draft';
 import { Countdowns } from './countdown/Countdowns';
 import { withCountdown } from './countdown/model';
 import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
-import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
-import { SettingsView } from './views/SettingsView';
+import { EMPTY_SEARCH } from './views/occasion-search';
 import { dataIn } from './share/link';
 import { taskEvents, taskOf } from './tasks/model';
-import { TaskDialog } from './tasks/TaskDialog';
 import { useOpenAlerts } from './ramadan/use-open-alerts';
 import { alertPlan } from './prayer-alerts';
 import { widgetContent } from './widget';
@@ -106,6 +98,28 @@ const WITHOUT_PERIOD: readonly View[] = [
   'search',
 ];
 
+const AboutView = later(async () => ({ default: (await import('./views/AboutView')).AboutView }));
+const AgendaView = later(async () => ({
+  default: (await import('./views/AgendaView')).AgendaView,
+}));
+const ConverterView = later(async () => ({
+  default: (await import('./views/ConverterView')).ConverterView,
+}));
+const OccasionsView = later(async () => ({
+  default: (await import('./views/OccasionsView')).OccasionsView,
+}));
+const SettingsView = later(async () => ({
+  default: (await import('./views/SettingsView')).SettingsView,
+}));
+const EventDialog = laterDialog(async () => ({
+  default: (await import('./EventDialog')).EventDialog,
+}));
+const PersonDialog = laterDialog(async () => ({
+  default: (await import('./people/PersonDialog')).PersonDialog,
+}));
+const TaskDialog = laterDialog(async () => ({
+  default: (await import('./tasks/TaskDialog')).TaskDialog,
+}));
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
@@ -120,7 +134,10 @@ const SharedEventView = later(() => import('./share/SharedEventView'));
 const SearchView = later(() => import('./find/SearchView'));
 const TasksView = later(() => import('./tasks/TasksView'));
 const PrintView = later(() => import('./print/PrintView'));
-const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
+/** Those that need nothing from here. */
+const LATER: Partial<Record<View, Later<object>>> = {
+  about: AboutView,
+  converter: ConverterView,
   science: ScienceView,
   history: HistoryView,
   nowruz: NowruzView,
@@ -137,39 +154,27 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   search: SearchView,
 };
 
-/** A view that is large, and not needed for the calendar itself. */
-function later(load: () => Promise<{ default: ComponentType }>) {
-  let Loaded: ComponentType | undefined;
-  const get = () =>
-    load().then((found) => {
-      Loaded = found.default;
-      return found;
-    });
-  // The file can be missing, without a connection or after an update of the website.
-  const Lazy = lazy(() => get().catch(() => ({ default: NotLoaded })));
-  function Shown() {
-    // Decided once: with another component, the view would begin again and forget what was entered.
-    const [Content] = useState<ComponentType>(() => Loaded ?? Lazy);
-    return <Content />;
-  }
-  return { get, show: () => <Shown /> };
-}
-
 /** Loads what the first view needs, so that its text does not disappear for a moment. */
 export async function prepare(view: View): Promise<void> {
-  await LATER[view]?.get().catch(() => undefined);
+  const found = {
+    ...LATER,
+    agenda: AgendaView,
+    occasions: OccasionsView,
+    settings: SettingsView,
+  } as Partial<Record<View, Later<object>>>;
+  await found[view]?.get().catch(() => undefined);
 }
 
-function NotLoaded() {
-  const { l10n } = useApp();
-  return (
-    <div className="empty">
-      <p role="alert">{l10n.text('load.failed')}</p>
-      <button type="button" onClick={() => window.location.reload()}>
-        {l10n.text('load.again')}
-      </button>
-    </div>
-  );
+/** Loads what is likely to be needed next, once the page has nothing else to do. */
+function prepareDialogs(): () => void {
+  const load = () => {
+    for (const { get } of [EventDialog, TaskDialog, PersonDialog, AgendaView]) {
+      get().catch(() => undefined);
+    }
+  };
+  // Safari does not tell when it is idle.
+  const timer = window.setTimeout(load, 1500);
+  return () => window.clearTimeout(timer);
 }
 
 interface Message {
@@ -203,6 +208,7 @@ export function App({ initial }: { initial: Settings }) {
       asked && asked !== stored.locale ? { ...stored, ...switchLanguage(stored, asked) } : stored,
     [stored, asked],
   );
+  useEffect(prepareDialogs, []);
   const today = useToday(settings.timeZone);
   const view = useView();
   const subpage = useSubpage();
@@ -417,6 +423,7 @@ export function App({ initial }: { initial: Settings }) {
     openTask: (task) => setDialog({ task }),
   };
   const hasPeriod = !WITHOUT_PERIOD.includes(view);
+  const Other = LATER[view];
 
   return (
     <AppContext value={state}>
@@ -486,37 +493,39 @@ export function App({ initial }: { initial: Settings }) {
         {view === 'year' && <YearView />}
         {view === 'week' && <WeekView />}
         {view === 'day' && <DayDetails />}
-        {view === 'agenda' && <AgendaView key={state.selected} />}
-        {view === 'occasions' && (
-          <OccasionsView search={occasionSearch} onSearch={setOccasionSearch} />
-        )}
-        {view === 'converter' && <ConverterView />}
-        {view === 'settings' && <SettingsView onChange={changeSettings} />}
-        {view === 'about' && <AboutView />}
-        {LATER[view] && <Suspense fallback={<p role="status">…</p>}>{LATER[view].show()}</Suspense>}
+        <Suspense fallback={<p role="status">…</p>}>
+          {view === 'agenda' && <AgendaView.Show key={state.selected} />}
+          {view === 'occasions' && (
+            <OccasionsView.Show search={occasionSearch} onSearch={setOccasionSearch} />
+          )}
+          {view === 'settings' && <SettingsView.Show onChange={changeSettings} />}
+          {Other && <Other.Show />}
+        </Suspense>
       </main>
       <Footer onLocale={changeLocale} />
       <BackToTop />
       <Tooltip />
-      {dialog &&
-        ('task' in dialog ? (
-          <TaskDialog task={dialog.task} onClose={() => setDialog(null)} />
-        ) : 'occurrence' in dialog && dialog.occurrence.event.person ? (
-          <PersonDialog
-            key={dialog.occurrence.event.id}
-            event={dialog.occurrence.event}
-            onClose={() => setDialog(null)}
-          />
-        ) : (
-          <EventDialog
-            key={'day' in dialog ? 'new' : dialog.occurrence.event.id}
-            {...dialog}
-            onCountdown={(id, shown) =>
-              changeSettings({ countdowns: withCountdown(settings.countdowns, id, shown) })
-            }
-            onClose={() => setDialog(null)}
-          />
-        ))}
+      <Suspense fallback={null}>
+        {dialog &&
+          ('task' in dialog ? (
+            <TaskDialog.Show task={dialog.task} onClose={() => setDialog(null)} />
+          ) : 'occurrence' in dialog && dialog.occurrence.event.person ? (
+            <PersonDialog.Show
+              key={dialog.occurrence.event.id}
+              event={dialog.occurrence.event}
+              onClose={() => setDialog(null)}
+            />
+          ) : (
+            <EventDialog.Show
+              key={'day' in dialog ? 'new' : dialog.occurrence.event.id}
+              {...dialog}
+              onCountdown={(id, shown) =>
+                changeSettings({ countdowns: withCountdown(settings.countdowns, id, shown) })
+              }
+              onClose={() => setDialog(null)}
+            />
+          ))}
+      </Suspense>
     </AppContext>
   );
 }

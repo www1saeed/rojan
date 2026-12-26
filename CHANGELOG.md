@@ -2,6 +2,10 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- The app starts faster. Forms and less used pages have files of their own.
+
 ## App 0.22.0 (2026-12-26)
 
 - The start page is black only on days of mourning that are public holidays. The others can be added in the settings.

@@ -8,13 +8,13 @@ import {
 } from '@rojan/ical';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { engine } from './calendar';
+import { MAX_CALENDAR_FILE } from './calendar-file-size';
 import { useApp } from './context';
 import { decodeCalendarFile } from './decode';
 import { platform } from '@platform';
 import { askForReminders } from './notification-state';
 import { viewerZone } from './settings';
 
-export const MAX_CALENDAR_FILE = 10 * 1024 * 1024;
 const LISTED = 20;
 
 type Result =
