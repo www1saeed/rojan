@@ -1562,3 +1562,23 @@ body:has(.to-top) .app-footer {
   min-height: 80dvh;
   font-size: 1.2rem;
 }
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: none;
+  }
+  #root {
+    max-width: none;
+    padding: 0;
+  }
+  .app-header,
+  .app-footer,
+  .notices,
+  .explore,
+  .period-controls,
+  .to-top {
+    display: none;
+  }
+}

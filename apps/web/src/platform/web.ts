@@ -62,6 +62,14 @@ export const platform: Platform = {
         timeout: 30_000,
       }),
     ),
+  print(name) {
+    const { title } = document;
+    document.title = name;
+    // Some browsers go on while the window is open, so the name may not change back too early.
+    window.addEventListener('afterprint', () => (document.title = title), { once: true });
+    window.print();
+    return Promise.resolve();
+  },
   createStorage(engine) {
     const database = lazyDatabase(DATABASE);
     return {

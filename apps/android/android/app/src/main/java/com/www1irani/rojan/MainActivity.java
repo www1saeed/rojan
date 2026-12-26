@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FilesPlugin.class);
         registerPlugin(LocationPlugin.class);
         registerPlugin(PrayerAlertsPlugin.class);
+        registerPlugin(PrinterPlugin.class);
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);

@@ -1,9 +1,10 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import { CalendarHeart } from 'lucide-react';
+import { CalendarHeart, Printer } from 'lucide-react';
 import { engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
 import { OccasionNote } from '../DateList';
 import { PanelTitle } from '../PanelTitle';
+import { to } from '../pages/addresses';
 import { daysOf } from '../period';
 import { Holidays } from './Holidays';
 import { YearMonths } from './YearMonths';
@@ -24,6 +25,12 @@ export function YearView() {
   return (
     <>
       <YearMonths calendar={primary} year={year} holidays={holidays} marked={marked} />
+      <p className="year-print">
+        <a className="button-like" href={to('print', l10n.locale)}>
+          <Printer size={18} aria-hidden="true" />
+          {l10n.text('view.print')}
+        </a>
+      </p>
       <section className="panel year-holidays">
         <PanelTitle icon={CalendarHeart}>{l10n.text('year.holidays')}</PanelTitle>
         {holidays.length > 0 && (
