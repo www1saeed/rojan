@@ -221,6 +221,7 @@ export default function CardsView() {
         cards={saved.cards}
         onOpen={(opened, selected) => void openDesigner(opened, selected)}
         onReload={saved.reload}
+        onLoaded={() => setOwn(undefined)}
         settled={saved.settled}
       />
       <div className="cards-layout">

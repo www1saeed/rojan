@@ -259,6 +259,18 @@ test('takes the cards to another device in a file', async ({ page, browser }) =>
   await load(page, await readFile(file));
   await expect(page.getByText('Already here: 1.')).toBeVisible();
 
+  // A newer state from the file is the one that opens, also if the card was open before.
+  await page.locator('.saved-card').click();
+  await expect(part(page, 'Sara')).toBeVisible();
+  await page.goBack();
+  const newer = (await readFile(file, 'utf8'))
+    .replace(/"changed":\d+/, `"changed":${Date.now() + 60_000}`)
+    .replace('"text":"Sara"', '"text":"Mina"');
+  await load(page, Buffer.from(newer));
+  await expect(page.getByText('Cards updated: 1.')).toBeVisible();
+  await page.locator('.saved-card').click();
+  await expect(part(page, 'Mina')).toBeVisible();
+
   const context = await browser.newContext();
   const other = await context.newPage();
   await other.goto('http://localhost:4173/en/#cards');
