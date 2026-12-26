@@ -1,0 +1,62 @@
+@import '../nowruz/nowruz.css';
+.ramadan {
+  display: grid;
+  gap: 1.2rem;
+}
+.ramadan .nowruz-hero {
+  margin-bottom: 0;
+}
+.ramadan-meal strong {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.ramadan-card {
+  justify-self: start;
+}
+.ramadan-choice h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.ramadan-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.ramadan-table :is(th, td) {
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.ramadan-table .chip {
+  margin-inline-start: 0.5rem;
+}
+.ramadan-table [data-qadr] {
+  background: var(--soft);
+}
+.ramadan-table [aria-current] {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--strong);
+}
+/* Only for paper, where the title of the page is missing. */
+.ramadan-title {
+  display: none;
+}
+@media (max-width: 560px) {
+  .ramadan-length {
+    display: none;
+  }
+}
+@media print {
+  .ramadan > :not(.ramadan-table),
+  .ramadan-table .card-actions {
+    display: none;
+  }
+  .ramadan-title {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .ramadan-table :is(th, td) {
+    padding-block: 0.22rem;
+  }
+}

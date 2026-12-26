@@ -10,6 +10,7 @@ const PAGES = [
     'science',
     'history',
     'nowruz',
+    'ramadan',
     'converter',
     'age',
     'occasions',

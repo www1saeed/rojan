@@ -1,8 +1,10 @@
+import { civilDateAt } from '@rojan/calendar-core';
 import { createLocalizer, type Locale } from '@rojan/localization';
 import brand from '../../../../config/brand.json';
 import { engine } from '../calendar';
 import { BOOK as HISTORY } from '../history/texts';
 import { nowruzAt } from '../nowruz/model';
+import { ramadanAt } from '../ramadan/model';
 import { BOOK as SCIENCE } from '../science/texts';
 import { solarYear } from '../year/model';
 import { CALENDAR_YEARS, type Target, type View } from './addresses';
@@ -130,6 +132,24 @@ const TEXTS: Record<
   },
 };
 
+const RAMADAN: Record<Locale, Meta> = {
+  en: {
+    title: 'Ramadan {year}: fasting times for your city',
+    description:
+      'Ramadan {year} is expected to begin on {date}. End of Sahar and Iftar for every day and every city, to print or share.',
+  },
+  de: {
+    title: 'Ramadan {year}: Fastenzeiten für deine Stadt',
+    description:
+      'Der Ramadan {year} beginnt voraussichtlich am {date}. Ende von Sahar und Iftar für jeden Tag und jede Stadt, zum Drucken oder Teilen.',
+  },
+  fa: {
+    title: 'ماه رمضان {year}: اوقات سحر و افطار شهر شما',
+    description:
+      'ماه رمضان {year} به احتمال زیاد {date} آغاز می‌شود. پایان سحر و زمان افطار برای هر روز و هر شهر، برای چاپ یا هم‌رسانی.',
+  },
+};
+
 const NOWRUZ: Record<Locale, Meta> = {
   fa: {
     title: 'نوروز {year}: ساعت دقیق تحویل سال و شمارش معکوس',
@@ -181,6 +201,16 @@ export function metaOf(target: Target, locale: Locale): Meta {
       title: `${title.replace('{year}', year)} | ${name}`,
       description: description.replace('{year}', year),
     };
+  }
+  if (view === 'ramadan') {
+    const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');
+    const { first, year } = ramadanAt(engine.toDayNumber(civilDateAt(new Date(), 'Asia/Tehran')));
+    const fill = (text: string) =>
+      text
+        .replace('{year}', l10n.number(year))
+        .replace('{date}', l10n.date(engine.fromDayNumber(first, 'gregorian')));
+    const { title, description } = RAMADAN[locale];
+    return { title: `${fill(title)} | ${name}`, description: fill(description) };
   }
   if (view === 'calendar') {
     const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');

@@ -19,6 +19,8 @@ import { TEXTS as INSTALL } from '../install/texts';
 import { questions } from '../nowruz/faq';
 import { nowruzAt } from '../nowruz/model';
 import NowruzView from '../nowruz/NowruzView';
+import { ramadanAt } from '../ramadan/model';
+import RamadanView from '../ramadan/RamadanView';
 import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
 import { defaultSettings, digitsFor, occasionGroup } from '../settings';
@@ -54,6 +56,7 @@ function state(locale: Locale): AppState {
     l10n: createLocalizer(locale, settings.digits),
     l10nFor: (calendar) => createLocalizer(locale, digitsFor(settings, calendar)),
     settings,
+    changeSettings: nothing,
     today,
     selected: today,
     select: nothing,
@@ -92,6 +95,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   if (view === 'science') return <ScienceView />;
   if (view === 'history') return <HistoryView />;
   if (view === 'nowruz') return <NowruzView />;
+  if (view === 'ramadan') return <RamadanView />;
   if (view === 'install') return <InstallView />;
   if (view === 'calendar') return <CalendarPage />;
   if (view === 'subscribe') return <SubscribeView />;
@@ -131,6 +135,19 @@ const element = (tag: string, attributes: Record<string, string>) =>
     .join(' ')} />`;
 
 /** The moment as an event, and the questions with their answers. */
+/** The dates are expected until the new moon has been seen, and the page says so. */
+function ramadanDescription(name: string): object {
+  const { first, length } = ramadanAt(today);
+  return {
+    about: {
+      '@type': 'Event',
+      name,
+      startDate: dayToIso(engine, first),
+      endDate: dayToIso(engine, first + length - 1),
+    },
+  };
+}
+
 function nowruzDescription(name: string, locale: Locale): object {
   const { begun: _, ...nowruz } = nowruzAt(Date.now());
   return {
@@ -270,6 +287,7 @@ function description(target: Target, locale: Locale): object {
         publisher: person,
         isAccessibleForFree: true,
         isPartOf: site,
+        ...(target === 'ramadan' ? ramadanDescription(title.split(' | ')[0]!) : {}),
         ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
         ...(year ? calendarDescription(year, locale) : {}),
         ...(target === 'install' ? installDescription(locale) : {}),
@@ -377,6 +395,7 @@ const VIEW_FILES: Record<string, string> = {
   science: 'src/science/ScienceView.tsx',
   history: 'src/history/HistoryView.tsx',
   nowruz: 'src/nowruz/NowruzView.tsx',
+  ramadan: 'src/ramadan/RamadanView.tsx',
   install: 'src/install/InstallView.tsx',
   calendar: 'src/year/CalendarPage.tsx',
   subscribe: 'src/subscribe/SubscribeView.tsx',
@@ -467,7 +486,7 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'age', 'occasions', 'subscribe', 'install', 'about'], 'en')}
+${list(['month', ...chapters('calendar'), 'nowruz', 'ramadan', 'converter', 'age', 'occasions', 'subscribe', 'install', 'about'], 'en')}
 
 The public holidays of Iran as a calendar file (iCalendar): ${holidayAddress('en')}
 

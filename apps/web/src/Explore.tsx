@@ -8,6 +8,7 @@ import {
   Info,
   Leaf,
   MonitorSmartphone,
+  MoonStar,
   Rss,
 } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -62,6 +63,14 @@ export function Explore() {
         <span>
           <strong>{l10n.text('view.nowruz')}</strong>
           {l10n.text('explore.nowruz')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
+      <a className="explore-about" href={to('ramadan', l10n.locale)}>
+        <MoonStar size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.ramadan')}</strong>
+          {l10n.text('explore.ramadan')}
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>

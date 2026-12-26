@@ -2,6 +2,12 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- A page about Ramadan: the days until it begins, then the time until the end of Sahar or Iftar. A table shows the fasting
+  times of all days for every city, to print or to share as a picture. Dates that still depend on the new moon are marked
+  as expected.
+
 ## App 0.20.0 (2026-12-26)
 
 - A designer for greeting cards: every text can be moved, resized, turned and changed on its own, with a finger, the mouse

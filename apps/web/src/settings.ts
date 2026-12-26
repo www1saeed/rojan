@@ -33,6 +33,10 @@ export interface PrayerAlert {
   readonly before: (typeof ALERT_MINUTES)[number];
 }
 
+/** Minutes before dawn at which many stop eating in Ramadan, to be on the safe side. */
+export const IMSAK_MINUTES = [0, 5, 10, 15, 20] as const;
+export type ImsakMinutes = (typeof IMSAK_MINUTES)[number];
+
 export interface Settings {
   readonly locale: Locale;
   readonly primary: CalendarKind;
@@ -56,6 +60,8 @@ export interface Settings {
   readonly nowruzHidden: string;
   /** IDs of the events whose days are counted down on the start page. */
   readonly countdowns: readonly string[];
+  /** Minutes before dawn at which the fast begins on the page about Ramadan. */
+  readonly imsak: ImsakMinutes;
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;
 }
@@ -101,6 +107,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     prayerAlerts: {},
     nowruzHidden: '',
     countdowns: [],
+    imsak: 0,
     installHidden: false,
   };
 }
@@ -188,6 +195,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     countdowns: Array.isArray(stored['countdowns'])
       ? stored['countdowns'].filter((id): id is string => typeof id === 'string').slice(-100)
       : defaults.countdowns,
+    imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
 }
