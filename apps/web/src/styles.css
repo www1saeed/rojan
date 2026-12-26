@@ -365,6 +365,10 @@ button + .hint {
 .error:empty {
   display: none;
 }
+/* An empty field with dir="auto" counts as Latin, which puts a Persian example on the wrong side. */
+html[dir='rtl'] [dir='auto']:placeholder-shown {
+  direction: rtl;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;
