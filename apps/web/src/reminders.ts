@@ -9,6 +9,7 @@ import { engine } from './calendar';
 import { platform } from '@platform';
 import { ICON, useNotificationState } from './notification-state';
 import type { PlannedReminder } from './platform/planned';
+import { isRemindedOf } from './tasks/model';
 import type { OpenReminder, ReminderLog } from './storage/reminder-log';
 
 const CHECK_INTERVAL = 30_000;
@@ -54,7 +55,10 @@ export function useReminders(options: Options): Reminders {
     ({ eventId, step, day }: OpenReminder): PersonalOccurrence | undefined => {
       const event = events.find(({ id }) => id === eventId);
       return (
-        event && occurrencesBetween(engine, [event], day, day, zone).find((o) => o.step === step)
+        event &&
+        occurrencesBetween(engine, [event], day, day, zone).find((o) =>
+          isRemindedOf(o, { step, day }),
+        )
       );
     },
     [events, zone],
