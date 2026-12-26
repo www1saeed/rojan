@@ -31,7 +31,7 @@ export function newYear(year: number): NewYear {
   // A Julian Date is a whole number at noon.
   const julianDate = marchEquinox(year + 621);
   const local = julianDate + TEHRAN;
-  const minutes = Math.round((local + 0.5) * 1440);
+  const minutes = Math.floor((local + 0.5) * 1440);
   const hours = (local - (day - 1)) * 24;
   return {
     year,
