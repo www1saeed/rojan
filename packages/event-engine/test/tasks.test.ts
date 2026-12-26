@@ -58,7 +58,10 @@ describe('tasks', () => {
   });
 
   it('are in the backup, which older versions refuse then', () => {
-    const all = data([task('a', 2)], { lists: [list] });
+    const all = data([task('a', 2)], {
+      lists: [list],
+      phrases: [{ ...list, id: 'p', name: 'Milk' }],
+    });
     const text = writeBackup({ createdAt: at(5), data: all });
     expect(JSON.parse(text)).toHaveProperty('schemaVersion', 6);
     expect(readBackup(engine, text)).toMatchObject({ backup: { data: all } });
@@ -85,18 +88,31 @@ describe('tasks', () => {
     const phone = data([task('a', 5, { title: 'phone' }), task('gone', 2), task('b', 2)]);
     const computer = data([task('a', 3), task('c', 2), task('kept', 9)], {
       lists: [list],
+      phrases: [
+        { ...list, id: 'p', name: 'Milk' },
+        { ...list, id: 'old', name: 'Tea' },
+      ],
       deletions: [
         { id: 'gone', deletedAt: at(4) },
         { id: 'b', deletedAt: at(1) },
       ],
     });
-    const withDeleted = { ...phone, deletions: [{ id: 'kept', deletedAt: at(8) }] };
+    const withDeleted = {
+      ...phone,
+      deletions: [
+        { id: 'kept', deletedAt: at(8) },
+        { id: 'old', deletedAt: at(8) },
+      ],
+    };
     const next = applyChange(withDeleted, exchangeChange(withDeleted, computer, new Map(), at(20)));
     const other = applyChange(computer, exchangeChange(computer, withDeleted, new Map(), at(20)));
     const titles = ({ tasks = [] }: PersonalData) => tasks.map(({ title }) => title).sort();
     expect(titles(next)).toEqual(['b', 'c', 'kept', 'phone']);
     expect(titles(other)).toEqual(titles(next));
     expect(next.lists).toEqual([list]);
+    // What somebody has removed from the texts does not come back.
+    expect(next.phrases?.map(({ name }) => name)).toEqual(['Milk']);
+    expect(other.phrases).toEqual(next.phrases);
     expect(next.deletions?.map(({ id }) => id)).toContain('gone');
   });
 });

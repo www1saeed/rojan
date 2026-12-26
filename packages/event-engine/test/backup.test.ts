@@ -108,6 +108,7 @@ describe('restore', () => {
       categories: { put: [], remove: [] },
       tasks: { put: [], remove: [] },
       lists: { put: [], remove: [] },
+      phrases: { put: [], remove: [] },
     });
   });
 });

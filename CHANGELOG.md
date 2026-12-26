@@ -2,15 +2,18 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.22.0 (2026-12-26)
 
 - The start page is black only on days of mourning that are public holidays. The others can be added in the settings.
 - Reminders in Ramadan: some time before Sahar ends, on Android also as an alarm, and at Iftar, also with the azan.
-- Android: the app has an azan of its own. Another recording can still be chosen.
+- Android: the app has an azan of its own, in the Shia or the Sunni wording. Another recording can still be chosen.
 - Android: a second widget shows the whole month with holidays, a second calendar and, if you like, dots for your events.
 - Share an event or a birthday as a link. Whoever opens it sees the event and can add it to their own calendar. The event is in the link itself, not on a server. On Android, such links open in the app.
 - Tasks: with or without a day, in lists, with a checklist and a reminder. One line is enough: "Buy a present on Friday at 5pm". Tasks with a day also appear in the calendar. They are part of the backup; older versions of Rojan cannot read a backup with tasks.
 - One search for everything: dates such as "13 Farvardin", your events and tasks, birthdays, occasions and pages.
+- Texts of tasks and checklists are remembered and offered while typing. They can be corrected and deleted.
+- An event can be sent directly by WhatsApp, Telegram or email.
+- Every search has a button that empties it.
 
 ## App 0.21.1 (2026-12-26)
 

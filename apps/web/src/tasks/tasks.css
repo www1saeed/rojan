@@ -137,3 +137,79 @@
   flex: 1;
   min-width: 0;
 }
+.phrase-input {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.phrase-input > input {
+  width: 100%;
+}
+.phrase-input > ul {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 0.25rem) 0 auto;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+.phrase-input > ul > li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.6rem;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: calc(var(--radius) - 0.2rem);
+  color: var(--text);
+  font-weight: 400;
+  cursor: pointer;
+}
+.phrase-input svg {
+  flex: none;
+  color: var(--muted);
+}
+.phrase-input bdi,
+.phrases li > bdi {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.phrase-input li:is(:hover, [aria-selected='true']) {
+  background: var(--soft);
+}
+.phrases[open] {
+  display: grid;
+  gap: 0.75rem;
+}
+.phrases[open] > button {
+  justify-self: start;
+}
+.phrases ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.phrases li,
+.phrases li > form {
+  display: flex;
+  flex: 1;
+  gap: 0.4rem;
+  align-items: center;
+}
+.phrases li + li {
+  border-top: 1px solid var(--line);
+}
+.phrases li {
+  padding-block: 0.3rem;
+}
+.phrases li input {
+  flex: 1;
+  min-width: 0;
+}

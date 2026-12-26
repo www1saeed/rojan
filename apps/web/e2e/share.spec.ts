@@ -24,6 +24,8 @@ test('brings an event to the calendar of somebody else', async ({ page, browser 
   await addDinner(page);
   const link = await linkOf(page, 'شام Dinner');
   await expect(page.getByRole('dialog')).toContainText('not stored on a server');
+  const target = page.getByRole('dialog').getByRole('link', { name: 'WhatsApp' });
+  expect(decodeURIComponent((await target.getAttribute('href'))!)).toContain(link);
   // Whoever has sent it has it already.
   await page.goto(local(link));
   await expect(page.locator('.shared-event')).toContainText('already in your calendar');

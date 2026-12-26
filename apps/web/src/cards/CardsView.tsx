@@ -1,7 +1,8 @@
-import { PencilRuler, Search } from 'lucide-react';
+import { PencilRuler } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMinute } from '../browser-state';
 import { nowruzAt } from '../nowruz/model';
+import { SearchField } from '../SearchField';
 import { useScience } from '../science/use-science';
 import {
   CARD_LINES,
@@ -250,21 +251,16 @@ export default function CardsView() {
         </section>
         <div className="panel card-form">
           <div className="card-search">
-            <label>
-              <span className="card-label">
-                <Search size={16} aria-hidden="true" />
-                {text('search')}
-              </span>
-              <input
-                type="search"
-                dir="auto"
-                autoComplete="off"
-                enterKeyHint="search"
-                placeholder={text('searchExample')}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
+            <label className="card-label" htmlFor="card-search">
+              {text('search')}
             </label>
+            <SearchField
+              id="card-search"
+              dir="auto"
+              placeholder={text('searchExample')}
+              value={query}
+              onChange={setQuery}
+            />
             <p role="status" className="hint">
               {searching &&
                 (templates.length > 0

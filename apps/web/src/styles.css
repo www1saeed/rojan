@@ -1055,7 +1055,7 @@ main > .day {
   max-width: 28rem;
   margin-block: 0.5rem 1rem;
 }
-.search svg {
+.search > svg {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0.8rem;
@@ -1065,6 +1065,27 @@ main > .day {
 .search input {
   width: 100%;
   padding-inline-start: 2.5rem;
+}
+.search input[type='search']:not(:placeholder-shown) {
+  padding-inline-end: 3rem;
+}
+.search ::-webkit-search-cancel-button {
+  display: none;
+}
+.search-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.2rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  min-height: 0;
+  height: 2.5rem;
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
 }
 .search ::placeholder {
   color: var(--muted);

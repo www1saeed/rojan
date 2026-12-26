@@ -1,6 +1,14 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
 import type { PersonalChange } from './repository';
-import type { Category, Deletion, PersonalData, PersonalEvent, Task, TaskList } from './types';
+import type {
+  Category,
+  Deletion,
+  PersonalData,
+  PersonalEvent,
+  Phrase,
+  Task,
+  TaskList,
+} from './types';
 import { checkCategory, checkDeletion, checkEvent, checkTask, checkTaskList } from './validation';
 
 export const BACKUP_FORMAT = 'rojan-backup';
@@ -13,8 +21,8 @@ export const SCHEMA_VERSION = 6;
 /** A file with a password; what is inside has a version of its own. */
 export const ENCRYPTED_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
-const versionFor = ({ events, tasks, lists }: PersonalData): number =>
-  tasks?.length || lists?.length
+const versionFor = ({ events, tasks, lists, phrases }: PersonalData): number =>
+  tasks?.length || lists?.length || phrases?.length
     ? 6
     : events.some(({ recurrence }) => recurrence?.position)
       ? 5
@@ -73,7 +81,7 @@ export function readBackup(
     categories.push(checked.value);
   }
   // Older backups have none of these.
-  for (const list of [file.tasks, file.lists, file.deletions]) {
+  for (const list of [file.tasks, file.lists, file.phrases, file.deletions]) {
     if (list !== undefined && !Array.isArray(list)) return { problem: 'invalid-entry' };
   }
   const tasks: Task[] = [];
@@ -88,13 +96,19 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     lists.push(checked.value);
   }
+  const phrases: Phrase[] = [];
+  for (const entry of (file.phrases as unknown[] | undefined) ?? []) {
+    const checked = checkTaskList(entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    phrases.push(checked.value);
+  }
   const deletions: Deletion[] = [];
   for (const entry of (file.deletions as unknown[] | undefined) ?? []) {
     const checked = checkDeletion(entry);
     if ('problem' in checked) return { problem: 'invalid-entry' };
     deletions.push(checked.value);
   }
-  for (const list of [events, categories, tasks, lists, deletions]) {
+  for (const list of [events, categories, tasks, lists, phrases, deletions]) {
     if (new Set(list.map(({ id }) => id)).size !== list.length) return { problem: 'invalid-entry' };
   }
   const data = {
@@ -102,6 +116,7 @@ export function readBackup(
     categories,
     ...(tasks.length > 0 ? { tasks } : {}),
     ...(lists.length > 0 ? { lists } : {}),
+    ...(phrases.length > 0 ? { phrases } : {}),
     ...(deletions.length > 0 ? { deletions } : {}),
   };
   return { backup: { createdAt, data, settings } };
@@ -150,6 +165,7 @@ export function restoreChange(
       },
       tasks: dated(current.tasks, backup.tasks),
       lists: dated(current.lists, backup.lists),
+      phrases: dated(current.phrases, backup.phrases),
     };
   }
   return {
@@ -162,5 +178,6 @@ export function restoreChange(
     categories: { put: backup.categories.filter(({ id }) => !categories.has(id)) },
     tasks: dated(current.tasks, backup.tasks),
     lists: dated(current.lists, backup.lists),
+    phrases: dated(current.phrases, backup.phrases),
   };
 }

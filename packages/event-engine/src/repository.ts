@@ -1,4 +1,12 @@
-import type { Category, Deletion, PersonalData, PersonalEvent, Task, TaskList } from './types';
+import type {
+  Category,
+  Deletion,
+  PersonalData,
+  PersonalEvent,
+  Phrase,
+  Task,
+  TaskList,
+} from './types';
 
 interface RecordChange<T> {
   /** Records to add or to replace. */
@@ -13,6 +21,7 @@ export interface PersonalChange {
   readonly categories?: RecordChange<Category>;
   readonly tasks?: RecordChange<Task>;
   readonly lists?: RecordChange<TaskList>;
+  readonly phrases?: RecordChange<Phrase>;
   readonly deletions?: RecordChange<Deletion>;
 }
 
@@ -36,11 +45,13 @@ export function applyChange(data: PersonalData, change: PersonalChange): Persona
   const deletions = applyRecords(data.deletions ?? [], change.deletions);
   const tasks = applyRecords(data.tasks ?? [], change.tasks);
   const lists = applyRecords(data.lists ?? [], change.lists);
+  const phrases = applyRecords(data.phrases ?? [], change.phrases);
   return {
     events: applyRecords(data.events, change.events),
     categories: applyRecords(data.categories, change.categories),
     ...(tasks.length > 0 ? { tasks } : {}),
     ...(lists.length > 0 ? { lists } : {}),
+    ...(phrases.length > 0 ? { phrases } : {}),
     ...(deletions.length > 0 ? { deletions } : {}),
   };
 }
@@ -54,8 +65,8 @@ export function withDeletions(
   change: PersonalChange,
   now: string,
 ): PersonalChange {
-  const { events, categories, tasks, lists, deletions } = change;
-  const changes = [events, categories, tasks, lists];
+  const { events, categories, tasks, lists, phrases, deletions } = change;
+  const changes = [events, categories, tasks, lists, phrases];
   const removed = changes.flatMap((records) => records?.remove ?? []);
   const stored = changes.flatMap((records) => (records?.put ?? []).map(({ id }) => id));
   const given = new Set(deletions?.put?.map(({ id }) => id));
@@ -73,6 +84,7 @@ export function withDeletions(
     ...(events?.put ? { events: { ...events, put: events.put.map(back) } } : {}),
     ...(tasks?.put ? { tasks: { ...tasks, put: tasks.put.map(back) } } : {}),
     ...(lists?.put ? { lists: { ...lists, put: lists.put.map(back) } } : {}),
+    ...(phrases?.put ? { phrases: { ...phrases, put: phrases.put.map(back) } } : {}),
     deletions: { put, remove },
   };
 }
@@ -93,5 +105,6 @@ export const invertChange = (data: PersonalData, change: PersonalChange): Person
   categories: invertRecords(data.categories, change.categories),
   ...(change.tasks ? { tasks: invertRecords(data.tasks ?? [], change.tasks) } : {}),
   ...(change.lists ? { lists: invertRecords(data.lists ?? [], change.lists) } : {}),
+  ...(change.phrases ? { phrases: invertRecords(data.phrases ?? [], change.phrases) } : {}),
   ...(change.deletions ? { deletions: invertRecords(data.deletions ?? [], change.deletions) } : {}),
 });

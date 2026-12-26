@@ -44,6 +44,8 @@ export interface SaharAlert {
   /** Minutes before the end of the meal. */
   readonly before: (typeof SAHAR_MINUTES)[number];
 }
+/** The two wordings of the recordings in the app for Android. */
+export const AZANS = ['shia', 'sunni'] as const;
 export interface PrayerAlert {
   readonly kind: AlertKind;
   readonly before: (typeof ALERT_MINUTES)[number];
@@ -92,6 +94,8 @@ export interface Settings {
   /** Only in Ramadan. */
   readonly saharAlert: SaharAlert;
   readonly iftarAlert: (typeof IFTAR_KINDS)[number];
+  /** Which azan the app plays if the user has chosen no file. */
+  readonly azan: (typeof AZANS)[number];
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;
 }
@@ -146,6 +150,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     imsak: 0,
     saharAlert: { kind: 'off', before: 45 },
     iftarAlert: 'off',
+    azan: 'shia',
     installHidden: false,
   };
 }
@@ -251,6 +256,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
     saharAlert: 'saharAlert' in stored ? parseSahar(stored['saharAlert']) : defaults.saharAlert,
     iftarAlert: one('iftarAlert', IFTAR_KINDS, defaults.iftarAlert),
+    azan: one('azan', AZANS, defaults.azan),
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
 }

@@ -139,7 +139,10 @@ export interface TaskList {
   readonly updatedAt: string;
 }
 
-/** What is left of a deleted event, category, task or list, so that another device can delete it, too. */
+/** A text that was used for a task or an item, offered again while typing. "updatedAt" is its last use. */
+export type Phrase = TaskList;
+
+/** What is left of a deleted event, category, task, list or phrase, so that another device can delete it, too. */
 export interface Deletion {
   readonly id: string;
   readonly deletedAt: string;
@@ -151,6 +154,7 @@ export interface PersonalData {
   /** Missing if there are none. */
   readonly tasks?: readonly Task[];
   readonly lists?: readonly TaskList[];
+  readonly phrases?: readonly Phrase[];
   /** Missing if nothing was deleted. */
   readonly deletions?: readonly Deletion[];
 }

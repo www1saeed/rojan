@@ -93,3 +93,50 @@ test('reminds of a task and does not lose a time that cannot be read', async ({ 
   await expect(page.locator('.reminders')).toHaveCount(0);
   await expect(page.getByText('Done (1)')).toBeVisible();
 });
+
+test('remembers texts, offers them while typing and lets the user manage them', async ({
+  page,
+}) => {
+  await open(page);
+  const input = page.getByRole('combobox', { name: 'New task' });
+  await add(page, 'Buy saffron today');
+  await page.getByRole('checkbox', { name: 'Done: Buy saffron' }).click();
+  await input.fill('saf');
+  const offers = page.getByRole('listbox', { name: 'Texts used before' });
+  await expect(offers.getByRole('option')).toHaveText(['Buy saffron']);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Buy saffron');
+  await expect(offers).toHaveCount(0);
+  // The day next to the text stays.
+  await input.fill('tomorrow buy');
+  await offers.getByRole('option').click();
+  await expect(input).toHaveValue(/^tomorrow Buy saffron$/);
+
+  // In a checklist, a tap adds the item. Escape closes only the list.
+  await page.getByRole('button', { name: 'With checklist and reminder' }).click();
+  const dialog = page.getByRole('dialog');
+  const item = dialog.getByRole('combobox', { name: 'New item' });
+  await item.fill('buy');
+  await item.press('Escape');
+  await expect(dialog).toBeVisible();
+  await item.fill('buy s');
+  await dialog.getByRole('listbox').getByRole('option').click();
+  await expect(dialog.getByLabel('Item 1', { exact: true })).toHaveValue('Buy saffron');
+  await item.fill('Rice');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  const saved = page.locator('.phrases');
+  await saved.getByText('Saved texts (2)').click();
+  await saved.getByRole('button', { name: 'Edit “Rice”' }).click();
+  await saved.getByLabel('Edit “Rice”').fill('Basmati rice');
+  await saved.getByRole('button', { name: 'Save', exact: true }).click();
+  await saved.getByLabel('New text').fill('Call grandmother');
+  await saved.getByRole('button', { name: 'Save text' }).click();
+  await saved.getByRole('button', { name: 'Delete “Buy saffron”' }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.reload();
+  await saved.getByText('Saved texts (2)').click();
+  await expect(saved.locator('li')).toHaveText(['Call grandmother', 'Basmati rice']);
+});

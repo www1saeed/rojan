@@ -27,6 +27,9 @@ export const UPGRADES: readonly Upgrade[] = [
     database.createObjectStore('tasks', { keyPath: 'id' });
     database.createObjectStore('lists', { keyPath: 'id' });
   },
+  (database) => {
+    database.createObjectStore('phrases', { keyPath: 'id' });
+  },
 ];
 
 /** Opens the database on first use and hands the same connection to everyone who asks. */

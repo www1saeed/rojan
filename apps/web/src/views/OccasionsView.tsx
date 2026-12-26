@@ -1,4 +1,4 @@
-import { BadgeCheck, Search, X } from 'lucide-react';
+import { BadgeCheck, X } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { engine, eventCalendar } from '../calendar';
 import { CardButton } from '../cards/CardButton';
@@ -8,6 +8,7 @@ import { OccasionNote, OccasionTitle } from '../DateList';
 import { inGroups, occasionFilter } from '../search';
 import { OCCASION_GROUPS, type OccasionGroup } from '../settings';
 import { to } from '../pages/addresses';
+import { SearchField } from '../SearchField';
 
 export interface OccasionSearch {
   readonly query: string;
@@ -60,16 +61,12 @@ export function OccasionsView(props: {
   };
   return (
     <>
-      <label className="search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          type="search"
-          value={query}
-          placeholder={l10n.text('occasions.search')}
-          aria-label={l10n.text('occasions.search')}
-          onChange={(e) => onSearch({ ...search, query: e.target.value })}
-        />
-      </label>
+      <SearchField
+        value={query}
+        placeholder={l10n.text('occasions.search')}
+        aria-label={l10n.text('occasions.search')}
+        onChange={(next) => onSearch({ ...search, query: next })}
+      />
       <div
         ref={filters}
         className="filters"

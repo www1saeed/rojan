@@ -77,7 +77,7 @@ public class AlarmService extends Service {
         try {
             // The plan itself is too large for an intent.
             JSONObject texts = new JSONObject();
-            for (String name : new String[] { "channel", "alarmChannel", "stop", "later" }) texts.put(name, plan.optString(name));
+            for (String name : new String[] { "channel", "alarmChannel", "stop", "later", "azan" }) texts.put(name, plan.optString(name));
             context.startForegroundService(
                 new Intent(context, AlarmService.class).putExtra(ALERT, alert.toString()).putExtra(PLAN, texts.toString())
             );
@@ -151,7 +151,8 @@ public class AlarmService extends Service {
         File file = AzanFile.get(this);
         if (azan && file.exists() && play(Uri.fromFile(file), false)) return;
         // The one of the app, if the user has no other or it is broken.
-        if (azan && play(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.azan), false)) return;
+        int recording = "sunni".equals(plan.optString("azan")) ? R.raw.azan_sunni : R.raw.azan_shia;
+        if (azan && play(Uri.parse("android.resource://" + getPackageName() + "/" + recording), false)) return;
         Uri uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
         if (uri != null && play(uri, true)) return;
         // The user has none, or it cannot be read before the device is unlocked.
