@@ -9,6 +9,8 @@ App, data and schema versions are independent of each other.
   undone.
 - Own photos on greeting cards, in seven frames such as an arch, a carpet medallion or an illumination, or as the
   background. They stay on the device, and the finished card does not tell where or when they were taken.
+- "My cards": designed cards are stored on the device and can be changed later, used for somebody else or deleted. They are
+  not a part of the backup file.
 
 ## App 0.19.0 (2026-12-26)
 

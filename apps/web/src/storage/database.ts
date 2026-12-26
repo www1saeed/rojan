@@ -26,10 +26,13 @@ export const UPGRADES: readonly Upgrade[] = [
 ];
 
 /** Opens the database on first use and hands the same connection to everyone who asks. */
-export function lazyDatabase(name: string): () => Promise<IDBPDatabase> {
+export function lazyDatabase(
+  name: string,
+  upgrades: readonly Upgrade[] = UPGRADES,
+): () => Promise<IDBPDatabase> {
   let opened: Promise<IDBPDatabase> | undefined;
   return () => {
-    opened ??= openDatabase(name).then(
+    opened ??= openDatabase(name, upgrades).then(
       (db) => {
         // Open again on next use if the browser or another tab closed the connection.
         db.addEventListener('close', () => (opened = undefined));
