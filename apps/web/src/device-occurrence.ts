@@ -1,3 +1,4 @@
+import { titlesOf } from './people/titles';
 import { dayToIso, fromInstant, type PersonalOccurrence } from '@rojan/event-engine';
 import type { CSSProperties } from 'react';
 import { clampDay, engine, FIRST_DAY, LAST_DAY } from './calendar';
@@ -75,8 +76,10 @@ export function withoutCopies(
   others: readonly DeviceOccurrence[],
   ownIds: ReadonlySet<string>,
 ): readonly DeviceOccurrence[] {
-  const look = ({ event, firstDay, lastDay, time }: PersonalOccurrence) =>
-    JSON.stringify([event.title.trim(), firstDay, lastDay, time?.start, time?.end]);
-  const known = new Set(own.map(look));
-  return others.filter((other) => !ownIds.has(other.device.link) && !known.has(look(other)));
+  const look = (title: string, { firstDay, lastDay, time }: PersonalOccurrence) =>
+    JSON.stringify([title.trim(), firstDay, lastDay, time?.start, time?.end]);
+  const known = new Set(own.flatMap((o) => titlesOf(o.event).map((title) => look(title, o))));
+  return others.filter(
+    (other) => !ownIds.has(other.device.link) && !known.has(look(other.event.title, other)),
+  );
 }

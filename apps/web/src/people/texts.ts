@@ -1,4 +1,5 @@
-import type { Locale } from '@rojan/localization';
+import { LOCALES, type Locale } from '@rojan/localization';
+import { KNOWN_GROUPS } from './model';
 
 const en = {
   title: 'Birthdays',
@@ -174,3 +175,13 @@ const fa: Texts = {
 };
 
 export const TEXTS: Record<Locale, Texts> = { en, de, fa };
+
+/** A typed name of a group. One that the app knows by itself, in any language, is not a new one. */
+export function groupNamed(name: string): string {
+  const typed = name.trim();
+  const same = (label: string) => label.toLowerCase() === typed.toLowerCase();
+  return (
+    KNOWN_GROUPS.find((group) => LOCALES.some((locale) => same(TEXTS[locale][`group.${group}`]))) ??
+    typed
+  );
+}

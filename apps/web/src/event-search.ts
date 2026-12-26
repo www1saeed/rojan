@@ -5,6 +5,7 @@ import {
   type PersonalOccurrence,
 } from '@rojan/event-engine';
 import { engine } from './calendar';
+import { titlesOf } from './people/titles';
 import { textFilter } from './search';
 
 /** Most series come back soon; only the others need a look further ahead. */
@@ -29,8 +30,10 @@ export function searchEvents(
   const coming: PersonalOccurrence[] = [];
   const past: PersonalOccurrence[] = [];
   for (const event of events) {
-    const { title, location, description, categoryId } = event;
-    const text = [title, location, description, categoryName(categoryId)].filter(Boolean);
+    const { location, description, categoryId } = event;
+    const text = [...titlesOf(event), location, description, categoryName(categoryId)].filter(
+      Boolean,
+    );
     if (!matches(text.join('\n'))) continue;
     const next = nextOccurrence(event, today, zone);
     if (next) coming.push(next);
