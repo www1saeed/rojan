@@ -98,6 +98,77 @@ test('changes the background, keeps the design and saves it', async ({ page }) =
   expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
 
+/** A photo of 300 × 200 points, red on the left and blue on the right. */
+async function photo(page: Page) {
+  const url = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [300, 200];
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(0, 0, 150, 200);
+    ctx.fillStyle = '#0000ff';
+    ctx.fillRect(150, 0, 150, 200);
+    return canvas.toDataURL('image/png');
+  });
+  const buffer = Buffer.from(url.split(',')[1]!, 'base64');
+  return { name: 'photo.png', mimeType: 'image/png', buffer };
+}
+/** The color at a place of the card, from 0 to 1. */
+const colorAt = (page: Page, x: number, y: number) =>
+  stage(page)
+    .locator('canvas')
+    .evaluate(
+      (canvas: HTMLCanvasElement, [x, y]) => {
+        const { data } = canvas
+          .getContext('2d')!
+          .getImageData(canvas.width * x, canvas.height * y, 1, 1);
+        return data[0]! > 200 && data[2]! < 90
+          ? 'red'
+          : data[2]! > 200 && data[0]! < 90
+            ? 'blue'
+            : '';
+      },
+      [x, y] as const,
+    );
+
+test('puts a photo into a frame and behind the card', async ({ page }) => {
+  await open(page);
+  const choose = async (button: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: button, exact: true }).click();
+    return chooser;
+  };
+  await (await choose('Photo')).setFiles(await photo(page));
+  await expect(page.getByRole('heading', { name: 'Selected: Photo' })).toBeVisible();
+  await expect.poll(() => colorAt(page, 0.4, 0.5)).toBe('red');
+  expect(await colorAt(page, 0.6, 0.5)).toBe('blue');
+  await page.getByRole('button', { name: 'Circle' }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  // Upside down, after two quarter turns
+  await page.getByRole('button', { name: 'Turn the photo' }).click();
+  await page.getByRole('button', { name: 'Turn the photo' }).click();
+  await expect.poll(() => colorAt(page, 0.4, 0.5)).toBe('blue');
+  await page.getByRole('slider', { name: 'Section, sideways' }).fill('100');
+  await expect.poll(() => colorAt(page, 0.4, 0.5)).toBe('red');
+
+  await page.getByRole('button', { name: 'As background' }).click();
+  await expect(part(page, 'Photo')).toHaveCount(0);
+  await page.getByRole('slider', { name: 'Veil over the photo' }).fill('0');
+  await expect.poll(() => colorAt(page, 0.02, 0.98)).toBe('blue');
+  await page.getByRole('button', { name: 'With picture' }).click();
+  await expect.poll(() => colorAt(page, 0.02, 0.98)).toBe('');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test('says when a file is not a picture that it can open', async ({ page }) => {
+  await open(page);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  const file = { name: 'photo.heic', mimeType: 'image/heic', buffer: Buffer.from('no picture') };
+  await (await chooser).setFiles(file);
+  await expect(page.getByRole('alert').filter({ hasText: 'cannot be opened here' })).toBeVisible();
+});
+
 test.describe('with two fingers', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 

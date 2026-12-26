@@ -11,7 +11,10 @@ import {
   CopyPlus,
   Crosshair,
   FlipHorizontal,
+  Image,
   ImagePlus,
+  Sticker,
+  RotateCwSquare,
   Palette,
   Redo2,
   SendToBack,
@@ -49,10 +52,13 @@ import {
   type Design,
   type DesignPart,
   type Ink,
-  type StickerPart,
+  type PhotoPart,
   type TextPart,
+  withGround,
 } from './model';
-import { fontsOf, pictureOf } from './paint';
+import { FRAME_IDS } from './frames';
+import { drawPart, fontsOf, pictureOf } from './paint';
+import { aspectOf, takePhoto, WHOLE, type Crop } from './photos';
 import './designer.css';
 import { Stage } from './Stage';
 import { DESIGN_TEXTS } from './texts';
@@ -158,10 +164,36 @@ export function Designer(props: {
     const size = 260 * Math.sqrt(width / height);
     add({ ...place, id: newId(), kind: 'sticker', sticker, size, mirrored: false });
   };
-  const nameOf = (part: DesignPart) =>
-    part.kind === 'text'
+  const [unreadable, setUnreadable] = useState(false);
+  /** Where the next photo goes. */
+  const [target, setTarget] = useState<'part' | 'ground'>('part');
+  const picker = useRef<HTMLInputElement>(null);
+  const askPhoto = (next: typeof target) => {
+    setTarget(next);
+    picker.current!.click();
+  };
+  const addPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setUnreadable(false);
+    let photo;
+    try {
+      photo = await takePhoto(file);
+    } catch {
+      setUnreadable(true);
+      return;
+    }
+    if (target === 'ground') change((now) => withGround(now, photo, WHOLE));
+    else {
+      const size = 620 * Math.min(1, Math.sqrt(1 / aspectOf(photo, WHOLE)));
+      add({ ...place, id: newId(), kind: 'photo', photo, crop: WHOLE, frame: 'plain', size });
+    }
+  };
+  const nameOf = (part: DesignPart) => {
+    if (part.kind === 'photo') return text('photo');
+    return part.kind === 'text'
       ? part.text.trim().replace(/\s+/g, ' ') || text('words')
       : text(`sticker.${part.sticker}`);
+  };
 
   // On the whole page, because a part that is removed takes the focus with it.
   useEffect(() => {
@@ -236,6 +268,9 @@ export function Designer(props: {
                 setPanel('stickers');
               }}
             >
+              <Sticker size={20} aria-hidden="true" />
+            </Tool>
+            <Tool label={text('addPhoto')} named onClick={() => askPhoto('part')}>
               <ImagePlus size={20} aria-hidden="true" />
             </Tool>
             <Tool
@@ -251,6 +286,21 @@ export function Designer(props: {
             </Tool>
             <ShareButton files={files} />
           </div>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            hidden
+            aria-label={text('addPhoto')}
+            onChange={(e) => {
+              void addPhoto(e.target.files?.[0]);
+              // The same photo can be chosen again.
+              e.target.value = '';
+            }}
+          />
+          <p role="alert" className="error">
+            {unreadable && text('photoFailed')}
+          </p>
           <CardStatus files={files} />
         </section>
         <div className="designer-side">
@@ -272,6 +322,24 @@ export function Designer(props: {
                     words={words}
                     onChange={set}
                     onRest={rest}
+                  />
+                )}
+                {part.kind === 'photo' && (
+                  <PhotoOptions
+                    part={part}
+                    onChange={set}
+                    onRest={rest}
+                    onGround={() => {
+                      change((now) =>
+                        withGround(
+                          { ...now, parts: now.parts.filter(({ id }) => id !== part.id) },
+                          part.photo,
+                          { ...part.crop, zoom: 1, x: 0, y: 0 },
+                        ),
+                      );
+                      setSelected(undefined);
+                      setPanel('ground');
+                    }}
                   />
                 )}
                 <PlaceOptions part={part} onChange={set} onRest={rest} />
@@ -329,7 +397,13 @@ export function Designer(props: {
                 ))}
               </Group>
             ) : panel === 'ground' ? (
-              <GroundOptions design={design} occasion={occasion} onChange={change} />
+              <GroundOptions
+                design={design}
+                occasion={occasion}
+                onChange={change}
+                onRest={rest}
+                onPhoto={() => askPhoto('ground')}
+              />
             ) : (
               <>
                 <Group label={text('parts')}>
@@ -509,7 +583,7 @@ function TextOptions({
   );
 }
 
-function PlaceOptions({ part, onChange, onRest }: OptionsProps<TextPart | StickerPart>) {
+function PlaceOptions({ part, onChange, onRest }: OptionsProps<DesignPart>) {
   const { text } = useScience(DESIGN_TEXTS);
   const [least, most] = SIZES[part.kind];
   const step = 24;
@@ -560,12 +634,98 @@ function PlaceOptions({ part, onChange, onRest }: OptionsProps<TextPart | Sticke
   );
 }
 
+/** Which part of a photo is seen. */
+function CropOptions(props: {
+  crop: Crop;
+  tag: string;
+  onChange: (crop: Crop, tag?: string) => void;
+  onRest: () => void;
+}) {
+  const { crop, tag, onChange, onRest } = props;
+  const { text } = useScience(DESIGN_TEXTS);
+  return (
+    <>
+      <Slider
+        label={text('zoom')}
+        value={crop.zoom * 100}
+        least={100}
+        most={500}
+        unit="%"
+        onChange={(zoom) => onChange({ ...crop, zoom: zoom / 100 }, `zoom-${tag}`)}
+        onRest={onRest}
+      />
+      {(['x', 'y'] as const).map((axis) => (
+        <Slider
+          key={axis}
+          label={text(axis === 'x' ? 'cropX' : 'cropY')}
+          // To the right, more of the right side is seen.
+          value={-crop[axis] * 100}
+          least={-100}
+          most={100}
+          onChange={(value) => onChange({ ...crop, [axis]: -value / 100 }, `crop-${axis}-${tag}`)}
+          onRest={onRest}
+        />
+      ))}
+      <button
+        type="button"
+        className="designer-turn"
+        onClick={() =>
+          onChange({ ...crop, x: 0, y: 0, quarter: ((crop.quarter + 1) % 4) as Crop['quarter'] })
+        }
+      >
+        <RotateCwSquare size={18} aria-hidden="true" />
+        {text('quarter')}
+      </button>
+    </>
+  );
+}
+
+function PhotoOptions({
+  part,
+  onChange,
+  onRest,
+  onGround,
+}: OptionsProps<PhotoPart> & { onGround: () => void }) {
+  const { text } = useScience(DESIGN_TEXTS);
+  return (
+    <>
+      <p className="hint">{text('photoHint')}</p>
+      <Group label={text('frame')} className="card-motifs">
+        {FRAME_IDS.map((frame) => (
+          <button
+            key={frame}
+            type="button"
+            aria-pressed={frame === part.frame}
+            onClick={() => onChange({ ...part, frame })}
+          >
+            <FramePicture part={{ ...part, frame }} />
+            <span>{text(`frame.${frame}`)}</span>
+          </button>
+        ))}
+      </Group>
+      <CropOptions
+        crop={part.crop}
+        tag={part.id}
+        onChange={(crop, tag) => onChange({ ...part, crop }, tag)}
+        onRest={onRest}
+      />
+      <button type="button" className="designer-turn" onClick={onGround}>
+        <Image size={18} aria-hidden="true" />
+        {text('toGround')}
+      </button>
+    </>
+  );
+}
+
 function GroundOptions(props: {
   design: Design;
   occasion: Occasion;
   onChange: (to: (now: Design) => Design, tag?: string) => void;
+  onRest: () => void;
+  onPhoto: () => void;
 }) {
-  const { design, occasion, onChange } = props;
+  const { design, occasion, onChange, onRest, onPhoto } = props;
+  const { photo } = design;
   const { text: cardText } = useScience(TEXTS);
   const { text } = useScience(DESIGN_TEXTS);
   const own = design.ground.startsWith('#');
@@ -582,6 +742,19 @@ function GroundOptions(props: {
             {text(`ground.${ground}`)}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={design.ground === 'photo'}
+          // A photo that is there already comes back first.
+          onClick={() =>
+            photo && design.ground !== 'photo'
+              ? onChange((now) => ({ ...now, ground: 'photo' }))
+              : onPhoto()
+          }
+        >
+          <ImagePlus size={18} aria-hidden="true" />
+          {text('ground.photo')}
+        </button>
         <ColorField
           label={text('ground.own')}
           named
@@ -590,6 +763,31 @@ function GroundOptions(props: {
           onChange={(ground) => onChange((now) => ({ ...now, ground }), 'ground')}
         />
       </Group>
+      {photo && design.ground === 'photo' && (
+        <>
+          <p className="hint">{text('photoHint')}</p>
+          <Slider
+            label={text('veil')}
+            value={photo.veil * 100}
+            least={0}
+            most={90}
+            unit="%"
+            onChange={(veil) =>
+              onChange((now) => ({ ...now, photo: { ...photo, veil: veil / 100 } }), 'veil')
+            }
+            onRest={onRest}
+          />
+          <p className="hint">{text('veilHint')}</p>
+          <CropOptions
+            crop={photo.crop}
+            tag="ground"
+            onChange={(crop, tag) =>
+              onChange((now) => ({ ...now, photo: { ...photo, crop } }), tag)
+            }
+            onRest={onRest}
+          />
+        </>
+      )}
       <Group label={cardText('color')} className="card-colors">
         {MOTIFS[design.motif].palettes.map(({ paper, parts, accent }, palette) => (
           <button
@@ -684,5 +882,20 @@ function StickerPicture({ id }: { id: StickerId }) {
     ctx.setTransform(scale, 0, 0, scale, 80, 80);
     paint(ctx);
   }, [id]);
+  return <canvas ref={ref} width={160} height={160} aria-hidden="true" />;
+}
+
+/** The photo in another frame. */
+function FramePicture({ part }: { part: PhotoPart }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current!.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, 160, 160);
+    const least = part.frame === 'plain' ? aspectOf(part.photo, part.crop) : 1.2;
+    const size = 144 / Math.max(1, least);
+    ctx.translate(80, 80);
+    drawPart(ctx, undefined, { ...part, x: 0, y: 0, angle: 0, size });
+  }, [part]);
   return <canvas ref={ref} width={160} height={160} aria-hidden="true" />;
 }

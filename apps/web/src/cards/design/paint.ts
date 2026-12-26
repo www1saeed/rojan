@@ -3,7 +3,9 @@ import { at, HEIGHT, sky, WIDTH, type Context } from '../draw';
 import type { FontId } from '../fonts';
 import { MOTIFS } from '../motifs';
 import { stickerOf } from '../stickers';
+import { frameOf } from './frames';
 import { heightOf, inkOf, readableOn, type Design, type DesignPart } from './model';
+import { drawPhoto } from './photos';
 
 const newCanvas = (width: number, height: number) => {
   const canvas = document.createElement('canvas');
@@ -17,7 +19,7 @@ export const measuring = (): Context => (ruler ??= newCanvas(1, 1).getContext('2
 
 /** Width and height of a part before it is turned. */
 export function extentOf(part: DesignPart): { width: number; height: number } {
-  if (part.kind === 'sticker') return { width: part.size, height: heightOf(part) };
+  if (part.kind !== 'text') return { width: part.size, height: heightOf(part) };
   const { widest, height } = setText(measuring(), part.text || ' ', part, part.width);
   // An empty text can still be found.
   return { width: Math.max(widest, part.size), height };
@@ -25,20 +27,27 @@ export function extentOf(part: DesignPart): { width: number; height: number } {
 
 let plain: { readonly key: string; readonly canvas: HTMLCanvasElement } | undefined;
 /** What is behind all parts. */
-export function groundOf({ motif, palette, ground }: Design): HTMLCanvasElement {
+export function groundOf({ motif, palette, ground, photo }: Design): HTMLCanvasElement {
   if (ground === 'motif') return paperOf(motif, palette);
-  const key = `${ground}-${motif}-${palette}`;
+  const key = JSON.stringify([ground, motif, palette, ground === 'photo' && photo]);
   if (plain?.key !== key) {
     const canvas = newCanvas(WIDTH, HEIGHT);
     const { paper, panel } = MOTIFS[motif].palettes[palette]!;
     // Where the text has a panel, its colors are made for that.
-    sky(canvas.getContext('2d')!, ground !== 'paper' ? [ground] : panel ? [panel] : paper);
+    const ctx = canvas.getContext('2d')!;
+    const colors = ground.startsWith('#') ? [ground] : panel ? [panel] : paper;
+    if (ground === 'photo' && photo) {
+      at(ctx, WIDTH / 2, HEIGHT / 2, 0, () => drawPhoto(ctx, photo.id, photo.crop, WIDTH, HEIGHT));
+      ctx.globalAlpha = photo.veil;
+    }
+    sky(ctx, colors);
     plain = { key, canvas };
   }
   return plain.canvas;
 }
 
-export function drawPart(ctx: Context, design: Design, part: DesignPart): void {
+/** Only texts need the design, for their colors. */
+export function drawPart(ctx: Context, design: Design | undefined, part: DesignPart): void {
   at(ctx, part.x, part.y, part.angle, () => {
     if (part.kind === 'sticker') {
       const { width, paint } = stickerOf(part.sticker);
@@ -47,14 +56,30 @@ export function drawPart(ctx: Context, design: Design, part: DesignPart): void {
       paint(ctx);
       return;
     }
-    if (!part.text.trim()) return;
+    if (part.kind === 'photo') {
+      frameOf(part.frame).paint(ctx, part.size, heightOf(part), (width, height, x = 0, y = 0) => {
+        ctx.save();
+        ctx.clip();
+        ctx.translate(x, y);
+        drawPhoto(ctx, part.photo, part.crop, width, height);
+        ctx.restore();
+      });
+      return;
+    }
+    if (!design || !part.text.trim()) return;
     const set = setText(ctx, part.text, part, part.width);
     const color = inkOf(design, part.color);
+    const draw = () => drawText(ctx, set, { x: 0, top: -set.height / 2, align: part.align, color });
     if (part.shadow) {
-      ctx.shadowColor = readableOn(color) === '#ffffff' ? '#ffffffd0' : '#000000b0';
-      ctx.shadowBlur = part.size * 0.25;
+      ctx.save();
+      ctx.shadowColor = readableOn(color) === '#ffffff' ? '#ffffff' : '#000000';
+      ctx.shadowBlur = part.size * 0.3;
+      // Twice, because thin letters throw little light.
+      draw();
+      draw();
+      ctx.restore();
     }
-    drawText(ctx, set, { x: 0, top: -set.height / 2, align: part.align, color });
+    draw();
   });
 }
 

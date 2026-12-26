@@ -7,6 +7,8 @@ App, data and schema versions are independent of each other.
 - A designer for greeting cards: every text can be moved, resized, turned and changed on its own, with a finger, the mouse
   or the keyboard. New texts and 21 small pictures can be added, from a nightingale to a pomegranate. Every step can be
   undone.
+- Own photos on greeting cards, in seven frames such as an arch, a carpet medallion or an illumination, or as the
+  background. They stay on the device, and the finished card does not tell where or when they were taken.
 
 ## App 0.19.0 (2026-12-26)
 

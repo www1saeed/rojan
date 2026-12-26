@@ -206,3 +206,14 @@
     width: min(100%, calc((100dvh - 5rem) * 0.8));
   }
 }
+.designer-turn {
+  justify-self: start;
+}
+@media (max-width: 400px) {
+  .designer-tools {
+    gap: 0.2rem;
+  }
+  .designer-tools button {
+    padding-inline: 0.4rem;
+  }
+}
