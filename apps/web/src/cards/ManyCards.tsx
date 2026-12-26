@@ -63,11 +63,15 @@ export function ManyCards(props: {
     };
   }, [open, recipients, designFor]);
 
-  const fileFor = async (recipient: Recipient): Promise<ImageFile> => ({
-    name: fileNameOf(occasion, recipient.name),
-    type: 'image/png',
-    data: await pictureOf(designFor(recipient), format),
-  });
+  const fileFor = async (recipient: Recipient): Promise<ImageFile> => {
+    // Before the design, because the places of a template depend on the fonts.
+    await Promise.all(fontsOf(designFor(recipient)).map(loadFont));
+    return {
+      name: fileNameOf(occasion, recipient.name),
+      type: 'image/png',
+      data: await pictureOf(designFor(recipient), format),
+    };
+  };
   const attempt = async (task: () => Promise<void>) => {
     setFailed(false);
     setBusy(true);
