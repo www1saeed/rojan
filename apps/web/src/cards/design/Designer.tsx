@@ -198,10 +198,8 @@ export function Designer(props: {
   // On the whole page, because a part that is removed takes the focus with it.
   useEffect(() => {
     const typed = (event: KeyboardEvent) => {
-      // Text fields undo by themselves.
-      const field =
-        event.target instanceof Element &&
-        event.target.closest('textarea, input:not([type=range])');
+      // The text undoes by itself.
+      const field = event.target instanceof HTMLTextAreaElement;
       if (field || !(event.ctrlKey || event.metaKey)) return;
       const key = event.key.toLowerCase();
       if (key !== 'z' && key !== 'y') return;
