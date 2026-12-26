@@ -71,10 +71,12 @@ records and backups all go through it.
 
 ## Backup
 
-A JSON file with format name, schema version, events, categories and settings. It is not encrypted. A
+A JSON file with format name, schema version, events, categories, deletions and settings. It is encrypted only
+if the user sets a password, see [several devices](synchronization.md). A
 file is read completely or not at all: one invalid entry rejects it, and so does a newer schema version.
 Version 2 (app 0.3) added weekdays and reminders; version 1 is still read.
 Version 3 (app 0.18) added persons; a backup without them is still written as version 2, so that older apps can read it.
+Version 4 (app 0.18) is a file with a password; what is inside has one of the other versions.
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 

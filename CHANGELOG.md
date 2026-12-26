@@ -12,6 +12,9 @@ App, data and schema versions are independent of each other.
   next birthday.
 - The converter also counts the days between two dates, and finds the date some days, weeks, months or years later or
   earlier.
+- A backup can be protected with a password. Nobody can recover a forgotten one.
+- Two devices can be brought together with a backup: deletions count, too, and where both sides differ, Rojan shows both
+  and lets you choose.
 
 ## App 0.17.0 (2026-12-26)
 

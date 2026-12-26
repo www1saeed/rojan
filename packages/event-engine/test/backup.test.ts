@@ -47,6 +47,17 @@ describe('backup file', () => {
     expect(readBackup(engine, text)).toMatchObject({ backup: { data: { events: [birthday] } } });
   });
 
+  it('contains what was deleted', () => {
+    const deletions = [{ id: 'gone', deletedAt: '2026-12-26T00:00:00.000Z' }];
+    const text = writeBackup({ ...backup, data: { ...data, deletions } });
+    expect(readBackup(engine, text)).toEqual({
+      backup: { ...backup, data: { ...data, deletions } },
+    });
+    const broken = text.replace('"2026-12-26T00:00:00.000Z"\n    }', '"soon"\n    }');
+    expect(broken).not.toBe(text);
+    expect(readBackup(engine, broken)).toEqual({ problem: 'invalid-entry' });
+  });
+
   it('reads backups of version 0.2', () => {
     const old = JSON.stringify({ ...file, schemaVersion: 1 });
     expect(readBackup(engine, old)).toEqual({ backup });
@@ -58,7 +69,7 @@ describe('backup file', () => {
     ['null', 'null', 'not-a-backup'],
     ['other JSON', '{"events":[]}', 'not-a-backup'],
     ['no events', JSON.stringify({ ...file, events: undefined }), 'not-a-backup'],
-    ['newer', JSON.stringify({ ...file, schemaVersion: 4 }), 'newer-version'],
+    ['newer', JSON.stringify({ ...file, schemaVersion: 5 }), 'newer-version'],
     ['one bad event', JSON.stringify({ ...file, events: [old, { id: 'x' }] }), 'invalid-entry'],
     ['duplicate', JSON.stringify({ ...file, events: [old, old] }), 'invalid-entry'],
     ['bad category', JSON.stringify({ ...file, categories: [{ id: 'x' }] }), 'invalid-entry'],

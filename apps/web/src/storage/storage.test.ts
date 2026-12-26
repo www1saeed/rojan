@@ -73,6 +73,20 @@ describe.each(Object.entries(BACKENDS))('repository in %s', (backend, storage) =
     });
   });
 
+  it('remembers what was deleted until it comes back', async () => {
+    const store = createPersonalStore(storage.repository());
+    await store.apply({ events: { put: [event('a'), event('b')] } });
+    const undo = await store.apply({ events: { remove: ['a'] } });
+    const { data } = await storage.repository().load();
+    expect(data.deletions).toEqual([{ id: 'a', deletedAt: expect.any(String) as string }]);
+    expect(store.getState().data).toEqual(data);
+    await store.apply(undo);
+    expect((await storage.repository().load()).data).toEqual({
+      events: [event('a'), event('b')],
+      categories: [],
+    });
+  });
+
   it('stores nothing if one part of a change fails', async () => {
     const repository = storage.repository();
     await repository.apply({ events: { put: [event('a')] } });

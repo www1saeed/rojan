@@ -95,7 +95,15 @@ export interface Category {
   readonly color: (typeof CATEGORY_COLORS)[number];
 }
 
+/** What is left of a deleted event or category, so that another device can delete it, too. */
+export interface Deletion {
+  readonly id: string;
+  readonly deletedAt: string;
+}
+
 export interface PersonalData {
   readonly events: readonly PersonalEvent[];
   readonly categories: readonly Category[];
+  /** Missing if nothing was deleted. */
+  readonly deletions?: readonly Deletion[];
 }
