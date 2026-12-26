@@ -21,10 +21,11 @@ const MOST_OTHERS = 4;
 export function ThemeHero() {
   const { settings, today, changeSettings } = useApp();
   const personal = usePersonalEvents(today);
-  const { themeOrder: order, themesOff: off } = settings;
+  const { themeOrder: order, themesOff: off, themeAllMourning: allMourning } = settings;
   const found = useMemo(
-    () => themesOn(today, eventCalendar.between(today, today), personal, { order, off }),
-    [today, personal, order, off],
+    () =>
+      themesOn(today, eventCalendar.between(today, today), personal, { order, off, allMourning }),
+    [today, personal, order, off, allMourning],
   );
   const shown = settings.themeHidden === today ? undefined : found[0];
   useThemeColors(settings.themeColors ? shown?.id : undefined);

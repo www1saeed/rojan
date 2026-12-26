@@ -16,6 +16,8 @@ export interface Wishes {
   /** The first group comes first when several have a day. */
   readonly order: readonly ThemeGroup[];
   readonly off: readonly ThemeGroup[];
+  /** Also days of mourning on which people work. */
+  readonly allMourning: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ export function themesOn(
   day: DayNumber,
   occasions: readonly EventOccurrence[],
   personal: readonly PersonalOccurrence[],
-  { order, off }: Wishes,
+  { order, off, allMourning }: Wishes,
 ): readonly Found[] {
   const gregorian = engine.fromDayNumber(day, 'gregorian');
   const solar = engine.fromDayNumber(day, 'solar-hijri');
@@ -35,7 +37,10 @@ export function themesOn(
   for (const id of THEME_IDS) {
     const { days, group } = themeOf(id);
     if (off.includes(group)) continue;
-    const own = occasions.filter(({ event }) => days.events?.includes(event.id));
+    const own = occasions.filter(
+      ({ event }) =>
+        days.events?.includes(event.id) && (group !== 'mourning' || allMourning || event.isHoliday),
+    );
     const people = days.person
       ? personal.filter(({ event }) => event.person?.kind === days.person)
       : [];

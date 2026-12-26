@@ -43,8 +43,13 @@ test('is black on Ashura, without anything festive', async ({ page }) => {
 });
 
 test('lets the user choose what comes first', async ({ page }) => {
-  // A day of mourning and Christmas on the same day
+  // A day of mourning and Christmas on the same day, but people work on it in Iran
   await openOn(page, '2026-12-25');
+  await expect(hero(page)).toHaveAttribute('data-theme', 'christmas');
+  await expect(hero(page)).not.toContainText('Martyrdom');
+  await page.goto('./en/#settings');
+  await page.getByLabel('Also on days of mourning that are not public holidays').check();
+  await page.goto('./en/');
   await expect(hero(page)).toHaveAttribute('data-theme', 'mourning');
   await expect(hero(page)).toContainText(/Also today: .*Christmas/);
   await hero(page).getByRole('link', { name: 'Choose themes' }).click();

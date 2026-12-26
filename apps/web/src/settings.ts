@@ -72,6 +72,8 @@ export interface Settings {
   /** Kinds of days with a theme on the start page: the first one decides if there are several. */
   readonly themeOrder: readonly ThemeGroup[];
   readonly themesOff: readonly ThemeGroup[];
+  /** Whether all days of mourning have the theme, and not only those that are public holidays. */
+  readonly themeAllMourning: boolean;
   /** Whether a theme also changes the colors of the page. */
   readonly themeColors: boolean;
   /** The day whose theme was hidden. */
@@ -126,6 +128,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     countdowns: [],
     themeOrder: THEME_GROUPS,
     themesOff: [],
+    themeAllMourning: false,
     themeColors: true,
     themeHidden: null,
     imsak: 0,
@@ -219,6 +222,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       : defaults.countdowns,
     themeOrder: 'themeOrder' in stored ? parseOrder(stored['themeOrder']) : defaults.themeOrder,
     themesOff: many('themesOff', THEME_GROUPS, defaults.themesOff),
+    themeAllMourning: one('themeAllMourning', [true, false], defaults.themeAllMourning),
     themeColors: one('themeColors', [true, false], defaults.themeColors),
     themeHidden:
       typeof stored['themeHidden'] === 'number' ? stored['themeHidden'] : defaults.themeHidden,
