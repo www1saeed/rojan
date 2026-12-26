@@ -46,6 +46,16 @@ in which it is celebrated, so the step of an occurrence is the age. Everything t
 - The numbers about a group (`apps/web/src/people/model.ts`) count completed years in the main calendar and leave out
   everybody without a year.
 
+## Entry in one sentence
+
+`apps/web/src/quick/parse.ts` takes days, times, lengths and repetitions out of a sentence; what is left is the title. It
+knows the words of all three languages at once and works without a connection.
+
+- Nothing is stored unseen: the understood day and time appear while typing. Without a day, the form opens.
+- "At 5" means the afternoon, because hardly anybody plans something for five in the morning. "5 Uhr", "05:00" and "5 am"
+  stay as they are.
+- What has several meanings is not guessed: 3/4 is another day in every country, so it stays in the title.
+
 ## Reminders
 
 A reminder is a number of minutes before the start. An all-day event starts at 00:00 where the user is,

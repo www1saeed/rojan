@@ -4,7 +4,7 @@ import type { OccasionGroup } from './settings';
 const ZERO_WIDTH_NON_JOINER = /\u200c/g;
 
 /** Ignores case, accents, Arabic variants of Persian letters, vowel signs and the kind of digits. */
-const fold = (text: string): string =>
+export const fold = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')

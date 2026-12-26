@@ -1,0 +1,20 @@
+.quick {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.quick label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--strong);
+}
+.quick input {
+  flex: 1;
+  min-width: 0;
+}
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

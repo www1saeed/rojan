@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { clampDay, engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
 import { searchEvents } from '../event-search';
+import { QuickEntry } from '../quick/QuickEntry';
 import { EventList } from '../EventList';
 import { useZone } from '../browser-state';
 
@@ -89,6 +90,7 @@ function Coming() {
           {l10n.text('event.new')}
         </button>
       </div>
+      <QuickEntry />
       {found.length === 0 && <p>{l10n.text('agenda.none')}</p>}
       {starts.map((day) => (
         <section key={day}>

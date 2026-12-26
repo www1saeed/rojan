@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Events in one sentence, such as "Tomorrow 6 pm dinner with Sara" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
+  and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
+
 ## App 0.18.0 (2026-12-26)
 
 - Birthdays and anniversaries, with or without the year, in the calendar in which they are celebrated: who is next, how

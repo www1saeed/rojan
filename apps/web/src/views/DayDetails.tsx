@@ -3,6 +3,7 @@ import { engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
 import { DateList, OccasionList, OccasionNote } from '../DateList';
 import { EventList } from '../EventList';
+import { QuickEntry } from '../quick/QuickEntry';
 import { PrayerTimes } from '../PrayerTimes';
 
 export function DayDetails() {
@@ -32,6 +33,7 @@ export function DayDetails() {
           {l10n.text('event.new')}
         </button>
       </div>
+      <QuickEntry />
       {events.length > 0 ? (
         <EventList day={selected} occurrences={events} />
       ) : (
