@@ -36,7 +36,7 @@ export function ShareDialog(props: { title: string; shared: Shared; onClose: () 
   }, []);
 
   const { offered: services, appOf } = useServices();
-  const attempt = (task: Promise<void>, done: State, failed: State) => {
+  const attempt = (task: Promise<unknown>, done: State, failed: State) => {
     setState('');
     task.then(
       () => setState(done),
@@ -77,7 +77,7 @@ interface Ways<Kind> {
   shared: Kind;
   services: readonly ShareService[];
   appOf: (service: ShareService) => string | undefined;
-  attempt: (task: Promise<void>, done: State, failed: State) => void;
+  attempt: (task: Promise<unknown>, done: State, failed: State) => void;
 }
 
 function LinkWays(props: Ways<Extract<Shared, { url: string }>> & { title: string }) {

@@ -50,13 +50,14 @@ export interface ImageFile {
 }
 
 export interface Files {
-  save(file: TextFile | ImageFile): Promise<void>;
-  /** Hands the file to another app. Missing where saving is enough. */
-  share?(file: TextFile): Promise<void>;
+  /** Resolves with false if the user cancels. */
+  save(file: TextFile | ImageFile): Promise<boolean>;
+  /** Hands the file to another app. Missing where saving is enough. False if the user cancels. */
+  share?(file: TextFile): Promise<boolean>;
   /** A picture is mostly meant for somebody else, so it is shared wherever that is possible. */
-  shareImage?(file: ImageFile): Promise<void>;
+  shareImage?(file: ImageFile): Promise<unknown>;
   /** For one of many files in a row. Missing where each one needs a dialog. */
-  saveAll?(file: ImageFile): Promise<void>;
+  saveAll?(file: ImageFile): Promise<unknown>;
   /** Missing where the clipboard takes no pictures. The picture may still be in the making. */
   copyImage?(picture: Promise<Blob>): Promise<void>;
   /**
@@ -150,6 +151,16 @@ export interface Platform {
   };
   readonly notifier: Notifier;
   readonly files: Files;
+  /** Writes backups to a folder without asking each time. Missing in a browser. */
+  readonly autoBackup?: {
+    /** The user picks a folder. Resolves with its name, or with nothing if the user cancels. */
+    choose(): Promise<string | undefined>;
+    /** Resolves with the names of all backups there. Rejects if the folder is gone. */
+    write(file: Pick<TextFile, 'name' | 'text'>): Promise<readonly string[]>;
+    remove(names: readonly string[]): Promise<void>;
+    /** The files stay. */
+    forget(): Promise<void>;
+  };
   /** Missing in the Android app, which is installed already. */
   readonly install?: Installer;
   /** Hands an address to another app. Missing where only copying makes sense. */

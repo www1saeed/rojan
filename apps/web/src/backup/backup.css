@@ -35,3 +35,12 @@
   align-items: center;
   margin-bottom: 0.75rem;
 }
+.backup-auto {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.backup-auto > :first-child {
+  margin-top: 0;
+}

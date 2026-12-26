@@ -156,3 +156,44 @@ test('brings two devices together, with deletions and choices', async ({ page, b
   await expect(events(other)).toHaveText(['Dentist at 10', 'Picnic at the lake']);
   await other.context().close();
 });
+
+test('suggests a backup when the last one is long ago', async ({ page }) => {
+  const at = '2025-01-01T10:00:00.000Z';
+  const events = Array.from({ length: 10 }, (_, index) => ({
+    id: `event-${index}`,
+    title: `Old ${index}`,
+    startDate: '2025-01-01',
+    endDate: '2025-01-01',
+    createdAt: at,
+    updatedAt: at,
+  }));
+  const notice = page.getByRole('region', { name: 'Backup' });
+  await page.goto('./#settings');
+  await expect(notice).toHaveCount(0);
+  const file = { format: 'rojan-backup', schemaVersion: 2, createdAt: at, events, categories: [] };
+  await open(page, JSON.stringify(file));
+  await button(page, 'Restore').click();
+
+  await page.goto('./');
+  await expect(notice).toContainText('there is no backup yet');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await notice.getByRole('link', { name: 'To the backup' }).click();
+  await expect(button(page, 'Save backup')).toBeInViewport();
+  const downloading = page.waitForEvent('download');
+  await button(page, 'Save backup').click();
+  await downloading;
+  await expect(page.getByText('Last backup: ')).toBeVisible();
+  // Only the Android app can write to a folder without asking.
+  await expect(button(page, 'Choose a folder')).toHaveCount(0);
+
+  await page.goto('./');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await page.evaluate(() => localStorage.removeItem('rojan.backup'));
+  await page.reload();
+  await notice.getByRole('button', { name: 'Remind me in a month' }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('grid')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+});

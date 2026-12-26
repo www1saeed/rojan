@@ -20,16 +20,22 @@ import {
   type Choice,
   type RestoreMode,
 } from '@rojan/event-engine';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { platform } from '@platform';
 import type { TextFile } from '../platform/types';
+import { useSubpage } from '../browser-state';
 import { engine } from '../calendar';
 import { useApp } from '../context';
 import { askForReminders } from '../notification-state';
 import { useFiles } from '../files';
+import { useScience } from '../science/use-science';
+import { AutoBackup } from './AutoBackup';
 import './backup.css';
 import { Differences } from './Exchange';
+import { lastBackup } from './last-backup';
 import { lockBackup, MIN_PASSWORD, readLocked, unlockBackup, type LockedBackup } from './locked';
+import { TEXTS } from './texts';
+import { useLastBackup } from './use-auto-backup';
 import { PanelTitle } from '../PanelTitle';
 import { taskEvents } from '../tasks/model';
 import { parseSettings, viewerZone, type Settings, settingsForBackup } from '../settings';
@@ -38,6 +44,13 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) => void }) {
   const { l10n, settings, personal, today } = useApp();
+  const { text: ownText } = useScience(TEXTS);
+  const { at } = useLastBackup();
+  const top = useRef<HTMLElement>(null);
+  const wanted = useSubpage() === 'backup';
+  useEffect(() => {
+    if (wanted) top.current?.scrollIntoView();
+  }, [wanted]);
   const [opened, setOpened] = useState<Backup | null>(null);
   const [locked, setLocked] = useState<LockedBackup | null>(null);
   const [problem, setProblem] = useState<BackupProblem | null>(null);
@@ -58,15 +71,17 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
   });
 
   /** Hands the backup over, encrypted if the user wants that. */
-  const write = async (hand: (file: TextFile) => void) => {
+  const write = async (hand: (file: TextFile, done: () => void) => void) => {
     const file = backupFile();
-    if (!password) return hand(file);
+    const now = Date.now();
+    const done = () => lastBackup.set({ at: now, quietUntil: undefined });
+    if (!password) return hand(file, done);
     const { first, second } = password;
     if ([...first].length < MIN_PASSWORD) return setWrong('short');
     if (first !== second) return setWrong('different');
     setBusy(true);
     try {
-      hand({ ...file, text: await lockBackup(file.text, first) });
+      hand({ ...file, text: await lockBackup(file.text, first) }, done);
       setPassword({ first: '', second: '' });
     } catch {
       setWrong('failed');
@@ -95,13 +110,23 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
   };
 
   return (
-    <section className="panel">
+    <section className="panel" ref={top}>
       <PanelTitle icon={DatabaseBackup}>{l10n.text('backup.title')}</PanelTitle>
       {platform.texts.backup.map((text, index) => (
         <p key={text} className={index > 0 ? 'hint' : undefined}>
           {l10n.text(text)}
         </p>
       ))}
+      {at !== undefined && (
+        <p>
+          {ownText('last', {
+            date: l10n.date(
+              engine.convert(civilDateAt(new Date(at), viewerZone(settings)), settings.primary),
+            ),
+          })}
+        </p>
+      )}
+      <AutoBackup />
       <div>
         <label className="backup-check">
           <input

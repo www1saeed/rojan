@@ -97,6 +97,18 @@ Version 5 (app 0.19) added the weekday of the month, and is only used if an even
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 
+### Reminder and automatic backup
+
+`apps/web/src/backup/last-backup.ts` remembers on the device when the last backup was made. The start page suggests one
+if at least ten entries have changed and the last backup is 30 days ago (without any: the oldest entry 14 days).
+
+The Android app can write backups without asking (`BackupFolderPlugin.java`, `use-auto-backup.ts`). The user picks a folder
+with the dialog of Android, which grants access to this folder only. A backup is written 20 seconds after a change and
+when the user leaves the app, if the data differs from the last one. It is always a new file, so a failure damages no
+older one. Then the last file of each of the seven newest days with a backup stays, and the others of this device
+are removed. Nothing is written if the app is empty or an entry is unreadable, because that would push out the good files. The
+files have no password. If writing fails, the start page and the settings say so.
+
 ## Not supported yet
 
 Rules such as "the last working day of the month".
