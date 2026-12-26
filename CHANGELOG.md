@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.22.0 (2026-12-26)
 
 - The start page is black only on days of mourning that are public holidays. The others can be added in the settings.
 - Reminders in Ramadan: some time before Sahar ends, on Android also as an alarm, and at Iftar, also with the azan.
