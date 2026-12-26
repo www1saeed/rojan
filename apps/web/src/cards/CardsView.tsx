@@ -8,7 +8,7 @@ import { useScience } from '../science/use-science';
 import { CARD_LINES, drawCard, fontsFor, type CardDesign, type CardText } from './card';
 import './cards.css';
 import { HEIGHT, WIDTH } from './draw';
-import { FONT_IDS, loadFont } from './fonts';
+import { FONT_IDS, isLoaded, loadFont } from './fonts';
 import { forgetStart, readStart } from './handover';
 import { MOTIFS, motifsFor, OCCASIONS, type MotifId, type Occasion } from './motifs';
 import { IDEAS, TEXTS } from './texts';
@@ -75,6 +75,8 @@ export default function CardsView() {
       const ctx = canvas.current?.getContext('2d');
       if (current && ctx) drawCard(ctx, design, card);
     };
+    // Until a font has arrived, the one of the app takes its place.
+    if (!fontsFor(design.font).every(isLoaded)) draw();
     void Promise.all(fontsFor(design.font).map(loadFont)).then((loaded) => {
       if (current) setMissing(loaded.includes(false));
       draw();

@@ -26,6 +26,9 @@ export const familyOf = (font: FontId): string =>
     : '"Vazirmatn Variable", sans-serif';
 
 const loading = new Map<FontId, Promise<boolean>>();
+const ready = new Set<FontId>();
+/** Whether a font can be used right now. */
+export const isLoaded = (font: FontId): boolean => ready.has(font);
 
 /** Loads a font before something is drawn with it. False if it is missing, for example offline. */
 export function loadFont(font: FontId): Promise<boolean> {
@@ -41,7 +44,10 @@ export function loadFont(font: FontId): Promise<boolean> {
       )
     : document.fonts.load('700 40px "Vazirmatn Variable"', 'aا');
   const done = task.then(
-    () => true,
+    () => {
+      ready.add(font);
+      return true;
+    },
     () => {
       // The next choice tries again.
       loading.delete(font);

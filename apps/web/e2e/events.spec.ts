@@ -229,7 +229,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.locator('.event-form input').first().fill('A rather long title '.repeat(5));
         await page.locator('.event-form button[type=submit]').click();
         await page.locator('.events button').click();
-        await page.locator('.event-form .check input').uncheck();
+        await page.locator('.event-form .check input').first().uncheck();
         await page.locator('.event-form select:has(option[value=yearly])').selectOption('yearly');
         const check = async (state: string) => {
           for (const width of [1280, 360]) {
