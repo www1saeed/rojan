@@ -35,6 +35,15 @@ export const ALERT_KINDS = ['off', 'notification', 'alarm', 'azan'] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 /** Minutes before a prayer time for a notice in advance; 0 is none. */
 export const ALERT_MINUTES = [0, 5, 10, 15, 20, 30, 45, 60] as const;
+/** For the days of fasting. Nobody wants to be woken by the azan before it is time. */
+export const SAHAR_KINDS = ['off', 'notification', 'alarm'] as const;
+export const SAHAR_MINUTES = [0, 10, 20, 30, 45, 60, 90] as const;
+export const IFTAR_KINDS = ['off', 'notification', 'azan'] as const;
+export interface SaharAlert {
+  readonly kind: (typeof SAHAR_KINDS)[number];
+  /** Minutes before the end of the meal. */
+  readonly before: (typeof SAHAR_MINUTES)[number];
+}
 export interface PrayerAlert {
   readonly kind: AlertKind;
   readonly before: (typeof ALERT_MINUTES)[number];
@@ -80,6 +89,9 @@ export interface Settings {
   readonly themeHidden: DayNumber | null;
   /** Minutes before dawn at which the fast begins on the page about Ramadan. */
   readonly imsak: ImsakMinutes;
+  /** Only in Ramadan. */
+  readonly saharAlert: SaharAlert;
+  readonly iftarAlert: (typeof IFTAR_KINDS)[number];
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;
 }
@@ -132,6 +144,8 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     themeColors: true,
     themeHidden: null,
     imsak: 0,
+    saharAlert: { kind: 'off', before: 45 },
+    iftarAlert: 'off',
     installHidden: false,
   };
 }
@@ -166,6 +180,14 @@ function parsePlace(value: unknown): Place | null {
     latitude,
     longitude,
     zone,
+  };
+}
+
+function parseSahar(value: unknown): SaharAlert {
+  const { kind, before } = (value ?? {}) as Partial<SaharAlert>;
+  return {
+    kind: SAHAR_KINDS.find((known) => known === kind) ?? 'off',
+    before: SAHAR_MINUTES.find((minutes) => minutes === before) ?? 45,
   };
 }
 
@@ -227,6 +249,8 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     themeHidden:
       typeof stored['themeHidden'] === 'number' ? stored['themeHidden'] : defaults.themeHidden,
     imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
+    saharAlert: 'saharAlert' in stored ? parseSahar(stored['saharAlert']) : defaults.saharAlert,
+    iftarAlert: one('iftarAlert', IFTAR_KINDS, defaults.iftarAlert),
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
 }

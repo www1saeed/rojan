@@ -3,7 +3,8 @@ import { createLocalizer } from '@rojan/localization';
 import { prayerTimes, type PrayerName } from '@rojan/prayer-times';
 import { placeName } from './place-name';
 import { clampDay, engine } from './calendar';
-import type { AlertKind, Settings } from './settings';
+import { fastingAlerts } from './ramadan/alerts';
+import { ALERT_KINDS, type AlertKind, type Settings } from './settings';
 
 /** After that long without the app, no more alerts are planned; a last one asks to open it. */
 export const ALERT_DAYS = 60;
@@ -48,7 +49,9 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
     later: l10n.text('prayer.alarm.later'),
   };
   const alerts: PlannedAlert[] = [];
-  if (!place || Object.keys(prayerAlerts).length === 0) return { ...texts, alerts };
+  // These are few and are planned until the end of Ramadan, however far away it is.
+  const fasting = fastingAlerts(settings, today).filter(({ at }) => at > now);
+  if (!place || Object.keys(prayerAlerts).length === 0) return { ...texts, alerts: fasting };
   const where = placeName(place, l10n);
   // The place can be a day ahead or behind.
   for (let day = clampDay(today - 1); day <= clampDay(today + ALERT_DAYS); day += 1) {
@@ -78,9 +81,26 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
     if (at > now) {
       coming.push({ id: LAST, at, until: last.until, kind: 'notification', title, body });
     }
-    coming.sort((a, b) => a.at - b.at);
   }
-  return { ...texts, alerts: coming };
+  return { ...texts, alerts: together(coming, fasting) };
+}
+
+/** Iftar is at the moment of Maghrib, and one alert is enough. The louder one stays. */
+function together(
+  prayers: readonly PlannedAlert[],
+  fasting: readonly PlannedAlert[],
+): readonly PlannedAlert[] {
+  const loudness = ({ kind }: PlannedAlert) => ALERT_KINDS.indexOf(kind);
+  const covered = (alert: PlannedAlert, others: ReadonlyMap<number, PlannedAlert>, by: number) => {
+    const other = others.get(alert.at);
+    return other !== undefined && loudness(other) >= loudness(alert) + by;
+  };
+  const byTime = (alerts: readonly PlannedAlert[]) => new Map(alerts.map((a) => [a.at, a]));
+  const [prayerAt, fastingAt] = [byTime(prayers), byTime(fasting)];
+  return [
+    ...prayers.filter((alert) => !covered(alert, fastingAt, 0)),
+    ...fasting.filter((alert) => !covered(alert, prayerAt, 1)),
+  ].sort((a, b) => a.at - b.at);
 }
 
 /** The user's choice for one prayer changed; what is off is not kept. */
