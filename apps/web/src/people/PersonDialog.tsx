@@ -32,6 +32,7 @@ import { viewerZone } from '../settings';
 import { groupsOf, isKnownGroup, KNOWN_GROUPS } from './model';
 import { groupNamed, TEXTS } from './texts';
 import { named } from './titles';
+import { ShareEvent } from '../share/ShareEvent';
 
 /** No name of a group begins with a space. */
 const NEW = ' new';
@@ -257,6 +258,7 @@ export function PersonDialog(props: {
           />
         </Labelled>
         {event && <DeviceCopy event={event} />}
+        {event && <ShareEvent event={event} />}
         <p role="alert" className="error">
           {problem === 'future'
             ? text('problem.future')

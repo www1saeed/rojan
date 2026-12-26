@@ -32,6 +32,7 @@ import { PlaceLink } from './PlaceLink';
 import { ReminderFields } from './ReminderFields';
 import { viewerZone } from './settings';
 import { TimeInput } from './TimeInput';
+import { ShareEvent } from './share/ShareEvent';
 
 interface Props {
   /** Day of a new event. */
@@ -121,11 +122,12 @@ export function EventDialog({ day, draft, occurrence, onCountdown, onClose }: Pr
           </button>
           <button type="button" onClick={exportEvent}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'event.shareFile' : 'exchange.exportOne')}
           </button>
           <p role="status" className="hint">
             {exported}
           </p>
+          {occurrence && <ShareEvent event={occurrence.event} />}
           <button type="button" className="danger" onClick={() => remove('one')}>
             <Trash2 size={18} aria-hidden="true" />
             {l10n.text('event.series.deleteOne')}
@@ -364,6 +366,7 @@ function EventForm(props: {
         />
       </Labelled>
       {occurrence && !single && <DeviceCopy event={occurrence.event} />}
+      {occurrence && !occurrence.event.recurrence && <ShareEvent event={occurrence.event} />}
       <p role="alert" className="error">
         {problem && l10n.text(`problem.${problem}`)}
       </p>
@@ -379,7 +382,7 @@ function EventForm(props: {
         {onExport && (
           <button type="button" onClick={onExport}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'event.shareFile' : 'exchange.exportOne')}
           </button>
         )}
         {onDelete && (

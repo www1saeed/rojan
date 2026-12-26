@@ -17,7 +17,10 @@ export interface Meta {
 /** For the start page, and for pages without a text of their own that could be shown in a list. */
 const TEXTS: Record<
   Locale,
-  Record<'month' | 'converter' | 'age' | 'occasions' | 'subscribe' | 'install' | 'about', Meta>
+  Record<
+    'month' | 'converter' | 'age' | 'occasions' | 'subscribe' | 'install' | 'about' | 'event',
+    Meta
+  >
 > = {
   fa: {
     month: {
@@ -54,6 +57,11 @@ const TEXTS: Record<
       title: 'درباره روژان',
       description:
         'روژان چه می‌کند، چه کسی آن را می‌سازد، داده‌های تقویم از کجاست و با داده‌های شما چه می‌کند. کد آن عمومی است و تبلیغ ندارد.',
+    },
+    event: {
+      title: 'رویدادی برای شما',
+      description:
+        'این پیوند یک رویداد دارد. آن را ببینید و با یک لمس به تقویم خودتان اضافه کنید: شمسی، میلادی و قمری. رایگان و بدون حساب کاربری.',
     },
   },
   de: {
@@ -92,6 +100,11 @@ const TEXTS: Record<
       description:
         'Was Rojan kann, wer es macht, woher die Kalenderdaten kommen und was mit deinen Daten geschieht. Mit öffentlichem Quellcode und ohne Werbung.',
     },
+    event: {
+      title: 'Ein Termin für dich',
+      description:
+        'Dieser Link enthält einen Termin. Sieh ihn dir an und übernimm ihn mit einem Tipp in deinen Kalender: persisch, gregorianisch und islamisch. Kostenlos und ohne Konto.',
+    },
   },
   en: {
     month: {
@@ -128,6 +141,11 @@ const TEXTS: Record<
       title: 'About Rojan',
       description:
         'What Rojan can do, who makes it, where its calendar data comes from and what happens to yours. With public source code and without ads.',
+    },
+    event: {
+      title: 'An event for you',
+      description:
+        'This link holds an event. Look at it and add it to your own calendar with one tap: Persian, Gregorian and Islamic. Free and without an account.',
     },
   },
 };
@@ -242,7 +260,8 @@ export function metaOf(target: Target, locale: Locale): Meta {
     view === 'age' ||
     view === 'occasions' ||
     view === 'install' ||
-    view === 'about'
+    view === 'about' ||
+    view === 'event'
   ) {
     const { title, description } = TEXTS[locale][view];
     return { title: title.includes(name) ? title : `${title} | ${name}`, description };

@@ -100,3 +100,20 @@ an event; "Replace" restores the exact state. Both can be undone.
 ## Not supported yet
 
 Rules such as "the last working day of the month".
+
+## Sharing an event as a link
+
+`apps/web/src/share/` puts one event into an address such as `https://rojan.1irani.com/de/event/#…`: title, days, time, series,
+place and notes as JSON in Base64. There is no server. Browsers do not send what is behind the `#`, so the website never sees the
+event; the messenger that carries the link does.
+
+- Category, group and reminders stay at home, and so do the notes of a birthday.
+- Notes, and then the place, are left out if the address would be longer than 2000 characters. The app says so.
+- The page checks the event like one from a file (`checkEvent`), shows it and stores it only after a click. It gets a new ID; the
+  same event is recognised by its content. Later changes do not travel.
+- The language of the address is the one of the sender. It counts only for visitors without settings.
+- On Android, the app opens these addresses. Android trusts this because of `apps/web/public/.well-known/assetlinks.json`, which
+  names the certificate of the published APK. **If the app gets another signing key, for example from Google Play, its certificate
+  has to be added there.**
+- On an iPhone, an app on the home screen has a storage of its own, and links open in Safari. So a link can also be pasted, under
+  "Other calendars" in the settings.

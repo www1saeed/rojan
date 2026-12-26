@@ -56,6 +56,17 @@
                 <data android:mimeType="text/calendar" />
                 <data android:mimeType="application/ics" />
             </intent-filter>
+            <!-- Links to an event. The website confirms them in .well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="rojan.1irani.com" />
+                <data android:path="/fa/event/" />
+                <data android:path="/de/event/" />
+                <data android:path="/en/event/" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

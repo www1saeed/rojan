@@ -8,6 +8,7 @@ App, data and schema versions are independent of each other.
 - Reminders in Ramadan: some time before Sahar ends, on Android also as an alarm, and at Iftar, also with the azan.
 - Android: the app has an azan of its own. Another recording can still be chosen.
 - Android: a second widget shows the whole month with holidays, a second calendar and, if you like, dots for your events.
+- Share an event or a birthday as a link. Whoever opens it sees the event and can add it to their own calendar. The event is in the link itself, not on a server. On Android, such links open in the app.
 
 ## App 0.21.1 (2026-12-26)
 

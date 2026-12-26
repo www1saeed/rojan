@@ -433,6 +433,32 @@ for (const locale of LOCALES) {
   await write(`${import.meta.env.BASE_URL}${folder}/`, file, holidayFile(locale, Date.now()));
 }
 
+// Links to an event. Messengers show the title and the picture; what the link holds stays in the
+// browser, so there is nothing to find for search engines.
+for (const locale of LOCALES) {
+  const { title, description: text } = metaOf('event', locale);
+  const tags = [
+    `<title>${escape(title)}</title>`,
+    element('meta', { name: 'robots', content: 'noindex' }),
+    element('meta', { name: 'description', content: text }),
+    ...Object.entries({
+      'og:type': 'website',
+      'og:site_name': siteName(locale),
+      'og:title': title,
+      'og:description': text,
+      'og:image': IMAGE,
+      'og:locale': OG_LOCALES[locale],
+    }).map(([property, content]) => element('meta', { property, content })),
+    element('meta', { name: 'twitter:card', content: 'summary_large_image' }),
+  ].join('\n    ');
+  let html = shell;
+  html = replaceOnce(html, /<html [^>]*>/, `<html lang="${locale}" dir="${direction(locale)}">`);
+  html = replaceOnce(html, /<meta name="description"[^>]*>\s*/, '');
+  html = replaceOnce(html, /<title>.*?<\/title>/, tags);
+  html = replaceOnce(html, `href="${manifestOf('fa')}"`, `href="${manifestOf(locale)}"`);
+  await write(to('event', locale), 'index.html', html);
+}
+
 const guide: string[] = [];
 for (const locale of LOCALES) {
   for (const target of TARGETS) {

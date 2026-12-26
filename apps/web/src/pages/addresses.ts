@@ -23,6 +23,7 @@ export const VIEWS = [
   'birthdays',
   'age',
   'cards',
+  'event',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -39,6 +40,8 @@ const PUBLIC = [
   'calendar',
   'subscribe',
   'age',
+  // Not in the list of pages: it only shows what a link holds.
+  'event',
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
@@ -110,9 +113,12 @@ export function isOutdated(pathname: string, hash: string): boolean {
   return isPublic(hash.slice(1).split('/')[0]) && isPublic(placeOf(pathname, hash).view);
 }
 
-/** Whether the language of the address counts more than the one of the settings. */
+/**
+ * Whether the language of the address counts more than the one of the settings. A link to an event
+ * has the language of the sender, which matters only to those who have no settings yet.
+ */
 export const asksFor = ({ view, locale }: Place): Locale | undefined =>
-  isPublic(view) ? locale : undefined;
+  isPublic(view) && view !== 'event' ? locale : undefined;
 
 /** The paths of all pages in all languages, and of the calendar itself. */
 export const PATHS: ReadonlySet<string> = new Set(

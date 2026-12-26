@@ -10,7 +10,7 @@ import type { Settings } from './settings';
 const harmless = (text: string): string => (/^[=+\-@\t\r]/.test(text) ? `'${text}` : text);
 
 /** Months and years depend on the calendar of the series, which the gregorian dates do not show. */
-function repetition({ frequency, calendar, week }: Recurrence, l10n: Localizer): string {
+export function repetition({ frequency, calendar, week }: Recurrence, l10n: Localizer): string {
   const name = l10n.text(`event.repeat.${frequency}`);
   const details =
     frequency === 'monthly' || frequency === 'yearly'

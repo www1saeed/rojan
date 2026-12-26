@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.www1irani.rojan",
+      "sha256_cert_fingerprints": [
+        "44:2C:66:7E:3A:21:E8:1D:4B:C4:A4:2B:25:7B:8A:9A:FD:D0:C5:8B:39:3B:46:FD:62:CA:3F:D9:84:14:CA:C1"
+      ]
+    }
+  }
+]

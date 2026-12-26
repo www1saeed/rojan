@@ -84,6 +84,19 @@ export const platform: Platform = {
         }
       : {}),
   },
+  ...(typeof navigator !== 'undefined' && 'share' in navigator
+    ? {
+        shareLink: async (link: { title: string; url: string }) => {
+          try {
+            await navigator.share(link);
+          } catch (error) {
+            // The user has closed the list without a choice.
+            if ((error as DOMException).name !== 'AbortError') throw error;
+          }
+        },
+      }
+    : {}),
+  copyText: (text) => navigator.clipboard.writeText(text),
   locate: () =>
     new Promise((resolve, reject) =>
       navigator.geolocation.getCurrentPosition(({ coords }) => resolve(coords), reject, {
