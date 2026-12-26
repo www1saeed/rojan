@@ -8,6 +8,10 @@ App, data and schema versions are independent of each other.
   old they turn, and a reminder. The age also appears in the month, the widget, prints and exported files.
 - Groups for birthdays: family, relatives, friends, colleagues and own ones. For each group, Rojan adds up the ages and
   tells how far they reach back, when the next hundred years are complete and who will be twice as old as whom.
+- An age calculator with a page of its own: years, months and days in each of the three calendars, days lived, and the
+  next birthday.
+- The converter also counts the days between two dates, and finds the date some days, weeks, months or years later or
+  earlier.
 
 ## App 0.17.0 (2026-12-26)
 

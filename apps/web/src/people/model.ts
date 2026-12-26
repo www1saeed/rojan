@@ -6,6 +6,7 @@ import {
   type PersonalOccurrence,
 } from '@rojan/event-engine';
 import { engine } from '../calendar';
+import { periodBetween } from '../dates/model';
 
 /** Groups with a name in every language. All others are called what the user typed. */
 export const KNOWN_GROUPS = ['family', 'relatives', 'friends', 'colleagues'] as const;
@@ -66,11 +67,8 @@ function birthdayIn({ month, day }: CivilDate, year: number, calendar: CalendarK
 }
 
 /** Completed years in a calendar. */
-export function ageOn(birth: DayNumber, day: DayNumber, calendar: CalendarKind): number {
-  const from = engine.fromDayNumber(birth, calendar);
-  const { year } = engine.fromDayNumber(day, calendar);
-  return year - from.year - (day < birthdayIn(from, year, calendar) ? 1 : 0);
-}
+export const ageOn = (birth: DayNumber, day: DayNumber, calendar: CalendarKind): number =>
+  periodBetween(birth, day, calendar).years;
 
 /** What happened in the years to which a total age can reach back, in Gregorian years. */
 export const PAST = [1925, 1582, 1079, 622] as const;

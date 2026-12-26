@@ -23,6 +23,7 @@ import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
 import { defaultSettings, digitsFor, occasionGroup } from '../settings';
 import { holidayAddress, holidayFile, holidayPath } from '../subscribe/holiday-file';
+import AgeView from '../dates/AgeView';
 import SubscribeView from '../subscribe/SubscribeView';
 import CalendarPage from '../year/CalendarPage';
 import { byDay } from '../year/Holidays';
@@ -94,6 +95,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   if (view === 'install') return <InstallView />;
   if (view === 'calendar') return <CalendarPage />;
   if (view === 'subscribe') return <SubscribeView />;
+  if (view === 'age') return <AgeView />;
   if (view === 'converter') return <ConverterView />;
   if (view === 'about') return <AboutView />;
   if (view === 'occasions') {
@@ -378,6 +380,7 @@ const VIEW_FILES: Record<string, string> = {
   install: 'src/install/InstallView.tsx',
   calendar: 'src/year/CalendarPage.tsx',
   subscribe: 'src/subscribe/SubscribeView.tsx',
+  age: 'src/dates/AgeView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(
@@ -464,7 +467,7 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'occasions', 'subscribe', 'install', 'about'], 'en')}
+${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'age', 'occasions', 'subscribe', 'install', 'about'], 'en')}
 
 The public holidays of Iran as a calendar file (iCalendar): ${holidayAddress('en')}
 

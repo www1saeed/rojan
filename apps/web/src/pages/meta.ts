@@ -15,7 +15,7 @@ export interface Meta {
 /** For the start page, and for pages without a text of their own that could be shown in a list. */
 const TEXTS: Record<
   Locale,
-  Record<'month' | 'converter' | 'occasions' | 'subscribe' | 'install' | 'about', Meta>
+  Record<'month' | 'converter' | 'age' | 'occasions' | 'subscribe' | 'install' | 'about', Meta>
 > = {
   fa: {
     month: {
@@ -27,6 +27,11 @@ const TEXTS: Record<
       title: 'تبدیل تاریخ شمسی، میلادی و قمری',
       description:
         'هر تاریخ هجری شمسی، میلادی یا هجری قمری را به دو تقویم دیگر تبدیل کنید و روز هفته آن را ببینید.',
+    },
+    age: {
+      title: 'محاسبه سن دقیق به سال، ماه و روز (شمسی، میلادی و قمری)',
+      description:
+        'سن خود را با تاریخ تولد شمسی، میلادی یا قمری حساب کنید: سال، ماه و روز، شمار روزهای زندگی، روز هفته تولد و زمان تولد بعدی. رایگان و بدون ارسال داده.',
     },
     occasions: {
       title: 'تعطیلات رسمی و مناسبت‌های سال',
@@ -60,6 +65,11 @@ const TEXTS: Record<
       description:
         'Rechne jedes Datum zwischen Sonnen-Hidschra (Schamsi), gregorianischem Kalender und Mond-Hidschra um, mit Wochentag.',
     },
+    age: {
+      title: 'Alter berechnen: Jahre, Monate und Tage, auch persisch',
+      description:
+        'Berechne das Alter aus dem Geburtsdatum im persischen, gregorianischen oder islamischen Kalender: Jahre, Monate, Tage, gelebte Tage, Wochentag der Geburt und nächster Geburtstag.',
+    },
     occasions: {
       title: 'Iranische Feiertage und Anlässe des Jahres',
       description:
@@ -91,6 +101,11 @@ const TEXTS: Record<
       title: 'Convert Persian, Gregorian and Islamic dates',
       description:
         'Convert any date between the Solar Hijri (Shamsi), Gregorian and Lunar Hijri calendars, and see its day of the week.',
+    },
+    age: {
+      title: 'Age calculator: years, months and days, also in the Persian calendar',
+      description:
+        'Calculate an age from a date of birth in the Persian, Gregorian or Islamic calendar: years, months, days, days lived, weekday of birth and the next birthday. Free, and nothing is sent.',
     },
     occasions: {
       title: 'Iranian public holidays and occasions of the year',
@@ -194,6 +209,7 @@ export function metaOf(target: Target, locale: Locale): Meta {
   if (
     view === 'subscribe' ||
     view === 'converter' ||
+    view === 'age' ||
     view === 'occasions' ||
     view === 'install' ||
     view === 'about'

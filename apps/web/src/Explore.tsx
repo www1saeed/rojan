@@ -1,5 +1,14 @@
 import { platform } from '@platform';
-import { ArrowLeft, ArrowRight, Calendar1, Info, Leaf, MonitorSmartphone, Rss } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar1,
+  Hourglass,
+  Info,
+  Leaf,
+  MonitorSmartphone,
+  Rss,
+} from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { Locale } from '@rojan/localization';
 import { useApp } from './context';
@@ -52,6 +61,14 @@ export function Explore() {
         <span>
           <strong>{l10n.text('view.nowruz')}</strong>
           {l10n.text('explore.nowruz')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
+      <a className="explore-about" href={to('age', l10n.locale)}>
+        <Hourglass size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.age')}</strong>
+          {l10n.text('explore.age')}
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>

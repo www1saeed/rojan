@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { checkAccessibility } from './accessibility';
 
 const NOW = new Date('2026-12-24T12:00:00Z');
@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
 });
 
-const setting = (page: Page, name: string) =>
+const setting = (page: Page | Locator, name: string) =>
   page
     .getByRole('combobox', { name, exact: true })
     .or(page.getByRole('textbox', { name, exact: true }))
@@ -180,18 +180,22 @@ test('leads back to the top of a long page', async ({ page }) => {
 
 test('converts dates and rejects days that do not exist', async ({ page }) => {
   await page.goto('./#converter');
-  await setting(page, 'Calendar').selectOption('solar-hijri');
-  await setting(page, 'Day').fill('۳۰');
-  await setting(page, 'Month').selectOption('Esfand');
-  await setting(page, 'Year').fill('1403');
-  await expect(page.getByText('20 March 2025')).toBeVisible();
+  // Below it are other tools with the same fields.
+  const converter = page.locator('.converter');
+  await setting(converter, 'Calendar').selectOption('solar-hijri');
+  await setting(converter, 'Day').fill('۳۰');
+  await setting(converter, 'Month').selectOption('Esfand');
+  await setting(converter, 'Year').fill('1403');
+  await expect(converter.getByText('20 March 2025')).toBeVisible();
   // No official calendar covers that year.
-  await expect(page.getByText('Calculated', { exact: true })).toBeVisible();
-  await setting(page, 'Year').fill('1404');
-  await expect(page.getByText('This date does not exist in the selected calendar.')).toBeVisible();
-  await setting(page, 'Year').fill('900');
-  await setting(page, 'Day').fill('1');
-  await expect(page.getByText('This date is outside the supported range.')).toBeVisible();
+  await expect(converter.getByText('Calculated', { exact: true })).toBeVisible();
+  await setting(converter, 'Year').fill('1404');
+  await expect(
+    converter.getByText('This date does not exist in the selected calendar.'),
+  ).toBeVisible();
+  await setting(converter, 'Year').fill('900');
+  await setting(converter, 'Day').fill('1');
+  await expect(converter.getByText('This date is outside the supported range.')).toBeVisible();
 });
 
 test('shows holidays with a fixed solar date in other years', async ({ page }) => {

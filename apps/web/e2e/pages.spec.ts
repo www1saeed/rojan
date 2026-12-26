@@ -6,7 +6,17 @@ const LANGUAGES = ['fa', 'de', 'en'] as const;
 /** Written out here once more, because an address must never change by accident. */
 const PAGES = [
   ...['calendar/1405', 'calendar/1406'],
-  ...['science', 'history', 'nowruz', 'converter', 'occasions', 'subscribe', 'install', 'about'],
+  ...[
+    'science',
+    'history',
+    'nowruz',
+    'converter',
+    'age',
+    'occasions',
+    'subscribe',
+    'install',
+    'about',
+  ],
   ...SCIENCE.map((id) => `science/${id}`),
   ...HISTORY.map((id) => `history/${id}`),
 ];

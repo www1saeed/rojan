@@ -20,6 +20,7 @@ export const VIEWS = [
   'subscribe',
   'print',
   'birthdays',
+  'age',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -34,6 +35,7 @@ const PUBLIC = [
   'install',
   'calendar',
   'subscribe',
+  'age',
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
@@ -54,6 +56,7 @@ export const PAGES: readonly Target[] = [
   ...CALENDAR_YEARS.map((year) => `calendar/${year}` as const),
   'nowruz',
   'converter',
+  'age',
   'occasions',
   'subscribe',
   'install',
