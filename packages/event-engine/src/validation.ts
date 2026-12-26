@@ -15,8 +15,10 @@ import {
   PERSON_KINDS,
   type Person,
   type Deletion,
-  type Fast,
+  type FastRecord,
   fastId,
+  MOST_OWED,
+  OWED_ID,
   MAX_STEPS,
   type Step,
   type Task,
@@ -324,9 +326,17 @@ export const checkTemplate = (input: unknown): Checked<Template> =>
     };
   });
 
-export const checkFast = (engine: CalendarEngine, input: unknown): Checked<Fast> =>
-  check(() => {
+export const checkFast = (engine: CalendarEngine, input: unknown): Checked<FastRecord> =>
+  check((): FastRecord => {
     const f = fields(input, 'malformed');
+    if (f.id === OWED_ID) {
+      return {
+        id: OWED_ID,
+        count: integer(f.count, 1, MOST_OWED, 'malformed'),
+        createdAt: timestamp(f.createdAt),
+        updatedAt: timestamp(f.updatedAt),
+      };
+    }
     const day = (value: unknown): string => {
       const iso = matching(value, /^\d{4}-\d{2}-\d{2}$/, 'malformed');
       try {

@@ -113,3 +113,63 @@
   padding: 0;
   list-style: none;
 }
+.ramadan-plan > * {
+  margin-block: 0 0.8rem;
+}
+.ramadan-plan .checklist-tasks {
+  padding: 0;
+  list-style: none;
+}
+.ramadan-verses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem 1rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+.ramadan-daily {
+  display: inline-block;
+}
+.ramadan-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ramadan-portions {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  list-style: none;
+}
+.ramadan-portions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  align-items: center;
+}
+.ramadan-correct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+}
+.ramadan-correct label {
+  display: grid;
+  gap: 0.3rem;
+}
+.ramadan-correct input {
+  width: 8rem;
+}
+.ramadan-correct .hint {
+  flex-basis: 100%;
+}
+.ramadan-undo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+}
+.ramadan-undo p {
+  margin: 0;
+}

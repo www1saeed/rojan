@@ -17,6 +17,7 @@ import {
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
 import { EMPTY_LIST, parseList, type NowruzList } from './nowruz/list';
+import { EMPTY_PLAN, parsePlan, type RamadanPlan } from './ramadan/plan';
 import { SHARE_SERVICES, type ShareService } from './share/services';
 import { parseOrder, THEME_GROUPS, type ThemeGroup } from './themes/groups';
 
@@ -92,6 +93,9 @@ export interface Settings {
   readonly themeHidden: DayNumber | null;
   /** Minutes before dawn at which the fast begins on the page about Ramadan. */
   readonly imsak: ImsakMinutes;
+  /** Whether the start page leads to the page about Ramadan. */
+  readonly ramadan: boolean;
+  readonly ramadanPlan: RamadanPlan;
   /** Only in Ramadan. */
   readonly saharAlert: SaharAlert;
   readonly iftarAlert: (typeof IFTAR_KINDS)[number];
@@ -151,6 +155,8 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     themeColors: true,
     themeHidden: null,
     imsak: 0,
+    ramadan: false,
+    ramadanPlan: EMPTY_PLAN,
     saharAlert: { kind: 'off', before: 45 },
     iftarAlert: 'off',
     azan: 'shia',
@@ -258,6 +264,8 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     themeHidden:
       typeof stored['themeHidden'] === 'number' ? stored['themeHidden'] : defaults.themeHidden,
     imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
+    ramadan: one('ramadan', [true, false], defaults.ramadan),
+    ramadanPlan: 'ramadanPlan' in stored ? parsePlan(stored['ramadanPlan']) : defaults.ramadanPlan,
     saharAlert: 'saharAlert' in stored ? parseSahar(stored['saharAlert']) : defaults.saharAlert,
     iftarAlert: one('iftarAlert', IFTAR_KINDS, defaults.iftarAlert),
     azan: one('azan', AZANS, defaults.azan),

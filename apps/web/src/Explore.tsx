@@ -28,7 +28,7 @@ import { wantedYear } from './year/model';
 
 /** Leads from the calendar to the pages that explain it. Their contents are loaded only there. */
 export function Explore() {
-  const { l10n, today } = useApp();
+  const { l10n, today, settings } = useApp();
   const Forward = l10n.locale === 'fa' ? ArrowLeft : ArrowRight;
   const year = wantedYear(today);
   return (
@@ -67,14 +67,16 @@ export function Explore() {
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>
-      <a className="explore-about" href={to('ramadan', l10n.locale)}>
-        <MoonStar size={24} aria-hidden="true" />
-        <span>
-          <strong>{l10n.text('view.ramadan')}</strong>
-          {l10n.text('explore.ramadan')}
-        </span>
-        <Forward size={20} aria-hidden="true" />
-      </a>
+      {settings.ramadan && (
+        <a className="explore-about" href={to('ramadan', l10n.locale)}>
+          <MoonStar size={24} aria-hidden="true" />
+          <span>
+            <strong>{l10n.text('view.ramadan')}</strong>
+            {l10n.text('explore.ramadan')}
+          </span>
+          <Forward size={20} aria-hidden="true" />
+        </a>
+      )}
       <a className="explore-about" href={to('converter', l10n.locale)}>
         <ArrowLeftRight size={24} aria-hidden="true" />
         <span>

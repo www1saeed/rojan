@@ -129,3 +129,100 @@ test('keeps a diary and counts what is to be made up', async ({ page }) => {
   await expect(diary.getByRole('heading', { name: 'Ramadan 1447' })).toBeVisible();
   await expect(day(29)).toBeEnabled();
 });
+
+test('is on the start page only if the user wants it', async ({ page }) => {
+  await page.goto('./');
+  const card = page.locator('.explore').getByRole('link', { name: /Ramadan/ });
+  await expect(page.locator('.explore')).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await page.goto('./#settings');
+  await page.getByLabel('Show Ramadan on the start page').check();
+  await page.goto('./');
+  await card.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Ramadan/);
+});
+
+test('plans what to read and to do on each day', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-11T12:00:00Z'));
+  await page.goto('./en/ramadan/');
+  const plan = page.locator('.ramadan-plan');
+  await expect(plan.getByRole('heading', { name: 'Day 4: Thursday, 11 February' })).toBeVisible();
+  await plan.getByRole('button', { name: 'Choose verses' }).click();
+  await expect(plan.locator('.checklist-tasks').getByText('Al-Fatiha, verses 1–7')).toBeVisible();
+  await plan.getByLabel('To surah').selectOption({ label: '2. Al-Baqara' });
+  await plan.getByLabel('To verse').selectOption('141');
+  await expect(
+    plan.locator('.checklist-tasks').getByText('Juz 1: Al-Fatiha 1 – Al-Baqara 141'),
+  ).toBeVisible();
+  // The end follows the beginning.
+  await plan.getByLabel('From surah').selectOption({ label: '18. Al-Kahf' });
+  await expect(plan.locator('.checklist-tasks').getByText('Al-Kahf, verses 1–110')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await plan.getByRole('button', { name: 'Done' }).click();
+  await plan.getByRole('checkbox', { name: /Al-Kahf/ }).check();
+
+  await plan.getByRole('button', { name: 'Give to somebody in need' }).click();
+  await plan.getByLabel('On every day', { exact: true }).uncheck();
+  await plan.getByLabel('What else do you want to do?').fill('Visit Sara');
+  await plan.getByRole('button', { name: 'Add', exact: true }).click();
+  await plan.getByRole('checkbox', { name: 'Visit Sara' }).check();
+  await plan.getByRole('button', { name: 'Day after' }).click();
+  await expect(plan.getByRole('checkbox', { name: 'Visit Sara' })).toHaveCount(0);
+  await expect(plan.getByRole('checkbox', { name: /Give to somebody/ })).not.toBeChecked();
+  await plan.getByRole('button', { name: 'Choose verses' }).click();
+  await expect(plan.locator('.checklist-tasks').getByText('Maryam, verses 1–98')).toBeVisible();
+
+  await page.reload();
+  await expect(plan.getByRole('checkbox', { name: /Al-Kahf/ })).toBeChecked();
+  await plan
+    .getByRole('button', { name: 'Spread the Quran from Maryam 1 on over the days from day 5 on' })
+    .click();
+  await expect(plan.getByRole('status')).toHaveText('The Quran is spread over the days.');
+  await plan.getByText('Read on 1 of').click();
+  await expect(plan.locator('.ramadan-portions li').last()).toContainText('An-Nas 6');
+  await plan.getByRole('button', { name: 'Undo' }).click();
+  await expect(plan.getByRole('checkbox', { name: /Al-Kahf/ })).toBeChecked();
+  await expect(plan.getByText('Read on 1 of 2 planned days')).toBeVisible();
+});
+
+test('lets the user correct how many days are to be made up', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-11T12:00:00Z'));
+  await page.goto('./en/ramadan/');
+  const diary = page.locator('.ramadan-diary');
+  const day = (number: number) => diary.getByRole('button', { name: `Day ${number},` });
+  const total = (count: number) =>
+    expect(
+      diary.getByRole('heading', { name: `To make up from all years: ${count}` }),
+    ).toBeVisible();
+  const enter = async (count: string) => {
+    await diary.getByRole('button', { name: 'Change the number' }).click();
+    await diary.getByLabel('Days to make up').fill(count);
+    await diary.getByRole('button', { name: 'Save' }).click();
+  };
+  await enter('12');
+  await total(12);
+  for (const number of [1, 2]) {
+    await day(number).click();
+    await expect(day(number)).toHaveAccessibleName(/: fasted$/);
+    await day(number).click();
+  }
+  await total(14);
+  await expect(diary).toContainText('12 of them are without a date.');
+  await diary.getByRole('button', { name: 'Made up one day' }).click();
+  await expect(day(1)).toHaveAccessibleName(/: made up$/);
+  await total(13);
+  await enter('20');
+  await page.reload();
+  await total(20);
+  await enter('3');
+  await total(3);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  // Those without a date come back, too.
+  await total(20);
+  await enter('0');
+  await expect(diary.getByRole('heading', { name: 'Nothing to make up.' })).toBeVisible();
+  await expect(day(2)).toHaveAccessibleName(/: made up$/);
+  await enter('1');
+  await diary.getByRole('button', { name: 'Made up one day' }).click();
+  await expect(diary.getByRole('heading', { name: 'Nothing to make up.' })).toBeVisible();
+});

@@ -1,5 +1,5 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import { dayToIso } from '@rojan/event-engine';
+import { dayToIso, MOST_OWED } from '@rojan/event-engine';
 import {
   BellPlus,
   Check,
@@ -8,7 +8,9 @@ import {
   ChevronRight,
   Minus,
   NotebookPen,
+  Pencil,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { engine } from '../calendar';
@@ -17,7 +19,17 @@ import { IconButton } from '../IconButton';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import { DIARY_TEXTS } from './diary-texts';
-import { FAST_STATES, nextState, openDays, stateAt, withState, type FastState } from './diary';
+import {
+  FAST_STATES,
+  nextState,
+  openDays,
+  stateAt,
+  undated,
+  withOneLess,
+  withState,
+  withTotal,
+  type FastState,
+} from './diary';
 import { ramadanAt, ramadanOf } from './model';
 
 const ICONS = { fasted: Check, missed: Minus, madeUp: RotateCcw };
@@ -32,6 +44,7 @@ export function FastingDiary() {
   const next = ramadanAt(today);
   const latest = next.first <= today ? next.year : next.year - 1;
   const [chosen, setYear] = useState<number>();
+  const [correcting, setCorrecting] = useState(false);
   const year = chosen ?? latest;
   // The pages of the website are written without anybody's data.
   if (personal.status !== 'ready') return null;
@@ -43,11 +56,19 @@ export function FastingDiary() {
   const states = new Map(days.map((day) => [day, stateAt(data, day)]));
   const empty = past.filter((day) => states.get(day) === 'none');
   const open = openDays(data);
+  const owed = undated(data);
+  const total = open.length + owed;
   const { primary } = settings;
   const dated = (day: DayNumber) =>
     `${l10n.weekday(engine.weekday(day))}${l10n.locale === 'fa' ? '' : ','} ${l10nFor(primary).date(engine.fromDayNumber(day, primary))}`;
+  const moment = () => ({ now: new Date().toISOString(), today });
   const store = (marked: readonly DayNumber[], state: FastState, message: string) =>
-    void change(withState(data, marked, state, { now: new Date().toISOString(), today }), message);
+    void change(withState(data, marked, state, moment()), message);
+  const correct = (count: number) => {
+    setCorrecting(false);
+    if (count === total) return;
+    void change(withTotal(data, count, moment()), text('corrected', { count }));
+  };
   const mark = (day: DayNumber, state: FastState) =>
     store([day], state, text('changed', { date: dated(day), state: text(state) }));
 
@@ -114,11 +135,58 @@ export function FastingDiary() {
           {text('fill')}
         </button>
       )}
-      <h3>{open.length > 0 ? text('open', { count: open.length }) : text('nothing')}</h3>
-      {open.length > 0 && (
+      <h3>{total > 0 ? text('open', { count: total }) : text('nothing')}</h3>
+      {owed > 0 && open.length > 0 && <p className="hint">{text('undated', { count: owed })}</p>}
+      {correcting ? (
+        <form
+          className="ramadan-correct"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const count = Number(new FormData(e.currentTarget).get('count'));
+            if (Number.isInteger(count) && count >= 0 && count <= MOST_OWED) correct(count);
+          }}
+        >
+          <label>
+            {text('number')}
+            <input
+              name="count"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MOST_OWED}
+              required
+              autoFocus
+              defaultValue={total}
+            />
+          </label>
+          <button type="submit" className="primary">
+            <Check size={18} aria-hidden="true" />
+            {text('save')}
+          </button>
+          <button type="button" onClick={() => setCorrecting(false)}>
+            <X size={18} aria-hidden="true" />
+            {l10n.text('event.cancel')}
+          </button>
+          <p className="hint">{text('numberHint')}</p>
+        </form>
+      ) : (
+        <p>
+          <button type="button" onClick={() => setCorrecting(true)}>
+            <Pencil size={18} aria-hidden="true" />
+            {text('correct')}
+          </button>
+        </p>
+      )}
+      {total > 0 && !correcting && (
         <>
           <div className="actions">
-            <button type="button" className="primary" onClick={() => mark(open[0]!, 'madeUp')}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() =>
+                void change(withOneLess(data, moment()), text('corrected', { count: total - 1 }))
+              }
+            >
               <Check size={18} aria-hidden="true" />
               {text('one')}
             </button>
