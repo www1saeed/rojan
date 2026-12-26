@@ -136,6 +136,17 @@ describe('tasks', () => {
     expect(applyChange(data([]), change).templates).toEqual([template]);
   });
 
+  it('keeps days of fasting without a date', () => {
+    const owed = { id: 'fasts-owed', count: 5, createdAt: at(1), updatedAt: at(2) } as const;
+    const file = writeBackup({ createdAt: at(3), data: data([], { fasts: [owed] }) });
+    const read = readBackup(engine, file);
+    expect('backup' in read && read.backup.data.fasts).toEqual([owed]);
+    for (const count of [0, 1.5, 3001, '5']) {
+      const broken = file.replace('"count": 5', `"count": ${JSON.stringify(count)}`);
+      expect(readBackup(engine, broken)).toEqual({ problem: 'invalid-entry' });
+    }
+  });
+
   it('keeps what was fasted, for older apps to refuse', () => {
     const fast = {
       id: 'fast-2027-02-08',
