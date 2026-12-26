@@ -87,9 +87,11 @@ export function SavedCards(props: {
   cards: readonly SavedCard[];
   onOpen: (card: OpenCard, selected?: string) => void;
   onReload: () => Promise<void>;
+  /** Cards came from a file, so what the page still knows of a card may be old. */
+  onLoaded: () => void;
   settled: () => Promise<void>;
 }) {
-  const { cards, onOpen, onReload, settled } = props;
+  const { cards, onOpen, onReload, onLoaded, settled } = props;
   const { text: cardText } = useScience(TEXTS);
   const { l10n, text } = useScience(DESIGN_TEXTS);
   const [deleted, setDeleted] = useState<DeletedCard>();
@@ -116,26 +118,35 @@ export function SavedCards(props: {
     const first = texts.find(({ role }) => role === 'name') ?? texts[0];
     onOpen({ ...card, id: newId() }, first?.id);
   };
-  const hand = (to: (file: TextFile) => void) =>
-    attempt(async () => {
-      setReport(undefined);
+  const hand = async (to: (file: TextFile) => void) => {
+    setReport(undefined);
+    try {
+      // The last change may still be on its way.
+      await settled();
       to({
         name: `rojan-cards-${dayToIso(engine, today)}.json`,
         text: writeCards(await cardStore.all(), new Date().toISOString()),
         type: 'application/json',
       });
-    });
+    } catch {
+      setReport({ text: l10n.text('file.failed'), problem: true });
+    }
+  };
   const load = async (file: File) => {
     setReport(undefined);
     setDeleted(undefined);
     const found =
-      file.size > LARGEST_FILE ? ({ problem: 'not-cards' } as const) : readCards(await file.text());
+      file.size > LARGEST_FILE
+        ? ({ problem: 'not-cards' } as const)
+        : // A file that cannot be read any more is not one with cards either.
+          readCards(await file.text().catch(() => ''));
     if ('problem' in found) {
       setReport({ text: text(`file.${found.problem}`), problem: true });
       return;
     }
     await attempt(async () => {
       const count = await cardStore.add(found.cards, found.photos);
+      onLoaded();
       const counted = Object.entries({ ...count, skipped: found.skipped })
         .filter(([, number]) => number > 0)
         .map(([key, number]) => text(`file.${key as 'added'}`, { count: number }));
