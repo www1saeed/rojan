@@ -11,7 +11,7 @@ On special days, the month view gets a band with a picture and a greeting, and t
   Nowruz) stands behind a single day, except on its own holidays.
 - **Mourning** is black on every screen, without a card and without anything festive. Religious themes show no people.
 - **Colors**: `use-colors.ts` replaces a few variables of the page. A test checks the contrast of every combination, also for
-  dark screens. Users can keep the picture and leave the colors as they are. Paper stays white.
+  dark screens. In the Android app, `BarsPlugin` gives the bars of the system the same color. Users can keep the picture and leave the colors as they are. Paper stays white.
 - **Pictures** are parts of the motifs of the greeting cards. They are loaded only when a day has a theme.
 - **Settings** (`themeOrder`, `themesOff`, `themeColors`, `themeHidden`) are part of the backup. Switching off a group of
   occasions in the calendar does not switch off its theme, and the other way round.

@@ -69,6 +69,11 @@ const prayerAlerts = registerPlugin<PrayerAlertsPlugin>('PrayerAlerts');
 /** PrinterPlugin.java */
 const printer = registerPlugin<{ print(options: { name: string }): Promise<void> }>('Printer');
 
+/** BarsPlugin.java */
+const bars = registerPlugin<{ color(options: { light?: string; dark?: string }): Promise<void> }>(
+  'Bars',
+);
+
 /** LocationPlugin.java */
 interface LocationPlugin {
   locate(): Promise<{ latitude: number; longitude: number }>;
@@ -147,6 +152,7 @@ export const platform: Platform = {
   },
   locate: () => location.locate(),
   print: (name) => printer.print({ name }),
+  colorBars: (colors) => bars.color(colors ? { light: colors[0], dark: colors[1] } : {}),
   openMap: (place) => location.openMap({ place }),
   deviceCalendars: {
     list: async (ask) => (await deviceCalendar.list({ ask })).calendars,
