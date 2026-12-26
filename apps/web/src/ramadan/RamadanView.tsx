@@ -151,6 +151,9 @@ export default function RamadanView() {
         </p>
       </section>
       <section className="panel ramadan-table">
+        <p className="ramadan-title" aria-hidden="true">
+          {title}
+        </p>
         <PanelTitle icon={MapPin}>{heading}</PanelTitle>
         <div className="card-actions">
           <button type="button" className="primary" onClick={() => void share()}>
