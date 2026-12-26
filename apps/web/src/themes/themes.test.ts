@@ -15,8 +15,9 @@ const on = (
   order: readonly ThemeGroup[] = THEME_GROUPS,
   off: readonly ThemeGroup[] = [],
   people: readonly PersonalOccurrence[] = [],
+  allMourning = false,
 ) =>
-  themesOn(number, eventCalendar.between(number, number), people, { order, off }).map(
+  themesOn(number, eventCalendar.between(number, number), people, { order, off, allMourning }).map(
     ({ id }) => id,
   );
 const dayOf = (id: string, from: number) =>
@@ -94,13 +95,26 @@ describe('the themes of the start page', () => {
 
   it('fit the day', () => {
     expect(on(day(2026, 10, 31))[0]).toBe('halloween');
-    // In 2026, a day of mourning is on the same day.
-    expect(on(day(2026, 12, 25)).slice(0, 2)).toEqual(['mourning', 'christmas']);
+    // In 2026, a day of mourning is on the same day, but it is not a holiday.
+    expect(on(day(2026, 12, 25))).toEqual(['christmas', 'poetry']);
+    expect(on(day(2026, 12, 25), THEME_GROUPS, [], [], true).slice(0, 2)).toEqual([
+      'mourning',
+      'christmas',
+    ]);
     expect(on(day(2026, 12, 31))[0]).toBe('newYearsEve');
     expect(on(dayOf('ir-ashura', NOW))[0]).toBe('ashura');
     expect(on(dayOf('ir-yalda-night', NOW))).toContain('yalda');
     expect(on(dayOf('ir-nowruz-1', NOW))).toContain('nowruz');
     expect(on(day(2027, 2, 9))).toContain('ramadan');
+  });
+
+  it('are black on the holidays of mourning, and on the others only on request', () => {
+    const still = (all: boolean) =>
+      Array.from({ length: 355 }, (_, i) => dayOf('ir-ashura', NOW) + i).filter((number) =>
+        on(number, THEME_GROUPS, [], [], all).some((id) => id === 'ashura' || id === 'mourning'),
+      ).length;
+    expect(still(false)).toBe(9);
+    expect(still(true)).toBeGreaterThan(18);
   });
 
   it('put mourning before a feast until the user wants something else', () => {

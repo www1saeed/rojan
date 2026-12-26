@@ -41,7 +41,7 @@ function example(id: ThemeId): Found {
 export function ThemePanel() {
   const { l10n, settings, changeSettings } = useApp();
   const { text } = useScience(TEXTS);
-  const { themeOrder: order, themesOff: off, themeColors } = settings;
+  const { themeOrder: order, themesOff: off, themeAllMourning, themeColors } = settings;
   const [shown, setShown] = useState<ThemeId | 'none'>('none');
   useThemeColors(shown === 'none' || !themeColors ? undefined : shown);
 
@@ -99,6 +99,15 @@ export function ThemePanel() {
             );
           })}
         </ol>
+        <label className="theme-colors">
+          <input
+            type="checkbox"
+            checked={themeAllMourning}
+            disabled={off.includes('mourning')}
+            onChange={(e) => changeSettings({ themeAllMourning: e.target.checked })}
+          />
+          {text('allMourning')}
+        </label>
         <label className="theme-colors">
           <input
             type="checkbox"

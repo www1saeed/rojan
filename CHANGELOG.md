@@ -2,6 +2,10 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- The start page is black only on days of mourning that are public holidays. The others can be added in the settings.
+
 ## App 0.21.1 (2026-12-26)
 
 - The settings open and react faster. Since 0.21.0 they searched the whole calendar again with every change.

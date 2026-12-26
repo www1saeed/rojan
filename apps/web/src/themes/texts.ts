@@ -15,6 +15,7 @@ type Texts = Record<
   | 'first'
   | 'up'
   | 'down'
+  | 'allMourning'
   | 'colors'
   | 'preview'
   | 'preview.none'
@@ -39,6 +40,7 @@ export const TEXTS: Record<Locale, Texts> = {
     up: 'Move up: {name}',
     down: 'Move down: {name}',
     colors: 'Change the colors of the page as well',
+    allMourning: 'Also on days of mourning that are not public holidays',
     preview: 'Look at a theme',
     'preview.none': 'None',
     'title.nowruz': 'Nowruz {year}',
@@ -103,6 +105,7 @@ export const TEXTS: Record<Locale, Texts> = {
     up: 'Nach oben: {name}',
     down: 'Nach unten: {name}',
     colors: 'Auch die Farben der Seite ändern',
+    allMourning: 'Auch an Trauertagen, die keine Feiertage sind',
     preview: 'Ein Thema ansehen',
     'preview.none': 'Keines',
     'title.nowruz': 'Nouruz {year}',
@@ -167,6 +170,7 @@ export const TEXTS: Record<Locale, Texts> = {
     up: 'بالاتر بردن: {name}',
     down: 'پایین‌تر بردن: {name}',
     colors: 'رنگ‌های صفحه هم تغییر کند',
+    allMourning: 'سوگواری‌های غیرتعطیل هم نمایش داده شود',
     preview: 'دیدن یک تم',
     'preview.none': 'هیچ‌کدام',
     'title.nowruz': 'نوروز {year}',
