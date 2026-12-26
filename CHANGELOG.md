@@ -4,10 +4,12 @@ App, data and schema versions are independent of each other.
 
 ## Unreleased
 
-- Events in one sentence, such as "Tomorrow 6 pm dinner with Sara" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
+- Events in one sentence, such as "Tomorrow 2 pm team meeting" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
 - Events on the first Monday or the last Friday of a month, in each of the three calendars. Such events are also imported
   from calendar files now, and written to them.
+- The question about years without a day appears only for days that some years lack: 29 February, 30 Esfand and the 30th
+  of a lunar month.
 - Greeting cards for birthdays, anniversaries, Nowruz and Yalda: eight pictures in three colors each, four styles of
   writing including Nastaliq, and own words. The card is drawn on the device and shared or saved as a picture.
 - A countdown on the start page for events that matter: "42 days left".

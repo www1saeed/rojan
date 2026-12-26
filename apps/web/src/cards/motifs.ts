@@ -17,29 +17,7 @@ import {
   type Context,
 } from './draw';
 
-export const OCCASIONS = ['birthday', 'anniversary', 'nowruz', 'yalda'] as const;
-export type Occasion = (typeof OCCASIONS)[number];
-
-export interface Palette {
-  /** The paper, from top to bottom. */
-  readonly paper: readonly string[];
-  /** The colors of the drawing. What each one is for depends on the motif. */
-  readonly parts: readonly string[];
-  readonly ink: string;
-  /** For the name and the lines that stand out. */
-  readonly accent: string;
-}
-
-export interface Motif {
-  /** The occasions that it is offered for first. */
-  readonly fits: readonly Occasion[];
-  readonly palettes: readonly [Palette, Palette, Palette];
-  /** Where the text is: middle, top, width and height. */
-  readonly text: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
-  paint(ctx: Context, palette: Palette): void;
-}
-
-const MIDDLE = WIDTH / 2;
+import { MIDDLE, type Motif } from './motif';
 
 const confetti: Motif = {
   fits: ['birthday'],
