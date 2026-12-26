@@ -30,10 +30,11 @@ import { ReminderFields } from '../ReminderFields';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { groupsOf, isKnownGroup, KNOWN_GROUPS } from './model';
-import { TEXTS } from './texts';
+import { groupNamed, TEXTS } from './texts';
 import { named } from './titles';
 
-const NEW = '+';
+/** No name of a group begins with a space. */
+const NEW = ' new';
 const POLICIES = ['last-valid-day', 'next-valid-day'] as const;
 
 /** The last year that has the day, for a date whose year nobody knows. */
@@ -106,7 +107,7 @@ export function PersonDialog(props: {
       now: new Date().toISOString(),
       ...(event ? { original: { event, draft: initial } } : {}),
     });
-    const chosen = (group === NEW ? newGroup : group).trim();
+    const chosen = group === NEW ? groupNamed(newGroup) : group;
     const checked =
       'problem' in built
         ? built
@@ -136,7 +137,7 @@ export function PersonDialog(props: {
   const groups = [
     '',
     ...new Set([...KNOWN_GROUPS, ...groupsOf(personal.data.events), ...(group ? [group] : [])]),
-  ].filter((item) => item !== NEW);
+  ];
   return (
     <dialog
       ref={ref}
