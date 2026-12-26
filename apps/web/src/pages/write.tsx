@@ -118,46 +118,24 @@ const element = (tag: string, attributes: Record<string, string>) =>
     .join(' ')} />`;
 
 /** The moment as an event, and the questions with their answers. */
-function nowruzDescription(
-  url: string,
-  title: string,
-  description: string,
-  locale: Locale,
-  person: object,
-  site: object,
-): object {
+function nowruzDescription(name: string, locale: Locale): object {
   const { begun: _, ...nowruz } = nowruzAt(Date.now());
-  const day = (offset: number) => dayToIso(engine, nowruz.day + offset);
   return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': ['WebPage', 'FAQPage'],
-        '@id': url,
-        url,
-        name: title,
-        description,
-        inLanguage: locale,
-        image: IMAGE,
-        author: person,
-        isPartOf: site,
-        isAccessibleForFree: true,
-        about: {
-          '@type': 'Event',
-          name: title.split(':')[0],
-          startDate: new Date(nowruz.time).toISOString(),
-          endDate: day(12),
-          eventStatus: 'https://schema.org/EventScheduled',
-          location: { '@type': 'Country', name: 'Iran' },
-          sameAs: 'https://www.wikidata.org/wiki/Q483236',
-        },
-        mainEntity: questions(state(locale), nowruz).map(({ question, answer }) => ({
-          '@type': 'Question',
-          name: question,
-          acceptedAnswer: { '@type': 'Answer', text: answer },
-        })),
-      },
-    ],
+    '@type': ['WebPage', 'FAQPage'],
+    about: {
+      '@type': 'Event',
+      name,
+      startDate: new Date(nowruz.time).toISOString(),
+      endDate: dayToIso(engine, nowruz.day + 12),
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: { '@type': 'Country', name: 'Iran' },
+      sameAs: 'https://www.wikidata.org/wiki/Q483236',
+    },
+    mainEntity: questions(state(locale), nowruz).map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
   };
 }
 
@@ -204,7 +182,6 @@ function description(target: Target, locale: Locale): object {
       ],
     };
   }
-  if (target === 'nowruz') return nowruzDescription(url, title, description, locale, person, site);
   const parts = target.split('/');
   const path = [
     'month' as Target,
@@ -228,6 +205,7 @@ function description(target: Target, locale: Locale): object {
         publisher: person,
         isAccessibleForFree: true,
         isPartOf: site,
+        ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
       },
       {
         '@type': 'BreadcrumbList',

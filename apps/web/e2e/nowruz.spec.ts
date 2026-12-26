@@ -95,7 +95,8 @@ test('names what is on the table when it is tapped', async ({ page }) => {
 test('gives search engines the questions and the moment', async ({ request }) => {
   const html = await (await request.get('de/nowruz/')).text();
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!);
-  const [page] = data['@graph'];
+  const [page, path] = data['@graph'];
+  expect(path.itemListElement).toHaveLength(2);
   expect(page.mainEntity).toHaveLength(5);
   for (const { name, acceptedAnswer } of page.mainEntity) {
     // Only what visitors can read as well.
