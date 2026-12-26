@@ -32,6 +32,7 @@ import { PlaceLink } from './PlaceLink';
 import { ReminderFields } from './ReminderFields';
 import { viewerZone } from './settings';
 import { TimeInput } from './TimeInput';
+import { ShareEvent } from './share/ShareEvent';
 
 interface Props {
   /** Day of a new event. */
@@ -121,11 +122,12 @@ export function EventDialog({ day, draft, occurrence, onCountdown, onClose }: Pr
           </button>
           <button type="button" onClick={exportEvent}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'event.shareFile' : 'exchange.exportOne')}
           </button>
           <p role="status" className="hint">
             {exported}
           </p>
+          {occurrence && <ShareEvent event={occurrence.event} />}
           <button type="button" className="danger" onClick={() => remove('one')}>
             <Trash2 size={18} aria-hidden="true" />
             {l10n.text('event.series.deleteOne')}
@@ -145,6 +147,7 @@ export function EventDialog({ day, draft, occurrence, onCountdown, onClose }: Pr
           {...(occurrence ? { occurrence } : {})}
           single={scope === 'one'}
           onEdit={() => (dirty.current = true)}
+          edited={() => dirty.current}
           onSave={(next, { id, title }, counted) =>
             void store(next, l10n.text('event.saved', { title })).then((stored) => {
               if (stored) onCountdown(id, counted);
@@ -178,6 +181,8 @@ function EventForm(props: {
   /** Edit one occurrence of a series on its own. */
   single: boolean;
   onEdit: () => void;
+  /** Whether that has happened. */
+  edited: () => boolean;
   onSave: (change: PersonalChange, event: PersonalEvent, counted: boolean) => void;
   onDelete?: () => void;
   /** Saves the stored event, without changes made in the form. */
@@ -364,6 +369,9 @@ function EventForm(props: {
         />
       </Labelled>
       {occurrence && !single && <DeviceCopy event={occurrence.event} />}
+      {occurrence && !occurrence.event.recurrence && (
+        <ShareEvent event={occurrence.event} unsaved={props.edited} />
+      )}
       <p role="alert" className="error">
         {problem && l10n.text(`problem.${problem}`)}
       </p>
@@ -379,7 +387,7 @@ function EventForm(props: {
         {onExport && (
           <button type="button" onClick={onExport}>
             <Download size={18} aria-hidden="true" />
-            {l10n.text(platform.files.share ? 'file.share' : 'exchange.exportOne')}
+            {l10n.text(platform.files.share ? 'event.shareFile' : 'exchange.exportOne')}
           </button>
         )}
         {onDelete && (

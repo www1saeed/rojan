@@ -43,7 +43,12 @@ interface FilesPlugin {
   save(file: TextFile | EncodedFile): Promise<{ saved: boolean }>;
   share(file: TextFile | EncodedFile): Promise<void>;
   take(options: { most: number }): Promise<{ name?: string; data?: string }>;
+  shareText(options: { text: string }): Promise<void>;
   addListener(event: 'incoming', listener: () => void): Promise<PluginListenerHandle>;
+  addListener(
+    event: 'link',
+    listener: (link: { address: string }) => void,
+  ): Promise<PluginListenerHandle>;
 }
 const files = registerPlugin<FilesPlugin>('Files');
 
@@ -136,6 +141,12 @@ export const platform: Platform = {
       const handle = files.addListener('incoming', () => void take().catch(() => listener(null)));
       return () => void handle.then((h) => h.remove());
     },
+  },
+  shareLink: ({ title, url }) => files.shareText({ text: `${title}\n${url}` }),
+  copyText: (text) => navigator.clipboard.writeText(text),
+  onLink(listener) {
+    const handle = files.addListener('link', ({ address }) => listener(address));
+    return () => void handle.then((h) => h.remove());
   },
   widget: {
     update: (content) => widget.update({ content: JSON.stringify(content) }),

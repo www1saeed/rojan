@@ -44,6 +44,10 @@ public class FilesPlugin extends Plugin {
         Uri uri = null;
         if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
         if (Intent.ACTION_SEND.equals(intent.getAction())) uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+        if (uri != null && "https".equals(uri.getScheme())) {
+            notifyListeners("link", new JSObject().put("address", uri.toString()), true);
+            return;
+        }
         if (uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) return;
         incoming = uri;
         // A page that is not loaded yet hears of it as soon as it listens.
@@ -145,6 +149,14 @@ public class FilesPlugin extends Plugin {
         } catch (Exception error) {
             call.reject(error.getMessage(), error);
         }
+    }
+
+    /** Opens the list of apps that can take a text, such as a link. */
+    @PluginMethod
+    public void shareText(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, call.getString("text"));
+        getActivity().startActivity(Intent.createChooser(intent, null));
+        call.resolve();
     }
 
     /**

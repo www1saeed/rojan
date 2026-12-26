@@ -71,6 +71,7 @@ import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
 import { SettingsView } from './views/SettingsView';
+import { dataIn } from './share/link';
 import { useOpenAlerts } from './ramadan/use-open-alerts';
 import { alertPlan } from './prayer-alerts';
 import { widgetContent } from './widget';
@@ -97,6 +98,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'birthdays',
   'age',
   'cards',
+  'event',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -109,6 +111,7 @@ const SubscribeView = later(() => import('./subscribe/SubscribeView'));
 const AgeView = later(() => import('./dates/AgeView'));
 const BirthdaysView = later(() => import('./people/BirthdaysView'));
 const CardsView = later(() => import('./cards/CardsView'));
+const SharedEventView = later(() => import('./share/SharedEventView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
@@ -122,6 +125,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   birthdays: BirthdaysView,
   age: AgeView,
   cards: CardsView,
+  event: SharedEventView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
@@ -240,7 +244,8 @@ export function App({ initial }: { initial: Settings }) {
 
   const changeLocale = (next: Settings['locale']) => {
     changeSettings(switchLanguage(latestSettings.current, next));
-    go(to(target, next), true);
+    // What a link holds stays, in every language.
+    go(view === 'event' ? window.location.href : to(target, next), true);
   };
 
   const occasions = useCallback(
@@ -290,6 +295,15 @@ export function App({ initial }: { initial: Settings }) {
       platform.notifier.onOpen?.((day) => {
         setChosen(clampDay(day));
         go(to('day', latestSettings.current.locale));
+      }),
+    [],
+  );
+
+  useEffect(
+    () =>
+      platform.onLink?.((address) => {
+        const data = dataIn(address);
+        if (data) go(`#event/${data}`);
       }),
     [],
   );

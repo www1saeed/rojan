@@ -1,0 +1,58 @@
+.share-event {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+.share-event :is(h3, p) {
+  margin: 0;
+}
+.share-event input {
+  width: 100%;
+}
+.share-open {
+  justify-self: start;
+  margin-block: 0.5rem;
+}
+.shared-event {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+.shared-event .panel {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+.shared-event .panel :is(p, h2) {
+  margin: 0;
+}
+.shared-event .panel :is(p, bdi) {
+  overflow-wrap: anywhere;
+}
+.shared-when {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.shared-place {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.shared-notes {
+  white-space: pre-wrap;
+}
+.shared-event form {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  width: 100%;
+}
+.share-paste {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}

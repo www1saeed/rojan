@@ -73,6 +73,9 @@ export const useSubpage = (): string =>
     () => here().subpage,
     () => written.subpage,
   );
+/** What a link to an event holds: behind the "#" of its page, or in the app behind the view. */
+export const useSharedData = (): string =>
+  useSyncExternalStore(subscribePlace, () => here().subpage || window.location.hash.slice(1));
 /** The language of a page whose address names one. */
 export const useAddressLocale = (): Locale | undefined =>
   useSyncExternalStore(subscribePlace, () => asksFor(here()));

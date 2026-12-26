@@ -6,6 +6,8 @@ import { useApp } from './context';
 import { useFiles } from './files';
 import { ImportPanel } from './ImportPanel';
 import { PanelTitle } from './PanelTitle';
+import { to } from './pages/addresses';
+import { TEXTS } from './share/texts';
 import { tableFile } from './table-file';
 
 /** Calendar files for other apps. */
@@ -17,6 +19,9 @@ export function ExchangePanel() {
       <p>{l10n.text('exchange.hint')}</p>
       <Export />
       <ImportPanel />
+      <p>
+        <a href={to('event', l10n.locale)}>{TEXTS[l10n.locale].inApp}</a>
+      </p>
     </section>
   );
 }

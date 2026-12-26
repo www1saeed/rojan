@@ -149,6 +149,11 @@ export interface Platform {
   readonly files: Files;
   /** Missing in the Android app, which is installed already. */
   readonly install?: Installer;
+  /** Hands an address to another app. Missing where only copying makes sense. */
+  shareLink?(link: { title: string; url: string }): Promise<void>;
+  copyText(text: string): Promise<void>;
+  /** Calls back with an address of the website that the system has opened in the app. */
+  onLink?(listener: (address: string) => void): () => void;
   /** The widgets on the home screen, if there can be one. */
   readonly widget?: {
     update(content: WidgetContent): Promise<void>;

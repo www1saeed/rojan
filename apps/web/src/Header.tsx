@@ -4,6 +4,7 @@ import {
   Hourglass,
   Calendar1,
   CalendarDays,
+  CalendarPlus,
   CalendarRange,
   Info,
   Landmark,
@@ -47,6 +48,7 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   birthdays: Cake,
   age: Hourglass,
   cards: Gift,
+  event: CalendarPlus,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];
