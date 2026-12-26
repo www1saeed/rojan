@@ -17,6 +17,25 @@ test('gives an address to subscribe to', async ({ page, context }) => {
   ).toHaveAttribute('href', ADDRESS.replace('https', 'webcal'));
 });
 
+test.describe('a view that is loaded later', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('keeps what was entered', async ({ page, context }) => {
+    // Late enough that nothing else is still going on when it arrives.
+    await page.route(/PrintView.*\.js$/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1000));
+      await route.continue();
+    });
+    await page.goto('./');
+    await page.getByRole('link', { name: 'Holidays in your calendar' }).waitFor();
+    await page.goto('./#print');
+    await page.getByLabel('Sheets').selectOption({ label: 'One month' });
+    // The whole app is drawn again when the connection changes.
+    await context.setOffline(true);
+    await expect(page.getByText('Offline', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Sheets')).toHaveValue('month');
+  });
+});
+
 test('serves the calendar in three languages', async ({ request }) => {
   for (const [locale, title] of [
     ['fa', 'نوروز'],

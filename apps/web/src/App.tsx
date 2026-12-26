@@ -115,7 +115,12 @@ function later(load: () => Promise<{ default: ComponentType }>) {
     });
   // The file can be missing, without a connection or after an update of the website.
   const Lazy = lazy(() => get().catch(() => ({ default: NotLoaded })));
-  return { get, show: () => (Loaded ? <Loaded /> : <Lazy />) };
+  function Shown() {
+    // Decided once: with another component, the view would begin again and forget what was entered.
+    const [Content] = useState<ComponentType>(() => Loaded ?? Lazy);
+    return <Content />;
+  }
+  return { get, show: () => <Shown /> };
 }
 
 /** Loads what the first view needs, so that its text does not disappear for a moment. */
