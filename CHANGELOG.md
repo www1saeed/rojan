@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.19.0 (2026-12-26)
 
 - Events in one sentence, such as "Tomorrow 2 pm team meeting" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
