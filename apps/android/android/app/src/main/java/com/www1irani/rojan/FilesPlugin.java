@@ -36,6 +36,8 @@ import org.json.JSONException;
 public class FilesPlugin extends Plugin {
 
     private static final long KEEP = 24 * 60 * 60 * 1000;
+    /** As in into/read.ts */
+    private static final int MOST_TEXT = 20_000;
 
     /** A file from another app that the page has not taken yet. */
     private Uri incoming;
@@ -50,6 +52,16 @@ public class FilesPlugin extends Plugin {
         if (Intent.ACTION_SEND.equals(intent.getAction())) uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
         if (uri != null && "https".equals(uri.getScheme())) {
             notifyListeners("link", new JSObject().put("address", uri.toString()), true);
+            return;
+        }
+        if (uri == null && Intent.ACTION_SEND.equals(intent.getAction())) {
+            CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+            String title = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+            if (text == null && title == null) return;
+            String start = text == null ? "" : text.subSequence(0, Math.min(text.length(), MOST_TEXT)).toString();
+            JSObject shared = new JSObject().put("text", start);
+            if (title != null) shared.put("title", title);
+            notifyListeners("text", shared, true);
             return;
         }
         if (uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) return;

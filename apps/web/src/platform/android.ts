@@ -52,6 +52,10 @@ interface FilesPlugin {
     event: 'link',
     listener: (link: { address: string }) => void,
   ): Promise<PluginListenerHandle>;
+  addListener(
+    event: 'text',
+    listener: (shared: { text: string; title?: string }) => void,
+  ): Promise<PluginListenerHandle>;
 }
 const files = registerPlugin<FilesPlugin>('Files');
 
@@ -177,6 +181,10 @@ export const platform: Platform = {
   copyText: (text) => navigator.clipboard.writeText(text),
   onLink(listener) {
     const handle = files.addListener('link', ({ address }) => listener(address));
+    return () => void handle.then((h) => h.remove());
+  },
+  onText(listener) {
+    const handle = files.addListener('text', listener);
     return () => void handle.then((h) => h.remove());
   },
   widget: {

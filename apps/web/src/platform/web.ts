@@ -1,3 +1,4 @@
+import { sharedIn } from '../into/shared';
 import { lazyDatabase } from '../storage/database';
 import { createIndexedDbRepository } from '../storage/indexed-db-repository';
 import { createReminderLog } from '../storage/reminder-log';
@@ -47,6 +48,15 @@ const copiesImages = (): boolean =>
 
 export const platform: Platform = {
   showsOffline: true,
+  onText(listener) {
+    const shared = sharedIn(window.location.search);
+    if (shared) {
+      // Gone at once, so that it comes back neither when loading again nor in the history.
+      window.history.replaceState(null, '', window.location.pathname);
+      listener(shared);
+    }
+    return () => undefined;
+  },
   texts: {
     storageFailed: 'storage.failed',
     settingsFailed: 'app.storage',

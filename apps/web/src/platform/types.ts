@@ -4,6 +4,7 @@ import type { EventCopy } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
 import type { Device } from '../install/device';
+import type { SharedText } from '../into/shared';
 import type { AlertPlan, PlannedAlert } from '../prayer-alerts';
 import type { WidgetContent } from '../widget';
 import type { Ticked } from '../tasks/ticked';
@@ -176,6 +177,8 @@ export interface Platform {
   copyText(text: string): Promise<void>;
   /** Calls back with an address of the website that the system has opened in the app. */
   onLink?(listener: (address: string) => void): () => void;
+  /** Calls back with a text that another app has shared with Rojan. */
+  onText?(listener: (shared: SharedText) => void): () => void;
   /** The widgets on the home screen, if there can be one. */
   readonly widget?: {
     update(content: WidgetContent): Promise<void>;

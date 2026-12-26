@@ -74,7 +74,8 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
         ],
         navigateFallback: 'app.html',
         // Files such as the map of the website are not views of the app.
-        navigateFallbackDenylist: [/\.\w+$/],
+        // A shared text behind the "?" can end like the name of a file.
+        navigateFallbackDenylist: [/^[^?]*\.\w+$/],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
         globIgnores: [
           'notification-click.js',
@@ -112,6 +113,12 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
         display: 'standalone',
         start_url: '.',
         scope: '.',
+        // The service worker answers, so the text does not leave the device. See into/shared.ts.
+        share_target: {
+          action: '.',
+          method: 'GET',
+          params: { title: 'shared-title', text: 'shared-text', url: 'shared-url' },
+        },
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

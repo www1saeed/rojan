@@ -413,9 +413,9 @@ await writeFile(
 );
 
 // What an app on the home screen is called, and where it begins, in the other languages.
-const webManifest = JSON.parse(
-  await readFile(join(DIST, 'manifest.webmanifest'), 'utf8'),
-) as object;
+const webManifest = JSON.parse(await readFile(join(DIST, 'manifest.webmanifest'), 'utf8')) as {
+  readonly share_target: object;
+};
 for (const locale of LOCALES.filter((item) => item !== 'fa')) {
   const { description } = metaOf('month', locale);
   await write(
@@ -428,6 +428,7 @@ for (const locale of LOCALES.filter((item) => item !== 'fa')) {
       lang: locale,
       dir: direction(locale),
       start_url: to('month', locale),
+      share_target: { ...webManifest.share_target, action: to('month', locale) },
     }),
   );
 }
