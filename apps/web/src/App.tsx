@@ -38,6 +38,7 @@ import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
+import { NowruzNotice } from './nowruz/NowruzNotice';
 import { PeriodNavigation } from './PeriodNavigation';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -391,6 +392,7 @@ export function App({ initial }: { initial: Settings }) {
         {hasPeriod && <PeriodNavigation view={view} />}
         {view === 'month' && (
           <>
+            <NowruzNotice onChange={changeSettings} />
             <div className="month-layout">
               <MonthView />
               <DayDetails />

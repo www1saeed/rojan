@@ -6,7 +6,7 @@ import type { Locale } from '@rojan/localization';
 import { engine } from '../calendar';
 
 export const IRAN = 'Asia/Tehran';
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 /** The festival ends with the thirteenth day, on which people go outdoors. */
 const FESTIVAL_DAYS = 13;
 
@@ -32,6 +32,19 @@ export function nowruzAt(now: number): Nowruz & { readonly begun: boolean } {
   const current = nowruzOf(year);
   const found = now < current.time + FESTIVAL_DAYS * DAY ? current : nowruzOf(year + 1);
   return { ...found, begun: now >= found.time };
+}
+
+/** From when on people prepare for the festival. */
+const DAYS_BEFORE = 30;
+
+/**
+ * Which notice belongs on the start page, if any. Whoever hides the countdown may still like the
+ * greeting, so each has a name of its own.
+ */
+export function noticeAt(now: number): string | undefined {
+  const { year, time, begun } = nowruzAt(now);
+  if (begun) return `${year}-greeting`;
+  return time - now <= DAYS_BEFORE * DAY ? `${year}-countdown` : undefined;
 }
 
 export interface Remaining {

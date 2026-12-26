@@ -23,6 +23,9 @@ const en = {
   remindText:
     'Rojan puts the moment into your events and reminds you ten minutes before and at the moment.',
   add: 'Add to my events',
+  greeting: 'has begun. Happy new year!',
+  until: 'begins in',
+  remind: 'Remind me',
   added: 'In your events',
   file: 'Save for another calendar',
   eventTitle: 'Nowruz {year}: the year begins',
@@ -56,6 +59,9 @@ const de: Texts = {
   remindText:
     'Rojan trägt den Moment in deine Termine ein und erinnert dich zehn Minuten vorher und zum Zeitpunkt selbst.',
   add: 'Als Termin eintragen',
+  greeting: 'hat begonnen. Ein frohes neues Jahr!',
+  until: '· noch',
+  remind: 'Erinnere mich',
   added: 'In deinen Terminen',
   file: 'Für anderen Kalender speichern',
   eventTitle: 'Nouruz {year}: Jahreswechsel',
@@ -87,6 +93,9 @@ const fa: Texts = {
   remindText:
     'روژان این لحظه را در رویدادهای شما ثبت می‌کند و ده دقیقه پیش از آن و در همان لحظه یادآوری می‌کند.',
   add: 'افزودن به رویدادهای من',
+  greeting: 'آغاز شد. نوروزتان پیروز!',
+  until: '· تا تحویل سال',
+  remind: 'یادآوری کن',
   added: 'در رویدادهای شماست',
   file: 'ذخیره برای تقویم دیگر',
   eventTitle: 'نوروز {year}: تحویل سال',

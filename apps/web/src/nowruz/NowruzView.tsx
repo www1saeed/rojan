@@ -16,7 +16,6 @@ import { viewerZone } from '../settings';
 import {
   IRAN,
   localTime,
-  nowruzEvent,
   nowruzOf,
   PLACES,
   remaining,
@@ -27,6 +26,7 @@ import {
 import './nowruz.css';
 import { TEXTS } from './texts';
 import { COUNTS, useNow, useNowruz } from './use-now';
+import { useNowruzReminder } from './use-reminder';
 
 const UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
 const YEARS = 5;
@@ -179,25 +179,17 @@ function World({ time }: { time: number }) {
 }
 
 function Reminder({ nowruz }: { nowruz: Nowruz }) {
-  const { l10n, personal, change, today } = useApp();
+  const { l10n, today } = useApp();
   const { text } = useScience(TEXTS);
   const files = useFiles();
-  const create = () =>
-    nowruzEvent(nowruz, text('eventTitle', { year: nowruz.year }), new Date().toISOString());
-  const added =
-    personal.status === 'ready' &&
-    personal.data.events.some(({ id }) => id === `nowruz-${nowruz.year}`);
+  const { ready, added, create, add } = useNowruzReminder(nowruz);
   const share = files.share ?? files.save;
   return (
     <section className="panel">
       <PanelTitle icon={BellRing}>{text('remindTitle')}</PanelTitle>
       <p>{text('remindText')}</p>
       <div className="nowruz-actions">
-        <button
-          type="button"
-          disabled={added || personal.status !== 'ready'}
-          onClick={() => void change({ events: { put: [create()] } }, text('added'))}
-        >
+        <button type="button" disabled={added || !ready} onClick={add}>
           {added ? (
             <Check size={18} aria-hidden="true" />
           ) : (
