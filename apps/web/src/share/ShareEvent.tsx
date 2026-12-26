@@ -9,25 +9,40 @@ import { TEXTS } from './texts';
 import './share.css';
 
 /** Makes a link that holds the event as it is stored. */
-export function ShareEvent({ event }: { event: PersonalEvent }) {
+export function ShareEvent(props: {
+  event: PersonalEvent;
+  /** Whether the form around it holds changes that the link would not have. */
+  unsaved?: () => boolean;
+}) {
+  const { event, unsaved = () => false } = props;
   const { l10n, text } = useScience(TEXTS);
   const [open, setOpen] = useState(false);
-  const [state, setState] = useState<'' | 'copied' | 'failed'>('');
+  const [state, setState] = useState<'' | 'copied' | 'failed' | 'unsaved'>('');
   const field = useId();
   if (!open) {
     return (
-      <button type="button" className="share-open" onClick={() => setOpen(true)}>
-        <Link size={18} aria-hidden="true" />
-        {text('button')}
-      </button>
+      <>
+        <button
+          type="button"
+          className="share-open"
+          onClick={() => (unsaved() ? setState('unsaved') : setOpen(true))}
+        >
+          <Link size={18} aria-hidden="true" />
+          {text('button')}
+        </button>
+        <p role="status" className="hint">
+          {state && text(state)}
+        </p>
+      </>
     );
   }
   const { url, without } = linkTo(event, l10n.locale);
   const { title } = named(l10n, event);
   const { shareLink, copyText } = platform;
-  const attempt = (task: Promise<void>, done: '' | 'copied') => {
+  const attempt = (task: () => Promise<void>, done: '' | 'copied') => {
+    if (unsaved()) return setState('unsaved');
     setState('');
-    task.then(
+    task().then(
       () => setState(done),
       () => setState('failed'),
     );
@@ -49,7 +64,7 @@ export function ShareEvent({ event }: { event: PersonalEvent }) {
           <button
             type="button"
             className="primary"
-            onClick={() => attempt(shareLink({ title, url }), '')}
+            onClick={() => attempt(() => shareLink({ title, url }), '')}
           >
             <Share2 size={18} aria-hidden="true" />
             {text('share')}
@@ -58,7 +73,7 @@ export function ShareEvent({ event }: { event: PersonalEvent }) {
         <button
           type="button"
           className={shareLink ? undefined : 'primary'}
-          onClick={() => attempt(copyText(url), 'copied')}
+          onClick={() => attempt(() => copyText(url), 'copied')}
         >
           <Copy size={18} aria-hidden="true" />
           {text('copy')}
