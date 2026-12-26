@@ -20,6 +20,7 @@ import { IconButton } from '../IconButton';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
+import { ShareTasks } from '../share/ShareTasks';
 import { repetition } from '../table-file';
 import {
   dayOf,
@@ -230,6 +231,9 @@ function Lists(props: {
   const { lists, chosen, onChoose } = props;
   const [name, setName] = useState<string | null>(null);
   const [renames, setRenames] = useState(false);
+  const inList = (personal.data.tasks ?? []).filter(
+    ({ listId, doneAt }) => !doneAt && listId === chosen?.id,
+  );
   const store = async () => {
     const wanted = name?.trim();
     if (!wanted) return;
@@ -311,6 +315,7 @@ function Lists(props: {
             <Trash2 size={18} aria-hidden="true" />
             {text('deleteList')}
           </button>
+          {inList.length > 0 && <ShareTasks key={chosen.id} name={chosen.name} tasks={inList} />}
         </div>
       )}
     </section>

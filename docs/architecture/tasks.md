@@ -16,6 +16,9 @@
   use, once regardless of case, up to 500. `PhraseInput` offers them while typing. A deleted one stays deleted on all devices.
 - **Templates** (`templates`, a table and part of the backup) hold a title and the texts of the items. Keeping one with the same
   title replaces it. A task that begins with one is independent of it.
+- **Sharing** (`share/task-link.ts`) uses the address of shared events, with `k: 'tasks'` in the data. The link holds a copy of one
+  task, or of a list with its open tasks, without reminders. If it gets too long, the notes are left out first, then the last
+  tasks, and the form says so. What arrives is checked like a file, and stored only when the person agrees.
 - **Repeating tasks** have the same rule as events (`recurrence`), and `due` is always its first day. Ticking one off moves both to
   the next day that is not in the past (`nextOf`), so missed days are not made up for. A copy without a rule stays in the
   list of what is done. Its ID holds the day, so that two devices leave only one, and only the latest 30 are kept. Views and

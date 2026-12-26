@@ -99,3 +99,31 @@ test('does not share an old version while there are changes', async ({ page }) =
   await expect(dialog).toContainText('Please save your changes first');
   await expect(dialog.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
 });
+
+test('gives a copy of a list to somebody else', async ({ page, browser }) => {
+  await page.goto('./#tasks');
+  await page.getByRole('button', { name: 'New list' }).click();
+  await page.getByLabel('Name of the list').fill('Picnic');
+  await page.locator('.task-lists').getByRole('button', { name: 'Add' }).click();
+  for (const title of ['Bread every Friday', 'Tea']) {
+    await page.getByRole('combobox', { name: 'New task' }).fill(title);
+    await page.locator('.task-new').getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.locator('.task-list')).toContainText([title.split(' ')[0]!]);
+  }
+  await page.getByRole('button', { name: 'Share as a link' }).click();
+  const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  await page.goto(local(link));
+  await expect(page.locator('.shared-event')).toContainText('You have these tasks already');
+
+  const other = await browser.newContext({ locale: 'en-GB' });
+  const theirs = await other.newPage();
+  await theirs.goto(local(link));
+  const shared = theirs.locator('.shared-event');
+  await expect(shared.locator('.shared-tasks > li')).toHaveCount(2);
+  await expect(shared).toContainText('Weekly');
+  expect((await new AxeBuilder({ page: theirs }).analyze()).violations).toEqual([]);
+  await shared.getByRole('button', { name: 'Add to my tasks' }).click();
+  await expect(theirs.getByRole('button', { name: 'Picnic', exact: true })).toBeVisible();
+  await expect(theirs.locator('.task-list > li')).toHaveCount(2);
+  await other.close();
+});

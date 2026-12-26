@@ -4,17 +4,20 @@ import brand from '../../../../config/brand.json';
 import { engine } from '../calendar';
 
 /** Messengers cut longer addresses, or do not make them a link. */
-const MOST = 2000;
+export const MOST = 2000;
 /** Far more than Rojan writes, but a limit for what others do. */
 const MOST_READ = 50_000;
 const VERSION = 1;
 
-const encode = (value: unknown): string => {
+/** For data behind the "#". */
+export const encode = (value: unknown): string => {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   const text = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
   return btoa(text).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 };
-const decode = (data: string): unknown => {
+/** @throws if it was cut off or is not a link of Rojan. */
+export const decode = (data: string): unknown => {
+  if (data.length > MOST_READ) throw new RangeError('Too long');
   const text = atob(data.replaceAll('-', '+').replaceAll('_', '/'));
   const bytes = Uint8Array.from(text, (char) => char.charCodeAt(0));
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -37,16 +40,20 @@ function short(event: PersonalEvent) {
   };
 }
 
+/** What is behind the "#" is not sent to the website by browsers. */
+export const addressOf = (data: object, locale: Locale): string =>
+  `${brand.url}/${locale}/event/#${encode(data)}`;
+
 export interface SharedLink {
   readonly url: string;
   /** Texts that were too long for a link. */
   readonly without: readonly ('description' | 'location')[];
 }
 
-/** The event is behind the "#", so browsers do not send it to the website. */
+/** Leaves out the longest texts if the address would be too long. */
 export function linkTo(event: PersonalEvent, locale: Locale): SharedLink {
   const { l, d, ...needed } = short(event);
-  const address = (data: object) => `${brand.url}/${locale}/event/#${encode(data)}`;
+  const address = (data: object) => addressOf(data, locale);
   const description = d === undefined ? {} : { d };
   const place = l === undefined ? {} : { l };
   const variants = [
@@ -63,7 +70,6 @@ export function linkTo(event: PersonalEvent, locale: Locale): SharedLink {
 
 /** Reads what is behind the "#". It can come from anybody, so it is checked like a file. */
 export function readShared(data: string, id: string, now: string): PersonalEvent | undefined {
-  if (data.length > MOST_READ) return undefined;
   try {
     const { v, t, s, e = s, h, r, p, l, d } = decode(data) as Record<string, unknown>;
     if (v !== VERSION) return undefined;
@@ -92,7 +98,11 @@ export function readShared(data: string, id: string, now: string): PersonalEvent
 export const sameEvent = (a: PersonalEvent, b: PersonalEvent): boolean =>
   JSON.stringify(short(a)) === JSON.stringify(short(b));
 
-/** The part with the event, from an address that somebody has pasted. */
+/** The part with the event or the tasks, from an address that somebody has pasted. */
 export function dataIn(address: string): string | undefined {
   return /\/event\/?#([\w-]+)/.exec(address)?.[1];
 }
+
+/** The address that leads to the same data on the website. */
+export const addressIn = (data: string, locale: Locale): string =>
+  `${brand.url}/${locale}/event/#${data}`;

@@ -1,115 +1,23 @@
-import { platform } from '@platform';
 import type { PersonalEvent } from '@rojan/event-engine';
-import { Copy, Link, Mail, Send, Share2 } from 'lucide-react';
-import { useId, useState } from 'react';
 import { named } from '../people/titles';
 import { useScience } from '../science/use-science';
 import { linkTo } from './link';
-import { targetsFor } from './targets';
+import { ShareLink } from './ShareLink';
 import { TEXTS } from './texts';
-import './share.css';
 
 /** Makes a link that holds the event as it is stored. */
-export function ShareEvent(props: {
-  event: PersonalEvent;
-  /** Whether the form around it holds changes that the link would not have. */
-  unsaved?: () => boolean;
-}) {
-  const { event, unsaved = () => false } = props;
+export function ShareEvent(props: { event: PersonalEvent; unsaved?: () => boolean }) {
+  const { event, unsaved } = props;
   const { l10n, text } = useScience(TEXTS);
-  const [open, setOpen] = useState(false);
-  const [state, setState] = useState<'' | 'copied' | 'failed' | 'unsaved'>('');
-  const field = useId();
-  if (!open) {
-    return (
-      <>
-        <button
-          type="button"
-          className="share-open"
-          onClick={() => (unsaved() ? setState('unsaved') : setOpen(true))}
-        >
-          <Link size={18} aria-hidden="true" />
-          {text('button')}
-        </button>
-        <p role="status" className="hint">
-          {state && text(state)}
-        </p>
-      </>
-    );
-  }
-  const { url, without } = linkTo(event, l10n.locale);
-  const { title } = named(l10n, event);
-  const { shareLink, copyText } = platform;
-  const attempt = (task: () => Promise<void>, done: '' | 'copied') => {
-    if (unsaved()) return setState('unsaved');
-    setState('');
-    task().then(
-      () => setState(done),
-      () => setState('failed'),
-    );
-  };
   return (
-    <section className="share-event" aria-label={text('button')}>
-      <h3>
-        <bdi>{text('title', { title })}</bdi>
-      </h3>
-      <p className="hint">{text('hint')}</p>
-      <p className="hint">{text('copyOnly')}</p>
-      {without.length > 0 && <p>{text('without')}</p>}
-      <label htmlFor={field} className="visually-hidden">
-        {text('link')}
-      </label>
-      <input id={field} readOnly dir="ltr" value={url} onFocus={(e) => e.target.select()} />
-      <div className="card-actions">
-        {shareLink && (
-          <button
-            type="button"
-            className="primary"
-            onClick={() => attempt(() => shareLink({ title, url }), '')}
-          >
-            <Share2 size={18} aria-hidden="true" />
-            {text('share')}
-          </button>
-        )}
-        <button
-          type="button"
-          className={shareLink ? undefined : 'primary'}
-          onClick={() => attempt(() => copyText(url), 'copied')}
-        >
-          <Copy size={18} aria-hidden="true" />
-          {text('copy')}
-        </button>
-      </div>
-      {/* The app for Android has the list of the system, which knows them all. */}
-      {platform.install && (
-        <div className="share-targets" role="group" aria-label={text('directly')}>
-          {targetsFor(title, url).map(({ id, href }) => (
-            <a
-              key={id}
-              className="button-like"
-              href={href}
-              // An address for mail opens no page.
-              {...(id === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-              onClick={(e) => {
-                if (!unsaved()) return setState('');
-                e.preventDefault();
-                setState('unsaved');
-              }}
-            >
-              {id === 'mail' ? (
-                <Mail size={18} aria-hidden="true" />
-              ) : (
-                <Send size={18} aria-hidden="true" />
-              )}
-              {id === 'mail' ? text('mail') : id}
-            </a>
-          ))}
-          <p className="hint">{text('service')}</p>
-        </div>
-      )}
-      <p role="status" className="hint">
-        {state && text(state)}
-      </p>
-    </section>
+    <ShareLink
+      title={named(l10n, event).title}
+      hint={text('hint')}
+      unsaved={unsaved}
+      link={() => {
+        const { url, without } = linkTo(event, l10n.locale);
+        return { url, note: without.length > 0 ? text('without') : undefined };
+      }}
+    />
   );
 }
