@@ -46,7 +46,9 @@ Android would treat the app as a different one.
 - **Alarm:** `AlarmService.java` rings as a foreground service of the type `systemExempted`, which Android allows
   to apps with exact alarms. It stops after 5 minutes, an azan at its end. During a phone call it only
   vibrates. Without the permission for notifications it does not ring, because nobody could stop it. The
-  azan is a file of the user; a recording for everyone needs clear rights first.
+  azan is a file of the user or, without one, the recording in `res/raw/azan.mp3`: "The Adhan", recited by Aaqib Azeez,
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), published by
+  the uploader as own work under CC0. The file is unchanged (SHA-1 `971bced4b0bf6067358afc78cac6e9d219226c19`).
 - **Saving power:** if Android restricts the app in the background, or the phone comes from a maker known for
   stricter rules, the settings for prayer times say so and open the battery page of Rojan. The app does not
   ask for the exemption itself: Google Play allows that permission only to few kinds of apps.

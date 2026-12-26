@@ -127,7 +127,7 @@ export interface Installer {
  * implementations; Vite picks it when it builds.
  */
 export interface AlarmState {
-  /** Name of the file with the azan, if the user has chosen one. */
+  /** Name of the file with the azan, if the user has chosen another than that of the app. */
   readonly azan?: string;
   readonly fullScreen: boolean;
   /** The system holds the app back, or its maker is known to do so. */

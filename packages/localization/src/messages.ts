@@ -246,9 +246,9 @@ const en = {
     'An alarm rings at the alarm volume, also when the phone is silent, and stops by itself after 5 minutes.',
   'prayer.alarm.azan': 'Azan: {name}',
   'prayer.alarm.none':
-    'Choose an audio file with the azan. Until then, the alarm tone of the phone rings.',
-  'prayer.alarm.choose': 'Choose azan',
-  'prayer.alarm.remove': 'Remove azan',
+    'You hear the azan recited by Aaqib Azeez (public domain, CC0). Or choose a file of your own.',
+  'prayer.alarm.choose': 'Choose another azan',
+  'prayer.alarm.remove': 'Use the azan of the app',
   'prayer.alarm.failed': 'This file cannot be used. It must be audio of at most 30 MB.',
   'prayer.alarm.full':
     'The alarm does not fill the locked screen yet. Android only lets you allow that.',
@@ -789,9 +789,9 @@ const de: Record<MessageKey, string> = {
     'Ein Weckruf klingelt in Wecker-Lautstärke, auch wenn das Handy stumm ist, und endet nach 5 Minuten von selbst.',
   'prayer.alarm.azan': 'Azan: {name}',
   'prayer.alarm.none':
-    'Wähle eine Audiodatei mit dem Azan. Bis dahin klingelt der Weckton des Handys.',
-  'prayer.alarm.choose': 'Azan wählen',
-  'prayer.alarm.remove': 'Azan entfernen',
+    'Du hörst den Azan, gesungen von Aaqib Azeez (gemeinfrei, CC0). Oder wähle eine eigene Datei.',
+  'prayer.alarm.choose': 'Anderen Azan wählen',
+  'prayer.alarm.remove': 'Azan der App verwenden',
   'prayer.alarm.failed':
     'Diese Datei geht nicht. Es muss eine Audiodatei mit höchstens 30 MB sein.',
   'prayer.alarm.full':
@@ -1330,9 +1330,10 @@ const fa: Record<MessageKey, string> = {
   'prayer.alarm.hint':
     'زنگ با بلندی صدای ساعت زنگ‌دار پخش می‌شود، حتی وقتی گوشی بی‌صداست، و پس از ۵ دقیقه خودش قطع می‌شود.',
   'prayer.alarm.azan': 'اذان: {name}',
-  'prayer.alarm.none': 'یک فایل صوتی اذان انتخاب کنید. تا آن زمان زنگ هشدار گوشی پخش می‌شود.',
-  'prayer.alarm.choose': 'انتخاب اذان',
-  'prayer.alarm.remove': 'حذف اذان',
+  'prayer.alarm.none':
+    'اذان با صدای Aaqib Azeez پخش می‌شود (مالکیت عمومی، CC0). می‌توانید فایل خودتان را هم انتخاب کنید.',
+  'prayer.alarm.choose': 'انتخاب اذان دیگر',
+  'prayer.alarm.remove': 'استفاده از اذان برنامه',
   'prayer.alarm.failed': 'این فایل قابل استفاده نیست. باید فایل صوتی و حداکثر ۳۰ مگابایت باشد.',
   'prayer.alarm.full':
     'زنگ هنوز روی صفحه قفل تمام‌صفحه نمی‌شود. فقط خود شما می‌توانید در اندروید اجازه دهید.',
