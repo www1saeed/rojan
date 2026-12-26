@@ -1,6 +1,6 @@
 import { platform } from '@platform';
 import { writeBackup, type PersonalData } from '@rojan/event-engine';
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { createQueue } from '../copy-log';
 import { settingsForBackup, type Settings } from '../settings';
 import { isEmpty, lastBackup, nameFor, outdated, printOf, type LastBackup } from './last-backup';
@@ -18,24 +18,33 @@ const QUIET = 20_000;
 /** Writes a file if anything has changed since the last one. Never rejects. */
 const write = (data: PersonalData, settings: Settings) =>
   oneByOne(async () => {
-    const { folder, print, failed, device = crypto.randomUUID().slice(0, 4) } = lastBackup.get();
-    const next = printOf(data);
+    const { folder, print, failed, files = [], ...last } = lastBackup.get();
+    const { device = crypto.randomUUID().slice(0, 4) } = last;
+    const kept = settingsForBackup(settings);
+    const next = printOf(data, kept);
     // An empty app is a new one, or one that has lost its data; the good backups must stay.
     if (!autoBackup || folder === undefined || isEmpty(data)) return;
     if (print === next && !failed) return;
     const now = Date.now();
-    const name = nameFor(device, now);
     try {
-      const names = await autoBackup.write({
-        name,
+      const there = await autoBackup.write({
+        name: nameFor(device, now),
         text: writeBackup({
           createdAt: new Date(now).toISOString(),
           data,
-          settings: settingsForBackup(settings),
+          settings: kept,
         }),
       });
-      lastBackup.set({ at: now, print: next, failed: undefined, device });
-      const old = outdated(names, device, name);
+      const old = outdated(there, { device, files });
+      const complete = [...files.filter((name) => !old.includes(name)), there.written];
+      lastBackup.set({
+        at: now,
+        print: next,
+        failed: undefined,
+        device,
+        // Far more than are kept, in case the folder does not list them.
+        files: complete.slice(-50),
+      });
       // If this fails, the next backup tries again.
       if (old.length > 0) await autoBackup.remove(old).catch(() => undefined);
     } catch {
@@ -47,11 +56,7 @@ const write = (data: PersonalData, settings: Settings) =>
 export function useAutoBackup(props: { ready: boolean; data: PersonalData; settings: Settings }) {
   const { ready, data, settings } = props;
   const { folder } = useLastBackup();
-  const latest = useRef(settings);
-  useEffect(() => {
-    latest.current = settings;
-  }, [settings]);
-  const run = useCallback(() => void write(data, latest.current), [data]);
+  const run = useCallback(() => void write(data, settings), [data, settings]);
   useEffect(() => {
     if (!autoBackup || !ready || folder === undefined) return;
     const timer = setTimeout(run, QUIET);
@@ -70,7 +75,7 @@ export function useAutoBackup(props: { ready: boolean; data: PersonalData; setti
 export async function chooseFolder(data: PersonalData, settings: Settings): Promise<boolean> {
   const folder = await autoBackup!.choose();
   if (folder === undefined) return false;
-  lastBackup.set({ folder, print: undefined, failed: undefined });
+  lastBackup.set({ folder, print: undefined, failed: undefined, files: undefined });
   await write(data, settings);
   return true;
 }
