@@ -15,6 +15,7 @@ export function newYearMoment(year: number): NewYearMoment {
   const found = announced.newYears.find((item) => item.year === year);
   if (found) return { time: Date.parse(found.moment), sourceId: found.sourceId };
   // The calculation can be off by about a minute, so seconds would promise too much.
+  // They are cut off as on a clock, which is also how announced times are shown without them.
   const unix = (marchEquinox(year + 621) - 2_440_587.5) * 86_400_000;
-  return { time: Math.round(unix / MINUTE) * MINUTE };
+  return { time: Math.floor(unix / MINUTE) * MINUTE };
 }

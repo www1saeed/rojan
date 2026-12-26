@@ -16,7 +16,6 @@ import { viewerZone } from '../settings';
 import {
   IRAN,
   localTime,
-  nowruzAt,
   nowruzOf,
   PLACES,
   remaining,
@@ -26,7 +25,7 @@ import {
 } from './model';
 import './nowruz.css';
 import { TEXTS } from './texts';
-import { COUNTS, useNow } from './use-now';
+import { COUNTS, useNow, useNowruz } from './use-now';
 import { useNowruzReminder } from './use-reminder';
 
 const UNITS = ['days', 'hours', 'minutes', 'seconds'] as const;
@@ -36,8 +35,7 @@ const YEARS = 5;
 export default function NowruzView() {
   const { l10n, settings } = useApp();
   const { text } = useScience(TEXTS);
-  const now = useNow();
-  const { begun, ...nowruz } = nowruzAt(now);
+  const { nowruz, begun } = useNowruz();
   const { year, time, day, sourceId } = nowruz;
   const date = useDate();
   const iran = localTime(time, IRAN);
@@ -51,7 +49,7 @@ export default function NowruzView() {
         {begun ? (
           <p className="greeting">{text('begun', { year })}</p>
         ) : (
-          COUNTS && <Countdown left={remaining(now, time)} />
+          COUNTS && <Countdown time={time} />
         )}
         <p>{text('lead')}</p>
       </section>
@@ -112,7 +110,9 @@ function useDate(): (day: DayNumber) => string {
       : `${write(day, settings.primary)} (${write(day, 'gregorian')})`;
 }
 
-function Countdown({ left }: { left: Record<(typeof UNITS)[number], number> }) {
+/** Has the seconds for itself, so that the rest of the page is not drawn again. */
+function Countdown({ time }: { time: number }) {
+  const left = remaining(useNow(), time);
   const { l10n } = useApp();
   return (
     <div role="timer" className="countdown">

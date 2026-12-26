@@ -18,7 +18,7 @@ describe('newYearMoment', () => {
   it('is calculated to the minute for other years', () => {
     const { time, sourceId } = newYearMoment(1407);
     expect(sourceId).toBeUndefined();
-    expect(clock(time)).toBe('05:47:00');
+    expect(clock(time)).toBe('05:46:00');
   });
 
   it('agrees with the calculation, and has a primary source', () => {

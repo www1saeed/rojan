@@ -16,7 +16,7 @@ test('counts down to the new year and then greets', async ({ page }) => {
     'Where you are: Saturday, 20 March 2027, 21:24',
   );
   await expect(page.getByRole('row', { name: /Kabul/ })).toContainText(/Sunday, 21 March\s*00:54/);
-  await expect(page.getByRole('row', { name: /^1407/ })).toContainText('about 05:47');
+  await expect(page.getByRole('row', { name: /^1407/ })).toContainText('about 05:46');
 
   await page.clock.fastForward('25:01:00');
   await expect(timer).toHaveCount(0);

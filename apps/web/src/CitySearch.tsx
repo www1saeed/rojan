@@ -52,6 +52,8 @@ export function CitySearch({ onFound }: { onFound: (city: City) => void }) {
               <button
                 type="button"
                 onClick={() => {
+                  // A search that is still running must not open the list again.
+                  latest.current = '';
                   setText('');
                   setFound([]);
                   onFound(city);
