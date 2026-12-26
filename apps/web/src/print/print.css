@@ -1,0 +1,232 @@
+/* A4 with a margin that every printer can keep: 186 × 273 mm are left. */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+.print-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.print-choice fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.print-choice legend {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.print-choice label:not(.setting) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.print-preview {
+  display: grid;
+  gap: 1rem;
+}
+.paper {
+  max-width: 44rem;
+  padding: 5.7%;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow-high);
+}
+/* All sizes follow the width of the sheet, so the preview is the same as the print. */
+.sheet {
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 186 / 270;
+  color-scheme: light;
+  /* Paper is white, also when the screen is dark. The colours are decided at the root, so again here. */
+  --surface: #fff;
+  --text: #000;
+  --muted: #555;
+  --lapis: #23508f;
+  --saffron: #8a5300;
+  --violet: #6b45a8;
+  --red: #b3203a;
+  background: #fff;
+  color: #000;
+  line-height: 1.35;
+  print-color-adjust: exact;
+  display: flex;
+  flex-direction: column;
+}
+.sheet > header,
+.sheet > footer {
+  display: flex;
+  gap: 2cqw;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.sheet > header {
+  margin-bottom: 1.5cqw;
+}
+.sheet h3 {
+  font-size: 5.6cqw;
+  line-height: 1.2;
+}
+.sheet > header p {
+  display: grid;
+  font-size: 2.1cqw;
+  text-align: end;
+}
+.sheet > footer {
+  margin-top: auto;
+  padding-top: 1cqw;
+  color: #555;
+  font-size: 1.5cqw;
+}
+
+/* The year */
+.sheet .year {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqw;
+}
+.sheet .year > section {
+  padding: 1cqw 1.2cqw;
+  border: 0.15cqw solid #ccc;
+  border-radius: 1.4cqw;
+  box-shadow: none;
+}
+.sheet .year h2 {
+  font-size: 2.4cqw;
+}
+.sheet .year header {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet .year p {
+  display: grid;
+  font-size: 1.25cqw;
+  text-align: end;
+}
+.sheet .year table {
+  margin-top: 0.5cqw;
+  font-size: 1.85cqw;
+}
+.sheet .year td {
+  height: 1.4em;
+}
+.sheet .year td[aria-current] {
+  background: none;
+  color: inherit;
+}
+.sheet .year td[aria-current]:not([data-holiday]) {
+  font-weight: 400;
+}
+.sheet .year td[data-red] {
+  color: var(--red);
+}
+.sheet-holidays {
+  margin-top: 2cqw;
+  columns: 3;
+  column-gap: 2.4cqw;
+  font-size: 1.45cqw;
+}
+.sheet-holidays li {
+  padding-block: 0.15cqw;
+  break-inside: avoid;
+}
+
+/* A month */
+.sheet-month {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.sheet-month th {
+  padding: 0.6cqw 0;
+  font-size: 1.8cqw;
+  font-weight: 600;
+}
+.sheet-month td {
+  padding: 0;
+  border: 0.15cqw solid #bbb;
+  vertical-align: top;
+}
+.sheet-month td > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  overflow: hidden;
+  height: 17.4cqw;
+  padding: 0.7cqw;
+}
+.sheet-month tbody:has(tr:nth-child(6)) td > div {
+  height: 15.4cqw;
+}
+.sheet-month b {
+  font-size: 3.4cqw;
+  line-height: 1.1;
+}
+.sheet-month [data-red] b,
+.sheet [data-kind='holiday'] {
+  color: var(--red);
+}
+.sheet-month small {
+  display: grid;
+  font-size: 1.5cqw;
+  text-align: end;
+}
+.sheet-month p {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-size: 1.4cqw;
+  hyphens: auto;
+}
+.sheet-month p:only-of-type {
+  -webkit-line-clamp: 5;
+}
+.sheet-month [data-kind='occasion'] {
+  color: #555;
+}
+.sheet-month [data-kind='own'] {
+  font-weight: 650;
+}
+.sheet-notes {
+  flex: 1;
+  margin-top: 2cqw;
+  background: repeating-linear-gradient(transparent 0 4.15cqw, #ccc 4.15cqw 4.3cqw);
+  color: #555;
+  font-size: 1.7cqw;
+}
+
+@media (max-width: 56rem) {
+  .print-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .print > .page-title,
+  .print-choice,
+  .print-preview > .panel-title {
+    display: none;
+  }
+  .print-layout,
+  .print-preview {
+    display: block;
+  }
+  .paper {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .paper:last-child {
+    break-after: auto;
+  }
+}

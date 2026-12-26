@@ -160,6 +160,8 @@ export interface Platform {
   };
   /** The approximate location of the device. Asks the user first; rejects without an answer. */
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;
+  /** Opens the window for printing; the name is offered for a PDF. */
+  print(name: string): Promise<void>;
   /** Shows a place in the map app of the user. Missing where a link to a website does. */
   openMap?(place: string): Promise<void>;
   /** The calendars of other apps, if the device shares them. */

@@ -84,6 +84,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'nowruz',
   'install',
   'calendar',
+  'print',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -91,12 +92,14 @@ const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
 const InstallView = later(() => import('./install/InstallView'));
 const CalendarPage = later(() => import('./year/CalendarPage'));
+const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
   history: HistoryView,
   nowruz: NowruzView,
   install: InstallView,
   calendar: CalendarPage,
+  print: PrintView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */

@@ -10,6 +10,8 @@ App, data and schema versions are independent of each other.
   calendar files over to other apps, and fields no longer make the page zoom in.
 - A year at a glance: twelve months with the public holidays, days with own events, and a list of the holidays with both
   dates. The Persian years 1405 and 1406 have pages of their own.
+- Print a calendar or save it as a PDF: a whole year on one sheet of A4, or a sheet for each month with room for notes.
+  Own events are on the paper only on request.
 
 ## App 0.16.0 (2026-12-26)
 

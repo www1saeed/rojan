@@ -19,6 +19,9 @@
 .year > [data-current] {
   border-color: var(--strong);
 }
+.year header {
+  flex: 1;
+}
 .year h2 {
   font-size: 1.05rem;
 }
@@ -44,8 +47,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.6rem;
-  flex: 1;
-  align-content: start;
   font-size: clamp(0.68rem, 2vw, 0.78rem);
 }
 .year table {
@@ -108,6 +109,10 @@
   font-size: 0.85rem;
   font-weight: 500;
 }
+.year-print {
+  margin-top: 1.2rem;
+}
+.year-print a,
 .calendar-page nav a {
   color: var(--text);
   text-decoration: none;

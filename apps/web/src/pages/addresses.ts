@@ -17,6 +17,7 @@ export const VIEWS = [
   'nowruz',
   'install',
   'calendar',
+  'print',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -33,7 +34,7 @@ const PUBLIC = [
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
-export type Target = View | `${'science' | 'history' | 'calendar'}/${string}`;
+export type Target = View | `${'science' | 'history' | 'calendar' | 'print'}/${string}`;
 
 const isPublic = (view: string | undefined): view is PublicView =>
   (PUBLIC as readonly string[]).includes(view ?? '');

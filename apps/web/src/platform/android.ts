@@ -49,6 +49,9 @@ interface PrayerAlertsPlugin {
 }
 const prayerAlerts = registerPlugin<PrayerAlertsPlugin>('PrayerAlerts');
 
+/** PrinterPlugin.java */
+const printer = registerPlugin<{ print(options: { name: string }): Promise<void> }>('Printer');
+
 /** LocationPlugin.java */
 interface LocationPlugin {
   locate(): Promise<{ latitude: number; longitude: number }>;
@@ -125,6 +128,7 @@ export const platform: Platform = {
     removeAzan: () => prayerAlerts.removeAzan(),
   },
   locate: () => location.locate(),
+  print: (name) => printer.print({ name }),
   openMap: (place) => location.openMap({ place }),
   deviceCalendars: {
     list: async (ask) => (await deviceCalendar.list({ ask })).calendars,
