@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Cake,
+  Hourglass,
   Calendar1,
   CalendarDays,
   CalendarRange,
@@ -41,6 +42,7 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   subscribe: Rss,
   print: Printer,
   birthdays: Cake,
+  age: Hourglass,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];

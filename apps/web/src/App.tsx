@@ -89,6 +89,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'subscribe',
   'print',
   'birthdays',
+  'age',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -97,6 +98,7 @@ const NowruzView = later(() => import('./nowruz/NowruzView'));
 const InstallView = later(() => import('./install/InstallView'));
 const CalendarPage = later(() => import('./year/CalendarPage'));
 const SubscribeView = later(() => import('./subscribe/SubscribeView'));
+const AgeView = later(() => import('./dates/AgeView'));
 const BirthdaysView = later(() => import('./people/BirthdaysView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
@@ -108,6 +110,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   subscribe: SubscribeView,
   print: PrintView,
   birthdays: BirthdaysView,
+  age: AgeView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
