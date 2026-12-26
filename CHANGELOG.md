@@ -6,6 +6,7 @@ App, data and schema versions are independent of each other.
 
 - The app starts faster. Forms and less used pages have files of their own.
 - Tasks can repeat, in all three calendars: "Take out the trash every Saturday". Ticked off, they come back on their next day; one time can be skipped. Older versions of Rojan cannot read a backup with such tasks.
+- Checklists can be kept as templates of your own.
 - Entering in one sentence understands "on the 1st of every month".
 
 ## App 0.22.0 (2026-12-26)

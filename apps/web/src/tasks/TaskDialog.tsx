@@ -10,7 +10,7 @@ import {
   type Step,
   type Task,
 } from '@rojan/event-engine';
-import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { BookmarkPlus, Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { engine } from '../calendar';
 import { Choice } from '../Choice';
@@ -182,6 +182,20 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
     );
     if (stored) onClose();
   };
+  const [kept, setKept] = useState<'templateSaved' | 'templateEmpty' | null>(null);
+  const keepAsTemplate = async () => {
+    const name = title.trim();
+    const items = [...steps.map((step) => step.text), draft].map((item) => item.trim());
+    const filled = items.filter(Boolean).slice(0, MAX_STEPS);
+    if (!name || filled.length === 0) return setKept('templateEmpty');
+    const now = new Date().toISOString();
+    // One with the same name is replaced.
+    const old = personal.data.templates?.find((template) => template.title === name);
+    const { id = crypto.randomUUID(), createdAt = now } = old ?? {};
+    const put = [{ id, title: name, items: filled, createdAt, updatedAt: now }];
+    const message = text('templateSaved', { title: name });
+    if (await change({ templates: { put } }, message)) setKept('templateSaved');
+  };
   const remove = async () => {
     const stored = await change(
       { tasks: { remove: [task.id!] } },
@@ -311,6 +325,13 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
             <p className="hint">{text('full', { count: MAX_STEPS })}</p>
           )}
           <p className="hint">{text('stepHint')}</p>
+          <button type="button" onClick={() => void keepAsTemplate()}>
+            <BookmarkPlus size={18} aria-hidden="true" />
+            {text('templateKeep')}
+          </button>
+          <p role="status" className="hint">
+            {kept && text(kept, { title: title.trim() })}
+          </p>
           {steps.some(({ done }) => done) && (
             <button
               type="button"

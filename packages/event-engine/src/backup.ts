@@ -8,21 +8,29 @@ import type {
   Phrase,
   Task,
   TaskList,
+  Template,
 } from './types';
-import { checkCategory, checkDeletion, checkEvent, checkTask, checkTaskList } from './validation';
+import {
+  checkCategory,
+  checkDeletion,
+  checkEvent,
+  checkTask,
+  checkTaskList,
+  checkTemplate,
+} from './validation';
 
 export const BACKUP_FORMAT = 'rojan-backup';
 /**
  * Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons.
  * 4: encrypted with a password. The app encrypts and decrypts; this package only sees what is inside.
- * 5: the first Monday of a month. 6: tasks. 7: tasks that repeat.
+ * 5: the first Monday of a month. 6: tasks. 7: tasks that repeat, templates.
  */
 export const SCHEMA_VERSION = 7;
 /** A file with a password; what is inside has a version of its own. */
 export const ENCRYPTED_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
-const versionFor = ({ events, tasks, lists, phrases }: PersonalData): number =>
-  tasks?.some(({ recurrence }) => recurrence)
+const versionFor = ({ events, tasks, lists, phrases, templates }: PersonalData): number =>
+  templates?.length || tasks?.some(({ recurrence }) => recurrence)
     ? 7
     : tasks?.length || lists?.length || phrases?.length
       ? 6
@@ -83,7 +91,7 @@ export function readBackup(
     categories.push(checked.value);
   }
   // Older backups have none of these.
-  for (const list of [file.tasks, file.lists, file.phrases, file.deletions]) {
+  for (const list of [file.tasks, file.lists, file.phrases, file.templates, file.deletions]) {
     if (list !== undefined && !Array.isArray(list)) return { problem: 'invalid-entry' };
   }
   const tasks: Task[] = [];
@@ -104,13 +112,19 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     phrases.push(checked.value);
   }
+  const templates: Template[] = [];
+  for (const entry of (file.templates as unknown[] | undefined) ?? []) {
+    const checked = checkTemplate(entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    templates.push(checked.value);
+  }
   const deletions: Deletion[] = [];
   for (const entry of (file.deletions as unknown[] | undefined) ?? []) {
     const checked = checkDeletion(entry);
     if ('problem' in checked) return { problem: 'invalid-entry' };
     deletions.push(checked.value);
   }
-  for (const list of [events, categories, tasks, lists, phrases, deletions]) {
+  for (const list of [events, categories, tasks, lists, phrases, templates, deletions]) {
     if (new Set(list.map(({ id }) => id)).size !== list.length) return { problem: 'invalid-entry' };
   }
   const data = {
@@ -119,6 +133,7 @@ export function readBackup(
     ...(tasks.length > 0 ? { tasks } : {}),
     ...(lists.length > 0 ? { lists } : {}),
     ...(phrases.length > 0 ? { phrases } : {}),
+    ...(templates.length > 0 ? { templates } : {}),
     ...(deletions.length > 0 ? { deletions } : {}),
   };
   return { backup: { createdAt, data, settings } };
@@ -168,6 +183,7 @@ export function restoreChange(
       tasks: dated(current.tasks, backup.tasks),
       lists: dated(current.lists, backup.lists),
       phrases: dated(current.phrases, backup.phrases),
+      templates: dated(current.templates, backup.templates),
     };
   }
   return {
@@ -181,5 +197,6 @@ export function restoreChange(
     tasks: dated(current.tasks, backup.tasks),
     lists: dated(current.lists, backup.lists),
     phrases: dated(current.phrases, backup.phrases),
+    templates: dated(current.templates, backup.templates),
   };
 }

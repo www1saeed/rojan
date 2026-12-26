@@ -222,3 +222,18 @@
 .task-repeat .hint {
   margin: 0;
 }
+.own-template {
+  display: inline-flex;
+  max-width: 100%;
+}
+.own-template > button:first-child {
+  min-width: 0;
+  border-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  overflow-wrap: anywhere;
+}
+.own-template > button:last-child {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}

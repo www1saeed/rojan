@@ -3,6 +3,7 @@ import {
   applyChange,
   checkTask,
   checkTaskList,
+  checkTemplate,
   exchangeChange,
   invertChange,
   readBackup,
@@ -114,5 +115,23 @@ describe('tasks', () => {
     expect(next.phrases?.map(({ name }) => name)).toEqual(['Milk']);
     expect(other.phrases).toEqual(next.phrases);
     expect(next.deletions?.map(({ id }) => id)).toContain('gone');
+  });
+
+  it('can begin with a template of the user', () => {
+    const template = {
+      id: 't',
+      title: 'Camping',
+      items: ['Tent'],
+      createdAt: at(1),
+      updatedAt: at(2),
+    };
+    expect(checkTemplate({ ...template, title: ' Camping ' })).toEqual({ value: template });
+    expect(checkTemplate({ ...template, items: [] })).toHaveProperty('problem');
+    const file = writeBackup({ createdAt: at(3), data: data([], { templates: [template] }) });
+    expect(JSON.parse(file)).toHaveProperty('schemaVersion', 7);
+    const read = readBackup(engine, file);
+    expect('backup' in read && read.backup.data.templates).toEqual([template]);
+    const change = exchangeChange(data([]), data([], { templates: [template] }), new Map(), at(4));
+    expect(applyChange(data([]), change).templates).toEqual([template]);
   });
 });

@@ -171,3 +171,26 @@ test('brings a repeating task back on its next day', async ({ page }) => {
   await page.reload();
   await expect(item).toContainText('Monthly (Solar Hijri), interval: 2');
 });
+
+test('keeps a checklist as a template', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'With checklist and reminder' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Keep as a template' }).click();
+  await expect(dialog.getByRole('status')).toContainText(['needs a title']);
+  await dialog.getByRole('combobox', { name: 'What is there to do?' }).fill('Camping');
+  const item = dialog.getByRole('combobox', { name: 'New item' });
+  await item.fill('Tent');
+  await item.press('Enter');
+  await item.fill('Lamp');
+  await dialog.getByRole('button', { name: 'Keep as a template' }).click();
+  await expect(dialog.getByRole('status')).toContainText(['“Camping” is a template now']);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Camping', exact: true }).click();
+  await expect(dialog.getByLabel('Item 1', { exact: true })).toHaveValue('Tent');
+  await expect(dialog.getByLabel('Item 2', { exact: true })).toHaveValue('Lamp');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Delete the template “Camping”' }).click();
+  await expect(page.getByRole('button', { name: 'Camping', exact: true })).toHaveCount(0);
+});

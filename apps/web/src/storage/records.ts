@@ -5,6 +5,7 @@ import {
   checkEvent,
   checkTask,
   checkTaskList,
+  checkTemplate,
   type PersonalChange,
   type Checked,
   type PersonalDataRepository,
@@ -18,6 +19,7 @@ export const TABLES = [
   'tasks',
   'lists',
   'phrases',
+  'templates',
   'deletions',
 ] as const satisfies (keyof PersonalChange)[];
 
@@ -32,6 +34,7 @@ export function checkRecords(
   const tasks = valid(stored.tasks.map((record) => checkTask(engine, record)));
   const lists = valid(stored.lists.map((record) => checkTaskList(record)));
   const phrases = valid(stored.phrases.map((record) => checkTaskList(record)));
+  const templates = valid(stored.templates.map((record) => checkTemplate(record)));
   // A broken one is no loss for the user, so it is not counted.
   const gone = valid(deletions.map((record) => checkDeletion(record)));
   const data = {
@@ -40,9 +43,16 @@ export function checkRecords(
     ...(tasks.length > 0 ? { tasks } : {}),
     ...(lists.length > 0 ? { lists } : {}),
     ...(phrases.length > 0 ? { phrases } : {}),
+    ...(templates.length > 0 ? { templates } : {}),
     ...(gone.length > 0 ? { deletions: gone } : {}),
   };
-  const total = events.length + categories.length + stored.tasks.length + stored.lists.length;
-  const readable = data.events.length + data.categories.length + tasks.length + lists.length;
+  const total =
+    events.length +
+    categories.length +
+    stored.tasks.length +
+    stored.lists.length +
+    stored.templates.length;
+  const readable =
+    data.events.length + data.categories.length + tasks.length + lists.length + templates.length;
   return { data, unreadable: total - readable };
 }
