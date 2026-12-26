@@ -20,6 +20,8 @@ const en = {
   'year.holidays': 'Public holidays',
   'year.date': 'Date',
   'year.weekday': 'Weekday',
+  'view.subscribe': 'Holidays in your calendar',
+  'explore.subscribe': 'Public holidays of Iran for Google Calendar, Apple Calendar and Outlook.',
   'view.install': 'Install Rojan',
   'explore.install': 'For iPhone, Android and computer, with pictures for each step.',
   'install.notice.ios':
@@ -491,6 +493,9 @@ const de: Record<MessageKey, string> = {
   'year.holidays': 'Gesetzliche Feiertage',
   'year.date': 'Datum',
   'year.weekday': 'Wochentag',
+  'view.subscribe': 'Feiertage im eigenen Kalender',
+  'explore.subscribe':
+    'Gesetzliche Feiertage Irans für Google Kalender, Apple Kalender und Outlook.',
   'view.install': 'Rojan installieren',
   'explore.install': 'Für iPhone, Android und Computer, mit Bildern zu jedem Schritt.',
   'install.notice.ios':
@@ -972,6 +977,8 @@ const fa: Record<MessageKey, string> = {
   'year.holidays': 'تعطیلات رسمی',
   'year.date': 'تاریخ',
   'year.weekday': 'روز هفته',
+  'view.subscribe': 'تعطیلات در تقویم شما',
+  'explore.subscribe': 'تعطیلات رسمی ایران برای تقویم گوگل، تقویم اپل و اوت‌لوک.',
   'view.install': 'نصب روژان',
   'explore.install': 'برای آیفون، اندروید و رایانه، گام‌به‌گام و با تصویر.',
   'install.notice.ios':

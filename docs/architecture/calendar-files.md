@@ -43,3 +43,14 @@ result with `ical.js`, an independent reader that is used in tests only.
 Gregorian dates. It is not meant to be imported again. Texts that a spreadsheet would run as a formula get an
 apostrophe in front, because an event can come from a file of somebody else. German files use semicolons, as
 Excel expects there.
+
+## Holidays to subscribe to
+
+The build of the website writes `ics/iran-holidays-{fa,de,en}.ics` with the public holidays of all years that have official
+data (`apps/web/src/subscribe/holiday-file.ts`). There is no server: a correction reaches other calendars after the next
+deployment, when they look again.
+
+- The addresses are in the calendars of others and must never change.
+- A holiday keeps its UID when the moon moves it by a day, so it moves and is not doubled. The UID has the year of the
+  calendar to which the holiday belongs, because a lunar holiday can come twice in one solar year.
+- Past years stay in the file.

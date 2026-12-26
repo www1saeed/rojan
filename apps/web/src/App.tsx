@@ -84,6 +84,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'nowruz',
   'install',
   'calendar',
+  'subscribe',
   'print',
 ];
 
@@ -92,6 +93,7 @@ const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
 const InstallView = later(() => import('./install/InstallView'));
 const CalendarPage = later(() => import('./year/CalendarPage'));
+const SubscribeView = later(() => import('./subscribe/SubscribeView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
@@ -99,6 +101,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   nowruz: NowruzView,
   install: InstallView,
   calendar: CalendarPage,
+  subscribe: SubscribeView,
   print: PrintView,
 };
 
@@ -112,7 +115,12 @@ function later(load: () => Promise<{ default: ComponentType }>) {
     });
   // The file can be missing, without a connection or after an update of the website.
   const Lazy = lazy(() => get().catch(() => ({ default: NotLoaded })));
-  return { get, show: () => (Loaded ? <Loaded /> : <Lazy />) };
+  function Shown() {
+    // Decided once: with another component, the view would begin again and forget what was entered.
+    const [Content] = useState<ComponentType>(() => Loaded ?? Lazy);
+    return <Content />;
+  }
+  return { get, show: () => <Shown /> };
 }
 
 /** Loads what the first view needs, so that its text does not disappear for a moment. */

@@ -22,6 +22,8 @@ import NowruzView from '../nowruz/NowruzView';
 import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
 import { defaultSettings, digitsFor, occasionGroup } from '../settings';
+import { holidayAddress, holidayFile, holidayPath } from '../subscribe/holiday-file';
+import SubscribeView from '../subscribe/SubscribeView';
 import CalendarPage from '../year/CalendarPage';
 import { byDay } from '../year/Holidays';
 import { solarYear } from '../year/model';
@@ -91,6 +93,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   if (view === 'nowruz') return <NowruzView />;
   if (view === 'install') return <InstallView />;
   if (view === 'calendar') return <CalendarPage />;
+  if (view === 'subscribe') return <SubscribeView />;
   if (view === 'converter') return <ConverterView />;
   if (view === 'about') return <AboutView />;
   if (view === 'occasions') {
@@ -268,6 +271,16 @@ function description(target: Target, locale: Locale): object {
         ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
         ...(year ? calendarDescription(year, locale) : {}),
         ...(target === 'install' ? installDescription(locale) : {}),
+        ...(target === 'subscribe'
+          ? {
+              mainEntity: {
+                '@type': 'DataDownload',
+                name: name(target),
+                contentUrl: holidayAddress(locale),
+                encodingFormat: 'text/calendar',
+              },
+            }
+          : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -364,6 +377,7 @@ const VIEW_FILES: Record<string, string> = {
   nowruz: 'src/nowruz/NowruzView.tsx',
   install: 'src/install/InstallView.tsx',
   calendar: 'src/year/CalendarPage.tsx',
+  subscribe: 'src/subscribe/SubscribeView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(
@@ -389,6 +403,12 @@ for (const locale of LOCALES.filter((item) => item !== 'fa')) {
       start_url: to('month', locale),
     }),
   );
+}
+
+// The holidays for other calendars, which ask for these addresses again and again.
+for (const locale of LOCALES) {
+  const [folder, file] = holidayPath(locale).split('/') as [string, string];
+  await write(`${import.meta.env.BASE_URL}${folder}/`, file, holidayFile(locale, Date.now()));
 }
 
 const guide: string[] = [];
@@ -444,7 +464,9 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'occasions', 'install', 'about'], 'en')}
+${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'occasions', 'subscribe', 'install', 'about'], 'en')}
+
+The public holidays of Iran as a calendar file (iCalendar): ${holidayAddress('en')}
 
 ## Optional
 

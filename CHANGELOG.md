@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.17.0 (2026-12-26)
 
 - A page that shows step by step how to install Rojan on iPhone and iPad, Android and computers, with a download for
   Android. On a phone, the start page leads there; the notice can be hidden.
@@ -12,6 +12,9 @@ App, data and schema versions are independent of each other.
   dates. The Persian years 1405 and 1406 have pages of their own.
 - Print a calendar or save it as a PDF: a whole year on one sheet of A4, or a sheet for each month with room for notes.
   Own events are on the paper only on request.
+- The public holidays of Iran for Google Calendar, Apple Calendar and Outlook: an address to subscribe to, which brings later
+  corrections, or a file, with a guide for each of them.
+- Pages such as the one about Nowruz no longer forget what was entered there shortly after they were opened.
 
 ## App 0.16.0 (2026-12-26)
 

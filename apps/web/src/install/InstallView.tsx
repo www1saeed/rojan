@@ -15,6 +15,7 @@ import {
 import { useSyncExternalStore, type ReactNode } from 'react';
 import brand from '../../../../config/brand.json';
 import release from '../../../../config/android-release.json';
+import { Marked } from '../Marked';
 import { PanelTitle } from '../PanelTitle';
 import { to } from '../pages/addresses';
 import { siteName } from '../pages/meta';
@@ -64,19 +65,6 @@ export default function InstallView() {
 function Guide({ device }: { device: Device }) {
   if (device === 'ios') return <Ios />;
   return device === 'android' ? <Android /> : <Computer />;
-}
-
-/** Text in which the names of buttons stand out. They can be in another language. */
-function Marked({ children }: { children: string }) {
-  return children.split('**').map((part, index) =>
-    index % 2 ? (
-      <strong key={index}>
-        <bdi>{part}</bdi>
-      </strong>
-    ) : (
-      part
-    ),
-  );
 }
 
 function Ios() {

@@ -1,0 +1,30 @@
+.subscribe {
+  display: grid;
+  gap: 0.8rem;
+}
+.subscribe label {
+  display: grid;
+  gap: 0.3rem;
+}
+.subscribe label span {
+  font-weight: 600;
+}
+.subscribe input {
+  width: 100%;
+}
+.subscribe-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+/* The same as the buttons beside them. */
+.install a.button-like {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  text-decoration: none;
+}
+.subscribe [role='status']:empty,
+.subscribe [role='alert']:empty {
+  display: none;
+}

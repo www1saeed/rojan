@@ -1,4 +1,4 @@
-import { CalendarHeart, CalendarRange, Printer } from 'lucide-react';
+import { CalendarHeart, CalendarRange, Printer, Rss } from 'lucide-react';
 import { useSubpage } from '../browser-state';
 import { engine } from '../calendar';
 import { useApp } from '../context';
@@ -48,6 +48,10 @@ export default function CalendarPage() {
           <a className="button-like" href={to(`print/${year}`, locale)}>
             <Printer size={18} aria-hidden="true" />
             {l10n.text('view.print')}
+          </a>
+          <a className="button-like" href={to('subscribe', locale)}>
+            <Rss size={18} aria-hidden="true" />
+            {l10n.text('view.subscribe')}
           </a>
         </nav>
       </header>

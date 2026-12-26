@@ -15,7 +15,7 @@ export interface Meta {
 /** For the start page, and for pages without a text of their own that could be shown in a list. */
 const TEXTS: Record<
   Locale,
-  Record<'month' | 'converter' | 'occasions' | 'install' | 'about', Meta>
+  Record<'month' | 'converter' | 'occasions' | 'subscribe' | 'install' | 'about', Meta>
 > = {
   fa: {
     month: {
@@ -32,6 +32,11 @@ const TEXTS: Record<
       title: 'تعطیلات رسمی و مناسبت‌های سال',
       description:
         'فهرست تعطیلات رسمی و مناسبت‌های ملی، مذهبی، باستانی و جهانی سال با تاریخ شمسی، میلادی و قمری، با منبع.',
+    },
+    subscribe: {
+      title: 'تعطیلات رسمی ایران در تقویم گوگل، اپل و اوت‌لوک',
+      description:
+        'نشانی اشتراک و فایل ICS تعطیلات رسمی ایران برای تقویم گوگل، آیفون و اوت‌لوک، با راهنمای گام‌به‌گام. رایگان، بدون حساب کاربری و با به‌روزرسانی خودکار.',
     },
     install: {
       title: 'نصب روژان روی آیفون، اندروید و رایانه',
@@ -60,6 +65,11 @@ const TEXTS: Record<
       description:
         'Gesetzliche Feiertage Irans und nationale, religiöse, altiranische und internationale Anlässe, mit persischem, gregorianischem und islamischem Datum und Quellen.',
     },
+    subscribe: {
+      title: 'Iranische Feiertage für Google Kalender, Apple und Outlook',
+      description:
+        'Abonniere die gesetzlichen Feiertage Irans in Google Kalender, auf dem iPhone oder in Outlook, oder lade sie als ICS-Datei. Mit Anleitung, kostenlos, ohne Konto und mit späteren Korrekturen.',
+    },
     install: {
       title: 'Rojan installieren: iPhone, Android und Computer',
       description:
@@ -86,6 +96,11 @@ const TEXTS: Record<
       title: 'Iranian public holidays and occasions of the year',
       description:
         'Public holidays of Iran and national, religious, ancient and international occasions, with Persian, Gregorian and Islamic dates and their sources.',
+    },
+    subscribe: {
+      title: 'Iranian holidays for Google Calendar, Apple and Outlook',
+      description:
+        'Subscribe to the public holidays of Iran in Google Calendar, on an iPhone or in Outlook, or download them as an ICS file. With a guide, free, without an account and with later corrections.',
     },
     install: {
       title: 'Install Rojan on iPhone, Android and computer',
@@ -176,7 +191,13 @@ export function metaOf(target: Target, locale: Locale): Meta {
     }
     return { title: `${title} | ${name}`, description: l10n.number(texts['lead']!) };
   }
-  if (view === 'converter' || view === 'occasions' || view === 'install' || view === 'about') {
+  if (
+    view === 'subscribe' ||
+    view === 'converter' ||
+    view === 'occasions' ||
+    view === 'install' ||
+    view === 'about'
+  ) {
     const { title, description } = TEXTS[locale][view];
     return { title: title.includes(name) ? title : `${title} | ${name}`, description };
   }
