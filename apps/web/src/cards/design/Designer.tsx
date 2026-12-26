@@ -22,7 +22,7 @@ import {
   Type,
   Undo2,
 } from 'lucide-react';
-import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { useScience } from '../../science/use-science';
 import { FORMATS, type Format } from '../card';
 import { HEIGHT, WIDTH } from '../draw';
@@ -40,6 +40,8 @@ import {
 } from '../parts';
 import { STICKER_IDS, stickerOf, type StickerId } from '../stickers';
 import { TEXTS } from '../texts';
+import { ManyCards } from '../ManyCards';
+import { detailFor, forRecipient, hasName, type Recipient } from '../many';
 import { follow, type History, type Step } from './history';
 import {
   inkOf,
@@ -92,6 +94,15 @@ export function Designer(props: {
     future: [],
   } satisfies History<Design>);
   const design = history.now;
+  const designFor = useCallback(
+    (recipient: Recipient) =>
+      forRecipient(design, recipient.name, (detail) =>
+        detailFor(detail, occasion, recipient, (count) =>
+          l10n.number(TEXTS[l10n.locale].years).replace('{count}', l10n.number(count)),
+        ),
+      ),
+    [design, occasion, l10n],
+  );
   const [selected, setSelected] = useState(props.selected);
   const [panel, setPanel] = useState<Panel>('parts');
   const [fonts, setFonts] = useState(0);
@@ -453,6 +464,9 @@ export function Designer(props: {
           <div className="card-actions designer-files">
             <CopyAndSave files={files} />
           </div>
+          {hasName(design) && (
+            <ManyCards occasion={occasion} format={format} designFor={designFor} />
+          )}
         </div>
       </div>
     </div>

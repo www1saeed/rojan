@@ -66,7 +66,15 @@ export const platform: Platform = {
   files: {
     accept: { backup: '.json,application/json', calendar: '.ics,text/calendar' },
     save,
-    ...(webInstaller.device() === 'ios' ? { share } : {}),
+    ...(webInstaller.device() === 'ios'
+      ? { share }
+      : {
+          // Without a pause, browsers leave out some of the downloads.
+          saveAll: async (file) => {
+            await save(file);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+          },
+        }),
     ...(sharesImages() ? { shareImage: share } : {}),
     // Safari asks for the promise itself, because the click counts only for a moment.
     ...(copiesImages()

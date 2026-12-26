@@ -59,3 +59,13 @@ very large. It holds the designs, the small pictures and the photos as Base64.
 - The file may come from anywhere: every value is checked, small pictures and photos must be PNG, JPEG or WebP, and what does
   not fit is left out and counted.
 - Loading adds cards in one step, all or none. Of a card that is on both devices, the newer one stays.
+
+## One card for many people
+
+`ManyCards.tsx` takes names, one in each line, or a group of the birthday list, and draws the same card for each of them
+(`many.ts`). A template is arranged anew for every name; on an own design, only the parts "name" and "years" change.
+
+- The age comes from the birthday list. If it is not known, the line with the years is left out, because the age of somebody
+  else would be wrong.
+- Names are not stored. At most 60 cards are made at a time, one after the other, because each needs memory.
+- Saving all at once is only there where it needs no dialog for each file (`platform.files.saveAll`).

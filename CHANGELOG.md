@@ -11,6 +11,8 @@ App, data and schema versions are independent of each other.
   page gets a picture, a greeting and colors that fit. Days of mourning are black. The settings have a switch for each kind
   of day and an order for days with more than one occasion.
 - "My cards" can be saved as a file, with their photos, and loaded on another device. Of the same card, the newer one stays.
+- One card for many people: type names or take a group from the birthday list, and everybody gets a picture with their own
+  name and, if it is known, their own age.
 
 ## App 0.20.0 (2026-12-26)
 
