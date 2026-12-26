@@ -59,9 +59,9 @@ const TEXTS: Record<
         'روژان چه می‌کند، چه کسی آن را می‌سازد، داده‌های تقویم از کجاست و با داده‌های شما چه می‌کند. کد آن عمومی است و تبلیغ ندارد.',
     },
     event: {
-      title: 'رویدادی برای شما',
+      title: 'رویداد یا کاری برای شما',
       description:
-        'این پیوند یک رویداد دارد. آن را ببینید و با یک لمس به تقویم خودتان اضافه کنید: شمسی، میلادی و قمری. رایگان و بدون حساب کاربری.',
+        'این پیوند یک رویداد یا فهرست کار دارد. آن را ببینید و با یک لمس به تقویم خودتان اضافه کنید: شمسی، میلادی و قمری. رایگان و بدون حساب کاربری.',
     },
   },
   de: {
@@ -101,9 +101,9 @@ const TEXTS: Record<
         'Was Rojan kann, wer es macht, woher die Kalenderdaten kommen und was mit deinen Daten geschieht. Mit öffentlichem Quellcode und ohne Werbung.',
     },
     event: {
-      title: 'Ein Termin für dich',
+      title: 'Ein Termin oder Aufgaben für dich',
       description:
-        'Dieser Link enthält einen Termin. Sieh ihn dir an und übernimm ihn mit einem Tipp in deinen Kalender: persisch, gregorianisch und islamisch. Kostenlos und ohne Konto.',
+        'Dieser Link enthält einen Termin oder Aufgaben. Sieh sie dir an und übernimm sie mit einem Tipp in deinen Kalender: persisch, gregorianisch und islamisch. Kostenlos und ohne Konto.',
     },
   },
   en: {
@@ -143,9 +143,9 @@ const TEXTS: Record<
         'What Rojan can do, who makes it, where its calendar data comes from and what happens to yours. With public source code and without ads.',
     },
     event: {
-      title: 'An event for you',
+      title: 'An event or tasks for you',
       description:
-        'This link holds an event. Look at it and add it to your own calendar with one tap: Persian, Gregorian and Islamic. Free and without an account.',
+        'This link holds an event or tasks. Look at them and add them to your own calendar with one tap: Persian, Gregorian and Islamic. Free and without an account.',
     },
   },
 };

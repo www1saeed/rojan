@@ -68,3 +68,23 @@
 .share-targets a {
   text-decoration: none;
 }
+.shared-tasks,
+.shared-tasks ul {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shared-tasks ul {
+  gap: 0.25rem;
+  margin-block-start: 0.35rem;
+}
+.shared-tasks > li + li {
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--line);
+}
+.shared-tasks > li > bdi {
+  font-weight: 600;
+}

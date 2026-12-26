@@ -32,6 +32,7 @@ import { ReminderStatus } from '../ReminderStatus';
 import { RepeatFields } from '../RepeatFields';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
+import { ShareTasks } from '../share/ShareTasks';
 import { TimeInput } from '../TimeInput';
 import { dayOf, newSteps, taskEvents } from './model';
 import { PhraseInput } from './PhraseInput';
@@ -362,7 +363,14 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
           <>
             <div className="card-actions">
               {([0, 1] as const).map((days) => (
-                <button key={days} type="button" onClick={() => setDate(fields(today + days))}>
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => {
+                    dirty.current = true;
+                    setDate(fields(today + days));
+                  }}
+                >
                   {text(days === 0 ? 'today' : 'tomorrow')}
                 </button>
               ))}
@@ -433,6 +441,7 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
             onChange={(e) => setNotes(e.target.value)}
           />
         </label>
+        {task.id && <ShareTasks tasks={[task as Task]} unsaved={() => dirty.current} />}
         <p role="alert" className="error">
           {problem && l10n.text(`problem.${problem}`)}
         </p>

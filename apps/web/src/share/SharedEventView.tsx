@@ -1,7 +1,6 @@
-import { platform } from '@platform';
 import { occurrencesBetween, isoToDay, type PersonalEvent } from '@rojan/event-engine';
 import type { Locale } from '@rojan/localization';
-import { CalendarCheck, CalendarPlus, Copy, Link } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, Link } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { go, useSharedData } from '../browser-state';
 import { clampDay, engine } from '../calendar';
@@ -10,11 +9,14 @@ import { DateList } from '../DateList';
 import { to } from '../pages/addresses';
 import { PanelTitle } from '../PanelTitle';
 import { titleOf } from '../people/titles';
+import { OtherApp } from './OtherApp';
 import { PlaceLink } from '../PlaceLink';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { repetition } from '../table-file';
-import { dataIn, linkTo, readShared, sameEvent } from './link';
+import { addressIn, dataIn, linkTo, readShared, sameEvent } from './link';
+import { SharedTasks } from './SharedTasks';
+import { readSharedTasks } from './task-link';
 import { TEXTS } from './texts';
 import './share.css';
 
@@ -24,19 +26,22 @@ const sharedAddress = (data: string, locale: Locale) => {
   return page.startsWith('#') ? `${page}/${data}` : `${page}#${data}`;
 };
 
-/** Shows the event of a link. Nothing is stored before the user agrees. */
+/** Shows the event or the tasks of a link. Nothing is stored before the user agrees. */
 export default function SharedEventView() {
-  const { text } = useScience(TEXTS);
+  const { l10n, text } = useScience(TEXTS);
   const data = useSharedData();
-  const event = useMemo(
-    () => (data ? readShared(data, crypto.randomUUID(), new Date().toISOString()) : undefined),
-    [data],
-  );
+  const { event, copy } = useMemo(() => {
+    if (!data) return {};
+    const now = new Date().toISOString();
+    return { event: readShared(data, crypto.randomUUID(), now), copy: readSharedTasks(data, now) };
+  }, [data]);
   return (
     <article className="shared-event">
-      <h1>{text(event ? 'heading' : 'inApp')}</h1>
+      <h1>{text(event ? 'heading' : copy ? 'tasksHeading' : 'inApp')}</h1>
       {event ? (
         <Preview key={data} event={event} />
+      ) : copy ? (
+        <SharedTasks key={data} copy={copy} address={addressIn(data!, l10n.locale)} />
       ) : (
         <section className="panel">
           {data && <p role="alert">{text('broken')}</p>}
@@ -77,7 +82,6 @@ function Paste() {
 function Preview({ event }: { event: PersonalEvent }) {
   const { settings, personal, select, change } = useApp();
   const { l10n, text } = useScience(TEXTS);
-  const [copied, setCopied] = useState(false);
   const zone = viewerZone(settings);
   const start = isoToDay(engine, event.startDate);
   // In another time zone, it can be a day earlier or later here. The first ones may be removed.
@@ -87,7 +91,6 @@ function Preview({ event }: { event: PersonalEvent }) {
   const title = first ? titleOf(l10n, first) : event.title;
   const known = personal.data.events.some((own) => sameEvent(own, event));
   const { time, recurrence, location, description } = event;
-  const { install } = platform;
   const show = () => {
     select(day);
     go(to('day', l10n.locale));
@@ -164,26 +167,7 @@ function Preview({ event }: { event: PersonalEvent }) {
           </button>
         )}
       </section>
-      {install?.device() === 'ios' && !install.installed() && !known && (
-        <section className="panel">
-          <p>{text('otherApp')}</p>
-          <button
-            type="button"
-            onClick={() =>
-              void platform.copyText(linkTo(event, l10n.locale).url).then(
-                () => setCopied(true),
-                () => undefined,
-              )
-            }
-          >
-            <Copy size={18} aria-hidden="true" />
-            {text('copy')}
-          </button>
-          <p role="status" className="hint">
-            {copied && text('copied')}
-          </p>
-        </section>
-      )}
+      {!known && <OtherApp address={linkTo(event, l10n.locale).url} />}
     </>
   );
 }
