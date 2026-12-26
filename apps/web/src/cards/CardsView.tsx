@@ -145,8 +145,17 @@ export default function CardsView() {
     window.addEventListener('popstate', leave);
     return () => window.removeEventListener('popstate', leave);
   }, []);
-  const openDesigner = async (opened: OpenCard, selected?: string) => {
+  /** Counts the ways into the designer, because only the last one counts. */
+  const opening = useRef(0);
+  useEffect(() => () => void (opening.current = -1), []);
+  const openDesigner = async (wanted: OpenCard, selected?: string) => {
+    if (opening.current < 0) return;
+    const turn = (opening.current += 1);
+    // The list may not know the last change yet.
+    const opened = own?.card.id === wanted.id ? own.card : wanted;
     await ready(opened.design);
+    // Somebody has left the cards, or has pressed again.
+    if (opening.current !== turn) return;
     setOwn({ card: opened, selected });
     saved.setState(undefined);
     history.pushState(null, '');
@@ -196,6 +205,7 @@ export default function CardsView() {
         cards={saved.cards}
         onOpen={(opened, selected) => void openDesigner(opened, selected)}
         onReload={saved.reload}
+        settled={saved.settled}
       />
       <div className="cards-layout">
         <section className="card-preview" aria-label={text('preview')}>

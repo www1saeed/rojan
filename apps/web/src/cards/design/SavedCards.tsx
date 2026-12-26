@@ -65,7 +65,13 @@ export function useSavedCards() {
     };
   }, [store]);
 
-  return { cards, state, setState, keep, store, reload };
+  /** Waits until everything is stored. */
+  const settled = useCallback(async () => {
+    store();
+    await queue.current;
+  }, [store]);
+
+  return { cards, state, setState, keep, store, reload, settled };
 }
 
 /** What has been designed before. */
@@ -73,8 +79,9 @@ export function SavedCards(props: {
   cards: readonly SavedCard[];
   onOpen: (card: OpenCard, selected?: string) => void;
   onReload: () => Promise<void>;
+  settled: () => Promise<void>;
 }) {
-  const { cards, onOpen, onReload } = props;
+  const { cards, onOpen, onReload, settled } = props;
   const { text: cardText } = useScience(TEXTS);
   const { l10n, text } = useScience(DESIGN_TEXTS);
   const [deleted, setDeleted] = useState<DeletedCard>();
@@ -83,6 +90,8 @@ export function SavedCards(props: {
   const attempt = async (task: () => Promise<unknown>) => {
     setFailed(false);
     try {
+      // Otherwise a card that is still being stored would come back.
+      await settled();
       await task();
     } catch {
       setFailed(true);
