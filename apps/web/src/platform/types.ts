@@ -37,6 +37,12 @@ export interface Notifier {
   onOpen?(listener: (day: DayNumber) => void): () => void;
 }
 
+export interface BackupsThere {
+  readonly names: readonly string[];
+  /** Empty if unknown. */
+  readonly written: string;
+}
+
 export interface TextFile {
   readonly name: string;
   readonly text: string;
@@ -156,8 +162,11 @@ export interface Platform {
   readonly autoBackup?: {
     /** The user picks a folder. Resolves with its name, or with nothing if the user cancels. */
     choose(): Promise<string | undefined>;
-    /** Resolves with the names of all backups there. Rejects if the folder is gone. */
-    write(file: Pick<TextFile, 'name' | 'text'>): Promise<readonly string[]>;
+    /**
+     * Resolves with the names of all backups there, and the one that the new file really got.
+     * Rejects if the folder is gone.
+     */
+    write(file: Pick<TextFile, 'name' | 'text'>): Promise<BackupsThere>;
     remove(names: readonly string[]): Promise<void>;
     /** The files stay. */
     forget(): Promise<void>;

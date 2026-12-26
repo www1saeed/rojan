@@ -1,4 +1,5 @@
 import type { PersonalData } from '@rojan/event-engine';
+import type { BackupsThere } from '../platform/types';
 
 const KEY = 'rojan.backup';
 const DAY = 86_400_000;
@@ -13,6 +14,8 @@ export interface LastBackup {
   readonly folder?: string;
   /** Tells the files of two devices apart that share a folder. */
   readonly device?: string;
+  /** The files that were written to the end. A phone can stop an app in between. */
+  readonly files?: readonly string[];
   /** What the last automatic backup contained. */
   readonly print?: number;
   /** The last automatic backup did not work. */
@@ -85,9 +88,10 @@ export function wantsBackup(data: PersonalData, last: LastBackup, now: number): 
 }
 
 /** The same for the same data in any order. */
-export function printOf(data: PersonalData): number {
+export function printOf(data: PersonalData, settings: object): number {
   let sum = 0;
-  for (const [kind, records] of Object.entries(data) as [string, readonly unknown[]][]) {
+  const all = { ...data, settings: Object.entries(settings) };
+  for (const [kind, records] of Object.entries(all) as [string, readonly unknown[]][]) {
     for (const record of records) {
       let hash = 5381;
       for (const char of kind + JSON.stringify(record)) {
@@ -108,13 +112,22 @@ export const nameFor = (device: string, now: number): string =>
 
 const KEPT_DAYS = 7;
 
-/** Which files of this device can go: all but the last one of each of the last seven days with a backup. */
-export function outdated(names: readonly string[], device: string, written: string): string[] {
+/**
+ * Which files of this device can go: all but the last one of each of the last seven days with a
+ * backup, and those that are not complete. Without the new file in the folder, nothing goes.
+ */
+export function outdated(
+  { names, written }: BackupsThere,
+  { device, files }: { device: string; files: readonly string[] },
+): string[] {
+  if (!names.includes(written)) return [];
   const start = `rojan-auto-${device}-`;
   const own = names.filter((name) => name.startsWith(start) && name !== written).sort();
   const dayOf = (name: string) => name.slice(start.length, start.length + 10);
   const days = new Map([[dayOf(written), written]]);
-  for (const name of own.reverse()) if (!days.has(dayOf(name))) days.set(dayOf(name), name);
+  for (const name of [...own].reverse()) {
+    if (files.includes(name) && !days.has(dayOf(name))) days.set(dayOf(name), name);
+  }
   const older = [...days.values()].filter((name) => name !== written).sort();
   const kept = new Set(older.slice(-(KEPT_DAYS - 1)));
   return own.filter((name) => !kept.has(name));
