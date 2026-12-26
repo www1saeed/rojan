@@ -97,7 +97,9 @@ export default function BirthdaysView() {
             return {
               url,
               hint: shareText('hintPeople'),
-              ...(left > 0 ? { note: shareText('leftPeople', { count: left }) } : {}),
+              ...(left > 0
+                ? { note: shareText(group ? 'leftInGroup' : 'leftPeople', { count: left }) }
+                : {}),
             };
           }}
         />

@@ -27,6 +27,8 @@ const en = {
   anniversary: 'Anniversary',
   hintPeople:
     'The link holds names and dates of birth, but no notes. It is not stored on a server. Everyone who has the link can read it, so give it only to people who may know this.',
+  leftInGroup:
+    'Too long for one link: the last {count} of the list are left out. Share them one by one.',
   leftPeople: 'Too long for one link: {count} are left out. Share the groups one by one.',
   tasksShow: 'Show my tasks',
   without: 'The notes or the place are too long for a link and are left out.',
@@ -104,6 +106,8 @@ export const TEXTS: Record<Locale, typeof en> = {
     anniversary: 'Jahrestag',
     hintPeople:
       'Im Link stehen Namen und Geburtsdaten, aber keine Notizen. Er liegt auf keinem Server. Wer den Link hat, kann alles lesen; gib ihn nur Leuten, die das wissen dürfen.',
+    leftInGroup:
+      'Zu lang für einen Link: Die letzten {count} der Liste fehlen darin. Teile sie einzeln.',
     leftPeople: 'Zu lang für einen Link: {count} fehlen darin. Teile die Gruppen einzeln.',
     tasksShow: 'Meine Aufgaben zeigen',
     without: 'Notiz oder Ort sind für einen Link zu lang und fehlen darin.',
@@ -179,6 +183,7 @@ export const TEXTS: Record<Locale, typeof en> = {
     anniversary: 'سالگرد',
     hintPeople:
       'در پیوند نام‌ها و تاریخ‌های تولد هست، ولی یادداشت‌ها نیست. روی هیچ سروری نمی‌ماند. هر کس پیوند را داشته باشد می‌تواند همه را بخواند؛ آن را فقط به کسانی بدهید که اجازه دارند بدانند.',
+    leftInGroup: 'برای یک پیوند زیاد است: {count} مورد آخر فهرست جا نشد. آن‌ها را تک‌تک بفرستید.',
     leftPeople: 'برای یک پیوند زیاد است: {count} مورد جا نشد. گروه‌ها را جداگانه بفرستید.',
     tasksShow: 'نمایش کارهای من',
     without: 'یادداشت یا مکان برای پیوند خیلی طولانی است و در آن نمی‌آید.',

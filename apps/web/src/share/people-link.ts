@@ -64,7 +64,11 @@ export function readSharedPeople(data: string, now: string): PeopleCopy | undefi
       const [title, calendar, year, month, day, kind, yearKnown, missing] = entry;
       const known = CALENDAR_KINDS[calendar as number]!;
       const anchor = { year: year as number, month: month as number, day: day as number };
-      const date = dayToIso(engine, engine.toDayNumber({ ...anchor, calendar: known }));
+      // A corrected lunar month may have lost its 30th day. The rule for missing days knows that.
+      const length = engine.monthLength(known, anchor.year, anchor.month);
+      const existing = known === 'lunar-hijri' && day === 30 ? Math.min(30, length) : anchor.day;
+      const first = engine.toDayNumber({ ...anchor, calendar: known, day: existing });
+      const date = dayToIso(engine, first);
       const checked = checkEvent(engine, {
         id: crypto.randomUUID(),
         title,

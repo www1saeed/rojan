@@ -65,6 +65,20 @@ it('says how many did not fit', () => {
   expect(60 - left).toBeGreaterThanOrEqual(15);
 });
 
+it('reads somebody whose 30th day a corrected lunar month has lost', () => {
+  const year = 1440;
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  const month = months.find((m) => engine.monthLength('lunar-hijri', year, m) === 29)!;
+  const entry = (day: number, calendar = 2) => ['Sara', calendar, year, month, day, 0, 1, 0];
+  const list = (...i: unknown[]) => readSharedPeople(encode({ v: 1, k: 'people', i }), NOW);
+  const [event] = list(entry(30))!.people;
+  expect(event!.recurrence!.anchor.day).toBe(30);
+  expect(event!.startDate).toBe(
+    dayToIso(engine, engine.toDayNumber({ calendar: 'lunar-hijri', year, month, day: 29 })),
+  );
+  expect(list(entry(31))).toBeUndefined();
+});
+
 it('finds those who are new, whoever knows the year', () => {
   const own = [someone('Sara', [1370, 1, 5], { yearKnown: false }), someone('Reza', [1360, 2, 6])];
   const shared = [someone('sara ', [1371, 1, 5]), someone('Reza', [1360, 2, 7])];
