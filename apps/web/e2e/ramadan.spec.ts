@@ -75,7 +75,14 @@ test('reminds before the end of Sahar while the page is open', async ({ page, co
   await panel.getByLabel('How long before').selectOption({ label: '30 min before' });
   await expect(panel.getByRole('option', { name: 'Alarm' })).toHaveCount(0);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.clock.runFor('02:00:00');
+  await page.clock.runFor('00:52:00');
+  // Changes of the settings around that time must not swallow the reminder.
+  for (let i = 0; i < 30; i += 1) {
+    const label = i % 2 === 0 ? 'Notification' : 'Off';
+    await panel.getByLabel('At Iftar').selectOption({ label });
+    await page.clock.runFor(20_000);
+  }
+  await page.clock.runFor('01:00:00');
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown))
     .toEqual([expect.stringMatching(/^Sahar ends at 0\d:\d\d$/)]);
