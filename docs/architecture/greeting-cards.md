@@ -23,6 +23,15 @@ device: no picture is loaded, and no text leaves it before the user shares the c
   it copies the picture, and if that is not possible either, it saves it. In the Android app, `FilesPlugin.java` gets the
   picture in Base64. The format for a status or story (1080 × 1920) puts the card in front of its own colors.
 
-## Not there yet
+## Designer
 
-Free design: own photos, and moving or resizing the parts of a card.
+"Design it yourself" turns the card into parts that can be moved, resized and turned (`design/`).
+
+- **Model** (`model.ts`): a design is a background and a list of parts, from the back to the front. A part has its middle,
+  its angle and its size in points of the card, so it looks the same on every screen. A text may keep the colors of the
+  card (`ink`, `accent`) and then changes with the palette.
+- **Stage** (`Stage.tsx`): the canvas shows the card, and an invisible button lies over every part. So the parts can be
+  reached with a finger, a mouse, the Tab key and a screen reader. Two fingers resize and turn; the arrow keys, plus, minus,
+  comma, period and Delete do the same, and so do the fields next to the card.
+- **History** (`history.ts`): a whole movement or a typed text is one step for "Undo".
+- **Stickers** (`stickers.ts`) are drawn like the motifs and share their figures (`figures.ts`).

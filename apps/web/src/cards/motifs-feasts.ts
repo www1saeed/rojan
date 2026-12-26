@@ -19,6 +19,7 @@ import {
   type Context,
   type Random,
 } from './draw';
+import { crescent, heart, lantern } from './figures';
 import { MIDDLE, type Motif } from './motif';
 
 type Four = [string, string, string, string];
@@ -30,17 +31,6 @@ function stars(ctx: Context, random: Random, count: number, below: number, color
     disc(ctx, random() * WIDTH, random() ** 1.3 * below, between(random, 0.8, 3), color);
   }
   ctx.globalAlpha = 1;
-}
-
-/** The disc without another disc, so what lies behind stays visible. */
-function crescent(ctx: Context, x: number, y: number, r: number, turn: number, color: string) {
-  at(ctx, x, y, turn, () => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0.35, Math.PI + 1.25);
-    ctx.arc(r * 0.33, -r * 0.3, r * 0.86, Math.PI + 1, 0.62, true);
-    ctx.fill();
-  });
 }
 
 export const mosque: Motif = {
@@ -238,7 +228,7 @@ export const lanterns: Motif = {
     }
     ctx.restore();
     stars(ctx, random, 60, 650, light);
-    const lantern = (x: number, top: number, size: number) => {
+    const hang = (x: number, top: number, size: number) => {
       ctx.strokeStyle = gold;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -247,74 +237,13 @@ export const lanterns: Motif = {
       ctx.stroke();
       glow(ctx, x, top + size * 1.05, size * 1.9, warm, 0.5);
       at(ctx, x, top, 0, () => {
-        ctx.scale(size, size);
-        ctx.strokeStyle = gold;
-        ctx.lineWidth = 0.05;
-        ctx.beginPath();
-        ctx.arc(0, 0.09, 0.09, 0, TAU);
-        ctx.stroke();
-        const metal = ctx.createLinearGradient(-0.5, 0, 0.5, 0);
-        [dark, gold, light, gold, dark].forEach((color, i) => metal.addColorStop(i / 4, color));
-        ctx.fillStyle = metal;
-        ctx.beginPath();
-        ctx.moveTo(-0.07, 0.18);
-        ctx.bezierCurveTo(-0.1, 0.36, -0.42, 0.36, -0.46, 0.62);
-        ctx.lineTo(0.46, 0.62);
-        ctx.bezierCurveTo(0.42, 0.36, 0.1, 0.36, 0.07, 0.18);
-        ctx.fill();
-        ctx.fillRect(-0.52, 0.6, 1.04, 0.07);
-        // The glass, narrow at the bottom
-        const glass = ctx.createRadialGradient(0, 1.08, 0.04, 0, 1.08, 0.62);
-        glass.addColorStop(0, '#ffffff');
-        glass.addColorStop(0.25, light);
-        glass.addColorStop(1, warm);
-        ctx.fillStyle = glass;
-        polygon(ctx, [
-          [-0.46, 0.67],
-          [0.46, 0.67],
-          [0.33, 1.5],
-          [-0.33, 1.5],
-        ]);
-        ctx.fill();
-        ctx.strokeStyle = metal;
-        ctx.lineWidth = 0.035;
-        ctx.stroke();
-        for (const [from, to] of [
-          [-0.16, -0.115],
-          [0.16, 0.115],
-        ] as const) {
-          ctx.beginPath();
-          ctx.moveTo(from, 0.67);
-          ctx.lineTo(to, 1.5);
-          ctx.stroke();
-        }
-        star8(ctx, 0, 1.06, 0.145);
-        ctx.stroke();
-        for (const side of [-1, 1]) {
-          star8(ctx, side * 0.285, 1.06, 0.1);
-          ctx.stroke();
-        }
-        ctx.fillStyle = metal;
-        ctx.fillRect(-0.4, 1.49, 0.8, 0.07);
-        ctx.beginPath();
-        ctx.moveTo(-0.33, 1.56);
-        ctx.quadraticCurveTo(0, 1.86, 0.33, 1.56);
-        ctx.fill();
-        disc(ctx, 0, 1.78, 0.055, gold);
-        for (let i = -2; i <= 2; i += 1) {
-          ctx.lineWidth = 0.018;
-          ctx.strokeStyle = gold;
-          ctx.beginPath();
-          ctx.moveTo(0, 1.8);
-          ctx.lineTo(i * 0.035, 2.06);
-          ctx.stroke();
-        }
+        lantern(ctx, size, [gold, light, dark, warm]);
       });
     };
-    lantern(130, 130, 118);
-    lantern(330, 40, 148);
-    lantern(945, 170, 126);
-    lantern(750, 50, 108);
+    hang(130, 130, 118);
+    hang(330, 40, 148);
+    hang(945, 170, 126);
+    hang(750, 50, 108);
     glow(ctx, 545, 300, 220, light, 0.35);
     crescent(ctx, 545, 300, 88, -0.2, gold);
     for (const [x, y, r] of [
@@ -1055,14 +984,6 @@ export const pumpkins: Motif = {
     pumpkin(80, 1290, 74, 0);
   },
 };
-
-function heart(ctx: Context, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(0, r * 0.9);
-  ctx.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.95, -r * 1.05, 0, -r * 0.42);
-  ctx.bezierCurveTo(r * 0.95, -r * 1.05, r * 1.5, -r * 0.1, 0, r * 0.9);
-  ctx.closePath();
-}
 
 export const hearts: Motif = {
   styles: ['party'],

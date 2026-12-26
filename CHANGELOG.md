@@ -2,6 +2,12 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- A designer for greeting cards: every text can be moved, resized, turned and changed on its own, with a finger, the mouse
+  or the keyboard. New texts and 21 small pictures can be added, from a nightingale to a pomegranate. Every step can be
+  undone.
+
 ## App 0.19.0 (2026-12-26)
 
 - Events in one sentence, such as "Tomorrow 2 pm team meeting" or "۱۲ فروردین پیک‌نیک", in Persian, German and English

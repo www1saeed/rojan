@@ -103,6 +103,8 @@ const en = {
   save: 'Save picture',
   make: 'Make a card',
   failed: 'The picture could not be made.',
+  design: 'Design it yourself',
+  designOn: 'Continue my design',
 };
 type Key = keyof typeof en;
 
@@ -210,6 +212,8 @@ export const TEXTS: Record<Locale, Record<Key, string>> = {
     save: 'Bild speichern',
     make: 'Karte gestalten',
     failed: 'Das Bild konnte nicht erstellt werden.',
+    design: 'Selbst gestalten',
+    designOn: 'Weiter gestalten',
   },
   fa: {
     title: 'کارت تبریک',
@@ -312,6 +316,8 @@ export const TEXTS: Record<Locale, Record<Key, string>> = {
     save: 'ذخیره تصویر',
     make: 'ساخت کارت',
     failed: 'ساخت تصویر ممکن نشد.',
+    design: 'خودم طراحی می‌کنم',
+    designOn: 'ادامه طراحی من',
   },
 };
 
