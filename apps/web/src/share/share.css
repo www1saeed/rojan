@@ -15,8 +15,9 @@
 .share-dialog h2 {
   overflow-wrap: anywhere;
 }
+/* Still there for screen readers, but without a gap of its own. */
 .share-dialog [role='status']:empty {
-  display: none;
+  margin-block-end: -0.9rem;
 }
 .share-services {
   display: grid;

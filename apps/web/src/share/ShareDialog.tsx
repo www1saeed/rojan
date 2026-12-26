@@ -18,7 +18,7 @@ export type Shared =
     }
   | { readonly name: string; readonly picture: () => Promise<Blob> };
 
-type State = '' | 'copied' | 'failed' | 'pictureCopied' | 'pictureFailed' | 'pictureSaved';
+type State = '' | 'copied' | 'failed' | 'pictureCopied' | 'pictureFailed';
 
 /** Lists the services that the user has chosen, and the apps of the device. */
 export function ShareDialog(props: { title: string; shared: Shared; onClose: () => void }) {
@@ -128,6 +128,7 @@ function LinkWays(props: Ways<Extract<Shared, { url: string }>> & { title: strin
       <p className="hint">
         {hint} {text('copyOnly')}
       </p>
+      {services.length > 0 && <p className="hint">{text('choose')}</p>}
     </>
   );
 }
@@ -145,6 +146,7 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
   const { text } = useScience(TEXTS);
   const { shareImage, shareImageWith, copyImage, save } = platform.files;
   const [made, setMade] = useState<{ data: Blob; address: string } | 'failed'>();
+  const [blocked, setBlocked] = useState<ShareService>();
   // Made once, before a click: browsers share and copy only shortly after one.
   const [{ name, picture }] = useState(shared);
   useEffect(() => {
@@ -170,12 +172,14 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
   const pasted = copyImage && platform.install?.device() === 'computer' ? copyImage : undefined;
   const sent = shareImageWith || pasted ? services.filter((id) => PICTURE_PLACES[id]) : [];
   const send = async (service: ShareService) => {
+    setBlocked(undefined);
     const { app, web } = PICTURE_PLACES[service]!;
     if (shareImageWith) return shareImageWith(file!, app);
     // In this order, because the clipboard is only for the page in front.
     await pasted!(Promise.resolve(file!.data));
     const page = window.open(web, '_blank');
     if (page) page.opener = null;
+    else setBlocked(service);
   };
   return (
     <>
@@ -230,13 +234,22 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
         <button
           type="button"
           disabled={!file}
-          onClick={() => attempt(save(file!), 'pictureSaved', 'pictureFailed')}
+          onClick={() => attempt(save(file!), '', 'pictureFailed')}
         >
           <Download size={18} aria-hidden="true" />
           {text('savePicture')}
         </button>
       </div>
-      {pasted && sent.length > 0 && <p className="hint">{text('pasteHint')}</p>}
+      {blocked && (
+        <a href={PICTURE_PLACES[blocked]!.web} target="_blank" rel="noopener noreferrer">
+          {text('openService', { name: text(blocked) })}
+        </a>
+      )}
+      {sent.length > 0 && (
+        <p className="hint">
+          {pasted && text('pasteHint')} {text('choose')}
+        </p>
+      )}
     </>
   );
 }

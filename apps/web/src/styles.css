@@ -785,6 +785,13 @@ html[dir='rtl'] [dir='auto']:placeholder-shown {
   justify-content: space-between;
 }
 
+/* Buttons that belong together. */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Form */
 dialog {
   width: min(40rem, calc(100vw - 1.5rem));
