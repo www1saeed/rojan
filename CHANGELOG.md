@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.18.0 (2026-12-26)
 
 - Birthdays and anniversaries, with or without the year, in the calendar in which they are celebrated: who is next, how
   old they turn, and a reminder. The age also appears in the month, the widget, prints and exported files.
