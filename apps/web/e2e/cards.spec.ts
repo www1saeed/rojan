@@ -105,8 +105,9 @@ test('finds a template and changes picture, occasion and format', async ({ page 
   expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
 
-test('shares the picture, or copies it where a browser cannot share', async ({ page, context }) => {
-  const share = page.getByRole('button', { name: 'Share', exact: true });
+test('shares the picture with an app, or copies it for a service', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.route('https://web.whatsapp.com/**', (route) => route.fulfill({ body: 'chats' }));
   await page.addInitScript(() => {
     const shared = () => ((window as { shared?: string }).shared = 'yes');
     Object.assign(navigator, {
@@ -118,16 +119,20 @@ test('shares the picture, or copies it where a browser cannot share', async ({ p
     });
   });
   await page.goto('./#cards');
-  await share.click();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share “My card”' });
+  const picture = dialog.getByRole('img', { name: 'The picture to share' });
+  await expect(picture).toHaveJSProperty('naturalWidth', 1080);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await dialog.getByRole('button', { name: 'Other apps' }).click();
   await expect.poll(() => page.evaluate(() => (window as { shared?: string }).shared)).toBe('yes');
 
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const other = await context.newPage();
-  await other.addInitScript(() => Object.assign(navigator, { canShare: () => false }));
-  await other.goto('./#cards');
-  await other.getByRole('button', { name: 'Share', exact: true }).click();
-  await expect(other.getByText('The picture is copied')).toBeVisible();
-  const types = await other.evaluate(async () => (await navigator.clipboard.read())[0]?.types);
+  const opened = context.waitForEvent('page');
+  await dialog.getByRole('button', { name: 'WhatsApp' }).click();
+  await expect(await opened).toHaveURL('https://web.whatsapp.com/');
+  await page.bringToFront();
+  await expect(dialog.getByText('The picture is copied')).toBeVisible();
+  const types = await page.evaluate(async () => (await navigator.clipboard.read())[0]?.types);
   expect(types).toEqual(['image/png']);
 });
 

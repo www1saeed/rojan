@@ -26,15 +26,7 @@ import { OCCASION_GROUPS, STYLES, type Occasion, type OccasionGroup, type Style 
 import { MOTIFS, motifsFor, type MotifId } from './motifs';
 import { ManyCards } from './ManyCards';
 import { detailFor, type Recipient } from './many';
-import {
-  CardStatus,
-  CopyAndSave,
-  Group,
-  MotifButton,
-  ShareButton,
-  Swatch,
-  useCardFiles,
-} from './parts';
+import { CardStatus, SaveCard, Group, MotifButton, ShareCard, Swatch, useCardFiles } from './parts';
 import { findTemplates } from './search';
 import { IDEAS, TEXTS } from './texts';
 
@@ -237,8 +229,8 @@ export default function CardsView() {
             aria-label={`${text(`motif.${design.motif}`)}: ${written.join(' · ')}`}
           />
           <div className="card-actions">
-            <ShareButton files={files} />
-            <CopyAndSave files={files} />
+            <ShareCard files={files} />
+            <SaveCard files={files} />
           </div>
           <CardStatus files={files} />
           <div className="card-actions card-own">

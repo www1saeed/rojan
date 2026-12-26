@@ -1,6 +1,7 @@
 package com.www1irani.rojan;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
@@ -144,10 +145,23 @@ public class FilesPlugin extends Plugin {
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setClipData(ClipData.newRawUri(null, uri));
-            getActivity().startActivity(Intent.createChooser(intent, null));
+            String app = call.getString("app");
+            if (app == null || !open(intent.setPackage(app))) {
+                getActivity().startActivity(Intent.createChooser(intent.setPackage(null), null));
+            }
             call.resolve();
         } catch (Exception error) {
             call.reject(error.getMessage(), error);
+        }
+    }
+
+    /** Asking first whether the app is there would need a permission; trying does not. */
+    private boolean open(Intent intent) {
+        try {
+            getActivity().startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException error) {
+            return false;
         }
     }
 

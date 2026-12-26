@@ -3,10 +3,6 @@ import { expect, test } from '@playwright/test';
 
 test('counts the days until Ramadan and shows the times of a city', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-26T09:00:00Z'));
-  // Where a browser cannot share, the picture is saved.
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator, 'canShare', { value: () => false }),
-  );
   await page.goto('./en/ramadan/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ramadan 1448');
   await expect(page.getByText('44 days until Ramadan')).toBeVisible();
@@ -28,9 +24,12 @@ test('counts the days until Ramadan and shows the times of a city', async ({ pag
   await expect(page.getByRole('heading', { name: 'Fasting times for Berlin' })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-  const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Share as a picture' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share “Ramadan 1448”' });
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Save picture' }).click();
   expect((await download).suggestedFilename()).toBe('ramadan-1448.png');
+  await dialog.getByRole('button', { name: 'Close' }).click();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.ramadan-title')).toBeVisible();
   await expect(page.locator('.ramadan-choice')).toBeHidden();

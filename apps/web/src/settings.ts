@@ -17,6 +17,7 @@ import {
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
 import { EMPTY_LIST, parseList, type NowruzList } from './nowruz/list';
+import { SHARE_SERVICES, type ShareService } from './share/services';
 import { parseOrder, THEME_GROUPS, type ThemeGroup } from './themes/groups';
 
 export const TIME_ZONES = ['system', 'Asia/Tehran'] as const;
@@ -96,6 +97,8 @@ export interface Settings {
   readonly iftarAlert: (typeof IFTAR_KINDS)[number];
   /** Which azan the app plays if the user has chosen no file. */
   readonly azan: (typeof AZANS)[number];
+  /** Services offered for sharing; null for what is usual in the language. */
+  readonly shareWith: readonly ShareService[] | null;
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;
 }
@@ -151,6 +154,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     saharAlert: { kind: 'off', before: 45 },
     iftarAlert: 'off',
     azan: 'shia',
+    shareWith: null,
     installHidden: false,
   };
 }
@@ -257,6 +261,9 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     saharAlert: 'saharAlert' in stored ? parseSahar(stored['saharAlert']) : defaults.saharAlert,
     iftarAlert: one('iftarAlert', IFTAR_KINDS, defaults.iftarAlert),
     azan: one('azan', AZANS, defaults.azan),
+    shareWith: Array.isArray(stored['shareWith'])
+      ? many('shareWith', SHARE_SERVICES, [])
+      : defaults.shareWith,
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
 }

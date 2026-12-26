@@ -42,7 +42,8 @@ const encoded = async ({ name, type, data }: ImageFile): Promise<EncodedFile> =>
 /** FilesPlugin.java */
 interface FilesPlugin {
   save(file: TextFile | EncodedFile): Promise<{ saved: boolean }>;
-  share(file: TextFile | EncodedFile): Promise<void>;
+  /** Without the wanted app, the list of all apps appears. */
+  share(file: (TextFile | EncodedFile) & { readonly app?: string }): Promise<void>;
   take(options: { most: number }): Promise<{ name?: string; data?: string }>;
   shareText(options: { text: string }): Promise<void>;
   addListener(event: 'incoming', listener: () => void): Promise<PluginListenerHandle>;
@@ -136,6 +137,7 @@ export const platform: Platform = {
     save: async (file) => void (await files.save('data' in file ? await encoded(file) : file)),
     share: (file) => files.share(file),
     shareImage: async (file) => files.share(await encoded(file)),
+    shareImageWith: async (file, app) => files.share({ ...(await encoded(file)), app }),
     onIncoming(listener, most) {
       const take = async () => {
         const { name = '', data } = await files.take({ most });

@@ -55,6 +55,8 @@ export interface Files {
   share?(file: TextFile): Promise<void>;
   /** A picture is mostly meant for somebody else, so it is shared wherever that is possible. */
   shareImage?(file: ImageFile): Promise<void>;
+  /** The same for one app, by its Android package. Without that app, the list appears. */
+  shareImageWith?(file: ImageFile, app: string): Promise<void>;
   /** For one of many files in a row. Missing where each one needs a dialog. */
   saveAll?(file: ImageFile): Promise<void>;
   /** Missing where the clipboard takes no pictures. The picture may still be in the making. */

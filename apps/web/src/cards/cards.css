@@ -157,6 +157,9 @@
   .card-actions button:not(.card-share) {
     flex: 0 0 3.4rem;
   }
+  .card-own button:not(.card-share) {
+    flex: 1;
+  }
   .card-actions button:not(.card-share) span {
     position: absolute;
     width: 1px;

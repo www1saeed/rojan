@@ -18,12 +18,10 @@ export function useFiles() {
       },
     );
   };
-  const { share, shareImage, copyImage } = platform.files;
+  const { share } = platform.files;
   return {
     problem: failed ? l10n.text('file.failed') : '',
     save: (file: TextFile | ImageFile) => void run(platform.files.save(file)),
     share: share && ((file: TextFile) => void run(share(file))),
-    shareImage: shareImage && ((file: ImageFile) => void run(shareImage(file))),
-    copyImage: copyImage && ((picture: Promise<Blob>) => run(copyImage(picture))),
   };
 }

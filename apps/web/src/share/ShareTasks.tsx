@@ -1,6 +1,6 @@
 import type { Task } from '@rojan/event-engine';
 import { useScience } from '../science/use-science';
-import { ShareLink } from './ShareLink';
+import { ShareButton } from './ShareButton';
 import { linkToTasks } from './task-link';
 import { TEXTS } from './texts';
 
@@ -14,18 +14,17 @@ export function ShareTasks(props: {
   const { name, tasks, unsaved } = props;
   const { l10n, text } = useScience(TEXTS);
   return (
-    <ShareLink
+    <ShareButton
       title={name ?? tasks[0]!.title}
-      hint={text('hintTasks')}
       unsaved={unsaved}
-      link={() => {
+      content={() => {
         const { url, withoutNotes, left, tooLong } = linkToTasks({ name, tasks }, l10n.locale);
         const notes = [
           ...(withoutNotes ? [text('withoutNotes')] : []),
           ...(left > 0 ? [text('left', { count: left })] : []),
           ...(tooLong ? [text('tooLong')] : []),
         ];
-        return { url, note: notes.join(' ') };
+        return { url, hint: text('hintTasks'), note: notes.join(' ') };
       }}
     />
   );

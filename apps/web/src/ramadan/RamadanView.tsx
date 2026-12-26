@@ -1,19 +1,19 @@
 import { platform } from '@platform';
 import type { DayNumber } from '@rojan/calendar-core';
 import type { Place } from '@rojan/prayer-times';
-import { Gift, MapPin, MoonStar, Printer, Share2 } from 'lucide-react';
+import { Gift, MapPin, MoonStar, Printer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { engine } from '../calendar';
 import { openCards } from '../cards/handover';
 import { Choice } from '../Choice';
 import { CitySearch } from '../CitySearch';
 import { useApp } from '../context';
-import { useFiles } from '../files';
 import { remaining } from '../nowruz/model';
 import { COUNTS, useNow } from '../nowruz/use-now';
 import { PanelTitle } from '../PanelTitle';
 import { to } from '../pages/addresses';
 import { placeName } from '../place-name';
+import { ShareButton } from '../share/ShareButton';
 import { useScience } from '../science/use-science';
 import '../science/sky.css';
 import { IMSAK_MINUTES } from '../settings';
@@ -34,9 +34,8 @@ const TEHRAN: Place = {
 export default function RamadanView() {
   const { l10n, l10nFor, settings, today, changeSettings } = useApp();
   const { text } = useScience(TEXTS);
-  const { shareImage, save, problem } = useFiles();
   const [chosen, setChosen] = useState<Place>();
-  const [message, setMessage] = useState<'shared' | 'failed'>();
+  const [failed, setFailed] = useState(false);
   const { prayerMethod: method, nightRule: rule, prayerPlace, imsak, primary } = settings;
   const place = chosen ?? prayerPlace ?? TEHRAN;
   const ramadan = useMemo(() => ramadanAt(today), [today]);
@@ -77,37 +76,27 @@ export default function RamadanView() {
   const anyQadr = days.some(({ qadr }) => qadr);
   const heading = text('place', { place: placeName(place, l10n) });
 
-  const share = async () => {
-    setMessage(undefined);
-    try {
-      await document.fonts.ready;
-      const canvas = drawTable({
-        title,
-        place: heading,
-        head: [text('number'), text('date'), text('end'), text('meal')],
-        rows: days.map((item) => ({
-          cells: [
-            l10n.number(item.number),
-            short(item.day) + (item.qadr ? ` · ${text('qadr')}` : ''),
-            clock(item.sahar),
-            clock(item.iftar),
-          ],
-          marked: item.qadr,
-        })),
-        notes: [...(certain ? [] : [text('expected')]), text('hint'), 'rojan.1irani.com'],
-        rtl: l10n.locale === 'fa',
-      });
-      const data = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
-      if (!data) throw new Error('No picture');
-      const file = { name: `ramadan-${ramadan.year}.png`, type: 'image/png', data } as const;
-      if (shareImage) shareImage(file);
-      else {
-        save(file);
-        setMessage('shared');
-      }
-    } catch {
-      setMessage('failed');
-    }
+  const picture = async () => {
+    await document.fonts.ready;
+    const canvas = drawTable({
+      title,
+      place: heading,
+      head: [text('number'), text('date'), text('end'), text('meal')],
+      rows: days.map((item) => ({
+        cells: [
+          l10n.number(item.number),
+          short(item.day) + (item.qadr ? ` · ${text('qadr')}` : ''),
+          clock(item.sahar),
+          clock(item.iftar),
+        ],
+        marked: item.qadr,
+      })),
+      notes: [...(certain ? [] : [text('expected')]), text('hint'), 'rojan.1irani.com'],
+      rtl: l10n.locale === 'fa',
+    });
+    const data = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+    if (!data) throw new Error('No picture');
+    return data;
   };
 
   return (
@@ -158,21 +147,19 @@ export default function RamadanView() {
         </p>
         <PanelTitle icon={MapPin}>{heading}</PanelTitle>
         <div className="card-actions">
-          <button type="button" className="primary" onClick={() => void share()}>
-            <Share2 size={18} aria-hidden="true" />
-            {text('share')}
-          </button>
-          <button
-            type="button"
-            onClick={() => platform.print(title).catch(() => setMessage('failed'))}
-          >
+          <ShareButton
+            title={title}
+            label={text('share')}
+            className="primary"
+            content={() => ({ name: `ramadan-${ramadan.year}.png`, picture })}
+          />
+          <button type="button" onClick={() => platform.print(title).catch(() => setFailed(true))}>
             <Printer size={18} aria-hidden="true" />
             {text('print')}
           </button>
         </div>
-        <p role="status">{message === 'shared' && text('shared')}</p>
         <p role="alert" className="error">
-          {message === 'failed' ? text('failed') : problem}
+          {failed && text('failed')}
         </p>
         <table>
           <caption className="visually-hidden">{heading}</caption>

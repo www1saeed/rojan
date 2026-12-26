@@ -12,6 +12,16 @@ import {
 const defaults = defaultSettings('en');
 
 describe('settings', () => {
+  it('keep the chosen services, even if there are none', () => {
+    const defaults = defaultSettings('fa');
+    expect(parseSettings({}, defaults).shareWith).toBeNull();
+    expect(parseSettings({ shareWith: [] }, defaults).shareWith).toEqual([]);
+    expect(parseSettings({ shareWith: ['mail', 'other', 'bale'] }, defaults).shareWith).toEqual([
+      'bale',
+      'mail',
+    ]);
+  });
+
   it('uses the solar calendar, Persian digits and Saturday for Persian', () => {
     expect(defaultSettings('fa')).toMatchObject({
       primary: 'solar-hijri',

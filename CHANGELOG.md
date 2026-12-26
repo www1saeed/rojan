@@ -9,6 +9,7 @@ App, data and schema versions are independent of each other.
 - Checklists can be kept as templates of your own. Older versions of Rojan cannot read a backup with templates.
 - Tasks and whole lists can be shared as a link, like events. The other person gets a copy. Older versions of Rojan cannot open such a link.
 - Android: a widget with what is due today, to tick off without opening the app. Reminders of tasks have the buttons "Done" and "In an hour".
+- One button for sharing events, birthdays, tasks, lists and cards. It opens a list with WhatsApp, Telegram, Bale, Eitaa, Threema, text message and email; the settings decide which of them appear. Birthdays have the button in their list. For a card on a computer, the picture is copied and the service opens; on Android, the card goes straight to the app.
 - Entering in one sentence understands "on the 1st of every month".
 
 ## App 0.22.0 (2026-12-26)
