@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.21.1 (2026-12-26)
 
 - The settings open and react faster. Since 0.21.0 they searched the whole calendar again with every change.
 
