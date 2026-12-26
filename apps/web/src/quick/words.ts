@@ -45,6 +45,7 @@ export const NEXT = words([['next|coming|nachsten|nachster|nachste|kommenden', t
 export const NEXT_AFTER = words([['بعد|بعدی|اینده', true]]);
 
 export const EVERY = words([['every|jeden|jede|jedes|هر', true]]);
+export const WORKDAYS = words<readonly Weekday[]>([['everyweekday|eachweekday', [1, 2, 3, 4, 5]]]);
 export const PERIODS = words<Frequency>([
   ['day|tag|روز', 'daily'],
   ['week|woche|هفته', 'weekly'],
@@ -88,7 +89,7 @@ export const FOR = words([['for|fur|برای|بهمدت', true]]);
 
 /** Words that only lead to a time, and mean nothing without it. */
 export const AT = words([['at|um|ab|gegen|ساعت', true]]);
-export const FROM = words([['from|von|از|ازساعت', true]]);
+export const FROM = words([['from|von|vom|از|ازساعت', true]]);
 export const UNTIL = words([['to|until|till|bis|تا|-|–', true]]);
 export const ON = words([['on|am|den|der|dem|the|در|روز', true]]);
 export const CLOCK = words([["uhr|oclock|o'clock|o’clock", true]]);
@@ -96,6 +97,11 @@ export const HALF = words([
   ['ونیم', 30],
   ['وربع', 15],
 ]);
+
+/** "Halb 9" is half past eight. */
+export const HALF_TO = words([['halb', true]]);
+export const AND = words([['and|und|و|&', true]]);
+export const DASH = words([['–|-', true]]);
 
 export const NUMBERS = words([
   ['one|eins|یک', 1],
