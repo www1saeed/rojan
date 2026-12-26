@@ -43,8 +43,8 @@ async function read(file: Blob): Promise<HTMLCanvasElement> {
  */
 export async function takePhoto(file: Blob): Promise<string> {
   const picture = await read(file);
-  // A JPEG has no transparent points. Where a browser cannot write WebP, it writes PNG.
-  const type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp';
+  // Only these can be transparent, which a JPEG cannot. Safari makes a large PNG instead of WebP.
+  const type = /png|webp|gif|avif/.test(file.type) ? 'image/webp' : 'image/jpeg';
   const data = await new Promise<Blob | null>((resolve) => picture.toBlob(resolve, type, 0.9));
   if (!data) throw new Error('No picture');
   const id = crypto.randomUUID();
