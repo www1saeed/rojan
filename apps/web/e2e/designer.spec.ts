@@ -47,6 +47,13 @@ test('moves, turns and changes the parts of a card, and undoes it', async ({ pag
   await expect(part(page, 'Sara and Ali')).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(part(page, 'Sara and Ali')).toBeVisible();
+
+  // Another text lies over it.
+  await part(page, 'Sara and Ali').press('Enter');
+  const shadow = page.getByRole('checkbox');
+  await shadow.check();
+  await page.keyboard.press('Control+z');
+  await expect(shadow).not.toBeChecked();
 });
 
 test('works with the keyboard alone', async ({ page }) => {
@@ -198,8 +205,11 @@ test('uses a card with a photo for somebody else, deletes it and brings it back'
 
   // Photos come from the storage after a new start.
   await page.reload();
-  await mine.getByRole('button', { name: 'Reza', exact: true }).click();
+  await mine.getByRole('button', { name: 'Reza', exact: true }).dblclick();
   await expect.poll(() => colorAt(page, 0.4, 0.55)).toBe('red');
+  // Pressed twice, but opened once, so that one step back is enough.
+  await page.goBack();
+  await expect(mine).toBeVisible();
 });
 
 test.describe('with two fingers', () => {
