@@ -116,7 +116,7 @@ event; the messenger that carries the link does.
   names the certificate of the published APK. **If the app gets another signing key, for example from Google Play, its certificate
   has to be added there.**
 - **One way to share:** `ShareButton` opens `ShareDialog` with the services of `services.ts` that the user has chosen (`shareWith` in
-  the settings; without a choice, those usual in the language), the list of the system and the link to copy. Only services that
+  the settings; without a choice, WhatsApp, Telegram and email on the website, and all installed ones in the Android app), the list of the system and the link to copy. Only services that
   take a long address with its `#` are offered: Viber cuts it, Facebook drops the end, and Rubika and Signal have no address for it.
   Nothing is loaded from a service; its address opens only after a click. The marks are in `logos.ts`.
 - On an iPhone, an app on the home screen has a storage of its own, and links open in Safari. So a link can also be pasted, under

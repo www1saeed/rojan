@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
@@ -12,6 +13,7 @@ import android.util.Base64;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import androidx.core.content.IntentCompat;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -27,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import org.json.JSONException;
 
 /** Saves, shares and receives files with the dialogs of Android, which need no permission. */
 @CapacitorPlugin(name = "Files")
@@ -145,31 +148,48 @@ public class FilesPlugin extends Plugin {
                 .putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setClipData(ClipData.newRawUri(null, uri));
-            String app = call.getString("app");
-            if (app == null || !open(intent.setPackage(app))) {
-                getActivity().startActivity(Intent.createChooser(intent.setPackage(null), null));
-            }
+            send(intent, call.getString("app"));
             call.resolve();
         } catch (Exception error) {
             call.reject(error.getMessage(), error);
         }
     }
 
-    /** Asking first whether the app is there would need a permission; trying does not. */
-    private boolean open(Intent intent) {
-        try {
-            getActivity().startActivity(intent);
-            return true;
-        } catch (ActivityNotFoundException error) {
-            return false;
+    /** Opens the app, or the list of all apps if none is wanted or it is gone. */
+    private void send(Intent intent, String app) {
+        if (app != null) {
+            try {
+                getActivity().startActivity(intent.setPackage(app));
+                return;
+            } catch (ActivityNotFoundException error) {
+                intent.setPackage(null);
+            }
         }
+        getActivity().startActivity(Intent.createChooser(intent, null));
     }
 
-    /** Opens the list of apps that can take a text, such as a link. */
+    /**
+     * Tells which of these apps are there. A name with a colon at its end, such as "mailto:", stands for any app that takes
+     * such an address. The manifest has to name them all.
+     */
+    @PluginMethod
+    public void installed(PluginCall call) throws JSONException {
+        PackageManager manager = getContext().getPackageManager();
+        JSArray found = new JSArray();
+        for (String name : call.getArray("names", new JSArray()).<String>toList()) {
+            boolean there = name.endsWith(":")
+                ? new Intent(Intent.ACTION_SENDTO, Uri.parse(name)).resolveActivity(manager) != null
+                : manager.getLaunchIntentForPackage(name) != null;
+            if (there) found.put(name);
+        }
+        call.resolve(new JSObject().put("names", found));
+    }
+
+    /** Hands a text, such as a link, to one app or shows the list of all that can take it. */
     @PluginMethod
     public void shareText(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, call.getString("text"));
-        getActivity().startActivity(Intent.createChooser(intent, null));
+        send(intent, call.getString("app"));
         call.resolve();
     }
 

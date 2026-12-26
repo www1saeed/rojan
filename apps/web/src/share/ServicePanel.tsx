@@ -3,30 +3,32 @@ import { useApp } from '../context';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import { ServiceIcon } from './ServiceIcon';
-import { SHARE_SERVICES, usualServices } from './services';
+import { SHARE_SERVICES } from './services';
 import { TEXTS } from './texts';
+import { useServices } from './use-services';
 import './share.css';
 
 /** Which services are offered when something is shared. */
 export function ServicePanel() {
-  const { settings, changeSettings } = useApp();
+  const { changeSettings } = useApp();
   const { text } = useScience(TEXTS);
-  const chosen = settings.shareWith ?? usualServices(settings.locale);
+  const { available, wanted } = useServices();
+  if (available.length === 0) return null;
   return (
     <section className="panel">
       <PanelTitle icon={Share2}>{text('share')}</PanelTitle>
       <fieldset className="setting share-choice">
         <legend>{text('services')}</legend>
         <div>
-          {SHARE_SERVICES.map((service) => (
+          {available.map((service) => (
             <label key={service}>
               <input
                 type="checkbox"
-                checked={chosen.includes(service)}
+                checked={wanted.includes(service)}
                 onChange={(e) =>
                   changeSettings({
                     shareWith: SHARE_SERVICES.filter((other) =>
-                      other === service ? e.target.checked : chosen.includes(other),
+                      other === service ? e.target.checked : wanted.includes(other),
                     ),
                   })
                 }

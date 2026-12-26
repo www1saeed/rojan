@@ -55,8 +55,6 @@ export interface Files {
   share?(file: TextFile): Promise<void>;
   /** A picture is mostly meant for somebody else, so it is shared wherever that is possible. */
   shareImage?(file: ImageFile): Promise<void>;
-  /** The same for one app, by its Android package. Without that app, the list appears. */
-  shareImageWith?(file: ImageFile, app: string): Promise<void>;
   /** For one of many files in a row. Missing where each one needs a dialog. */
   saveAll?(file: ImageFile): Promise<void>;
   /** Missing where the clipboard takes no pictures. The picture may still be in the making. */
@@ -156,6 +154,14 @@ export interface Platform {
   readonly install?: Installer;
   /** Hands an address to another app. Missing where only copying makes sense. */
   shareLink?(link: { title: string; url: string }): Promise<void>;
+  /** Other apps by their Android names. Missing in a browser, which cannot see them. */
+  readonly apps?: {
+    /** Which of these are there. "mailto:" stands for any app that takes such an address. */
+    installed(names: readonly string[]): Promise<readonly string[]>;
+    /** Hand something to one app. If it is gone, the list of all apps appears. */
+    sendLink(link: { title: string; url: string }, app: string): Promise<void>;
+    sendImage(file: ImageFile, app: string): Promise<void>;
+  };
   copyText(text: string): Promise<void>;
   /** Calls back with an address of the website that the system has opened in the app. */
   onLink?(listener: (address: string) => void): () => void;

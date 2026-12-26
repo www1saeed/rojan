@@ -2,11 +2,11 @@ import { platform } from '@platform';
 import { Copy, Download, Ellipsis, X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useApp } from '../context';
 import { useScience } from '../science/use-science';
 import { ServiceIcon } from './ServiceIcon';
-import { hrefOf, PICTURE_PLACES, usualServices, type ShareService } from './services';
+import { hrefOf, WEB_CHATS, type ShareService } from './services';
 import { TEXTS } from './texts';
+import { useServices } from './use-services';
 
 export type Shared =
   | {
@@ -23,7 +23,6 @@ type State = '' | 'copied' | 'failed' | 'pictureCopied' | 'pictureFailed';
 /** Lists the services that the user has chosen, and the apps of the device. */
 export function ShareDialog(props: { title: string; shared: Shared; onClose: () => void }) {
   const { title, shared, onClose } = props;
-  const { settings } = useApp();
   const { text } = useScience(TEXTS);
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -36,7 +35,7 @@ export function ShareDialog(props: { title: string; shared: Shared; onClose: () 
     return () => dialog?.close();
   }, []);
 
-  const services = settings.shareWith ?? usualServices(settings.locale);
+  const { offered: services, appOf } = useServices();
   const attempt = (task: Promise<void>, done: State, failed: State) => {
     setState('');
     task.then(
@@ -59,9 +58,9 @@ export function ShareDialog(props: { title: string; shared: Shared; onClose: () 
         <bdi>{text('title', { title })}</bdi>
       </h2>
       {'url' in shared ? (
-        <LinkWays {...{ title, shared, services, attempt }} />
+        <LinkWays {...{ title, shared, services, appOf, attempt }} />
       ) : (
-        <PictureWays {...{ shared, services, attempt }} />
+        <PictureWays {...{ shared, services, appOf, attempt }} />
       )}
       <p role="status">{state && text(state)}</p>
       <p className="hint">{text('service')}</p>
@@ -77,31 +76,49 @@ export function ShareDialog(props: { title: string; shared: Shared; onClose: () 
 interface Ways<Kind> {
   shared: Kind;
   services: readonly ShareService[];
+  appOf: (service: ShareService) => string | undefined;
   attempt: (task: Promise<void>, done: State, failed: State) => void;
 }
 
 function LinkWays(props: Ways<Extract<Shared, { url: string }>> & { title: string }) {
-  const { title, shared, services, attempt } = props;
+  const { title, shared, services, appOf, attempt } = props;
   const { text } = useScience(TEXTS);
   const { url, hint, note } = shared;
-  const { shareLink, copyText } = platform;
+  const { shareLink, copyText, apps } = platform;
   return (
     <>
       <ul className="share-services">
-        {services.map((service) => (
-          <li key={service}>
-            <a
-              href={hrefOf(service, title, url)}
-              // These two open no page.
-              {...(service === 'mail' || service === 'sms'
-                ? {}
-                : { target: '_blank', rel: 'noopener noreferrer' })}
-            >
+        {services.map((service) => {
+          const app = appOf(service);
+          const face = (
+            <>
               <ServiceIcon service={service} />
               {text(service)}
-            </a>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={service}>
+              {apps && app ? (
+                <button
+                  type="button"
+                  onClick={() => attempt(apps.sendLink({ title, url }, app), '', 'failed')}
+                >
+                  {face}
+                </button>
+              ) : (
+                <a
+                  href={hrefOf(service, title, url)}
+                  // These two open no page.
+                  {...(service === 'mail' || service === 'sms'
+                    ? {}
+                    : { target: '_blank', rel: 'noopener noreferrer' })}
+                >
+                  {face}
+                </a>
+              )}
+            </li>
+          );
+        })}
         {shareLink && (
           <li>
             <button type="button" onClick={() => attempt(shareLink({ title, url }), '', 'failed')}>
@@ -142,9 +159,11 @@ const dataAddress = (data: Blob): Promise<string> =>
     reader.readAsDataURL(data);
   });
 
-function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: string }>>) {
+function PictureWays(props: Ways<Exclude<Shared, { url: string }>>) {
+  const { shared, services, appOf, attempt } = props;
   const { text } = useScience(TEXTS);
-  const { shareImage, shareImageWith, copyImage, save } = platform.files;
+  const { apps } = platform;
+  const { shareImage, copyImage, save } = platform.files;
   const [made, setMade] = useState<{ data: Blob; address: string } | 'failed'>();
   const [blocked, setBlocked] = useState<ShareService>();
   // Made once, before a click: browsers share and copy only shortly after one.
@@ -170,14 +189,13 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
   const file = made && ({ name, type: 'image/png', data: made.data } as const);
   // The browser of a phone cannot open the app at a chat; its own list can.
   const pasted = copyImage && platform.install?.device() === 'computer' ? copyImage : undefined;
-  const sent = shareImageWith || pasted ? services.filter((id) => PICTURE_PLACES[id]) : [];
+  const sent = services.filter((service) => (pasted ? WEB_CHATS[service] : appOf(service)));
   const send = async (service: ShareService) => {
     setBlocked(undefined);
-    const { app, web } = PICTURE_PLACES[service]!;
-    if (shareImageWith) return shareImageWith(file!, app);
+    if (apps) return apps.sendImage(file!, appOf(service)!);
     // In this order, because the clipboard is only for the page in front.
     await pasted!(Promise.resolve(file!.data));
-    const page = window.open(web, '_blank');
+    const page = window.open(WEB_CHATS[service], '_blank');
     if (page) page.opener = null;
     else setBlocked(service);
   };
@@ -195,9 +213,7 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
               <button
                 type="button"
                 disabled={!file}
-                onClick={() =>
-                  attempt(send(service), shareImageWith ? '' : 'pictureCopied', 'pictureFailed')
-                }
+                onClick={() => attempt(send(service), apps ? '' : 'pictureCopied', 'pictureFailed')}
               >
                 <ServiceIcon service={service} />
                 {text(service)}
@@ -241,7 +257,7 @@ function PictureWays({ shared, services, attempt }: Ways<Exclude<Shared, { url: 
         </button>
       </div>
       {blocked && (
-        <a href={PICTURE_PLACES[blocked]!.web} target="_blank" rel="noopener noreferrer">
+        <a href={WEB_CHATS[blocked]} target="_blank" rel="noopener noreferrer">
           {text('openService', { name: text(blocked) })}
         </a>
       )}

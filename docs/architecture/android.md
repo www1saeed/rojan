@@ -58,6 +58,9 @@ Android would treat the app as a different one.
 - **Whole screen:** Google Play lets only apps for alarms and calls use `USE_FULL_SCREEN_INTENT` from the
   start and asks for a declaration. Without it, the alarm is a notification with sound, and the settings of
   Rojan lead to the switch of Android.
+- **Sharing:** only installed messengers appear, in the settings too, and links and cards go straight to them. Android shows an app only
+  those apps that its manifest names (`queries`), so a new service needs an entry there and in `share/services.ts`; a test compares both.
+  The names come from the files with which the services claim their addresses (`assetlinks.json`), that of Eitaa from Bazaar.
 - **Files:** `FilesPlugin.java` saves and shares backups and calendar files with the dialogs of Android, so
   the app needs no permission for storage. Opening uses the file field of the page.
   Another app can hand over a calendar file as well; the page shows the same preview, and nothing is stored

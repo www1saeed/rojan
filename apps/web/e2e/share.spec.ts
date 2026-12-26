@@ -147,6 +147,7 @@ test('offers the services that the user has chosen, also for a birthday', async 
   await page.goto('./#settings');
   const services = page.getByRole('group', { name: 'Services in the list' });
   await expect(services.getByRole('checkbox', { name: 'WhatsApp' })).toBeChecked();
+  await expect(services.getByRole('checkbox', { checked: true })).toHaveCount(3);
   await services.getByRole('checkbox', { name: 'Bale' }).check();
   await services.getByRole('checkbox', { name: 'Telegram' }).uncheck();
   await page.goto('./#birthdays');

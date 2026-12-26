@@ -97,7 +97,7 @@ export interface Settings {
   readonly iftarAlert: (typeof IFTAR_KINDS)[number];
   /** Which azan the app plays if the user has chosen no file. */
   readonly azan: (typeof AZANS)[number];
-  /** Services offered for sharing; null for what is usual in the language. */
+  /** Services offered for sharing; null until the user chooses. */
   readonly shareWith: readonly ShareService[] | null;
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;

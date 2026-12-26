@@ -1,5 +1,3 @@
-import type { Locale } from '@rojan/localization';
-
 /**
  * Services that take a long link with a text. Missing on purpose: Viber cuts everything after 200
  * characters, Facebook and LinkedIn drop what is behind the "#", and Rubika and Signal have no address
@@ -16,11 +14,8 @@ export const SHARE_SERVICES = [
 ] as const;
 export type ShareService = (typeof SHARE_SERVICES)[number];
 
-/** What is offered until the user chooses. */
-export const usualServices = (locale: Locale): readonly ShareService[] =>
-  locale === 'fa'
-    ? ['whatsapp', 'telegram', 'bale', 'eitaa', 'mail']
-    : ['whatsapp', 'telegram', 'mail'];
+/** What the website offers until the user chooses. */
+export const USUAL_SERVICES: readonly ShareService[] = ['whatsapp', 'telegram', 'mail'];
 
 /** An address that opens the service with the link already filled in. */
 export function hrefOf(service: ShareService, title: string, url: string): string {
@@ -44,13 +39,25 @@ export function hrefOf(service: ShareService, title: string, url: string): strin
   }
 }
 
-/** No address can carry a picture. On a computer it is pasted here; on Android the app takes it. */
-export const PICTURE_PLACES: Partial<
-  Record<ShareService, { readonly web: string; readonly app: string }>
-> = {
-  whatsapp: { web: 'https://web.whatsapp.com/', app: 'com.whatsapp' },
-  telegram: { web: 'https://web.telegram.org/', app: 'org.telegram.messenger' },
-  bale: { web: 'https://web.bale.ai/', app: 'ir.nasim' },
-  eitaa: { web: 'https://web.eitaa.com/', app: 'ir.eitaa.messenger' },
-  threema: { web: 'https://web.threema.com/', app: 'ch.threema.app' },
+/** No address can carry a picture, so on a computer it is pasted here. */
+export const WEB_CHATS: Partial<Record<ShareService, string>> = {
+  whatsapp: 'https://web.whatsapp.com/',
+  telegram: 'https://web.telegram.org/',
+  bale: 'https://web.bale.ai/',
+  eitaa: 'https://web.eitaa.com/',
+  threema: 'https://web.threema.com/',
+};
+
+/**
+ * Their names on Android, the usual app first. The manifest of the app has to list them all. A name
+ * with a colon stands for any app that takes such an address.
+ */
+export const SERVICE_APPS: Record<ShareService, readonly string[]> = {
+  whatsapp: ['com.whatsapp', 'com.whatsapp.w4b'],
+  telegram: ['org.telegram.messenger', 'org.telegram.messenger.web', 'org.thunderdog.challegram'],
+  bale: ['ir.nasim'],
+  eitaa: ['ir.eitaa.messenger'],
+  threema: ['ch.threema.app', 'ch.threema.app.work'],
+  sms: ['smsto:'],
+  mail: ['mailto:'],
 };
