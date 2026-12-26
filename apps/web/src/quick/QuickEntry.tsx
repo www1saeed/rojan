@@ -24,7 +24,15 @@ export function QuickEntry() {
   const complete = entry.day !== undefined && entry.title !== '';
 
   const draft = (): EventDraft => {
-    const { title, calendar, day = selected, time, frequency = 'never' } = entry;
+    const {
+      title,
+      calendar,
+      day = selected,
+      lastDay = day,
+      time,
+      frequency = 'never',
+      weekdays = [],
+    } = entry;
     const base = newDraft(day, {
       calendar,
       zone,
@@ -35,12 +43,18 @@ export function QuickEntry() {
       ...base,
       title,
       frequency,
+      otherWeekdays: weekdays.filter((weekday) => weekday !== engine.weekday(day)),
+      end: dateFields(lastDay, calendar, l10n.number),
       ...(time
         ? {
             allDay: false,
             startTime: time.start,
             endTime: time.end,
-            end: time.overnight ? dateFields(day + 1, calendar, l10n.number) : base.end,
+            end: dateFields(
+              time.overnight && lastDay === day ? day + 1 : lastDay,
+              calendar,
+              l10n.number,
+            ),
           }
         : {}),
     };
@@ -116,15 +130,17 @@ export function QuickEntry() {
 }
 
 function when(
-  { day, time, frequency, calendar }: Entry,
+  { day, lastDay, time, frequency, weekdays, calendar }: Entry,
   l10n: ReturnType<ReturnType<typeof useApp>['l10nFor']>,
 ): string {
   if (day === undefined) return '';
+  const date = (of: number) => l10n.date(engine.fromDayNumber(of, calendar));
   return [
     l10n.weekday(engine.weekday(day)),
-    l10n.date(engine.fromDayNumber(day, calendar)),
+    lastDay === undefined ? date(day) : `${date(day)} – ${date(lastDay)}`,
     time && l10n.number(`${time.start}–${time.end}`),
     frequency && l10n.text(`event.repeat.${frequency}`),
+    weekdays?.map((weekday) => l10n.weekday(weekday)).join(l10n.text('list.separator')),
   ]
     .filter(Boolean)
     .join(l10n.text('list.separator'));
