@@ -32,7 +32,8 @@ import { byDay } from '../year/Holidays';
 import { solarYear } from '../year/model';
 import { AboutView } from '../views/AboutView';
 import { ConverterView } from '../views/ConverterView';
-import { EMPTY_SEARCH, OccasionsView } from '../views/OccasionsView';
+import { EMPTY_SEARCH } from '../views/occasion-search';
+import { OccasionsView } from '../views/OccasionsView';
 import { manifestOf, PAGES, placeOf, to, type Target } from './addresses';
 import { toMarkdown } from './markdown';
 import { metaOf, siteName } from './meta';
@@ -401,6 +402,9 @@ const VIEW_FILES: Record<string, string> = {
   calendar: 'src/year/CalendarPage.tsx',
   subscribe: 'src/subscribe/SubscribeView.tsx',
   age: 'src/dates/AgeView.tsx',
+  about: 'src/views/AboutView.tsx',
+  converter: 'src/views/ConverterView.tsx',
+  occasions: 'src/views/OccasionsView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(

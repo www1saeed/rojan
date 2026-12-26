@@ -9,14 +9,7 @@ import { inGroups, occasionFilter } from '../search';
 import { OCCASION_GROUPS, type OccasionGroup } from '../settings';
 import { to } from '../pages/addresses';
 import { SearchField } from '../SearchField';
-
-export interface OccasionSearch {
-  readonly query: string;
-  /** Empty: the groups chosen in the settings. */
-  readonly groups: readonly OccasionGroup[];
-  readonly officialOnly: boolean;
-}
-export const EMPTY_SEARCH: OccasionSearch = { query: '', groups: [], officialOnly: false };
+import { EMPTY_SEARCH, type OccasionSearch } from './occasion-search';
 
 /** All occasions of a year of the main calendar. */
 export function OccasionsView(props: {
