@@ -7,12 +7,14 @@ import {
   toInstant,
   type PersonalEvent,
   type PersonalOccurrence,
+  type Task,
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import { prayerTimes } from '@rojan/prayer-times';
 import { clampDay, engine, isRestDay } from './calendar';
 import { daysOf } from './period';
 import { digitsFor, viewerZone, type Settings } from './settings';
+import { widgetTasks, type WidgetTasks } from './widget-tasks';
 import { widgetMonths, type WidgetMonth } from './widget-months';
 
 /** Without opening the app for longer, the widget asks to open it. */
@@ -52,6 +54,8 @@ export interface WidgetContent {
   readonly eventZone: string;
   /** There are more events than the list has. */
   readonly moreEvents: boolean;
+  /** For the widget with tasks, which the user has to add. */
+  readonly tasks: WidgetTasks;
   /** Empty unless the user wants events on the home screen. */
   readonly events: readonly {
     /** First day; the widget adds the date only if that is not today. */
@@ -69,6 +73,7 @@ export function widgetContent(
   occasions: (first: DayNumber, last: DayNumber) => readonly EventOccurrence[],
   events: readonly PersonalEvent[],
   today: DayNumber,
+  tasks: readonly Task[] = [],
 ): WidgetContent {
   const { locale, primary, secondary } = settings;
   const l10n = createLocalizer(locale, settings.digits);
@@ -133,6 +138,7 @@ export function widgetContent(
     months: widgetMonths(settings, others, [first, last], isRed, (day) => busy.has(day)),
     eventZone: zone,
     moreEvents: coming.more,
+    tasks: widgetTasks(tasks, settings, today, last, zone),
     events: coming.events.map((occurrence) => {
       const { firstDay, lastDay, time } = occurrence;
       return {

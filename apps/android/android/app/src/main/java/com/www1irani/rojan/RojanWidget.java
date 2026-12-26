@@ -63,6 +63,7 @@ public class RojanWidget extends AppWidgetProvider {
         }
         refresh(context);
         MonthWidget.refresh(context);
+        TaskWidget.refresh(context);
     }
 
     /** Null if the app was never opened or the file is damaged. */
@@ -153,7 +154,7 @@ public class RojanWidget extends AppWidgetProvider {
         return name.equals("system") ? ZoneId.systemDefault() : ZoneId.of(name);
     }
 
-    private static JSONObject day(JSONObject content, LocalDate today) {
+    static JSONObject day(JSONObject content, LocalDate today) {
         if (content == null) return null;
         long index = ChronoUnit.DAYS.between(LocalDate.parse(content.optString("first")), today);
         JSONArray days = content.optJSONArray("days");

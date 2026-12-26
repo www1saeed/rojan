@@ -135,7 +135,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
             <section className="panel">
               <PanelTitle icon={AppWindow}>{l10n.text('widget.title')}</PanelTitle>
               <div>
-                {(['today', 'month'] as const).map((kind) => (
+                {(['today', 'month', 'tasks'] as const).map((kind) => (
                   <button key={kind} type="button" onClick={() => void platform.widget?.add(kind)}>
                     <Plus size={18} aria-hidden="true" />
                     {l10n.text(`widget.add.${kind}`)}

@@ -7,6 +7,8 @@ export interface PlannedReminder {
   readonly at: number;
   /** First day of the occurrence. */
   readonly day: number;
+  /** For a task: the day that is ticked off, in its own time zone. */
+  readonly taskDay?: string;
 }
 
 /** What the system still knows about a reminder that the user has neither tapped nor dismissed. */
@@ -14,15 +16,20 @@ export interface KnownReminder {
   readonly id: number;
   readonly eventId: unknown;
   readonly at: unknown;
+  /** When it comes again, because the user has put it off. */
+  readonly later?: unknown;
 }
+
+export const isWaiting = ({ later }: Pick<KnownReminder, 'later'>, now: number): boolean =>
+  typeof later === 'number' && later > now;
 
 /** The system may take a moment to show a reminder. */
 const GRACE = 60_000;
 
 /** Positive 32-bit number from everything that is shown, so that a changed reminder is a new one. */
-export function plannedId({ eventId, title, body, at, day }: PlannedReminder): number {
+export function plannedId({ eventId, title, body, at, day, taskDay }: PlannedReminder): number {
   let hash = 0x811c9dc5;
-  for (const character of `${eventId} ${at} ${day} ${title}\n${body}`) {
+  for (const character of `${eventId} ${at} ${day} ${title}\n${body}${taskDay ? `\n${taskDay}` : ''}`) {
     hash = Math.imul(hash ^ character.codePointAt(0)!, 0x01000193);
   }
   return hash >>> 1;
@@ -47,8 +54,9 @@ export function comparePlan(
   const planned = new Set(known.map(({ id }) => id));
   const past = known
     .filter(({ at }) => typeof at === 'number' && at <= now)
-    .map(({ id, at, eventId }) => ({
+    .map(({ id, at, eventId, later }) => ({
       id,
+      waits: isWaiting({ later }, now),
       reminder: recent.get(`${String(at)} ${String(eventId)}`),
     }));
   return {
@@ -60,8 +68,8 @@ export function comparePlan(
     /** Shown or not, but for something that no longer exists or is long ago. */
     forget: past.flatMap(({ id, reminder }) => (reminder ? [] : [id])),
     /** Never shown, for example because Android had stopped the app. */
-    missed: past.flatMap(({ id, reminder }) =>
-      reminder && reminder.at < now - GRACE && !visible.has(id) ? [reminder] : [],
+    missed: past.flatMap(({ id, reminder, waits }) =>
+      reminder && !waits && reminder.at < now - GRACE && !visible.has(id) ? [reminder] : [],
     ),
   };
 }

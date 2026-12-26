@@ -8,4 +8,10 @@
     <string name="month_name">Rojan: month</string>
     <string name="month_description">The whole month with holidays</string>
     <string name="month_sample">Farvardin 1406</string>
+    <string name="tasks_name">Rojan: tasks</string>
+    <string name="tasks_description">What is due today, to tick off</string>
+    <string name="tasks_open">Open Rojan once to see your tasks here.</string>
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_sample_first">Water the plants</string>
+    <string name="tasks_sample_second">Call grandma</string>
 </resources>

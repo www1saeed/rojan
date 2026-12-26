@@ -1,0 +1,34 @@
+diff --git a/android/src/main/kotlin/com/capacitorjs/plugins/localnotifications/LocalNotificationManager.kt b/android/src/main/kotlin/com/capacitorjs/plugins/localnotifications/LocalNotificationManager.kt
+index 54407b76fa0557e81cbddf0486b0339ab8856f9c..d0cac65a7c092f0d83d44180fd57d3c520608329 100644
+--- a/android/src/main/kotlin/com/capacitorjs/plugins/localnotifications/LocalNotificationManager.kt
++++ b/android/src/main/kotlin/com/capacitorjs/plugins/localnotifications/LocalNotificationManager.kt
+@@ -248,13 +248,22 @@ class LocalNotificationManager(
+         if (actionTypeId != null) {
+             val actionGroup = storage.getActionGroup(actionTypeId)
+             for (notificationAction in actionGroup) {
+-                val actionIntent = buildIntent(localNotification, notificationAction.id)
+-                val actionPendingIntent = PendingIntent.getActivity(
+-                    context,
+-                    id + (notificationAction.id?.hashCode() ?: 0),
+-                    actionIntent,
+-                    flags
+-                )
++                val requestCode = id + (notificationAction.id?.hashCode() ?: 0)
++                // Rojan: these are handled by a receiver of the app, without opening it.
++                val actionPendingIntent = if (notificationAction.id?.startsWith("background:") == true) {
++                    val broadcast = Intent("com.www1irani.rojan.REMINDER_ACTION")
++                        .setPackage(context.packageName)
++                        .putExtra(ACTION_INTENT_KEY, notificationAction.id)
++                        .putExtra(NOTIFICATION_OBJ_INTENT_KEY, localNotification.source)
++                    PendingIntent.getBroadcast(
++                        context,
++                        requestCode,
++                        broadcast,
++                        PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
++                    )
++                } else {
++                    PendingIntent.getActivity(context, requestCode, buildIntent(localNotification, notificationAction.id), flags)
++                }
+                 val actionBuilder = NotificationCompat.Action.Builder(
+                     R.drawable.ic_transparent,
+                     notificationAction.title,

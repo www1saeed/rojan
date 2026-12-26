@@ -44,7 +44,8 @@ public class MissedReminders extends BroadcastReceiver {
             if (notification == null || notification.getCancelled()) continue;
             long at = at(notification);
             if (at > now || at < now - WEEK) continue;
-            past.add(id);
+            String key = key(notification);
+            past.add(key);
             newest.merge(event(notification), notification, (a, b) -> at(a) > at(b) ? a : b);
         }
 
@@ -52,7 +53,7 @@ public class MissedReminders extends BroadcastReceiver {
         Set<String> repeated = memory.getStringSet(REPEATED, new HashSet<>());
         List<LocalNotification> show = new ArrayList<>();
         for (LocalNotification notification : newest.values()) {
-            if (repeated.contains(String.valueOf(notification.getId()))) continue;
+            if (repeated.contains(key(notification))) continue;
             // Without a schedule, it appears at once.
             notification.setSchedule(null);
             show.add(notification);
@@ -62,7 +63,14 @@ public class MissedReminders extends BroadcastReceiver {
     }
 
     private static long at(LocalNotification notification) {
-        return extra(notification).optLong("at");
+        JSONObject extra = extra(notification);
+        return extra.optLong("later", extra.optLong("at"));
+    }
+
+    /** One that was put off is a new one. */
+    private static String key(LocalNotification notification) {
+        long later = extra(notification).optLong("later");
+        return notification.getId() + (later == 0 ? "" : "@" + later);
     }
 
     private static String event(LocalNotification notification) {

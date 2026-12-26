@@ -8,4 +8,10 @@
     <string name="month_name">Rojan: Monat</string>
     <string name="month_description">Der ganze Monat mit Feiertagen</string>
     <string name="month_sample">Farwardin 1406</string>
+    <string name="tasks_name">Rojan: Aufgaben</string>
+    <string name="tasks_description">Was heute ansteht, zum Abhaken</string>
+    <string name="tasks_open">Öffne Rojan einmal, um hier deine Aufgaben zu sehen.</string>
+    <string name="tasks_title">Aufgaben</string>
+    <string name="tasks_sample_first">Blumen gießen</string>
+    <string name="tasks_sample_second">Oma anrufen</string>
 </resources>

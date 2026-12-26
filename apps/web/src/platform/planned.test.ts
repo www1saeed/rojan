@@ -66,4 +66,17 @@ describe('planned reminders', () => {
     expect(result.add.size).toBe(0);
     expect(result.missed).toEqual([]);
   });
+
+  it('are not missed while the user has put them off', () => {
+    const late = reminder('a', NOW - HOUR);
+    const later = { ...known(late), later: NOW + HOUR };
+    expect(comparePlan([later], new Set(), [late], NOW).missed).toEqual([]);
+    expect(comparePlan([later], new Set(), [], NOW).forget).toEqual([later.id]);
+    expect(comparePlan([later], new Set(), [late], NOW + 2 * HOUR).missed).toEqual([late]);
+  });
+
+  it('are new ones when they get buttons', () => {
+    const before = reminder('task:a', NOW + HOUR);
+    expect(plannedId({ ...before, taskDay: '2026-12-24' })).not.toBe(plannedId(before));
+  });
 });

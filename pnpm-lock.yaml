@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@capacitor/local-notifications@9.0.0': 636a5d5db04207f8d02b10c3bfc291d5320e3eea4d034954165a9e6a69881c1a
+
 importers:
 
   .:
@@ -229,7 +232,7 @@ importers:
         version: 9.1.0
       '@capacitor/local-notifications':
         specifier: 9.0.0
-        version: 9.0.0(@capacitor/core@9.1.0)
+        version: 9.0.0(patch_hash=636a5d5db04207f8d02b10c3bfc291d5320e3eea4d034954165a9e6a69881c1a)(@capacitor/core@9.1.0)
     devDependencies:
       '@capacitor/cli':
         specifier: 9.1.0
@@ -303,7 +306,7 @@ importers:
         version: 9.1.0
       '@capacitor/local-notifications':
         specifier: 9.0.0
-        version: 9.0.0(@capacitor/core@9.1.0)
+        version: 9.0.0(patch_hash=636a5d5db04207f8d02b10c3bfc291d5320e3eea4d034954165a9e6a69881c1a)(@capacitor/core@9.1.0)
       '@fontsource-variable/vazirmatn':
         specifier: 5.3.1
         version: 5.3.1
@@ -4147,7 +4150,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@capacitor/local-notifications@9.0.0(@capacitor/core@9.1.0)':
+  '@capacitor/local-notifications@9.0.0(patch_hash=636a5d5db04207f8d02b10c3bfc291d5320e3eea4d034954165a9e6a69881c1a)(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 

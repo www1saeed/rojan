@@ -103,6 +103,29 @@
         </receiver>
 
         <receiver
+            android:name=".TaskWidget"
+            android:exported="false"
+            android:label="@string/tasks_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tasks" />
+        </receiver>
+
+        <!-- The buttons on the reminder of a task. -->
+        <receiver
+            android:name=".ReminderActions"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.www1irani.rojan.REMINDER_ACTION" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".MissedReminders"
             android:exported="false">
             <intent-filter>

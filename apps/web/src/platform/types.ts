@@ -6,6 +6,7 @@ import type { ReminderLog } from '../storage/reminder-log';
 import type { Device } from '../install/device';
 import type { AlertPlan, PlannedAlert } from '../prayer-alerts';
 import type { WidgetContent } from '../widget';
+import type { Ticked } from '../tasks/ticked';
 import type { PlannedReminder } from './planned';
 
 export type NotificationState = NotificationPermission | 'unsupported';
@@ -26,6 +27,8 @@ export interface Notifier {
   plan?(
     reminders: readonly PlannedReminder[],
     channel: string,
+    /** For the reminders of tasks. */
+    buttons: { readonly done: string; readonly later: string },
   ): Promise<readonly PlannedReminder[]>;
   /** The user has seen the past reminders of these events inside the app. */
   forget?(eventIds: readonly string[]): Promise<void>;
@@ -158,7 +161,15 @@ export interface Platform {
   readonly widget?: {
     update(content: WidgetContent): Promise<void>;
     /** Asks the home screen to add it. Some home screens cannot; then nothing happens. */
-    add(kind: 'today' | 'month'): Promise<void>;
+    add(kind: 'today' | 'month' | 'tasks'): Promise<void>;
+  };
+  /** What was ticked off in the widget or in a notification while the app was closed. */
+  readonly ticked?: {
+    list(): Promise<readonly Ticked[]>;
+    /** These are stored now. */
+    forget(ticked: readonly Ticked[]): Promise<void>;
+    /** Calls back when something was ticked off while the app is running. */
+    subscribe(listener: () => void): () => void;
   };
   /** Shows alerts for prayer times, also while the app is closed. Missing where that is impossible. */
   readonly prayerAlerts?: {

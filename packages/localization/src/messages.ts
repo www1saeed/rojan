@@ -182,6 +182,9 @@ const en = {
   'widget.hint': 'If nothing happens, hold a free spot on the home screen and choose “Widgets”.',
   'widget.add.today': 'Add today',
   'widget.add.month': 'Add the month',
+  'widget.add.tasks': 'Add tasks',
+  'reminders.later': 'In an hour',
+  'reminders.ticked': 'Done: “{title}”.',
   'widget.event': 'Show my events in the widgets',
   'widget.event.hint':
     '“Today” shows the next one, the month only dots. Everyone who sees your home screen can read it.',
@@ -737,6 +740,9 @@ const de: Record<MessageKey, string> = {
     'Falls nichts passiert: Halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle „Widgets“.',
   'widget.add.today': '„Heute“ hinzufügen',
   'widget.add.month': '„Monat“ hinzufügen',
+  'widget.add.tasks': '„Aufgaben“ hinzufügen',
+  'reminders.later': 'In einer Stunde',
+  'reminders.ticked': 'Erledigt: „{title}“.',
   'widget.event': 'Meine Termine in den Widgets zeigen',
   'widget.event.hint':
     '„Heute“ zeigt den nächsten, der Monat nur Punkte. Jeder, der deinen Startbildschirm sieht, kann das lesen.',
@@ -1293,6 +1299,9 @@ const fa: Record<MessageKey, string> = {
   'widget.hint': 'اگر اتفاقی نیفتاد، جای خالی صفحه اصلی را نگه دارید و «ابزارک‌ها» را انتخاب کنید.',
   'widget.add.today': 'افزودن «امروز»',
   'widget.add.month': 'افزودن «ماه»',
+  'widget.add.tasks': 'افزودن «کارها»',
+  'reminders.later': 'یک ساعت دیگر',
+  'reminders.ticked': '«{title}» انجام شد.',
   'widget.event': 'نمایش رویدادهای من در ابزارک‌ها',
   'widget.event.hint':
     '«امروز» رویداد بعدی را نشان می‌دهد و «ماه» فقط نقطه. هر کس صفحه اصلی شما را ببیند می‌تواند آن را بخواند.',

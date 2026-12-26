@@ -1,4 +1,4 @@
-import type { PersonalEvent } from '@rojan/event-engine';
+import type { PersonalEvent, Task } from '@rojan/event-engine';
 import { describe, expect, it } from 'vitest';
 import { engine, eventCalendar } from './calendar';
 import { defaultSettings, type Settings } from './settings';
@@ -141,5 +141,42 @@ describe('widget', () => {
   it('ends with the range of the calendars', () => {
     const last = engine.toDayNumber({ calendar: 'solar-hijri', year: 1500, month: 12, day: 1 });
     expect(content({}, [], last).days.length).toBeLessThan(40);
+  });
+
+  it('has the open tasks, repeating ones with their coming days', () => {
+    const times = { createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' };
+    const recurrence = {
+      frequency: 'weekly',
+      interval: 1,
+      calendar: 'gregorian',
+      anchor: { year: 2026, month: 12, day: 3 },
+      missingDay: 'last-valid-day',
+      removed: [],
+    } as const;
+    const tasks: Task[] = [
+      { id: 'r', title: 'Trash', due: '2026-12-03', recurrence, ...times },
+      {
+        id: 'l',
+        title: 'Call',
+        due: '2026-12-23',
+        // Already the next day in Tehran.
+        time: { at: '17:00', zone: 'America/New_York' },
+        ...times,
+      },
+      { id: 'n', title: 'Some day', ...times },
+      { id: 'd', title: 'Done', due: '2026-12-24', doneAt: times.createdAt, ...times },
+    ];
+    const settings: Settings = { ...defaultSettings('en'), timeZone: 'Asia/Tehran' };
+    const { items } = widgetContent(settings, () => [], [], TODAY, tasks).tasks;
+    expect(items.map(({ id }) => id)).toEqual(['r', 'l']);
+    // The open one, and not the ones that were missed since.
+    expect(items[0]!.days.slice(0, 3).map(({ day }) => day)).toEqual([
+      '2026-12-03',
+      '2026-12-24',
+      '2026-12-31',
+    ]);
+    expect(items[1]!.days).toEqual([
+      { day: '2026-12-23', on: '2026-12-24', date: expect.any(String) as string, time: '01:30' },
+    ]);
   });
 });

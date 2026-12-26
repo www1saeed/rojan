@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/task_box"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:scaleType="center"
+        android:src="@drawable/task_done" />
+
+    <TextView
+        android:id="@+id/task_title"
+        style="@style/WidgetLine"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:textColor="@color/muted"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/task_when"
+        style="@style/WidgetLine"
+        android:layout_width="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:textColor="@color/muted"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/task_late"
+        style="@style/WidgetLine"
+        android:layout_width="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:textColor="@color/red"
+        android:textSize="13sp" />
+</LinearLayout>

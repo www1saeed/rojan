@@ -1,4 +1,5 @@
 import {
+  dayToIso,
   occurrencesBetween,
   remindersBetween,
   type PersonalEvent,
@@ -9,7 +10,7 @@ import { engine } from './calendar';
 import { platform } from '@platform';
 import { ICON, useNotificationState } from './notification-state';
 import type { PlannedReminder } from './platform/planned';
-import { isRemindedOf } from './tasks/model';
+import { isRemindedOf, isTaskEvent } from './tasks/model';
 import type { OpenReminder, ReminderLog } from './storage/reminder-log';
 
 const CHECK_INTERVAL = 30_000;
@@ -30,6 +31,8 @@ interface Options {
   readonly describe: (occurrence: PersonalOccurrence) => string;
   /** What the system calls this kind of notification in its settings. */
   readonly channel: string;
+  /** On the notifications of tasks. */
+  readonly buttons: { readonly done: string; readonly later: string };
 }
 
 export interface Reminders {
@@ -42,7 +45,7 @@ export interface Reminders {
  * over, it gets the coming reminders in advance.
  */
 export function useReminders(options: Options): Reminders {
-  const { log, events, ready, zone, titled, describe, channel } = options;
+  const { log, events, ready, zone, titled, describe, channel, buttons } = options;
   const [stored, setStored] = useState<readonly OpenReminder[]>([]);
 
   useEffect(() => {
@@ -127,14 +130,17 @@ export function useReminders(options: Options): Reminders {
         body: describe(occurrence),
         at,
         day: occurrence.firstDay,
+        ...(isTaskEvent(occurrence.event)
+          ? { taskDay: dayToIso(engine, occurrence.eventDay) }
+          : {}),
       }));
-      platform.notifier.plan?.(reminders, channel).then(setMissed, () => undefined);
+      platform.notifier.plan?.(reminders, channel, buttons).then(setMissed, () => undefined);
     };
     plan();
     // Coming back is the time to plan further ahead, and for the time zone the user is in now.
     document.addEventListener('visibilitychange', plan);
     return () => document.removeEventListener('visibilitychange', plan);
-  }, [events, ready, zone, titled, describe, channel, state]);
+  }, [events, ready, zone, titled, describe, channel, buttons, state]);
 
   const shownBySystem = platform.notifier.plan !== undefined && state === 'granted';
   const open = useMemo(
