@@ -7,7 +7,8 @@ There is no synchronization yet. Since app 0.18, a backup can bring two devices 
 `packages/event-engine/src/exchange.ts` compares the data of this device with a backup from another one.
 
 - **Deletions** leave the ID and the time in `deletions`, on the device and in a backup, and nothing else of the event.
-  The store adds them to every change (`withDeletions`) and forgets one when its event comes back, for example by undo.
+  The store adds them to every change (`withDeletions`) and forgets one when its event comes back, for example by
+  undo. The event then gets the current time, because another device may have learned of the deletion.
 - **Every difference is shown.** Two versions do not tell whether one was made without knowing the other, so the app does
   not guess: the user sees both sides of each event that differs, with the later one chosen in advance.
 - **A choice against the later version** gets the current time. The other device then follows it at its next exchange, and

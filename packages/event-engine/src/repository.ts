@@ -39,8 +39,15 @@ export function applyChange(data: PersonalData, change: PersonalChange): Persona
   };
 }
 
-/** Adds what is to be remembered about deleted records, and forgets it if one comes back. */
-export function withDeletions(change: PersonalChange, now: string): PersonalChange {
+/**
+ * Adds what is to be remembered about deleted records, and forgets it if one comes back. Such an
+ * event gets the time of now, because another device may have learned of the deletion already.
+ */
+export function withDeletions(
+  data: PersonalData,
+  change: PersonalChange,
+  now: string,
+): PersonalChange {
   const { events, categories, deletions } = change;
   const removed = [...(events?.remove ?? []), ...(categories?.remove ?? [])];
   const stored = [...(events?.put ?? []), ...(categories?.put ?? [])].map(({ id }) => id);
@@ -51,7 +58,14 @@ export function withDeletions(change: PersonalChange, now: string): PersonalChan
   ];
   const gone = new Set(put.map(({ id }) => id));
   const remove = [...(deletions?.remove ?? []), ...stored].filter((id) => !gone.has(id));
-  return { ...change, deletions: { put, remove } };
+  const deletedAt = new Map(data.deletions?.map((deletion) => [deletion.id, deletion.deletedAt]));
+  const back = (event: PersonalEvent): PersonalEvent =>
+    event.updatedAt <= (deletedAt.get(event.id) ?? '') ? { ...event, updatedAt: now } : event;
+  return {
+    ...change,
+    ...(events?.put ? { events: { ...events, put: events.put.map(back) } } : {}),
+    deletions: { put, remove },
+  };
 }
 
 function invertRecords<T extends { readonly id: string }>(

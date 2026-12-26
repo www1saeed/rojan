@@ -29,7 +29,7 @@ const data = (events: PersonalEvent[], deleted: Record<string, number> = {}): Pe
     : {}),
 });
 const change = (data: PersonalData, next: PersonalChange, hour = 20) =>
-  applyChange(data, withDeletions(next, at(hour)));
+  applyChange(data, withDeletions(data, next, at(hour)));
 const exchange = (
   mine: PersonalData,
   theirs: PersonalData,
@@ -41,10 +41,13 @@ const titles = ({ events }: PersonalData) => events.map(({ title }) => title).so
 describe('deletions', () => {
   it('are remembered, forgotten when the event comes back, and undone', () => {
     const before = data([make('a', 'A', 1)]);
-    const next = withDeletions({ events: { remove: ['a'] } }, NOW);
+    const next = withDeletions(before, { events: { remove: ['a'] } }, NOW);
     const after = applyChange(before, next);
     expect(after).toEqual(data([], { a: 20 }));
-    expect(change(after, invertChange(before, next))).toEqual(before);
+    // It comes back with a new time, so that a device that knows of the deletion follows.
+    const undone = change(after, invertChange(before, next), 21);
+    expect(undone).toEqual(data([make('a', 'A', 21)]));
+    expect(titles(exchange(after, undone))).toEqual(['A']);
     expect(change(after, { events: { put: [make('a', 'A', 21)] } }).deletions).toBeUndefined();
   });
 });

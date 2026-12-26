@@ -81,10 +81,11 @@ describe.each(Object.entries(BACKENDS))('repository in %s', (backend, storage) =
     expect(data.deletions).toEqual([{ id: 'a', deletedAt: expect.any(String) as string }]);
     expect(store.getState().data).toEqual(data);
     await store.apply(undo);
-    expect((await storage.repository().load()).data).toEqual({
-      events: [event('a'), event('b')],
-      categories: [],
-    });
+    const after = (await storage.repository().load()).data;
+    expect(after.deletions).toBeUndefined();
+    expect(after.events.map(({ title }) => title)).toEqual(['a', 'b']);
+    // Another device may know of the deletion, so the event counts as changed since then.
+    expect(after.events[0]!.updatedAt >= data.deletions![0]!.deletedAt).toBe(true);
   });
 
   it('stores nothing if one part of a change fails', async () => {

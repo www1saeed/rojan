@@ -63,7 +63,7 @@ export function createPersonalStore(repository: PersonalDataRepository): Persona
     },
     apply: (change) =>
       enqueue(async () => {
-        const complete = withDeletions(change, new Date().toISOString());
+        const complete = withDeletions(state.data, change, new Date().toISOString());
         const undo = invertChange(state.data, complete);
         await repository.apply(complete);
         set({ ...state, data: applyChange(state.data, complete) });
