@@ -2,6 +2,10 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- The settings open and react faster. Since 0.21.0 they searched the whole calendar again with every change.
+
 ## App 0.21.0 (2026-12-26)
 
 - A page about Ramadan: the days until it begins, then the time until the end of Sahar or Iftar. A table shows the fasting
