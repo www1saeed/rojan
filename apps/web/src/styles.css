@@ -1301,7 +1301,7 @@ body:has(.to-top) .app-footer {
   color: var(--strong);
 }
 
-@media (max-width: 68rem) {
+@media (max-width: 78rem) {
   /* The less used views show only their icon, with a tooltip. */
   .nav-more .label {
     position: absolute;
@@ -1318,6 +1318,10 @@ body:has(.to-top) .app-footer {
   }
 }
 @media (max-width: 56rem) {
+  .app-header .nav-main a {
+    gap: 0.3rem;
+    padding-inline: 0.4rem;
+  }
   .month-layout,
   .settings {
     grid-template-columns: minmax(0, 1fr);

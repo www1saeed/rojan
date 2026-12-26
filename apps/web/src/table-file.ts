@@ -1,3 +1,4 @@
+import { named } from './people/titles';
 import type { DayNumber } from '@rojan/calendar-core';
 import { dayToIso, isoToDay, type PersonalData, type Recurrence } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
@@ -52,7 +53,7 @@ export function tableFile(
       const start = engine.fromDayNumber(clampDay(isoToDay(engine, event.startDate)), primary);
       const end = series?.end;
       return [
-        event.title,
+        named(l10n, event).title,
         event.startDate,
         time?.start,
         event.endDate,

@@ -4,8 +4,11 @@ import type { Category, PersonalData, PersonalEvent } from './types';
 import { checkCategory, checkEvent } from './validation';
 
 const FORMAT = 'rojan-backup';
-/** Raise this when an older app could misread a new backup. 2: several weekdays, reminders. */
-const SCHEMA_VERSION = 2;
+/** Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons. */
+const SCHEMA_VERSION = 3;
+/** Older apps can still read a backup without anything that is new. */
+const versionFor = ({ events }: PersonalData): number =>
+  events.some(({ person }) => person) ? SCHEMA_VERSION : 2;
 
 export interface Backup {
   readonly createdAt: string;
@@ -17,7 +20,7 @@ export interface Backup {
 export type BackupProblem = 'not-a-backup' | 'newer-version' | 'invalid-entry';
 
 export const writeBackup = ({ createdAt, data, settings }: Backup): string =>
-  `${JSON.stringify({ format: FORMAT, schemaVersion: SCHEMA_VERSION, createdAt, ...data, settings }, null, 2)}\n`;
+  `${JSON.stringify({ format: FORMAT, schemaVersion: versionFor(data), createdAt, ...data, settings }, null, 2)}\n`;
 
 /** Reads a backup completely or not at all: one invalid entry rejects the file. */
 export function readBackup(

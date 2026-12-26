@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Cake,
   Calendar1,
   CalendarDays,
   CalendarRange,
@@ -39,10 +40,11 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   calendar: Calendar1,
   subscribe: Rss,
   print: Printer,
+  birthdays: Cake,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];
-const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
+const MORE_VIEWS: readonly View[] = ['birthdays', 'occasions', 'converter', 'settings'];
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const { l10n } = useApp();

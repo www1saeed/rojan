@@ -71,7 +71,7 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
   const exportEvent = () => {
     if (!occurrence) return;
     const data = { ...personal.data, events: [occurrence.event] };
-    const file = calendarFile(data, today);
+    const file = calendarFile(data, today, l10n);
     if (file.written === 0) {
       setExported(l10n.text('exchange.nothing'));
       return;
@@ -474,14 +474,14 @@ function RepeatFields(props: {
   );
 }
 
-const Labelled = ({ label, children }: { label: string; children: ReactNode }) => (
+export const Labelled = ({ label, children }: { label: string; children: ReactNode }) => (
   <label>
     {label}
     {children}
   </label>
 );
 
-const DateFieldset = ({ label, children }: { label: string; children: ReactNode }) => (
+export const DateFieldset = ({ label, children }: { label: string; children: ReactNode }) => (
   <fieldset>
     <legend>{label}</legend>
     <div className="fields date-fields">{children}</div>

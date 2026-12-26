@@ -47,6 +47,17 @@ export const MAX_REMINDERS = 10;
 /** Four weeks. */
 export const MAX_REMINDER_MINUTES = 28 * DAY_MINUTES;
 
+export const PERSON_KINDS = ['birthday', 'anniversary'] as const;
+
+/** Marks a yearly all-day series that counts years: the anchor is the day of the birth. */
+export interface Person {
+  readonly kind: (typeof PERSON_KINDS)[number];
+  /** Without it, the year of the anchor means nothing and there is no age. */
+  readonly yearKnown: boolean;
+  /** One of the groups that the app knows, or the name that the user gave to another one. */
+  readonly group?: string;
+}
+
 export interface PersonalEvent {
   readonly id: string;
   readonly title: string;
@@ -64,6 +75,8 @@ export interface PersonalEvent {
     readonly zone: string;
   };
   readonly recurrence?: Recurrence;
+  /** The title is then the name only. */
+  readonly person?: Person;
   /**
    * Minutes before the start, in descending order. An all-day event starts at 00:00 where the user
    * is; -540 means 09:00 on that day.

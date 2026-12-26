@@ -15,7 +15,7 @@ export {
   type PersonalOccurrence,
 } from './occurrences';
 export { allDayReminder, remindersBetween, type DueReminder } from './reminders';
-export { checkCategory, checkEvent, type Checked, type Problem } from './validation';
+export { checkCategory, checkEvent, MAX_GROUP, type Checked, type Problem } from './validation';
 export {
   applyChange,
   invertChange,

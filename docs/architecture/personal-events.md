@@ -33,6 +33,19 @@ A series lists removed occurrences by step number, not by date, because a date c
 correction. To change one occurrence, the app removes that step and creates a single event. Changing
 the rule or the start of a series renumbers its steps, so removed occurrences are forgotten then.
 
+## Birthdays and anniversaries
+
+`person` marks a yearly all-day series as a birthday or an anniversary. Its anchor is the date of birth in the calendar
+in which it is celebrated, so the step of an occurrence is the age. Everything that works for a series works here, too.
+
+- The title is the name only. Labels such as "Birthday of Sara (34)" are made where a title is shown or exported
+  (`apps/web/src/people/titles.ts`), so they follow the language.
+- `yearKnown: false` means that the year of the anchor is only the last one that has this day. No age is shown then.
+- `group` is one of the ids `family`, `relatives`, `friends` and `colleagues`, which are translated, or the name that the
+  user gave to an own group. A group exists as long as somebody is in it; renaming it changes its events.
+- The numbers about a group (`apps/web/src/people/model.ts`) count completed years in the main calendar and leave out
+  everybody without a year.
+
 ## Reminders
 
 A reminder is a number of minutes before the start. An all-day event starts at 00:00 where the user is,
@@ -61,6 +74,7 @@ records and backups all go through it.
 A JSON file with format name, schema version, events, categories and settings. It is not encrypted. A
 file is read completely or not at all: one invalid entry rejects it, and so does a newer schema version.
 Version 2 (app 0.3) added weekdays and reminders; version 1 is still read.
+Version 3 (app 0.18) added persons; a backup without them is still written as version 2, so that older apps can read it.
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 

@@ -2,6 +2,13 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Birthdays and anniversaries, with or without the year, in the calendar in which they are celebrated: who is next, how
+  old they turn, and a reminder. The age also appears in the month, the widget, prints and exported files.
+- Groups for birthdays: family, relatives, friends, colleagues and own ones. For each group, Rojan adds up the ages and
+  tells how far they reach back, when the next hundred years are complete and who will be twice as old as whom.
+
 ## App 0.17.0 (2026-12-26)
 
 - A page that shows step by step how to install Rojan on iPhone and iPad, Android and computers, with a download for

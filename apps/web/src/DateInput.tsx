@@ -7,10 +7,12 @@ export function DateInput(props: {
   calendar: CalendarKind;
   value: DateFields;
   invalid?: boolean;
+  /** Without it, only the day and the month are asked for. */
+  withYear?: boolean;
   onChange: (value: DateFields) => void;
 }) {
   const { l10n } = useApp();
-  const { calendar, value, invalid = false, onChange } = props;
+  const { calendar, value, invalid = false, withYear = true, onChange } = props;
   return (
     <>
       <label>
@@ -37,17 +39,19 @@ export function DateInput(props: {
           ))}
         </select>
       </label>
-      <label>
-        {l10n.text('nav.year')}
-        <input
-          inputMode="numeric"
-          autoComplete="off"
-          size={6}
-          value={value.year}
-          aria-invalid={invalid}
-          onChange={(e) => onChange({ ...value, year: l10n.number(e.target.value) })}
-        />
-      </label>
+      {withYear && (
+        <label>
+          {l10n.text('nav.year')}
+          <input
+            inputMode="numeric"
+            autoComplete="off"
+            size={6}
+            value={value.year}
+            aria-invalid={invalid}
+            onChange={(e) => onChange({ ...value, year: l10n.number(e.target.value) })}
+          />
+        </label>
+      )}
     </>
   );
 }

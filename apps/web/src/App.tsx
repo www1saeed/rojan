@@ -46,6 +46,8 @@ import { Header } from './Header';
 import { IconButton } from './IconButton';
 import { ReminderNotice } from './ReminderNotice';
 import { Tooltip } from './Tooltip';
+import { PersonDialog } from './people/PersonDialog';
+import { titleOf } from './people/titles';
 import { useReminders } from './reminders';
 import {
   createLocalSettingsRepository,
@@ -86,6 +88,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'calendar',
   'subscribe',
   'print',
+  'birthdays',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -94,6 +97,7 @@ const NowruzView = later(() => import('./nowruz/NowruzView'));
 const InstallView = later(() => import('./install/InstallView'));
 const CalendarPage = later(() => import('./year/CalendarPage'));
 const SubscribeView = later(() => import('./subscribe/SubscribeView'));
+const BirthdaysView = later(() => import('./people/BirthdaysView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
@@ -103,6 +107,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   calendar: CalendarPage,
   subscribe: SubscribeView,
   print: PrintView,
+  birthdays: BirthdaysView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
@@ -254,7 +259,9 @@ export function App({ initial }: { initial: Settings }) {
     },
     [l10n, settings.primary],
   );
+  const titled = useCallback((found: PersonalOccurrence) => titleOf(l10n, found), [l10n]);
   const reminders = useReminders({
+    titled,
     log: storage.reminders,
     events,
     ready: personal.status === 'ready',
@@ -330,7 +337,7 @@ export function App({ initial }: { initial: Settings }) {
     const show = (next: Message) =>
       setMessage((current) => (current === shown ? { ...shown, ...next } : current));
     try {
-      await applyCopyUpdate(platform.deviceCalendars!, copies, today);
+      await applyCopyUpdate(platform.deviceCalendars!, copies, today, l10n);
       show({ text: l10n.text('device.copy.followed') });
     } catch {
       show({ text: l10n.text('device.copy.failed'), copies });
@@ -442,13 +449,20 @@ export function App({ initial }: { initial: Settings }) {
       <Footer onLocale={changeLocale} />
       <BackToTop />
       <Tooltip />
-      {dialog && (
-        <EventDialog
-          key={'day' in dialog ? 'new' : dialog.occurrence.event.id}
-          {...dialog}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog &&
+        ('occurrence' in dialog && dialog.occurrence.event.person ? (
+          <PersonDialog
+            key={dialog.occurrence.event.id}
+            event={dialog.occurrence.event}
+            onClose={() => setDialog(null)}
+          />
+        ) : (
+          <EventDialog
+            key={'day' in dialog ? 'new' : dialog.occurrence.event.id}
+            {...dialog}
+            onClose={() => setDialog(null)}
+          />
+        ))}
     </AppContext>
   );
 }

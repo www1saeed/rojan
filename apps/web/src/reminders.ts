@@ -25,6 +25,7 @@ interface Options {
   /** False until the events are loaded; checking earlier would lose reminders. */
   readonly ready: boolean;
   readonly zone: string;
+  readonly titled: (occurrence: PersonalOccurrence) => string;
   readonly describe: (occurrence: PersonalOccurrence) => string;
   /** What the system calls this kind of notification in its settings. */
   readonly channel: string;
@@ -39,7 +40,8 @@ export interface Reminders {
  * Reminds while the app is open. A web app without a server cannot do more; where the system can take
  * over, it gets the coming reminders in advance.
  */
-export function useReminders({ log, events, ready, zone, describe, channel }: Options): Reminders {
+export function useReminders(options: Options): Reminders {
+  const { log, events, ready, zone, titled, describe, channel } = options;
   const [stored, setStored] = useState<readonly OpenReminder[]>([]);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
         for (const reminder of due) {
           const occurrence = find(reminder);
           if (!occurrence || now - reminder.at > NOTIFY_WITHIN) continue;
-          await platform.notifier.show(occurrence.event.title, {
+          await platform.notifier.show(titled(occurrence), {
             body: describe(occurrence),
             icon: './icon-192.png',
             // One tag per reminder: a notification that replaces another one makes no sound.
@@ -103,7 +105,7 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [log, events, ready, zone, find, describe]);
+  }, [log, events, ready, zone, find, describe, titled]);
 
   const state = useNotificationState();
   /** What the system should have shown, but did not. */
@@ -117,7 +119,7 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
       const coming = remindersBetween(engine, events, now, now + PLAN_AHEAD, zone);
       const reminders = [...recent, ...coming.slice(0, PLAN_MOST)].map(({ occurrence, at }) => ({
         eventId: occurrence.event.id,
-        title: occurrence.event.title,
+        title: titled(occurrence),
         body: describe(occurrence),
         at,
         day: occurrence.firstDay,
@@ -128,7 +130,7 @@ export function useReminders({ log, events, ready, zone, describe, channel }: Op
     // Coming back is the time to plan further ahead, and for the time zone the user is in now.
     document.addEventListener('visibilitychange', plan);
     return () => document.removeEventListener('visibilitychange', plan);
-  }, [events, ready, zone, describe, channel, state]);
+  }, [events, ready, zone, titled, describe, channel, state]);
 
   const shownBySystem = platform.notifier.plan !== undefined && state === 'granted';
   const open = useMemo(

@@ -1,0 +1,86 @@
+.birthdays,
+.birthdays > header {
+  display: grid;
+  gap: 1rem;
+}
+.birthdays > header {
+  justify-items: start;
+}
+.birthday-groups,
+.birthday-groups form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.birthday-groups [aria-pressed='true'] {
+  border-color: var(--strong);
+  color: var(--strong);
+  font-weight: 700;
+}
+.birthday-list {
+  display: grid;
+  gap: 0.8rem;
+}
+.birthday-list > li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: 0.4rem 1rem;
+  align-items: start;
+}
+.birthday-list > li[data-today] {
+  border-color: var(--strong);
+}
+.birthday-when {
+  display: grid;
+}
+.birthday-when strong {
+  color: var(--strong);
+}
+.birthday-list h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+}
+.birthday-list p,
+.birthday-list details li:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+}
+.birthday-list details ul,
+.together ul {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.birthday-list summary {
+  cursor: pointer;
+}
+.together dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.together dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.together dd {
+  margin: 0;
+  color: var(--strong);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (max-width: 40rem) {
+  .birthday-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .birthday-when {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.6rem;
+  }
+}

@@ -196,7 +196,7 @@ function Reminder({ nowruz }: { nowruz: Nowruz }) {
           onClick={() =>
             share({
               name: `nowruz-${nowruz.year}.ics`,
-              text: calendarFile({ events: [create()], categories: [] }, today).text,
+              text: calendarFile({ events: [create()], categories: [] }, today, l10n).text,
               type: 'text/calendar',
             })
           }

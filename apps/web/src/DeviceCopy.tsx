@@ -47,7 +47,7 @@ function CopyOf({ device, event }: { device: DeviceCalendars; event: PersonalEve
   };
   const write = (calendar: string) =>
     run(async () => {
-      const next = deviceCopyOf(event, today);
+      const next = deviceCopyOf(event, today, l10n);
       if (next.rows.length === 0 && !copy) return l10n.text('exchange.nothing');
       await device.write(calendar, event.id, next);
       setCalendars(undefined);
