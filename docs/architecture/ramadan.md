@@ -10,3 +10,6 @@ The page `ramadan` (`apps/web/src/ramadan/`) is public and written in advance fo
 - **Nights of Qadr** are those of the Iranian calendar data. The page says that others keep the 27th night.
 - **A city** chosen on the page is only for looking; the place for the prayer times of the app stays the same.
 - Where the sun does not rise or set, the page shows no times and says why.
+- **Reminders** (`alerts.ts`) before the end of Sahar and at Iftar are planned together with those for the prayer times, until the
+  end of the current or next Ramadan. If Maghrib has an alert too, only the louder one of both remains. A website reminds only
+  while it is open, and only with notifications.

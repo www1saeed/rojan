@@ -20,6 +20,7 @@ import { IMSAK_MINUTES } from '../settings';
 import { fastingDays, nextMeal, ramadanAt, type FastingDay } from './model';
 import { drawTable } from './picture';
 import './ramadan.css';
+import { FastingReminders } from './FastingReminders';
 import { TEXTS } from './texts';
 
 const TEHRAN: Place = {
@@ -150,6 +151,7 @@ export default function RamadanView() {
           <a href={to('settings', l10n.locale)}>{text('settings')}</a>
         </p>
       </section>
+      <FastingReminders />
       <section className="panel ramadan-table">
         <p className="ramadan-title" aria-hidden="true">
           {title}
