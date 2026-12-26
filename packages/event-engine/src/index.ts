@@ -19,6 +19,8 @@ export {
   checkCategory,
   checkDeletion,
   checkEvent,
+  checkTask,
+  checkTaskList,
   MAX_GROUP,
   type Checked,
   type Problem,
@@ -33,6 +35,7 @@ export {
 export {
   compareData,
   exchangeChange,
+  exchangeTasks,
   type Choice,
   type Comparison,
   type Difference,

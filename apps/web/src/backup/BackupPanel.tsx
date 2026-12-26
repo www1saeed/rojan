@@ -31,6 +31,7 @@ import './backup.css';
 import { Differences } from './Exchange';
 import { lockBackup, MIN_PASSWORD, readLocked, unlockBackup, type LockedBackup } from './locked';
 import { PanelTitle } from '../PanelTitle';
+import { taskEvents } from '../tasks/model';
 import { parseSettings, viewerZone, type Settings, settingsForBackup } from '../settings';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -293,7 +294,7 @@ function Restore(props: {
   const restore = async () => {
     const now = new Date().toISOString();
     if (!(await change(changeAt(now), l10n.text('backup.restored')))) return;
-    askForReminders(put);
+    askForReminders([...put, ...taskEvents(next.tasks.put)]);
     if (withSettings) onSettings(parseSettings(backup.settings, settings));
     onClose();
   };
@@ -335,6 +336,12 @@ function Restore(props: {
         <dd>{l10n.number(changed)}</dd>
         <dt>{l10n.text('backup.preview.removed')}</dt>
         <dd>{l10n.number(next.events.remove?.length ?? 0)}</dd>
+        {(next.tasks.put ?? []).length > 0 && (
+          <>
+            <dt>{l10n.text('backup.preview.tasks')}</dt>
+            <dd>{l10n.number(next.tasks.put!.length)}</dd>
+          </>
+        )}
         {comparison && comparison.stayDeleted > 0 && (
           <>
             <dt>{l10n.text('exchange.device.stayDeleted')}</dt>

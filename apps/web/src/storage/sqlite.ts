@@ -1,6 +1,6 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
-import type { PersonalDataRepository } from '@rojan/event-engine';
-import { checkRecords } from './records';
+import type { PersonalChange, PersonalDataRepository } from '@rojan/event-engine';
+import { checkRecords, TABLES } from './records';
 import { planClaim, type OpenReminder, type ReminderLog } from './reminder-log';
 
 /** A statement with a text for every question mark. */
@@ -30,9 +30,13 @@ export const SQL_UPGRADES: readonly (readonly string[])[] = [
   ],
   // What was deleted, for other devices.
   ['CREATE TABLE deletions (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)'],
+  [
+    'CREATE TABLE tasks (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)',
+    'CREATE TABLE lists (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)',
+  ],
 ];
 
-type Table = 'events' | 'categories' | 'deletions' | 'reminders' | 'device';
+type Table = keyof PersonalChange | 'reminders' | 'device';
 const put = (table: Table, id: string, record: unknown): Statement => ({
   sql: `INSERT OR REPLACE INTO ${table} (id, record) VALUES (?, ?)`,
   values: [id, JSON.stringify(record)],
@@ -80,10 +84,16 @@ export function createSqliteRepository(
   const { read, write } = lazy(database, name);
   return {
     load: async () =>
-      checkRecords(engine, await read('events'), await read('categories'), await read('deletions')),
+      checkRecords(engine, {
+        events: await read('events'),
+        categories: await read('categories'),
+        tasks: await read('tasks'),
+        lists: await read('lists'),
+        deletions: await read('deletions'),
+      }),
     async apply(change) {
       await write(
-        (['events', 'categories', 'deletions'] as const).flatMap((table) => [
+        TABLES.flatMap((table) => [
           ...(change[table]?.remove ?? []).map((id) => remove(table, id)),
           ...(change[table]?.put ?? []).map((record) => put(table, record.id, record)),
         ]),

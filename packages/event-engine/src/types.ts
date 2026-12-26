@@ -104,7 +104,42 @@ export interface Category {
   readonly color: (typeof CATEGORY_COLORS)[number];
 }
 
-/** What is left of a deleted event or category, so that another device can delete it, too. */
+export const MAX_STEPS = 100;
+
+/** One line of the checklist of a task. */
+export interface Step {
+  readonly id: string;
+  readonly text: string;
+  readonly done: boolean;
+}
+
+/** Something to do, with or without a day. */
+export interface Task {
+  readonly id: string;
+  readonly title: string;
+  readonly notes?: string;
+  readonly listId?: string;
+  /** The day until which it is to be done. */
+  readonly due?: IsoDate;
+  /** Only with a day. */
+  readonly time?: { readonly at: ClockTime; readonly zone: string };
+  /** Minutes before, as for events: -540 is 09:00 on a day without a time. Only with a day. */
+  readonly reminder?: number;
+  readonly steps?: readonly Step[];
+  /** UTC timestamp; missing while it is open. */
+  readonly doneAt?: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface TaskList {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+/** What is left of a deleted event, category, task or list, so that another device can delete it, too. */
 export interface Deletion {
   readonly id: string;
   readonly deletedAt: string;
@@ -113,6 +148,9 @@ export interface Deletion {
 export interface PersonalData {
   readonly events: readonly PersonalEvent[];
   readonly categories: readonly Category[];
+  /** Missing if there are none. */
+  readonly tasks?: readonly Task[];
+  readonly lists?: readonly TaskList[];
   /** Missing if nothing was deleted. */
   readonly deletions?: readonly Deletion[];
 }

@@ -23,6 +23,10 @@ export const UPGRADES: readonly Upgrade[] = [
     // What was deleted, for other devices.
     database.createObjectStore('deletions', { keyPath: 'id' });
   },
+  (database) => {
+    database.createObjectStore('tasks', { keyPath: 'id' });
+    database.createObjectStore('lists', { keyPath: 'id' });
+  },
 ];
 
 /** Opens the database on first use and hands the same connection to everyone who asks. */
