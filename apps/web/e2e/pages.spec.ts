@@ -86,7 +86,10 @@ test('keeps old links, the back button and the chosen language', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Why Easter moves');
   // Without loading the website again.
   await page.evaluate(() => Object.assign(window, { still: true }));
-  await page.getByRole('navigation', { name: 'More' }).getByRole('link').first().click();
+  await page
+    .getByRole('navigation', { name: 'More' })
+    .getByRole('link', { name: 'Occasions' })
+    .click();
   await expect(page).toHaveURL(/\/en\/occasions\/$/);
   await page.getByRole('link', { name: 'Week' }).click();
   await expect(page).toHaveURL(/\/en\/#week$/);
