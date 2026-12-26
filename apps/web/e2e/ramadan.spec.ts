@@ -31,6 +31,10 @@ test('counts the days until Ramadan and shows the times of a city', async ({ pag
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Share as a picture' }).click();
   expect((await download).suggestedFilename()).toBe('ramadan-1448.png');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.ramadan-title')).toBeVisible();
+  await expect(page.locator('.ramadan-choice')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
   await page.reload();
   await expect(page.getByLabel('Stop eating before dawn')).toHaveValue('10');
 });
