@@ -1,7 +1,7 @@
 import type { Task } from '@rojan/event-engine';
 import { describe, expect, it } from 'vitest';
 import { dataIn, encode, readShared } from './link';
-import { linkToTasks, readSharedTasks, sameTask } from './task-link';
+import { linkToTasks, newTasks, readSharedTasks } from './task-link';
 
 const NOW = '2026-12-26T10:00:00.000Z';
 const task = (title: string, part: Partial<Task> = {}): Task => ({
@@ -36,7 +36,9 @@ describe('a link to tasks', () => {
     const { name, tasks } = through(undefined, [sent]);
     expect(name).toBeUndefined();
     expect(tasks).toHaveLength(1);
-    expect(sameTask(sent, tasks[0]!)).toBe(true);
+    const { listId: _, reminder: _r, ...given } = sent;
+    const again = { id: tasks[0]!.id, createdAt: NOW, updatedAt: NOW, steps: tasks[0]!.steps };
+    expect(tasks[0]).toEqual({ ...given, ...again });
     expect(tasks[0]!.steps!.map(({ done }) => done)).toEqual([true, false]);
     expect(tasks[0]!.id).not.toBe(sent.id);
     // What is only for the own device stays there.
@@ -55,6 +57,42 @@ describe('a link to tasks', () => {
     const kept = readSharedTasks(dataIn(cut.url)!, NOW)!.tasks.length;
     expect(kept).toBeGreaterThan(20);
     expect(kept + cut.left).toBe(150);
+  });
+
+  it('says that a very long task may be cut off', () => {
+    const steps = Array.from({ length: 100 }, (_, i) => step(`یک مورد خیلی طولانی ${i}`));
+    expect(linkToTasks({ tasks: [task('a', { steps })] }, 'fa')).toMatchObject({
+      left: 0,
+      tooLong: true,
+    });
+    expect(linkToTasks({ tasks: [task('a')] }, 'fa').tooLong).toBe(false);
+  });
+
+  it('adds only what is new when a list comes again', () => {
+    const recurrence = {
+      frequency: 'weekly',
+      interval: 1,
+      calendar: 'gregorian',
+      anchor: { year: 2027, month: 1, day: 2 },
+      missingDay: 'last-valid-day',
+      removed: [],
+    } as const;
+    const trash = task('Trash', { due: '2027-01-02', recurrence });
+    const moved = { ...recurrence, anchor: { year: 2027, month: 1, day: 9 } };
+    const own = [
+      task('Shop', { steps: [step('Milk', true)] }),
+      { ...trash, due: '2027-01-09', recurrence: moved },
+      task('Bread', { doneAt: NOW }),
+      task('Bill', { due: '2027-01-02', doneAt: NOW }),
+    ];
+    const names = (...shared: Task[]) => newTasks(shared, own).map(({ title }) => title);
+    const bill = task('Bill', { due: '2027-01-02' });
+    expect(names(task('Shop', { steps: [step('Milk')] }), trash, bill)).toEqual([]);
+    expect(names(task('Tea'), task('Bread'), { ...trash, due: '2027-01-03' })).toEqual([
+      'Tea',
+      'Bread',
+      'Trash',
+    ]);
   });
 
   it('refuses what is broken or something else', () => {

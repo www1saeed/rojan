@@ -363,7 +363,14 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
           <>
             <div className="card-actions">
               {([0, 1] as const).map((days) => (
-                <button key={days} type="button" onClick={() => setDate(fields(today + days))}>
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => {
+                    dirty.current = true;
+                    setDate(fields(today + days));
+                  }}
+                >
                   {text(days === 0 ? 'today' : 'tomorrow')}
                 </button>
               ))}

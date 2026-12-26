@@ -19,10 +19,11 @@ export function ShareTasks(props: {
       hint={text('hintTasks')}
       unsaved={unsaved}
       link={() => {
-        const { url, withoutNotes, left } = linkToTasks({ name, tasks }, l10n.locale);
+        const { url, withoutNotes, left, tooLong } = linkToTasks({ name, tasks }, l10n.locale);
         const notes = [
           ...(withoutNotes ? [text('withoutNotes')] : []),
           ...(left > 0 ? [text('left', { count: left })] : []),
+          ...(tooLong ? [text('tooLong')] : []),
         ];
         return { url, note: notes.join(' ') };
       }}

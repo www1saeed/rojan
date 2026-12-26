@@ -9,7 +9,7 @@ import { useScience } from '../science/use-science';
 import { repetition } from '../table-file';
 import { dayOf } from '../tasks/model';
 import { OtherApp } from './OtherApp';
-import { sameTask, type TaskCopy } from './task-link';
+import { newTasks, type TaskCopy } from './task-link';
 import { TEXTS } from './texts';
 
 /** The tasks of a link. Nothing is stored before the user agrees. */
@@ -19,7 +19,8 @@ export function SharedTasks({ copy, address }: { copy: TaskCopy; address: string
   const { name, tasks } = copy;
   const title = name ?? tasks[0]!.title;
   const { tasks: own = [], lists = [] } = personal.data;
-  const known = tasks.every((task) => own.some((mine) => sameTask(mine, task)));
+  const fresh = newTasks(tasks, own);
+  const known = fresh.length === 0;
   const show = () => go(to('tasks', l10n.locale));
 
   const add = async () => {
@@ -27,7 +28,7 @@ export function SharedTasks({ copy, address }: { copy: TaskCopy; address: string
     // A list with this name gets the tasks as well.
     const list = lists.find((item) => item.name === name);
     const id = list?.id ?? crypto.randomUUID();
-    const put = tasks.map((task) => ({ ...task, ...(name ? { listId: id } : {}) }));
+    const put = fresh.map((task) => ({ ...task, ...(name ? { listId: id } : {}) }));
     const next: PersonalChange = {
       tasks: { put },
       ...(name && !list ? { lists: { put: [{ id, name, createdAt: now, updatedAt: now }] } } : {}),
@@ -76,6 +77,9 @@ export function SharedTasks({ copy, address }: { copy: TaskCopy; address: string
           ))}
         </ul>
         <p className="hint">{text('tasksStranger')}</p>
+        {!known && fresh.length < tasks.length && (
+          <p>{text('tasksSome', { count: fresh.length })}</p>
+        )}
         {known ? (
           <>
             <p role="status">{text('tasksKnown')}</p>
