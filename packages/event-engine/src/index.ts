@@ -15,17 +15,34 @@ export {
   type PersonalOccurrence,
 } from './occurrences';
 export { allDayReminder, remindersBetween, type DueReminder } from './reminders';
-export { checkCategory, checkEvent, MAX_GROUP, type Checked, type Problem } from './validation';
+export {
+  checkCategory,
+  checkDeletion,
+  checkEvent,
+  MAX_GROUP,
+  type Checked,
+  type Problem,
+} from './validation';
 export {
   applyChange,
   invertChange,
+  withDeletions,
   type PersonalChange,
   type PersonalDataRepository,
 } from './repository';
 export {
+  compareData,
+  exchangeChange,
+  type Choice,
+  type Comparison,
+  type Difference,
+} from './exchange';
+export {
   readBackup,
   restoreChange,
   writeBackup,
+  SCHEMA_VERSION,
+  BACKUP_FORMAT,
   type Backup,
   type BackupProblem,
   type RestoreMode,

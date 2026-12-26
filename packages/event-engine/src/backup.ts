@@ -1,14 +1,17 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
 import type { PersonalChange } from './repository';
-import type { Category, PersonalData, PersonalEvent } from './types';
-import { checkCategory, checkEvent } from './validation';
+import type { Category, Deletion, PersonalData, PersonalEvent } from './types';
+import { checkCategory, checkDeletion, checkEvent } from './validation';
 
-const FORMAT = 'rojan-backup';
-/** Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons. */
-const SCHEMA_VERSION = 3;
+export const BACKUP_FORMAT = 'rojan-backup';
+/**
+ * Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons.
+ * 4: encrypted with a password. The app encrypts and decrypts; this package only sees what is inside.
+ */
+export const SCHEMA_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
 const versionFor = ({ events }: PersonalData): number =>
-  events.some(({ person }) => person) ? SCHEMA_VERSION : 2;
+  events.some(({ person }) => person) ? 3 : 2;
 
 export interface Backup {
   readonly createdAt: string;
@@ -20,7 +23,7 @@ export interface Backup {
 export type BackupProblem = 'not-a-backup' | 'newer-version' | 'invalid-entry';
 
 export const writeBackup = ({ createdAt, data, settings }: Backup): string =>
-  `${JSON.stringify({ format: FORMAT, schemaVersion: versionFor(data), createdAt, ...data, settings }, null, 2)}\n`;
+  `${JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: versionFor(data), createdAt, ...data, settings }, null, 2)}\n`;
 
 /** Reads a backup completely or not at all: one invalid entry rejects the file. */
 export function readBackup(
@@ -33,7 +36,8 @@ export function readBackup(
   } catch {
     return { problem: 'not-a-backup' };
   }
-  if (typeof file !== 'object' || file?.format !== FORMAT) return { problem: 'not-a-backup' };
+  if (typeof file !== 'object' || file?.format !== BACKUP_FORMAT)
+    return { problem: 'not-a-backup' };
   const { schemaVersion, createdAt, settings } = file;
   if (typeof schemaVersion !== 'number' || typeof createdAt !== 'string') {
     return { problem: 'not-a-backup' };
@@ -59,20 +63,33 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     categories.push(checked.value);
   }
-  for (const list of [events, categories]) {
+  const deletions: Deletion[] = [];
+  // Older backups have none.
+  if (file.deletions !== undefined && !Array.isArray(file.deletions)) {
+    return { problem: 'invalid-entry' };
+  }
+  for (const entry of (file.deletions as unknown[] | undefined) ?? []) {
+    const checked = checkDeletion(entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    deletions.push(checked.value);
+  }
+  for (const list of [events, categories, deletions]) {
     if (new Set(list.map(({ id }) => id)).size !== list.length) return { problem: 'invalid-entry' };
   }
-  return { backup: { createdAt, data: { events, categories }, settings } };
+  const data = { events, categories, ...(deletions.length > 0 ? { deletions } : {}) };
+  return { backup: { createdAt, data, settings } };
 }
 
-/** "merge" never deletes, and keeps the newer version of an event. "replace" restores exactly. */
+/**
+ * Both are for a backup of this device; for the data of another one, see exchange.ts. "merge" never deletes, and keeps the newer version of an event. "replace" restores exactly.
+ */
 export type RestoreMode = 'merge' | 'replace';
 
 export function restoreChange(
   current: PersonalData,
   backup: PersonalData,
   mode: RestoreMode,
-): Required<PersonalChange> {
+): Required<Pick<PersonalChange, 'events' | 'categories'>> {
   const events = new Map(current.events.map((event) => [event.id, event]));
   const categories = new Map(current.categories.map((category) => [category.id, category]));
   const differs = (a: object | undefined, b: object): boolean =>

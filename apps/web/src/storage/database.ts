@@ -19,6 +19,10 @@ export const UPGRADES: readonly Upgrade[] = [
     database.createObjectStore('reminders', { keyPath: 'eventId' });
     database.createObjectStore('device');
   },
+  (database) => {
+    // What was deleted, for other devices.
+    database.createObjectStore('deletions', { keyPath: 'id' });
+  },
 ];
 
 /** Opens the database on first use and hands the same connection to everyone who asks. */

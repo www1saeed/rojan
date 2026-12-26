@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.18.0 (2026-12-26)
 
 - Birthdays and anniversaries, with or without the year, in the calendar in which they are celebrated: who is next, how
   old they turn, and a reminder. The age also appears in the month, the widget, prints and exported files.
@@ -12,6 +12,9 @@ App, data and schema versions are independent of each other.
   next birthday.
 - The converter also counts the days between two dates, and finds the date some days, weeks, months or years later or
   earlier.
+- A backup can be protected with a password. Nobody can recover a forgotten one.
+- Two devices can be brought together with a backup: deletions count, too, and where both sides differ, Rojan shows both
+  and lets you choose.
 
 ## App 0.17.0 (2026-12-26)
 

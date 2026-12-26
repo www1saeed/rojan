@@ -1,4 +1,4 @@
-import type { Category, PersonalData, PersonalEvent } from './types';
+import type { Category, Deletion, PersonalData, PersonalEvent } from './types';
 
 interface RecordChange<T> {
   /** Records to add or to replace. */
@@ -11,6 +11,7 @@ interface RecordChange<T> {
 export interface PersonalChange {
   readonly events?: RecordChange<PersonalEvent>;
   readonly categories?: RecordChange<Category>;
+  readonly deletions?: RecordChange<Deletion>;
 }
 
 export interface PersonalDataRepository {
@@ -29,10 +30,43 @@ function applyRecords<T extends { readonly id: string }>(
   return gone.size === 0 ? records : [...records.filter(({ id }) => !gone.has(id)), ...put];
 }
 
-export const applyChange = (data: PersonalData, change: PersonalChange): PersonalData => ({
-  events: applyRecords(data.events, change.events),
-  categories: applyRecords(data.categories, change.categories),
-});
+export function applyChange(data: PersonalData, change: PersonalChange): PersonalData {
+  const deletions = applyRecords(data.deletions ?? [], change.deletions);
+  return {
+    events: applyRecords(data.events, change.events),
+    categories: applyRecords(data.categories, change.categories),
+    ...(deletions.length > 0 ? { deletions } : {}),
+  };
+}
+
+/**
+ * Adds what is to be remembered about deleted records, and forgets it if one comes back. Such an
+ * event gets the time of now, because another device may have learned of the deletion already.
+ */
+export function withDeletions(
+  data: PersonalData,
+  change: PersonalChange,
+  now: string,
+): PersonalChange {
+  const { events, categories, deletions } = change;
+  const removed = [...(events?.remove ?? []), ...(categories?.remove ?? [])];
+  const stored = [...(events?.put ?? []), ...(categories?.put ?? [])].map(({ id }) => id);
+  const given = new Set(deletions?.put?.map(({ id }) => id));
+  const put = [
+    ...(deletions?.put ?? []),
+    ...removed.filter((id) => !given.has(id)).map((id) => ({ id, deletedAt: now })),
+  ];
+  const gone = new Set(put.map(({ id }) => id));
+  const remove = [...(deletions?.remove ?? []), ...stored].filter((id) => !gone.has(id));
+  const deletedAt = new Map(data.deletions?.map((deletion) => [deletion.id, deletion.deletedAt]));
+  const back = (event: PersonalEvent): PersonalEvent =>
+    event.updatedAt <= (deletedAt.get(event.id) ?? '') ? { ...event, updatedAt: now } : event;
+  return {
+    ...change,
+    ...(events?.put ? { events: { ...events, put: events.put.map(back) } } : {}),
+    deletions: { put, remove },
+  };
+}
 
 function invertRecords<T extends { readonly id: string }>(
   records: readonly T[],
@@ -48,4 +82,5 @@ function invertRecords<T extends { readonly id: string }>(
 export const invertChange = (data: PersonalData, change: PersonalChange): PersonalChange => ({
   events: invertRecords(data.events, change.events),
   categories: invertRecords(data.categories, change.categories),
+  ...(change.deletions ? { deletions: invertRecords(data.deletions ?? [], change.deletions) } : {}),
 });

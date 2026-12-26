@@ -28,9 +28,11 @@ export const SQL_UPGRADES: readonly (readonly string[])[] = [
     'CREATE TABLE reminders (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)',
     'CREATE TABLE device (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)',
   ],
+  // What was deleted, for other devices.
+  ['CREATE TABLE deletions (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)'],
 ];
 
-type Table = 'events' | 'categories' | 'reminders' | 'device';
+type Table = 'events' | 'categories' | 'deletions' | 'reminders' | 'device';
 const put = (table: Table, id: string, record: unknown): Statement => ({
   sql: `INSERT OR REPLACE INTO ${table} (id, record) VALUES (?, ?)`,
   values: [id, JSON.stringify(record)],
@@ -77,10 +79,11 @@ export function createSqliteRepository(
 ): PersonalDataRepository {
   const { read, write } = lazy(database, name);
   return {
-    load: async () => checkRecords(engine, await read('events'), await read('categories')),
+    load: async () =>
+      checkRecords(engine, await read('events'), await read('categories'), await read('deletions')),
     async apply(change) {
       await write(
-        (['events', 'categories'] as const).flatMap((table) => [
+        (['events', 'categories', 'deletions'] as const).flatMap((table) => [
           ...(change[table]?.remove ?? []).map((id) => remove(table, id)),
           ...(change[table]?.put ?? []).map((record) => put(table, record.id, record)),
         ]),

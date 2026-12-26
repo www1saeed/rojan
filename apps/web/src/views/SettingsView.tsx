@@ -2,7 +2,7 @@ import { platform } from '@platform';
 import { AppWindow, Bell, Eye, Languages, Plus } from 'lucide-react';
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { LOCALE_NAMES, LOCALES, type MessageKey } from '@rojan/localization';
-import { BackupPanel } from '../BackupPanel';
+import { BackupPanel } from '../backup/BackupPanel';
 import { CategoryEditor } from '../CategoryEditor';
 import { Choice } from '../Choice';
 import { useApp } from '../context';

@@ -3,6 +3,8 @@ import type { PersonalDataRepository } from '@rojan/event-engine';
 import { lazyDatabase } from './database';
 import { checkRecords } from './records';
 
+const TABLES = ['events', 'categories', 'deletions'] as const;
+
 export function createIndexedDbRepository(
   engine: CalendarEngine,
   name: string,
@@ -12,20 +14,21 @@ export function createIndexedDbRepository(
 
   return {
     async load() {
-      const transaction = (await database()).transaction(['events', 'categories']);
-      const [events, categories] = await Promise.all([
+      const transaction = (await database()).transaction(TABLES);
+      const [events, categories, deletions] = await Promise.all([
         transaction.objectStore('events').getAll(),
         transaction.objectStore('categories').getAll(),
+        transaction.objectStore('deletions').getAll(),
       ]);
-      return checkRecords(engine, events, categories);
+      return checkRecords(engine, events, categories, deletions);
     },
 
     async apply(change) {
-      const transaction = (await database()).transaction(['events', 'categories'], 'readwrite');
+      const transaction = (await database()).transaction(TABLES, 'readwrite');
       // Wait for the transaction, not only for the requests: only then is the data stored.
       const done = transaction.done;
       try {
-        for (const name of ['events', 'categories'] as const) {
+        for (const name of TABLES) {
           const store = transaction.objectStore(name);
           for (const id of change[name]?.remove ?? []) void store.delete(id).catch(() => undefined);
           for (const record of change[name]?.put ?? []) {

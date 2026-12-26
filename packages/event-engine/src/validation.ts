@@ -12,6 +12,7 @@ import {
   type Recurrence,
   PERSON_KINDS,
   type Person,
+  type Deletion,
 } from './types';
 
 export type Problem =
@@ -206,6 +207,18 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
     };
   });
 }
+
+export const checkDeletion = (input: unknown): Checked<Deletion> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    if (typeof f.deletedAt !== 'string' || Number.isNaN(Date.parse(f.deletedAt))) {
+      throw new Rejected('malformed');
+    }
+    return {
+      id: text(f.id, 'malformed', MAX_ID),
+      deletedAt: new Date(f.deletedAt).toISOString(),
+    };
+  });
 
 export const checkCategory = (input: unknown): Checked<Category> =>
   check(() => {

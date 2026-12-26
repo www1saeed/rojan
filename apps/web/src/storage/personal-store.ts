@@ -1,6 +1,7 @@
 import {
   applyChange,
   invertChange,
+  withDeletions,
   type PersonalChange,
   type PersonalData,
   type PersonalDataRepository,
@@ -62,9 +63,10 @@ export function createPersonalStore(repository: PersonalDataRepository): Persona
     },
     apply: (change) =>
       enqueue(async () => {
-        const undo = invertChange(state.data, change);
-        await repository.apply(change);
-        set({ ...state, data: applyChange(state.data, change) });
+        const complete = withDeletions(state.data, change, new Date().toISOString());
+        const undo = invertChange(state.data, complete);
+        await repository.apply(complete);
+        set({ ...state, data: applyChange(state.data, complete) });
         return undo;
       }),
   };
