@@ -435,6 +435,8 @@ function dayOfMonthAt(tokens: readonly Token[], at: number): Found<Repeat> {
   // A bare number after the month can be a time: "every month 5 pm".
   if (month)
     return on && !clockAt(tokens, from)?.value.marked ? { value, end: from + 1 } : undefined;
+  // "Pay 20 every month" is an amount. At the start of the sentence, it is the day.
+  if (!on && at > 0 && integer(tokens[from]!.word) !== undefined) return undefined;
   const after = lookUp(tokens, from + 1, W.EVERY_MONTH);
   return after && { value, end: after.end };
 }

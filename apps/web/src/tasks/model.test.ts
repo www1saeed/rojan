@@ -1,8 +1,9 @@
-import { checkTask, dayToIso, isoToDay, type Task } from '@rojan/event-engine';
+import { checkTask, dayToIso, isoToDay, occurrencesBetween, type Task } from '@rojan/event-engine';
 import { describe, expect, it } from 'vitest';
 import { engine } from '../calendar';
 import { defaultSettings } from '../settings';
 import {
+  isRemindedOf,
   newSteps,
   overdueCount,
   readTask,
@@ -104,6 +105,25 @@ describe('tasks', () => {
     const later = withDone(next!, true, NONE, { now: NOW, today, day: following + 7 });
     expect(isoToDay(engine, later.tasks!.put![0]!.due!)).toBe(following + 14);
     expect(withoutThisTime(next!, { now: NOW, today })!.tasks!.put).toHaveLength(1);
+  });
+
+  it('keep the reminder of today when a missed day is ticked off', () => {
+    const daily = {
+      ...task('a', { due: dayToIso(engine, today - 1) }),
+      ...readTask('Tea every day', defaultSettings('en'), {
+        today: today - 1,
+        now: Date.parse(NOW) - 86_400_000,
+        zone: 'UTC',
+      }),
+    };
+    const at = (one: Task) => occurrencesBetween(engine, taskEvents([one]), today, today, 'UTC');
+    const [before] = at(daily);
+    const reminder = { step: before!.step, day: before!.firstDay };
+    const [next] = withDone(daily, true, NONE, { now: NOW, today }).tasks!.put!;
+    const [after] = at(next!);
+    expect(after!.step).not.toBe(reminder.step);
+    expect(isRemindedOf(after!, reminder)).toBe(true);
+    expect(isRemindedOf(after!, { ...reminder, day: today - 1 })).toBe(false);
   });
 
   it('are done for good after their last time, and keep only the latest copies', () => {
