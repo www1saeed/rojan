@@ -39,7 +39,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter @rojan/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @rojan/web exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
 
   extension:

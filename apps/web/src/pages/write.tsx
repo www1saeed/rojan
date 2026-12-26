@@ -13,6 +13,9 @@ import { Explore } from '../Explore';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 import HistoryView from '../history/HistoryView';
+import release from '../../../../config/android-release.json';
+import InstallView from '../install/InstallView';
+import { TEXTS as INSTALL } from '../install/texts';
 import { questions } from '../nowruz/faq';
 import { nowruzAt } from '../nowruz/model';
 import NowruzView from '../nowruz/NowruzView';
@@ -22,7 +25,7 @@ import { defaultSettings, digitsFor, occasionGroup } from '../settings';
 import { AboutView } from '../views/AboutView';
 import { ConverterView } from '../views/ConverterView';
 import { EMPTY_SEARCH, OccasionsView } from '../views/OccasionsView';
-import { PAGES, placeOf, to, type Target } from './addresses';
+import { manifestOf, PAGES, placeOf, to, type Target } from './addresses';
 import { toMarkdown } from './markdown';
 import { metaOf, siteName } from './meta';
 
@@ -83,6 +86,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   if (view === 'science') return <ScienceView />;
   if (view === 'history') return <HistoryView />;
   if (view === 'nowruz') return <NowruzView />;
+  if (view === 'install') return <InstallView />;
   if (view === 'converter') return <ConverterView />;
   if (view === 'about') return <AboutView />;
   if (view === 'occasions') {
@@ -139,6 +143,33 @@ function nowruzDescription(name: string, locale: Locale): object {
   };
 }
 
+/** The steps for the iPhone, which has no store entry to be found, and the file for Android. */
+function installDescription(locale: Locale): object {
+  const texts = INSTALL[locale];
+  const plain = (key: keyof typeof texts) => texts[key].replaceAll('**', '');
+  return {
+    mainEntity: {
+      '@type': 'HowTo',
+      name: `${texts.title}: ${texts.ios}`,
+      step: (['ios.1', 'ios.2', 'ios.3', 'ios.4'] as const).map((key, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        name: plain(key),
+        text: plain(`${key}.more`),
+      })),
+    },
+    about: {
+      '@type': 'SoftwareApplication',
+      name: siteName(locale),
+      operatingSystem: 'Android',
+      applicationCategory: 'UtilitiesApplication',
+      softwareVersion: release.version,
+      downloadUrl: release.url,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    },
+  };
+}
+
 /** Tells search engines what a page is, in the vocabulary of schema.org. */
 function description(target: Target, locale: Locale): object {
   const url = full(target, locale);
@@ -172,7 +203,8 @@ function description(target: Target, locale: Locale): object {
           description,
           inLanguage: LOCALES,
           applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'Web, Android',
+          operatingSystem: 'Web, iOS, Android, Windows, macOS, Linux',
+          installUrl: full('install', locale),
           isAccessibleForFree: true,
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
           image: IMAGE,
@@ -206,6 +238,7 @@ function description(target: Target, locale: Locale): object {
         isAccessibleForFree: true,
         isPartOf: site,
         ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
+        ...(target === 'install' ? installDescription(locale) : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -300,12 +333,33 @@ const VIEW_FILES: Record<string, string> = {
   science: 'src/science/ScienceView.tsx',
   history: 'src/history/HistoryView.tsx',
   nowruz: 'src/nowruz/NowruzView.tsx',
+  install: 'src/install/InstallView.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(
   join(DIST, 'app.html'),
   replaceOnce(shell, '<title>', '<meta name="robots" content="noindex" />\n    <title>'),
 );
+
+// What an app on the home screen is called, and where it begins, in the other languages.
+const webManifest = JSON.parse(
+  await readFile(join(DIST, 'manifest.webmanifest'), 'utf8'),
+) as object;
+for (const locale of LOCALES.filter((item) => item !== 'fa')) {
+  const { description } = metaOf('month', locale);
+  await write(
+    import.meta.env.BASE_URL,
+    manifestOf(locale, ''),
+    JSON.stringify({
+      ...webManifest,
+      short_name: siteName(locale),
+      description,
+      lang: locale,
+      dir: direction(locale),
+      start_url: to('month', locale),
+    }),
+  );
+}
 
 const guide: string[] = [];
 for (const locale of LOCALES) {
@@ -318,6 +372,7 @@ for (const locale of LOCALES) {
     html = replaceOnce(html, /<meta name="description"[^>]*>\s*/, '');
     html = replaceOnce(html, /<title>.*?<\/title>/, head(target, locale, styles));
     html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${page}</div>`);
+    html = replaceOnce(html, `href="${manifestOf('fa')}"`, `href="${manifestOf(locale)}"`);
     const address = to(target, locale);
     const { title, description: text } = metaOf(target, locale);
     const heading = main.includes('<h1') ? '' : `# ${title}\n\n`;
@@ -359,7 +414,7 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', 'nowruz', 'converter', 'occasions', 'about'], 'en')}
+${list(['month', 'nowruz', 'converter', 'occasions', 'install', 'about'], 'en')}
 
 ## Optional
 

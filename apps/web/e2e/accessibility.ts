@@ -19,7 +19,9 @@ export function checkAccessibility(pages: readonly string[]): void {
               await page.goto(`./#${name}`);
               // This part is loaded only when it is needed.
               if (name.startsWith('science')) await expect(page.locator('.science')).toBeVisible();
-              if (name === 'nowruz') await expect(page.locator('.nowruz')).toBeVisible();
+              if (name === 'nowruz' || name === 'install') {
+                await expect(page.locator(`.${name}`)).toBeVisible();
+              }
               const { violations } = await new AxeBuilder({ page }).analyze();
               const found = violations.map(
                 ({ id, nodes }) => `${name} ${width} ${id}: ${nodes[0]?.html}`,

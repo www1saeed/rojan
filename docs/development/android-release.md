@@ -44,6 +44,8 @@ events, and install a new one.
 3. Install `rojan.apk` over the last release on a phone. Events must still be there, and a reminder must
    appear while the app is closed.
 4. Create a GitHub release `app-vX.Y.Z` and attach `rojan.apk`. `*.apk` and `*.jks` are ignored by Git.
+5. Enter version, address, size and SHA-256 checksum of the file in `config/android-release.json` and deploy
+   the website, so that the page about installing offers it.
 
 ## Changing from a test APK
 

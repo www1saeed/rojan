@@ -1,4 +1,5 @@
 import { LOCALE_NAMES, LOCALES, type Locale } from '@rojan/localization';
+import { platform } from '@platform';
 import { Globe } from 'lucide-react';
 import brand from '../../../config/brand.json';
 import { useApp } from './context';
@@ -16,6 +17,12 @@ export function Footer({ onLocale }: { onLocale: (locale: Locale) => void }) {
         </a>
         {' · '}
         <a href={to('about', l10n.locale)}>{l10n.text('footer.about')}</a>
+        {platform.install && (
+          <>
+            {' · '}
+            <a href={to('install', l10n.locale)}>{l10n.text('view.install')}</a>
+          </>
+        )}
       </p>
       <div className="languages" role="group" aria-label={l10n.text('footer.languages')}>
         <Globe size={16} aria-hidden="true" />

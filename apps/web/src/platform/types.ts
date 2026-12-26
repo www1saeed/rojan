@@ -3,6 +3,7 @@ import type { PersonalDataRepository } from '@rojan/event-engine';
 import type { EventCopy } from '@rojan/ical';
 import type { MessageKey } from '@rojan/localization';
 import type { ReminderLog } from '../storage/reminder-log';
+import type { Device } from '../install/device';
 import type { AlertPlan, PlannedAlert } from '../prayer-alerts';
 import type { WidgetContent } from '../widget';
 import type { PlannedReminder } from './planned';
@@ -97,6 +98,18 @@ export interface DeviceCalendars {
   onChange(listener: () => void): () => void;
 }
 
+/** Puts the website on the home screen or among the programs. */
+export interface Installer {
+  device(): Device;
+  /** Whether it runs as an app of its own now. */
+  installed(): boolean;
+  /** Whether the browser lets a button do it. */
+  canAsk(): boolean;
+  /** Calls back when that has changed. */
+  subscribe(listener: () => void): () => void;
+  ask(): Promise<void>;
+}
+
 /**
  * What differs between the website and the Android app. "@platform" stands for one of the two
  * implementations; Vite picks it when it builds.
@@ -122,6 +135,8 @@ export interface Platform {
   };
   readonly notifier: Notifier;
   readonly files: Files;
+  /** Missing in the Android app, which is installed already. */
+  readonly install?: Installer;
   /** The widget on the home screen, if there can be one. */
   readonly widget?: {
     update(content: WidgetContent): Promise<void>;

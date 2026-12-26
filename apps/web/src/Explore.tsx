@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Info, Leaf } from 'lucide-react';
+import { platform } from '@platform';
+import { ArrowLeft, ArrowRight, Info, Leaf, MonitorSmartphone } from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { Locale } from '@rojan/localization';
 import { useApp } from './context';
@@ -42,6 +43,16 @@ export function Explore() {
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>
+      {platform.install && (
+        <a className="explore-about" href={to('install', l10n.locale)}>
+          <MonitorSmartphone size={24} aria-hidden="true" />
+          <span>
+            <strong>{l10n.text('view.install')}</strong>
+            {l10n.text('explore.install')}
+          </span>
+          <Forward size={20} aria-hidden="true" />
+        </a>
+      )}
       <a className="explore-about" href={to('about', l10n.locale)}>
         <Info size={24} aria-hidden="true" />
         <span>

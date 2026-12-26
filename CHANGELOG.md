@@ -2,6 +2,13 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- A page that shows step by step how to install Rojan on iPhone and iPad, Android and computers, with a download for
+  Android. On a phone, the start page leads there; the notice can be hidden.
+- On the home screen, Rojan starts in the language in which it was installed. On iPhone and iPad, it hands backups and
+  calendar files over to other apps, and fields no longer make the page zoom in.
+
 ## App 0.16.0 (2026-12-26)
 
 - A page about Nowruz: a countdown to the moment at which the Persian year begins, to the second as announced in the official
