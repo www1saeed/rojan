@@ -395,7 +395,7 @@ function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
   return period && { value: { frequency: period.value }, end: period.end };
 }
 
-/** Reads a sentence such as "Friday 6 pm dinner with Sara". Nothing leaves the device. */
+/** Reads a sentence such as "Friday 2 pm team meeting". Nothing leaves the device. */
 export function parseQuick(text: string, options: QuickOptions): QuickEntry {
   const { today, minute, calendar } = options;
   const tokens = tokensOf(text);
