@@ -15,6 +15,8 @@ import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { repetition } from '../table-file';
 import { addressIn, dataIn, linkTo, readShared, sameEvent } from './link';
+import { readSharedPeople } from './people-link';
+import { SharedPeople } from './SharedPeople';
 import { SharedTasks } from './SharedTasks';
 import { readSharedTasks } from './task-link';
 import { TEXTS } from './texts';
@@ -26,22 +28,30 @@ const sharedAddress = (data: string, locale: Locale) => {
   return page.startsWith('#') ? `${page}/${data}` : `${page}#${data}`;
 };
 
-/** Shows the event or the tasks of a link. Nothing is stored before the user agrees. */
+/** Shows the event, the tasks or the birthdays of a link. Nothing is stored before the user agrees. */
 export default function SharedEventView() {
   const { l10n, text } = useScience(TEXTS);
   const data = useSharedData();
-  const { event, copy } = useMemo(() => {
+  const { event, copy, people } = useMemo(() => {
     if (!data) return {};
     const now = new Date().toISOString();
-    return { event: readShared(data, crypto.randomUUID(), now), copy: readSharedTasks(data, now) };
+    return {
+      event: readShared(data, crypto.randomUUID(), now),
+      copy: readSharedTasks(data, now),
+      people: readSharedPeople(data, now),
+    };
   }, [data]);
   return (
     <article className="shared-event">
-      <h1>{text(event ? 'heading' : copy ? 'tasksHeading' : 'inApp')}</h1>
+      <h1>
+        {text(event ? 'heading' : copy ? 'tasksHeading' : people ? 'peopleHeading' : 'inApp')}
+      </h1>
       {event ? (
         <Preview key={data} event={event} />
       ) : copy ? (
         <SharedTasks key={data} copy={copy} address={addressIn(data!, l10n.locale)} />
+      ) : people ? (
+        <SharedPeople key={data} copy={people} address={addressIn(data!, l10n.locale)} />
       ) : (
         <section className="panel">
           {data && <p role="alert">{text('broken')}</p>}

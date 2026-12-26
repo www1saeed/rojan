@@ -137,6 +137,9 @@ event; the messenger that carries the link does.
 - The page checks the event like one from a file (`checkEvent`), shows it and stores it only after a click. It gets a new ID; the
   same event is recognised by its content. Later changes do not travel.
 - The language of the address is the one of the sender. It counts only for visitors without settings.
+- A group of birthdays (`share/people-link.ts`) uses the same address with `k: 'people'` and a short list, so that a family
+  fits into 2000 characters. Notes and reminders are left out. Somebody counts as known if name, kind, calendar, day and month
+  are the same; the year does not count, because not everybody knows it.
 - On Android, the app opens these addresses. Android trusts this because of `apps/web/public/.well-known/assetlinks.json`, which
   names the certificate of the published APK. **If the app gets another signing key, for example from Google Play, its certificate
   has to be added there.**

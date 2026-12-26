@@ -120,3 +120,37 @@ for (const width of [1280, 360]) {
     expect(overflow).toBe(0);
   });
 }
+
+test('gives the birthdays of a group to somebody else', async ({ page, browser }) => {
+  await page.goto('./#birthdays');
+  await add(page, { name: 'Sara', date: ['5', 'March', '1990'], group: 'Family' });
+  await expect(page.getByRole('button', { name: /^Share these/ })).toHaveCount(0);
+  await add(page, { name: 'Reza', date: ['6', 'April'], group: 'Family' });
+  await add(page, { name: 'Tom', date: ['7', 'May', '1980'], group: 'Friends' });
+  await page.getByRole('button', { name: 'Family', exact: true }).click();
+  await page.getByRole('button', { name: 'Share these 2' }).click();
+  const sharing = page.getByRole('dialog', { name: 'Share “Family”' });
+  await expect(sharing).toContainText('names and dates of birth, but no notes');
+  const link = new URL(await sharing.getByRole('textbox', { name: 'Link' }).inputValue());
+  const address = `.${link.pathname}${link.hash}`;
+  await page.goto(address);
+  await expect(page.locator('.shared-event')).toContainText('You have all of these already.');
+
+  const other = await browser.newContext({ locale: 'en-GB' });
+  const theirs = await other.newPage();
+  await theirs.goto('./#birthdays');
+  await add(theirs, { name: 'Sara', date: ['5', 'March'] });
+  await theirs.goto(address);
+  const shared = theirs.locator('.shared-event');
+  await expect(shared.locator('.shared-tasks > li')).toHaveText([
+    /Sara.*5 March 1990/,
+    /Reza.*6 April$/,
+  ]);
+  await expect(shared).toContainText('New for you: 1.');
+  expect((await new AxeBuilder({ page: theirs }).analyze()).violations).toEqual([]);
+  await shared.getByLabel('Group').selectOption({ label: 'Relatives' });
+  await shared.getByRole('button', { name: 'Add to my birthdays: 1' }).click();
+  await expect(theirs.locator('.birthday-list > li')).toHaveCount(2);
+  await expect(card(theirs, 'Reza')).toContainText('Relatives');
+  await other.close();
+});

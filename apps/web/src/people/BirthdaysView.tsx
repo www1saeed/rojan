@@ -19,6 +19,9 @@ import {
   type Entry,
   type GroupNumbers,
 } from './model';
+import { linkToPeople } from '../share/people-link';
+import { ShareButton } from '../share/ShareButton';
+import { TEXTS as SHARE_TEXTS } from '../share/texts';
 import { ShareEvent } from '../share/ShareEvent';
 import { PersonDialog } from './PersonDialog';
 import { groupNamed, TEXTS } from './texts';
@@ -30,7 +33,8 @@ const isolate = (name: string) => `\u2068${name}\u2069`;
 /** Birthdays and anniversaries, the next one first, and what the ages of a group add up to. */
 export default function BirthdaysView() {
   const { personal, today, settings } = useApp();
-  const { text } = useScience(TEXTS);
+  const { l10n, text } = useScience(TEXTS);
+  const { text: shareText } = useScience(SHARE_TEXTS);
   const { events } = personal.data;
   const [chosen, setChosen] = useState(ALL);
   const [adding, setAdding] = useState(false);
@@ -79,6 +83,24 @@ export default function BirthdaysView() {
           <Cake size={40} aria-hidden="true" />
           {text('empty')}
         </p>
+      )}
+      {entries.length > 1 && (
+        <ShareButton
+          title={group ? nameOf(group) : text('title')}
+          label={text('shareAll', { count: entries.length })}
+          content={() => {
+            const people = entries.map(({ event }) => event);
+            const { url, left } = linkToPeople(
+              { people, ...(group ? { group } : {}) },
+              l10n.locale,
+            );
+            return {
+              url,
+              hint: shareText('hintPeople'),
+              ...(left > 0 ? { note: shareText('leftPeople', { count: left }) } : {}),
+            };
+          }}
+        />
       )}
       <ul className="birthday-list">
         {entries.map((entry) => (
