@@ -54,10 +54,14 @@ function Notice({ onChange }: { onChange: OnChange }) {
                 ? `${l10n.number(left.days)} ${unitName(left.days, 'days', l10n.locale)}`
                 : l10n.number(clock)}
             </strong>
-            {' · '}
-            <a href={to('nowruz', l10n.locale)}>
-              {listText('link')}: {listText('progress', { done, count: tasks.length })}
-            </a>
+            {tasks.length > 0 && (
+              <>
+                {' · '}
+                <a href={to('nowruz', l10n.locale)}>
+                  {listText('link')}: {listText('progress', { done, count: tasks.length })}
+                </a>
+              </>
+            )}
           </>
         )}
       </p>
