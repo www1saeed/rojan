@@ -21,7 +21,7 @@ export function checkAccessibility(pages: readonly string[]): void {
               await page.evaluate(
                 () => new Promise((done) => requestAnimationFrame(() => setTimeout(done))),
               );
-              await expect(page.locator('main > [role="status"]')).toHaveCount(0);
+              await expect(page.getByRole('status').filter({ hasText: /^…$/ })).toHaveCount(0);
               await expect(page.locator('h1').first()).toBeVisible();
               const { violations } = await new AxeBuilder({ page }).analyze();
               const found = violations.map(
