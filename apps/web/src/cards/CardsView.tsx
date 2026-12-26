@@ -147,7 +147,10 @@ export default function CardsView() {
   }, []);
   /** Counts the ways into the designer, because only the last one counts. */
   const opening = useRef(0);
-  useEffect(() => () => void (opening.current = -1), []);
+  useEffect(() => {
+    opening.current = 0;
+    return () => void (opening.current = -1);
+  }, []);
   const openDesigner = async (wanted: OpenCard, selected?: string) => {
     if (opening.current < 0) return;
     const turn = (opening.current += 1);
