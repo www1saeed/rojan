@@ -5,7 +5,8 @@ import { createLocalizer } from '@rojan/localization';
 import { describe, expect, it } from 'vitest';
 import { engine } from '../calendar';
 import { ageOn, entriesOf, groupsOf, numbersOf, peopleOf, roundDays } from './model';
-import { titleOf } from './titles';
+import { groupNamed } from './texts';
+import { titleOf, titlesOf } from './titles';
 
 type Ymd = readonly [number, number, number];
 const dayOf = (calendar: CalendarKind, [year, month, day]: Ymd) =>
@@ -81,6 +82,18 @@ describe('birthdays', () => {
     // A lunar year is about eleven days shorter.
     expect(ageOn(birth, greg(2026, 2, 28), 'lunar-hijri')).toBe(26);
     expect(ageOn(greg(1940, 1, 1), TODAY, 'lunar-hijri')).toBe(89);
+  });
+
+  it('recognizes a birthday by its title in every language', () => {
+    const titles = titlesOf(birthday('Sara', [1990, 1, 3]));
+    expect(titles).toEqual(['Sara', 'تولد Sara', 'Birthday of Sara', 'Geburtstag von Sara']);
+  });
+
+  it('does not make a second group of one that it knows', () => {
+    expect(groupNamed(' family ')).toBe('family');
+    expect(groupNamed('Freunde')).toBe('friends');
+    expect(groupNamed('همکاران')).toBe('colleagues');
+    expect(groupNamed(' + ')).toBe('+');
   });
 
   it('puts the known groups first', () => {

@@ -19,7 +19,7 @@ import {
   type GroupNumbers,
 } from './model';
 import { PersonDialog } from './PersonDialog';
-import { TEXTS } from './texts';
+import { groupNamed, TEXTS } from './texts';
 
 const ALL = '';
 /** Names of another direction must not change the order of the words around them. */
@@ -103,7 +103,7 @@ function RenameGroup(props: { group: string; onRenamed: (group: string) => void 
     );
   }
   const save = async () => {
-    const next = name.trim();
+    const next = groupNamed(name);
     if (!next || next === group) return setName(undefined);
     const updatedAt = new Date().toISOString();
     const put = personal.data.events
