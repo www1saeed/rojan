@@ -18,6 +18,8 @@ type OnChange = (change: Partial<Settings>) => void;
 export function NowruzNotice({ onChange }: { onChange: OnChange }) {
   const { settings } = useApp();
   const id = noticeAt(useMinute());
+  // The theme of the start page has the same greeting.
+  if (id?.endsWith('greeting') && !settings.themesOff.includes('persian')) return null;
   return id && id !== settings.nowruzHidden ? <Notice onChange={onChange} /> : null;
 }
 

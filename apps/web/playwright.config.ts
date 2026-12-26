@@ -18,7 +18,22 @@ export default defineConfig({
           localStorage: [
             {
               name: 'rojan.settings',
-              value: '{"locale":"en","primary":"gregorian","digits":"latin","weekStart":1}',
+              value: JSON.stringify({
+                locale: 'en',
+                primary: 'gregorian',
+                digits: 'latin',
+                weekStart: 1,
+                // These depend on the day on which the tests run. They have tests of their own.
+                themesOff: [
+                  'mourning',
+                  'religious',
+                  'birthday',
+                  'persian',
+                  'national',
+                  'christian',
+                  'international',
+                ],
+              }),
             },
           ],
         },

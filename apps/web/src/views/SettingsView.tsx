@@ -9,6 +9,7 @@ import { useApp } from '../context';
 import { DeviceCalendarPanel } from '../DeviceCalendarPanel';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
+import { ThemePanel } from '../themes/ThemePanel';
 import { PrayerPanel } from '../PrayerPanel';
 import { PanelTitle } from '../PanelTitle';
 import {
@@ -121,6 +122,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
               onChange={(occasions) => onChange({ occasions })}
             />
           </section>
+          <ThemePanel />
           <PrayerPanel onChange={onChange} />
         </div>
         <div>

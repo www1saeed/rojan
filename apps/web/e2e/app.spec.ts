@@ -227,7 +227,10 @@ test('lists the occasions of a year and shows or hides groups on request', async
   await expect(page.getByText('Saadi Day')).toBeVisible();
   await expect(page.getByText('World Water Day')).toHaveCount(0);
   await page.goto('./#settings');
-  await setting(page, 'International days').check();
+  await page
+    .getByRole('group', { name: 'Occasions shown' })
+    .getByLabel('International days')
+    .check();
   await page.goto('./#occasions');
   await expect(page.getByText('World Water Day')).toBeVisible();
 
@@ -238,12 +241,12 @@ test('lists the occasions of a year and shows or hides groups on request', async
   ] as const) {
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
     await page.goto('./#settings');
-    await setting(page, group).check();
+    await page.getByRole('group', { name: 'Occasions shown' }).getByLabel(group).check();
     await page.goto('./#occasions');
     await page.reload();
     await expect(page.getByText(title, { exact: true })).toBeVisible();
     await page.goto('./#settings');
-    await setting(page, group).uncheck();
+    await page.getByRole('group', { name: 'Occasions shown' }).getByLabel(group).uncheck();
     await page.goto('./#occasions');
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
   }

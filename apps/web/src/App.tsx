@@ -39,6 +39,7 @@ import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
 import { InstallNotice } from './install/InstallNotice';
+import { ThemeHero } from './themes/ThemeHero';
 import { NowruzNotice } from './nowruz/NowruzNotice';
 import { PeriodNavigation } from './PeriodNavigation';
 import { Footer } from './Footer';
@@ -440,6 +441,7 @@ export function App({ initial }: { initial: Settings }) {
         {hasPeriod && <PeriodNavigation view={view} />}
         {view === 'month' && (
           <>
+            <ThemeHero />
             <NowruzNotice onChange={changeSettings} />
             <Countdowns onChange={changeSettings} />
             <InstallNotice onChange={changeSettings} />
