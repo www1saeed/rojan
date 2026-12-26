@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.17.0 (2026-12-26)
 
 - A page that shows step by step how to install Rojan on iPhone and iPad, Android and computers, with a download for
   Android. On a phone, the start page leads there; the notice can be hidden.
