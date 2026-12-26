@@ -1,0 +1,161 @@
+.year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 16rem), 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1.1rem);
+}
+.year > section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.45rem, 1.5vw, 0.9rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.year > section:hover {
+  border-color: var(--strong);
+}
+.year > [data-current] {
+  border-color: var(--strong);
+}
+.year h2 {
+  font-size: 1.05rem;
+}
+.year h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole month can be tapped. */
+.year h2 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+.year h2 a:focus-visible {
+  outline: none;
+}
+.year h2 a:focus-visible::after {
+  outline: 3px solid var(--strong);
+  border-radius: var(--radius-large);
+}
+.year p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  flex: 1;
+  align-content: start;
+  font-size: clamp(0.68rem, 2vw, 0.78rem);
+}
+.year table {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: clamp(0.72rem, 2.2vw, 0.9rem);
+  table-layout: fixed;
+  text-align: center;
+}
+.year th {
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.year td {
+  position: relative;
+  height: 1.75em;
+  padding: 0;
+}
+.year [data-red] {
+  color: var(--red);
+}
+.year [data-holiday] {
+  font-weight: 750;
+}
+.year td[aria-current] {
+  border-radius: 0.45em;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: 700;
+}
+.year [data-marked]::after {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 0.12rem);
+  width: 0.24rem;
+  height: 0.24rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+.year-holidays {
+  margin-top: 1.2rem;
+}
+.holidays {
+  width: 100%;
+  border-collapse: collapse;
+}
+.holidays th,
+.holidays td {
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: baseline;
+}
+.holidays thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.calendar-page nav a {
+  color: var(--text);
+  text-decoration: none;
+}
+.calendar-page > header {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+.calendar-page > header .page-title {
+  margin: 0;
+}
+.calendar-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.calendar-page nav [aria-current] {
+  border-color: var(--strong);
+  background: var(--soft);
+}
+.calendar-page > .hint {
+  margin-top: 0.6rem;
+}
+@media (max-width: 40rem) {
+  /* The title below the dates, so that no column is squeezed. */
+  .holidays thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .holidays tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0 0.6rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .holidays :is(tbody th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .holidays td:nth-of-type(2) {
+    text-align: end;
+  }
+  .holidays td:last-child {
+    grid-column: 1 / -1;
+  }
+}

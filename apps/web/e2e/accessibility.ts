@@ -17,11 +17,10 @@ export function checkAccessibility(pages: readonly string[]): void {
             await page.setViewportSize({ width, height: 800 });
             for (const name of pages) {
               await page.goto(`./#${name}`);
-              // This part is loaded only when it is needed.
-              if (name.startsWith('science')) await expect(page.locator('.science')).toBeVisible();
-              if (name === 'nowruz' || name === 'install') {
-                await expect(page.locator(`.${name}`)).toBeVisible();
-              }
+              // Some parts are loaded only when they are needed.
+              const lazy = /^(science|history|nowruz|install|calendar)/.test(name);
+              if (lazy) await expect(page.locator('main article').first()).toBeVisible();
+              else await expect(page.locator('h1').first()).toBeVisible();
               const { violations } = await new AxeBuilder({ page }).analyze();
               const found = violations.map(
                 ({ id, nodes }) => `${name} ${width} ${id}: ${nodes[0]?.html}`,

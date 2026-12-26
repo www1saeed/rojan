@@ -3,6 +3,7 @@ import { CHAPTERS as HISTORY } from '../history/chapters';
 import { CHAPTERS as SCIENCE } from '../science/chapters';
 
 export const VIEWS = [
+  'year',
   'month',
   'week',
   'day',
@@ -15,6 +16,7 @@ export const VIEWS = [
   'history',
   'nowruz',
   'install',
+  'calendar',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -27,13 +29,17 @@ const PUBLIC = [
   'history',
   'nowruz',
   'install',
+  'calendar',
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
-export type Target = View | `${'science' | 'history'}/${string}`;
+export type Target = View | `${'science' | 'history' | 'calendar'}/${string}`;
 
 const isPublic = (view: string | undefined): view is PublicView =>
   (PUBLIC as readonly string[]).includes(view ?? '');
+
+/** Years of the Persian calendar with official data. A test compares them with the data. */
+export const CALENDAR_YEARS: readonly number[] = [1405, 1406];
 
 /** All pages with an address of their own, besides the calendar itself. */
 export const PAGES: readonly Target[] = [
@@ -41,6 +47,7 @@ export const PAGES: readonly Target[] = [
   ...SCIENCE.map((id) => `science/${id}` as const),
   'history',
   ...HISTORY.map((id) => `history/${id}` as const),
+  ...CALENDAR_YEARS.map((year) => `calendar/${year}` as const),
   'nowruz',
   'converter',
   'occasions',

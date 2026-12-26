@@ -68,6 +68,7 @@ import { SettingsView } from './views/SettingsView';
 import { alertPlan } from './prayer-alerts';
 import { widgetContent } from './widget';
 import { WeekView } from './views/WeekView';
+import { YearView } from './year/YearView';
 
 const repository = createLocalSettingsRepository(() => window.localStorage);
 
@@ -82,17 +83,20 @@ const WITHOUT_PERIOD: readonly View[] = [
   'history',
   'nowruz',
   'install',
+  'calendar',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
 const InstallView = later(() => import('./install/InstallView'));
+const CalendarPage = later(() => import('./year/CalendarPage'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
   history: HistoryView,
   nowruz: NowruzView,
   install: InstallView,
+  calendar: CalendarPage,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
@@ -412,6 +416,7 @@ export function App({ initial }: { initial: Settings }) {
             <Explore />
           </>
         )}
+        {view === 'year' && <YearView />}
         {view === 'week' && <WeekView />}
         {view === 'day' && <DayDetails />}
         {view === 'agenda' && <AgendaView key={state.selected} />}
