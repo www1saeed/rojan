@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sample is for the list of widgets; TaskWidget.java replaces it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <TextView
+            android:id="@+id/tasks_title"
+            style="@style/WidgetLine"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/tasks_title"
+            android:textColor="@color/strong"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tasks_date"
+            style="@style/WidgetLine"
+            android:layout_width="wrap_content"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tasks_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/task_open" />
+
+            <TextView
+                style="@style/WidgetLine"
+                android:text="@string/tasks_sample_first"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/task_open" />
+
+            <TextView
+                style="@style/WidgetLine"
+                android:text="@string/tasks_sample_second"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tasks_note"
+        style="@style/WidgetLine"
+        android:maxLines="2"
+        android:paddingHorizontal="8dp"
+        android:textColor="@color/muted"
+        android:textSize="13sp" />
+</LinearLayout>

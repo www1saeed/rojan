@@ -9,6 +9,7 @@ import { androidNotifier } from './android-notifier';
 import { createCopyLog, createQueue } from '../copy-log';
 import { goBack } from './back';
 import { planCopy, writtenBy, type KnownRow, type RowChange } from '@rojan/ical';
+import type { Ticked } from '../tasks/ticked';
 import type {
   AlarmState,
   DeviceCalendar,
@@ -55,7 +56,10 @@ const files = registerPlugin<FilesPlugin>('Files');
 /** WidgetPlugin.java */
 interface WidgetPlugin {
   update(options: { content: string }): Promise<void>;
-  add(options: { kind: 'today' | 'month' }): Promise<void>;
+  add(options: { kind: 'today' | 'month' | 'tasks' }): Promise<void>;
+  ticked(): Promise<{ ticked: Ticked[] }>;
+  forgetTicked(options: { ticked: readonly Ticked[] }): Promise<void>;
+  addListener(event: 'ticked', listener: () => void): Promise<PluginListenerHandle>;
 }
 const widget = registerPlugin<WidgetPlugin>('Widget');
 
@@ -151,6 +155,14 @@ export const platform: Platform = {
   widget: {
     update: (content) => widget.update({ content: JSON.stringify(content) }),
     add: (kind) => widget.add({ kind }),
+  },
+  ticked: {
+    list: async () => (await widget.ticked()).ticked,
+    forget: (ticked) => widget.forgetTicked({ ticked }),
+    subscribe(listener) {
+      const handle = widget.addListener('ticked', listener);
+      return () => void handle.then((h) => h.remove());
+    },
   },
   prayerAlerts: {
     plan: (plan) => prayerAlerts.plan({ plan: JSON.stringify(plan) }),

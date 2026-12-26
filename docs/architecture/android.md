@@ -71,6 +71,15 @@ Android would treat the app as a different one.
   ends and when the clock or the time zone changes, without waking the device. `MonthWidget.java` shows the
   whole month from the same file (`widget-months.ts`). If the user shows events, it has dots, or on a low
   widget underlined numbers, and never a title.
+- **Ticking off without the app:** `TaskWidget.java` shows the open tasks of today and earlier, from the same file
+  (`widget-tasks.ts`; a repeating task has its coming days there). The reminders of tasks have the buttons "Done" and
+  "In an hour" (`ReminderActions.java`). Only the app knows what "done" means for a repeating task, so `TickedTasks.java`
+  just remembers what was ticked off and takes the reminders of that day away. As soon as the app is visible, it stores
+  that with the moment of the tap (`tasks/ticked.ts`). Until then, another tap in the widget opens the task again and
+  brings its reminders back.
+- **Patched plugin:** `@capacitor/local-notifications` opens the app for every button. The patch in `patches/` sends
+  buttons whose ID begins with `background:` to `ReminderActions` instead. With a new version of the plugin, pnpm
+  refuses to install until the patch is made again with `pnpm patch`.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as
   major · 10000 + minor · 100 + patch.

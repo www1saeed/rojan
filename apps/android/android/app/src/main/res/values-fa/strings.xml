@@ -8,4 +8,10 @@
     <string name="month_name">روژان: ماه</string>
     <string name="month_description">همه ماه با تعطیلات</string>
     <string name="month_sample">فروردین ۱۴۰۶</string>
+    <string name="tasks_name">روژان: کارها</string>
+    <string name="tasks_description">کارهای امروز، برای تیک زدن</string>
+    <string name="tasks_open">برای دیدن کارها، یک بار روژان را باز کنید.</string>
+    <string name="tasks_title">کارها</string>
+    <string name="tasks_sample_first">آب دادن گل‌ها</string>
+    <string name="tasks_sample_second">تلفن به مادربزرگ</string>
 </resources>

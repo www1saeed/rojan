@@ -69,6 +69,7 @@ import { dataIn } from './share/link';
 import { taskEvents, taskOf } from './tasks/model';
 import { useOpenAlerts } from './ramadan/use-open-alerts';
 import { alertPlan } from './prayer-alerts';
+import { useTicked } from './tasks/use-ticked';
 import { widgetContent } from './widget';
 import { WeekView } from './views/WeekView';
 import { YearView } from './year/YearView';
@@ -299,6 +300,10 @@ export function App({ initial }: { initial: Settings }) {
     [l10n, settings.primary],
   );
   const titled = useCallback((found: PersonalOccurrence) => titleOf(l10n, found), [l10n]);
+  const buttons = useMemo(
+    () => ({ done: l10n.text('reminders.done'), later: l10n.text('reminders.later') }),
+    [l10n],
+  );
   const reminders = useReminders({
     titled,
     log: storage.reminders,
@@ -307,6 +312,7 @@ export function App({ initial }: { initial: Settings }) {
     zone,
     describe,
     channel: l10n.text('reminders.title'),
+    buttons,
   });
   useEffect(
     () =>
@@ -339,10 +345,10 @@ export function App({ initial }: { initial: Settings }) {
   const loading = personal.status === 'loading';
   useEffect(() => {
     if (loading || !platform.widget) return;
-    const content = widgetContent(settings, occasions, withTasks, today);
+    const content = widgetContent(settings, occasions, withTasks, today, tasks);
     platform.widget.update(content).catch(() => undefined);
     // The texts of events depend on the zone as well.
-  }, [loading, settings, occasions, withTasks, today, zone]);
+  }, [loading, settings, occasions, withTasks, tasks, today, zone]);
 
   useOpenAlerts(settings, today);
   useEffect(() => {
@@ -377,6 +383,15 @@ export function App({ initial }: { initial: Settings }) {
     }
   };
   const change = (next: PersonalChange, text: string) => store(next, text, true);
+  useTicked({
+    ready: personal.status === 'ready',
+    data: personal.data,
+    zone,
+    store: (next, titles) => {
+      const title = titles.join(l10n.text('list.separator'));
+      return change(next, l10n.text('reminders.ticked', { title }));
+    },
+  });
   const updateCopies = async ({ copies, ...message }: Message) => {
     if (!copies) return;
     // Without the button, so that nobody presses it twice.
