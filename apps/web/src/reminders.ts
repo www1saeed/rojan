@@ -33,7 +33,7 @@ interface Options {
 
 export interface Reminders {
   readonly open: readonly PersonalOccurrence[];
-  dismiss(eventIds: readonly string[]): void;
+  dismiss(eventIds: readonly string[]): Promise<void>;
 }
 
 /**
@@ -146,9 +146,9 @@ export function useReminders(options: Options): Reminders {
     [stored, find, shownBySystem, missed],
   );
   const dismiss = useCallback(
-    (ids: readonly string[]) => {
-      log.dismiss(ids).catch(() => undefined);
+    async (ids: readonly string[]) => {
       platform.notifier.forget?.(ids).catch(() => undefined);
+      await log.dismiss(ids).catch(() => undefined);
     },
     [log],
   );
