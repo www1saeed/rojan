@@ -1,3 +1,4 @@
+import type { EventOccurrence } from '@rojan/calendar-data';
 import { ArrowDown, ArrowUp, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../context';
@@ -13,6 +14,29 @@ import { ThemeBand } from './ThemeHero';
 import { THEME_IDS, themeOf, type ThemeId } from './themes';
 import { useThemeColors } from './use-colors';
 
+let examples: ReadonlyMap<ThemeId, Found> | undefined;
+/**
+ * An example has the name of a real day. The whole calendar is searched only once, because the list
+ * needs the names of all themes whenever a setting changes.
+ */
+function example(id: ThemeId): Found {
+  if (!examples) {
+    const first = new Map<string, EventOccurrence>();
+    for (const occurrence of eventCalendar.between(FIRST_DAY, LAST_DAY)) {
+      if (!first.has(occurrence.event.id)) first.set(occurrence.event.id, occurrence);
+    }
+    const all = [...first.values()];
+    examples = new Map(
+      THEME_IDS.map((theme) => {
+        const { events } = themeOf(theme).days;
+        const occurrence = events && all.find(({ event }) => events.includes(event.id));
+        return [theme, { id: theme, occasions: occurrence ? [occurrence] : [], people: [] }];
+      }),
+    );
+  }
+  return examples.get(id)!;
+}
+
 /** Which themes the start page has, and which one comes first. */
 export function ThemePanel() {
   const { l10n, settings, changeSettings } = useApp();
@@ -25,14 +49,6 @@ export function ThemePanel() {
     const next = order.filter((other) => other !== group);
     next.splice(order.indexOf(group) + by, 0, group);
     changeSettings({ themeOrder: next });
-  };
-  // The example has the name of a real day, so it is looked up in the calendar.
-  const example = (id: ThemeId): Found => {
-    const { events } = themeOf(id).days;
-    const occurrence =
-      events &&
-      eventCalendar.between(FIRST_DAY, LAST_DAY).find(({ event }) => events.includes(event.id));
-    return { id, occasions: occurrence ? [occurrence] : [], people: [] };
   };
   const nameOf = (id: ThemeId): string => {
     const theme = themeOf(id);
