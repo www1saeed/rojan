@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.21.0 (2026-12-26)
 
 - A page about Ramadan: the days until it begins, then the time until the end of Sahar or Iftar. A table shows the fasting
   times of all days for every city, to print or to share as a picture. Dates that still depend on the new moon are marked
