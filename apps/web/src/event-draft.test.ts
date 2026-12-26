@@ -4,6 +4,8 @@ import {
   buildEvent,
   canLackDay,
   draftOf,
+  monthDayOf,
+  monthPositions,
   newDraft,
   withCalendar,
   withStart,
@@ -39,6 +41,8 @@ describe('event form', () => {
       { ...draft, reminders: [{ minutes: 10, days: 2, time: '18:30' }] },
       { ...draft, allDay: false, reminders: [{ minutes: 45, days: 0, time: '09:00' }] },
       { ...draft, frequency: 'yearly', missingDay: 'skip' } as const,
+      { ...draft, frequency: 'yearly', monthDay: 'last' } as const,
+      { ...draft, frequency: 'monthly', monthDay: 'nth' } as const,
       { ...draft, frequency: 'weekly', interval: '2', endKind: 'count', count: '5' } as const,
       { ...draft, frequency: 'weekly', otherWeekdays: [6, 1], weekStart: 1 } as const,
       {
@@ -118,12 +122,43 @@ describe('event form', () => {
     });
   });
 
+  it('names a day by its weekday, and moves on if it is not the last one any more', () => {
+    const last = { ...draft, frequency: 'monthly', monthDay: 'last' } as const;
+    // 30 Esfand 1403 is the fifth and last Thursday.
+    expect(monthPositions(last)).toEqual({
+      nth: { nth: 5, weekday: 4 },
+      last: { nth: -1, weekday: 4 },
+    });
+    expect(canLackDay(last)).toBe(false);
+    const moved = { ...last, start: { ...draft.start, day: '9' }, end: { ...draft.end, day: '9' } };
+    expect(monthDayOf(moved)).toBe('nth');
+    expect(value(buildEvent(moved, build)).recurrence?.position).toEqual({ nth: 2, weekday: 4 });
+    expect(monthDayOf({ ...last, frequency: 'weekly' })).toBe('date');
+  });
+
   it('asks about missing days only where it matters', () => {
     expect(canLackDay({ ...draft, frequency: 'yearly' })).toBe(true);
     expect(canLackDay({ ...draft, frequency: 'weekly' })).toBe(false);
-    expect(
-      canLackDay({ ...draft, frequency: 'yearly', start: { ...draft.start, day: '۱۰' } }),
-    ).toBe(false);
+  });
+
+  it.each([
+    ['yearly', 'gregorian', 2, '29', true],
+    ['yearly', 'gregorian', 2, '28', false],
+    ['yearly', 'gregorian', 1, '31', false],
+    ['yearly', 'solar-hijri', 12, '۳۰', true],
+    ['yearly', 'solar-hijri', 12, '۲۹', false],
+    ['yearly', 'solar-hijri', 6, '31', false],
+    ['yearly', 'lunar-hijri', 9, '30', true],
+    ['yearly', 'lunar-hijri', 9, '29', false],
+    ['monthly', 'gregorian', 1, '29', true],
+    ['monthly', 'gregorian', 1, '28', false],
+    ['monthly', 'solar-hijri', 1, '29', false],
+    ['monthly', 'solar-hijri', 1, '30', true],
+    ['monthly', 'lunar-hijri', 1, '30', true],
+    ['yearly', 'gregorian', 2, '', false],
+  ] as const)('%s, %s, month %i, day %s: %s', (frequency, calendar, month, day, expected) => {
+    const start = { year: '', month, day };
+    expect(canLackDay({ ...draft, frequency, calendar, start })).toBe(expected);
   });
 
   it.each([

@@ -24,7 +24,7 @@ result with `ical.js`, an independent reader that is used in tests only.
 - A file is untrusted input. Every event passes `checkEvent`, text is shown as text only, and there are
   limits of 10 MB and 10,000 events. A file that is cut off or wrongly nested is rejected as a whole.
 - Nothing is approximated. An event with a rule, date or time zone that Rojan cannot represent exactly
-  is left out and listed with the reason, for example "the second Monday of the month".
+  is left out and listed with the reason, for example "the last working day of the month".
 - Fields that Rojan does not have, such as attendees, are listed by name. The event is imported without
   them. Internal notes of other programs (`X-MICROSOFT-…` and similar) are not listed.
 - Zone names of Windows are translated to the main zone of their region. Events without a zone get the

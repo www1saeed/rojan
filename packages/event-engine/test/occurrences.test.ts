@@ -53,6 +53,41 @@ describe('recurrence in the original calendar', () => {
     expect(dates(e, 'gregorian', ...years('gregorian', 2024, 2028))).toEqual(expected);
   });
 
+  it('finds the same weekday in every solar month', () => {
+    const range = years('solar-hijri', 1405, 1405);
+    // 1 Farvardin 1405 is a Saturday.
+    const first = series('solar-hijri', [1405, 1, 1], 'monthly', {
+      position: { nth: 1, weekday: 6 },
+    });
+    expect(dates(first, 'solar-hijri', ...range).slice(0, 4)).toEqual([
+      '1405/1/1',
+      '1405/2/5',
+      '1405/3/2',
+      '1405/4/6',
+    ]);
+    const last = series('solar-hijri', [1405, 1, 28], 'monthly', {
+      position: { nth: -1, weekday: 5 },
+    });
+    const found = dates(last, 'solar-hijri', ...range);
+    expect(found).toHaveLength(12);
+    for (const date of found) {
+      const [y, m, d] = date.split('/').map(Number) as [number, number, number];
+      expect(engine.weekday(day('solar-hijri', y, m, d))).toBe(5);
+      expect(d + 7).toBeGreaterThan(engine.monthLength('solar-hijri', y, m));
+    }
+  });
+
+  it('does not count months without a fifth weekday', () => {
+    const e = series('gregorian', [2027, 1, 30], 'monthly', {
+      position: { nth: 5, weekday: 6 },
+      end: { count: 3 },
+    });
+    const all = ['2027/1/30', '2027/5/29', '2027/7/31'];
+    expect(dates(e, 'gregorian', ...years('gregorian', 2027, 2028))).toEqual(all);
+    const later = [day('gregorian', 2027, 6, 1), day('gregorian', 2028, 1, 1)] as const;
+    expect(dates(e, 'gregorian', ...later)).toEqual(all.slice(2));
+  });
+
   it('returns to the original day after a short month', () => {
     const e = series('gregorian', [2026, 1, 31], 'monthly');
     expect(dates(e, 'gregorian', ...years('gregorian', 2026, 2026)).slice(0, 4)).toEqual([

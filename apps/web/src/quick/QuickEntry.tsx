@@ -31,6 +31,7 @@ export function QuickEntry() {
       lastDay = day,
       time,
       frequency = 'never',
+      monthDay = 'date',
       weekdays = [],
     } = entry;
     const base = newDraft(day, {
@@ -43,6 +44,7 @@ export function QuickEntry() {
       ...base,
       title,
       frequency,
+      monthDay,
       otherWeekdays: weekdays.filter((weekday) => weekday !== engine.weekday(day)),
       end: dateFields(lastDay, calendar, l10n.number),
       ...(time

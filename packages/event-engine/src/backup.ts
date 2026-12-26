@@ -7,11 +7,18 @@ export const BACKUP_FORMAT = 'rojan-backup';
 /**
  * Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons.
  * 4: encrypted with a password. The app encrypts and decrypts; this package only sees what is inside.
+ * 5: the first Monday of a month.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
+/** A file with a password; what is inside has a version of its own. */
+export const ENCRYPTED_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
 const versionFor = ({ events }: PersonalData): number =>
-  events.some(({ person }) => person) ? 3 : 2;
+  events.some(({ recurrence }) => recurrence?.position)
+    ? 5
+    : events.some(({ person }) => person)
+      ? 3
+      : 2;
 
 export interface Backup {
   readonly createdAt: string;

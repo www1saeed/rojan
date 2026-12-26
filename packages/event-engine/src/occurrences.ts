@@ -1,6 +1,6 @@
-import type { CalendarEngine, DayNumber } from '@rojan/calendar-core';
+import type { CalendarEngine, CalendarKind, DayNumber } from '@rojan/calendar-core';
 import { fromInstant, isoToDay, toInstant } from './time';
-import type { ClockTime, PersonalEvent, Recurrence } from './types';
+import type { ClockTime, MonthPosition, PersonalEvent, Recurrence } from './types';
 
 /** One appearance of an event, as seen in the viewer's time zone. */
 export interface PersonalOccurrence {
@@ -37,6 +37,26 @@ function weekPattern(engine: CalendarEngine, { week, interval }: Recurrence, sta
   };
 }
 
+/** The first Monday, or the last Friday, of a month; undefined if the month has no fifth one. */
+export function dayOfPosition(
+  engine: CalendarEngine,
+  calendar: CalendarKind,
+  year: number,
+  month: number,
+  { nth, weekday }: MonthPosition,
+): DayNumber | undefined {
+  const begin = engine.toDayNumber({ calendar, year, month, day: 1 });
+  const length = engine.monthLength(calendar, year, month);
+  const first = (weekday - engine.weekday(begin) + 7) % 7;
+  const offset = first + 7 * (nth === -1 ? Math.floor((length - 1 - first) / 7) : nth - 1);
+  return offset < length ? begin + offset : undefined;
+}
+
+/** Whether some steps have no day at all. */
+const canSkip = (recurrence: Recurrence): boolean =>
+  byMonth(recurrence) &&
+  (recurrence.position ? recurrence.position.nth === 5 : recurrence.missingDay === 'skip');
+
 /** The day of a step; undefined if it is skipped, Infinity beyond the supported range. */
 function dayOfStep(
   engine: CalendarEngine,
@@ -53,11 +73,12 @@ function dayOfStep(
     );
   }
   if (!byMonth(recurrence)) return start + step * daysPerStep(recurrence);
-  const { calendar, anchor, missingDay } = recurrence;
+  const { calendar, anchor, missingDay, position } = recurrence;
   const index = anchor.year * 12 + anchor.month - 1 + step * monthsPerStep(recurrence);
   const year = Math.floor(index / 12);
   const month = index - year * 12 + 1;
   if (year > engine.yearRange(calendar).last) return Infinity;
+  if (position) return dayOfPosition(engine, calendar, year, month, position);
   const length = engine.monthLength(calendar, year, month);
   const at = (day: number): DayNumber => engine.toDayNumber({ calendar, year, month, day });
   if (anchor.day <= length) return at(anchor.day);
@@ -103,7 +124,7 @@ function* starts(
   const count = end && 'count' in end ? end.count : Infinity;
   const last = end && 'until' in end ? Math.min(to, isoToDay(engine, end.until)) : to;
   // With skipped days, only going through the series from its beginning tells how many are left.
-  const mustCount = count !== Infinity && recurrence.missingDay === 'skip' && byMonth(recurrence);
+  const mustCount = count !== Infinity && canSkip(recurrence);
   let step = mustCount ? 0 : stepBefore(engine, recurrence, start, from);
   let used = step;
   for (; used < count; step += 1) {

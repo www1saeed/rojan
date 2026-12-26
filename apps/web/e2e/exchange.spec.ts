@@ -53,7 +53,7 @@ test('previews and imports a calendar file, and can undo it', async ({ page }) =
       'ATTENDEE:mailto:a@example.org',
       'CATEGORIES:Work',
     ],
-    ['UID:2', 'SUMMARY:Board', 'DTSTART:20261224T120000Z', 'RRULE:FREQ=MONTHLY;BYDAY=4TH'],
+    ['UID:2', 'SUMMARY:Board', 'DTSTART:20261224T120000Z', 'RRULE:FREQ=MONTHLY;BYDAY=-2TH'],
   );
   await open(page, file);
   const facts = page.locator('.restore dd');

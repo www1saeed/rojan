@@ -42,8 +42,12 @@ export {
   restoreChange,
   writeBackup,
   SCHEMA_VERSION,
+  ENCRYPTED_VERSION,
   BACKUP_FORMAT,
   type Backup,
   type BackupProblem,
   type RestoreMode,
 } from './backup';
+
+export { dayOfPosition } from './occurrences';
+export { MONTH_POSITIONS, type MonthPosition } from './types';

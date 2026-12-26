@@ -44,3 +44,23 @@ test('opens the form with what it understood', async ({ page }) => {
   await page.goto('./#agenda');
   await expect(page.locator('.events li').first()).toContainText('Sport');
 });
+
+test('repeats on the last Friday of a month', async ({ page }) => {
+  await page.goto('./#day');
+  await page.getByRole('textbox', { name: 'Quick entry' }).fill('Choir last Friday of every month');
+  await page.getByRole('button', { name: 'Check in the form' }).click();
+  const dialog = page.getByRole('dialog');
+  const which = dialog.getByRole('combobox', { name: 'Day of the month' });
+  await expect(which).toHaveValue('last');
+  await expect(which.locator('option')).toHaveText([
+    'Day 29',
+    'The fifth Friday, if there is one',
+    'The last Friday',
+  ]);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await page.goto('./#agenda');
+  await expect(page.getByRole('heading', { name: '29 January 2027' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '26 February 2027' })).toBeVisible();
+});

@@ -1,4 +1,4 @@
-import { BACKUP_FORMAT, SCHEMA_VERSION } from '@rojan/event-engine';
+import { BACKUP_FORMAT, ENCRYPTED_VERSION } from '@rojan/event-engine';
 
 /** As recommended by OWASP for PBKDF2 with SHA-256. Every guess of an attacker takes as long. */
 const ITERATIONS = 600_000;
@@ -52,7 +52,7 @@ export async function lockBackup(text: string, password: string): Promise<string
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
   const file = {
     format: BACKUP_FORMAT,
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: ENCRYPTED_VERSION,
     createdAt: new Date().toISOString(),
     encrypted: {
       kdf: 'PBKDF2-SHA-256',
@@ -70,7 +70,8 @@ export async function lockBackup(text: string, password: string): Promise<string
 export function readLocked(text: string): LockedBackup | undefined {
   try {
     const file = JSON.parse(text) as Record<string, unknown> | null;
-    if (file?.format !== BACKUP_FORMAT || file.schemaVersion !== SCHEMA_VERSION) return undefined;
+    if (file?.format !== BACKUP_FORMAT || file.schemaVersion !== ENCRYPTED_VERSION)
+      return undefined;
     const { kdf, cipher, iterations, salt, iv, data } = file.encrypted as Record<string, unknown>;
     if (kdf !== 'PBKDF2-SHA-256' || cipher !== 'AES-256-GCM') return undefined;
     if (typeof iterations !== 'number' || !Number.isInteger(iterations)) return undefined;

@@ -118,6 +118,18 @@ describe('series, checked with an independent reader', () => {
       'monthly on the 31st, skipped',
       series(g, [2027, 1, 31], 'monthly', { missingDay: 'skip', end: { count: 6 } }),
     ],
+    [
+      'the second Friday',
+      series(g, [2027, 1, 8], 'monthly', { position: { nth: 2, weekday: 5 }, removed: [2] }),
+    ],
+    [
+      'the last Sunday in October',
+      series(g, [2026, 10, 25], 'yearly', { position: { nth: -1, weekday: 0 } }, { time: berlin }),
+    ],
+    [
+      'the fifth Saturday, seven times',
+      series(g, [2027, 1, 30], 'monthly', { position: { nth: 5, weekday: 6 }, end: { count: 7 } }),
+    ],
     ['yearly', series(g, [2026, 12, 31], 'yearly', {}, { time: berlin })],
     ['29 February, last day', series(g, [2028, 2, 29], 'yearly')],
     ['29 February, skipped', series(g, [2028, 2, 29], 'yearly', { missingDay: 'skip' })],
@@ -148,6 +160,10 @@ describe('series, checked with an independent reader', () => {
   it.each([
     ['solar', series('solar-hijri', [1403, 12, 30], 'yearly', { removed: [3] })],
     ['lunar', series('lunar-hijri', [1448, 9, 1], 'yearly', {}, { time: berlin })],
+    [
+      'the first Friday of a solar month',
+      series('solar-hijri', [1405, 10, 4], 'monthly', { position: { nth: 1, weekday: 5 } }),
+    ],
     ['the 30th or the last day', series('gregorian', [2027, 1, 30], 'monthly')],
     ['next day', series('gregorian', [2026, 1, 31], 'monthly', { missingDay: 'next-valid-day' })],
   ])('writes single events for five years: %s', (_, e) => {

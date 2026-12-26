@@ -52,6 +52,21 @@ export const PERIODS = words<Frequency>([
   ['month|monat|ماه', 'monthly'],
   ['year|jahr|سال', 'yearly'],
 ]);
+/** The first Monday; -1 is the last one. */
+export const ORDINALS = words<1 | 2 | 3 | 4 | -1>([
+  ['first|1st|ersten|erster|1.|اولین', 1],
+  ['second|2nd|zweiten|zweiter|2.|دومین', 2],
+  ['third|3rd|dritten|dritter|3.|سومین', 3],
+  ['fourth|4th|vierten|vierter|4.|چهارمین', 4],
+  ['last|letzten|letzter|اخرین', -1],
+]);
+export const EVERY_MONTH = words([
+  [
+    'ofeverymonth|ofeachmonth|everymonth|eachmonth|imjedenmonat|jedenmonat|jedesmonats|injedemmonat|هرماه|درهرماه',
+    true,
+  ],
+]);
+export const OF_MONTH = words([['ofthemonth|inthemonth|immonat|desmonats|ماه', true]]);
 export const ADVERBS = words<Frequency>([
   ['daily|taglich|روزانه', 'daily'],
   ['weekly|wochentlich|هفتگی', 'weekly'],
