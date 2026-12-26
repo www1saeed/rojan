@@ -153,7 +153,20 @@ export interface Template {
 /** A text that was used for a task or an item, offered again while typing. "updatedAt" is its last use. */
 export type Phrase = TaskList;
 
-/** What is left of a deleted event, category, task, list, phrase or template, so that another device can delete it, too. */
+/** What the user has noted about one day of Ramadan. */
+export interface Fast {
+  /** Made from the date, so that two devices mean the same day. */
+  readonly id: string;
+  readonly date: IsoDate;
+  readonly state: 'fasted' | 'missed';
+  /** Only for a missed day: when the user has caught up on it. */
+  readonly madeUp?: IsoDate;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+export const fastId = (date: IsoDate): string => `fast-${date}`;
+
+/** What is left of a deleted event, category, task, list, phrase, template or fast, so that another device can delete it, too. */
 export interface Deletion {
   readonly id: string;
   readonly deletedAt: string;
@@ -167,6 +180,7 @@ export interface PersonalData {
   readonly lists?: readonly TaskList[];
   readonly phrases?: readonly Phrase[];
   readonly templates?: readonly Template[];
+  readonly fasts?: readonly Fast[];
   /** Missing if nothing was deleted. */
   readonly deletions?: readonly Deletion[];
 }

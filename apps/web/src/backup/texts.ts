@@ -2,6 +2,7 @@ import type { Locale } from '@rojan/localization';
 
 const en = {
   title: 'Backup',
+  fasts: 'Days in the Ramadan diary',
   last: 'Last backup: {date}',
   auto: 'Automatic backup',
   autoHint:
@@ -30,6 +31,7 @@ export const TEXTS: Record<Locale, Record<BackupText, string>> = {
   en,
   de: {
     title: 'Sicherung',
+    fasts: 'Tage im Ramadan-Tagebuch',
     last: 'Letzte Sicherung: {date}',
     auto: 'Automatische Sicherung',
     autoHint:
@@ -54,6 +56,7 @@ export const TEXTS: Record<Locale, Record<BackupText, string>> = {
   },
   fa: {
     title: 'پشتیبان‌گیری',
+    fasts: 'روزهای دفتر روزه',
     last: 'آخرین پشتیبان: {date}',
     auto: 'پشتیبان‌گیری خودکار',
     autoHint:

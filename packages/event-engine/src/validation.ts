@@ -15,6 +15,8 @@ import {
   PERSON_KINDS,
   type Person,
   type Deletion,
+  type Fast,
+  fastId,
   MAX_STEPS,
   type Step,
   type Task,
@@ -317,6 +319,31 @@ export const checkTemplate = (input: unknown): Checked<Template> =>
       id: text(f.id, 'malformed'),
       title: text(f.title, 'title', MAX_TITLE).trim(),
       items: f.items.map((item) => text(item, 'title', MAX_TITLE).trim()),
+      createdAt: timestamp(f.createdAt),
+      updatedAt: timestamp(f.updatedAt),
+    };
+  });
+
+export const checkFast = (engine: CalendarEngine, input: unknown): Checked<Fast> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    const day = (value: unknown): string => {
+      const iso = matching(value, /^\d{4}-\d{2}-\d{2}$/, 'malformed');
+      try {
+        isoToDay(engine, iso);
+      } catch {
+        throw new Rejected('malformed');
+      }
+      return iso;
+    };
+    const date = day(f.date);
+    const state = oneOf(f.state, ['fasted', 'missed'] as const, 'malformed');
+    if (f.id !== fastId(date)) throw new Rejected('malformed');
+    return {
+      id: fastId(date),
+      date,
+      state,
+      ...(state === 'missed' && f.madeUp !== undefined ? { madeUp: day(f.madeUp) } : {}),
       createdAt: timestamp(f.createdAt),
       updatedAt: timestamp(f.updatedAt),
     };

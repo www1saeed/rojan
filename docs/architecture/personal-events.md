@@ -94,6 +94,7 @@ Version 2 (app 0.3) added weekdays and reminders; version 1 is still read.
 Version 3 (app 0.18) added persons; a backup without them is still written as version 2, so that older apps can read it.
 Version 4 (app 0.18) is a file with a password; what is inside has one of the other versions.
 Version 5 (app 0.19) added the weekday of the month, and is only used if an event has one.
+Versions 6 (app 0.22) and 7 (app 0.23) added [tasks](tasks.md), version 8 (app 0.24) the diary of [Ramadan](ramadan.md).
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 

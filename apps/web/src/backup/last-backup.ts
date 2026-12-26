@@ -66,11 +66,12 @@ export function createLastBackup(storage: () => Memory) {
 
 export const lastBackup = createLastBackup(() => localStorage);
 
-const dated = ({ events, tasks = [], lists = [], templates = [] }: PersonalData) => [
+const dated = ({ events, tasks = [], lists = [], templates = [], fasts = [] }: PersonalData) => [
   ...events,
   ...tasks,
   ...lists,
   ...templates,
+  ...fasts,
 ];
 
 /** How many entries were added, changed or deleted since then. */

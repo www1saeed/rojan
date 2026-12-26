@@ -3,6 +3,7 @@ import {
   applyChange,
   checkTask,
   checkTaskList,
+  checkFast,
   checkTemplate,
   exchangeChange,
   invertChange,
@@ -133,5 +134,36 @@ describe('tasks', () => {
     expect('backup' in read && read.backup.data.templates).toEqual([template]);
     const change = exchangeChange(data([]), data([], { templates: [template] }), new Map(), at(4));
     expect(applyChange(data([]), change).templates).toEqual([template]);
+  });
+
+  it('keeps what was fasted, for older apps to refuse', () => {
+    const fast = {
+      id: 'fast-2027-02-08',
+      date: '2027-02-08',
+      state: 'missed' as const,
+      madeUp: '2027-03-20',
+      createdAt: at(1),
+      updatedAt: at(2),
+    };
+    expect(checkFast(engine, { ...fast, more: 1 })).toEqual({ value: fast });
+    // Only a missed day can be made up.
+    const fasted = checkFast(engine, { ...fast, state: 'fasted' });
+    expect('value' in fasted && 'madeUp' in fasted.value).toBe(false);
+    for (const wrong of [{ id: 'x' }, { state: 'x' }, { date: '2027-02-30' }, { madeUp: 'x' }]) {
+      expect(checkFast(engine, { ...fast, ...wrong })).toHaveProperty('problem');
+    }
+    const file = writeBackup({ createdAt: at(3), data: data([], { fasts: [fast] }) });
+    expect(JSON.parse(file)).toHaveProperty('schemaVersion', 8);
+    const read = readBackup(engine, file);
+    expect('backup' in read && read.backup.data.fasts).toEqual([fast]);
+
+    const older = { ...fast, state: 'fasted' as const, updatedAt: at(1) };
+    const change = exchangeChange(
+      data([], { fasts: [older] }),
+      data([], { fasts: [fast] }),
+      new Map(),
+      at(4),
+    );
+    expect(applyChange(data([], { fasts: [older] }), change).fasts).toEqual([fast]);
   });
 });

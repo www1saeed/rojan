@@ -84,7 +84,7 @@ function newer<T extends { readonly id: string; readonly updatedAt: string }>(
   };
 }
 
-/** What an exchange does to tasks and their lists. */
+/** What an exchange does to everything but events and categories. */
 export function exchangeTasks(mine: PersonalData, theirs: PersonalData) {
   const deletions = [byId(mine.deletions), byId(theirs.deletions)] as const;
   return {
@@ -92,6 +92,7 @@ export function exchangeTasks(mine: PersonalData, theirs: PersonalData) {
     lists: newer(mine.lists, theirs.lists, ...deletions),
     phrases: newer(mine.phrases, theirs.phrases, ...deletions),
     templates: newer(mine.templates, theirs.templates, ...deletions),
+    fasts: newer(mine.fasts, theirs.fasts, ...deletions),
   };
 }
 
@@ -137,22 +138,25 @@ export function exchangeChange(
   const lostCategories = mine.categories.filter(lost).map(({ id }) => id);
 
   // Both devices remember all deletions, so that a third one learns of them, too.
-  const { tasks, lists, phrases, templates } = exchangeTasks(mine, theirs);
+  const { tasks, lists, phrases, templates, fasts } = exchangeTasks(mine, theirs);
   const lostTasks = new Set([
     ...tasks.remove,
     ...lists.remove,
     ...phrases.remove,
     ...templates.remove,
+    ...fasts.remove,
   ]);
   const withTasks = [
     ...(mine.tasks ?? []),
     ...(mine.lists ?? []),
     ...(mine.phrases ?? []),
     ...(mine.templates ?? []),
+    ...(mine.fasts ?? []),
     ...tasks.put,
     ...lists.put,
     ...phrases.put,
     ...templates.put,
+    ...fasts.put,
   ];
   const kept = new Set(
     [
@@ -174,6 +178,7 @@ export function exchangeChange(
     lists,
     phrases,
     templates,
+    fasts,
     deletions: { put: [...deletions.values()], remove: [] },
   };
 }

@@ -60,3 +60,56 @@
     padding-block: 0.22rem;
   }
 }
+.ramadan-diary > * {
+  margin-block: 0 0.8rem;
+}
+.ramadan-years {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.ramadan-years h3 {
+  margin: 0;
+}
+.ramadan-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr));
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.ramadan-days button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 3.4rem;
+  padding: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.ramadan-days button > span {
+  height: 16px;
+}
+.ramadan-days [data-state='fasted'] {
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--surface);
+}
+.ramadan-days [data-state='missed'] {
+  border-style: dashed;
+  border-color: var(--strong);
+}
+.ramadan-days [data-state='madeUp'] {
+  border-color: var(--strong);
+  background: var(--soft);
+}
+.ramadan-days [aria-current] {
+  outline: 2px solid var(--strong);
+  outline-offset: 2px;
+}
+.ramadan-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  padding: 0;
+  list-style: none;
+}
