@@ -84,6 +84,10 @@ test('finds a template and changes picture, occasion and format', async ({ page 
   await expect(pictures.filter({ hasText: 'Persian carpet' })).toBeVisible();
   await expect(pictures.filter({ hasText: 'Sunflowers' })).toHaveCount(0);
 
+  // Another occasion keeps the kind of picture.
+  await page.getByRole('combobox', { name: 'Occasion' }).selectOption('Easter');
+  await expect(page.locator('.card-motifs [aria-pressed=true]')).toHaveText('Spring');
+
   await search.fill('Weihnachten');
   await expect(page.getByText(/^Templates found: \d+$/)).toBeVisible();
   await changes(page, () => page.getByRole('button', { name: 'Christmas tree' }).click());

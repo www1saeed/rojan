@@ -82,14 +82,13 @@ export default function CardsView() {
     () => (query.trim() === '' ? [] : findTemplates(query, occasion)),
     [query, occasion],
   );
-  const suitable = motifsFor(occasion).filter(
-    (id) => style === 'all' || MOTIFS[id].styles.includes(style),
-  );
+  const ofStyle = (id: MotifId) => style === 'all' || MOTIFS[id].styles.includes(style);
+  const suitable = motifsFor(occasion).filter(ofStyle);
   const shown = all ? suitable : suitable.slice(0, FEW);
   // The chosen picture stays in sight.
   if (!shown.includes(design.motif) && suitable.includes(design.motif)) shown.push(design.motif);
 
-  const chooseOccasion = (next: Occasion, motif: MotifId = motifsFor(next)[0]!) => {
+  const chooseOccasion = (next: Occasion, motif: MotifId = motifsFor(next).find(ofStyle)!) => {
     const before = textsOf(occasion);
     const after = textsOf(next);
     const ideas = IDEAS[locale][occasion];

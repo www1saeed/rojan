@@ -167,9 +167,12 @@ export function drawCard(ctx: Context, { motif, palette, font }: CardDesign, tex
   }
 }
 
-/** The card in front of its own colors, out of focus. */
-export function drawStory(ctx: Context, design: CardDesign, text: CardText): void {
+let backdrop: { readonly paper: HTMLCanvasElement; readonly soft: HTMLCanvasElement } | undefined;
+/** The colors of a card, out of focus. They are kept like the paper. */
+function backdropOf(motif: MotifId, palette: number): HTMLCanvasElement {
   const { width, height } = FORMATS.story;
+  const sharp = paperOf(motif, palette);
+  if (backdrop?.paper === sharp) return backdrop.soft;
   // Halved to a tiny copy and doubled again, a picture gets soft. Safari has no filter for that.
   const resized = (source: HTMLCanvasElement, w: number, h: number, from = 0) => {
     const copy = document.createElement('canvas');
@@ -179,11 +182,18 @@ export function drawStory(ctx: Context, design: CardDesign, text: CardText): voi
     return copy;
   };
   const beside = (WIDTH - (HEIGHT * width) / height) / 2;
-  let soft = resized(paperOf(design.motif, design.palette), width / 2, height / 2, beside);
+  let soft = resized(sharp, width / 2, height / 2, beside);
   while (soft.width > 12)
     soft = resized(soft, Math.ceil(soft.width / 2), Math.ceil(soft.height / 2));
   while (soft.width < width / 2) soft = resized(soft, soft.width * 2, soft.height * 2);
-  ctx.drawImage(soft, 0, 0, width, height);
+  backdrop = { paper: sharp, soft };
+  return soft;
+}
+
+/** The card in front of its own colors. */
+export function drawStory(ctx: Context, design: CardDesign, text: CardText): void {
+  const { width, height } = FORMATS.story;
+  ctx.drawImage(backdropOf(design.motif, design.palette), 0, 0, width, height);
   ctx.fillStyle = '#0000002e';
   ctx.fillRect(0, 0, width, height);
   const scale = 0.9;
