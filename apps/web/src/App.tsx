@@ -38,6 +38,8 @@ import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { MAX_CALENDAR_FILE } from './calendar-file-size';
 import { BackupNotice } from './backup/BackupNotice';
 import { useAutoBackup } from './backup/use-auto-backup';
+import type { SharedText } from './into/shared';
+import brand from '../../../config/brand.json';
 import { InstallNotice } from './install/InstallNotice';
 import { ThemeHero } from './themes/ThemeHero';
 import { NowruzNotice } from './nowruz/NowruzNotice';
@@ -122,6 +124,9 @@ const PersonDialog = laterDialog(async () => ({
 }));
 const TaskDialog = laterDialog(async () => ({
   default: (await import('./tasks/TaskDialog')).TaskDialog,
+}));
+const ReceivedDialog = laterDialog(async () => ({
+  default: (await import('./into/ReceivedDialog')).ReceivedDialog,
 }));
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
@@ -334,6 +339,18 @@ export function App({ initial }: { initial: Settings }) {
     [],
   );
 
+  const [received, setReceived] = useState<SharedText>();
+  useEffect(
+    () =>
+      platform.onText?.((shared) => {
+        // Somebody may pass on a link that was made with Rojan.
+        const data = shared.text.includes(brand.url) ? dataIn(shared.text) : undefined;
+        if (data) go(`#event/${data}`);
+        else setReceived(shared);
+      }),
+    [],
+  );
+
   const [incoming, setIncoming] = useState<AppState['incoming']>();
   useEffect(
     () =>
@@ -530,6 +547,14 @@ export function App({ initial }: { initial: Settings }) {
       <BackToTop />
       <Tooltip />
       <Suspense fallback={null}>
+        {/* An open form comes first, because it may hold something that is not stored. */}
+        {received && !dialog && personal.status === 'ready' && (
+          <ReceivedDialog.Show
+            key={`${received.title}\n${received.text}`}
+            shared={received}
+            onClose={() => setReceived(undefined)}
+          />
+        )}
         {dialog &&
           ('task' in dialog ? (
             <TaskDialog.Show task={dialog.task} onClose={() => setDialog(null)} />

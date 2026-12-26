@@ -85,6 +85,18 @@ next start. The interface says so. How it works:
 `checkEvent` accepts data of any shape and returns either a clean event or a problem. Input, stored
 records and backups all go through it.
 
+## Text from another app
+
+`apps/web/src/into/`: a text that is shared with Rojan opens a dialog with what the quick entry finds in it, line by line. The
+user chooses an event or a task and sees the filled form; nothing is stored before. The whole text goes to the notes,
+unless the title says it all. An open form stays in front, and the dialog waits. A link made with Rojan opens what is in it.
+
+- **Android app:** `ACTION_SEND` with `text/plain`; `FilesPlugin.java` hands over at most 20,000 characters.
+- **Installed website on Android:** `share_target` of the web manifest. The text is in the address, which the service worker
+  answers on the device, and the page removes it at once. Only if the service worker is missing, for example because the
+  browser has deleted it, would the server of the website see that address.
+- The iPhone offers no installed website in its list for sharing.
+
 ## Backup
 
 A JSON file with format name, schema version, events, categories, deletions and settings. It is encrypted only

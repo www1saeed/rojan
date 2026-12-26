@@ -73,6 +73,12 @@
                 <data android:mimeType="text/calendar" />
                 <data android:mimeType="application/ics" />
             </intent-filter>
+            <!-- A message that becomes an event or a task -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
 
         <receiver

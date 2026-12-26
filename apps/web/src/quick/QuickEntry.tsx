@@ -2,11 +2,11 @@ import { fromInstant } from '@rojan/event-engine';
 import { Check, SquarePen, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useMinute } from '../browser-state';
-import { engine } from '../calendar';
 import { useApp } from '../context';
-import { buildEvent, dateFields, newDraft, type EventDraft } from '../event-draft';
+import { buildEvent } from '../event-draft';
 import { viewerZone } from '../settings';
-import { parseQuick, type QuickEntry as Entry } from './parse';
+import { draftFrom, whenOf } from './draft';
+import { parseQuick } from './parse';
 import './quick.css';
 
 /** Enters an event in one sentence. What was understood is shown before anything is stored. */
@@ -23,44 +23,7 @@ export function QuickEntry() {
   });
   const complete = entry.day !== undefined && entry.title !== '';
 
-  const draft = (): EventDraft => {
-    const {
-      title,
-      calendar,
-      day = selected,
-      lastDay = day,
-      time,
-      frequency = 'never',
-      monthDay = 'date',
-      weekdays = [],
-    } = entry;
-    const base = newDraft(day, {
-      calendar,
-      zone,
-      number: l10n.number,
-      weekStart: settings.weekStart,
-    });
-    return {
-      ...base,
-      title,
-      frequency,
-      monthDay,
-      otherWeekdays: weekdays.filter((weekday) => weekday !== engine.weekday(day)),
-      end: dateFields(lastDay, calendar, l10n.number),
-      ...(time
-        ? {
-            allDay: false,
-            startTime: time.start,
-            endTime: time.end,
-            end: dateFields(
-              time.overnight && lastDay === day ? day + 1 : lastDay,
-              calendar,
-              l10n.number,
-            ),
-          }
-        : {}),
-    };
-  };
+  const draft = () => draftFrom(entry, selected, settings, l10n.number);
   const open = () => {
     createEvent(entry.day ?? selected, draft());
     setText('');
@@ -107,7 +70,7 @@ export function QuickEntry() {
             ) : (
               <>
                 <strong dir="auto">{entry.title || '…'}</strong>{' '}
-                <span>{when(entry, l10nFor(entry.calendar))}</span>
+                <span>{whenOf(entry, l10nFor(entry.calendar))}</span>
               </>
             )}
           </p>
@@ -129,21 +92,4 @@ export function QuickEntry() {
       )}
     </form>
   );
-}
-
-function when(
-  { day, lastDay, time, frequency, weekdays, calendar }: Entry,
-  l10n: ReturnType<ReturnType<typeof useApp>['l10nFor']>,
-): string {
-  if (day === undefined) return '';
-  const date = (of: number) => l10n.date(engine.fromDayNumber(of, calendar));
-  return [
-    l10n.weekday(engine.weekday(day)),
-    lastDay === undefined ? date(day) : `${date(day)} – ${date(lastDay)}`,
-    time && l10n.number(`${time.start}–${time.end}`),
-    frequency && l10n.text(`event.repeat.${frequency}`),
-    weekdays?.map((weekday) => l10n.weekday(weekday)).join(l10n.text('list.separator')),
-  ]
-    .filter(Boolean)
-    .join(l10n.text('list.separator'));
 }

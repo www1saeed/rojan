@@ -23,6 +23,8 @@ export interface QuickEntry {
   readonly title: string;
   /** Missing if the text names no day. */
   readonly day?: DayNumber;
+  /** The text names only a time, and the day is the next one with it. */
+  readonly assumed?: true;
   /** For something that takes several days. */
   readonly lastDay?: DayNumber;
   readonly time?: {
@@ -511,6 +513,7 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
     first = time && time.start <= minute ? today + 1 : today;
     while (!weekdays.includes(engine.weekday(first))) first += 1;
   }
+  const assumed = first === undefined && time !== undefined && !frequency;
   if (first === undefined && (time || frequency)) {
     // The next time at which the clock shows this.
     first = time && time.start <= minute ? today + 1 : today;
@@ -519,6 +522,7 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
   return {
     title: rest.map(({ text }) => text).join(' '),
     ...(first === undefined ? {} : { day: Math.min(first, engine.range.last) }),
+    ...(assumed ? { assumed } : {}),
     ...(time && last !== undefined
       ? {
           time: {
