@@ -1,6 +1,8 @@
 import { BadgeCheck, Search, X } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { engine, eventCalendar } from '../calendar';
+import { CardButton } from '../cards/CardButton';
+import { CARD_OF } from '../cards/occasion-cards';
 import { useApp } from '../context';
 import { OccasionNote, OccasionTitle } from '../DateList';
 import { inGroups, occasionFilter } from '../search';
@@ -115,20 +117,29 @@ export function OccasionsView(props: {
           <section key={month} className="occasion-month">
             <h2>{l10n.monthName(primary, month)}</h2>
             <ul>
-              {found.map((occurrence) => (
-                <li
-                  key={`${occurrence.day}-${occurrence.event.id}`}
-                  data-past={occurrence.day < today || undefined}
-                >
-                  <a href={to('day', l10n.locale)} onClick={() => select(occurrence.day)}>
-                    <span>{l10n.dayAndMonth(engine.fromDayNumber(occurrence.day, primary))}</span>
-                    <span>{l10n.weekday(engine.weekday(occurrence.day))}</span>
-                  </a>
-                  <div>
-                    <OccasionTitle occurrence={occurrence} />
-                  </div>
-                </li>
-              ))}
+              {found.map((occurrence) => {
+                const card = occurrence.day >= today && CARD_OF[occurrence.event.id];
+                return (
+                  <li
+                    key={`${occurrence.day}-${occurrence.event.id}`}
+                    data-past={occurrence.day < today || undefined}
+                  >
+                    <a href={to('day', l10n.locale)} onClick={() => select(occurrence.day)}>
+                      <span>{l10n.dayAndMonth(engine.fromDayNumber(occurrence.day, primary))}</span>
+                      <span>{l10n.weekday(engine.weekday(occurrence.day))}</span>
+                    </a>
+                    <div>
+                      <OccasionTitle occurrence={occurrence} />
+                    </div>
+                    {card && (
+                      <CardButton
+                        start={{ occasion: card }}
+                        title={occurrence.event.title[l10n.locale]}
+                      />
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}

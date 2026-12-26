@@ -11,6 +11,8 @@ App, data and schema versions are independent of each other.
   background. They stay on the device, and the finished card does not tell where or when they were taken.
 - "My cards": designed cards are stored on the device and can be changed later, used for somebody else or deleted. They are
   not a part of the backup file.
+- The day, the reminder and the list of occasions offer the matching card: for a birthday with the name and the age, and for
+  occasions such as Yalda Night, Nowruz or Christmas.
 
 ## App 0.19.0 (2026-12-26)
 

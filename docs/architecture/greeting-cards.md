@@ -23,6 +23,12 @@ device: no picture is loaded, and no text leaves it before the user shares the c
   it copies the picture, and if that is not possible either, it saves it. In the Android app, `FilesPlugin.java` gets the
   picture in Base64. The format for a status or story (1080 × 1920) puts the card in front of its own colors.
 
+## Ways to a card
+
+Birthdays, reminders, the day and the list of occasions offer the matching card (`occasion-cards.ts`). Only occasions on
+which people send cards have one; a test makes sure that the calendar knows each of them. The name goes through the storage
+of the tab and not through the address, which others could see.
+
 ## Designer
 
 "Design it yourself" turns the card into parts that can be moved, resized and turned (`design/`).

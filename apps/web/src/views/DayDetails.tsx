@@ -35,13 +35,13 @@ export function DayDetails() {
       </div>
       <QuickEntry />
       {events.length > 0 ? (
-        <EventList day={selected} occurrences={events} />
+        <EventList day={selected} occurrences={events} cards />
       ) : (
         <p className="empty">{l10n.text('event.none')}</p>
       )}
       <h3>{l10n.text('view.occasions')}</h3>
       {found.length > 0 ? (
-        <OccasionList occurrences={found} />
+        <OccasionList occurrences={found} cards />
       ) : (
         <p className="empty">{l10n.text('day.none')}</p>
       )}

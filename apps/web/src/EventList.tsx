@@ -1,14 +1,21 @@
 import { titleOf } from './people/titles';
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalOccurrence } from '@rojan/event-engine';
+import { CardButton } from './cards/CardButton';
+import { cardFor } from './cards/occasion-cards';
 import { useApp } from './context';
 import { eventColor, isFromDevice } from './device-occurrence';
 import { PlaceLink } from './PlaceLink';
 
 /** Events on one day; each opens the form. */
-export function EventList(props: { day: DayNumber; occurrences: readonly PersonalOccurrence[] }) {
+export function EventList(props: {
+  day: DayNumber;
+  occurrences: readonly PersonalOccurrence[];
+  /** Offers greeting cards for birthdays. */
+  cards?: boolean;
+}) {
   const { l10n, category, openEvent } = useApp();
-  const { day, occurrences } = props;
+  const { day, occurrences, cards } = props;
   const timeOn = ({ time, firstDay, lastDay }: PersonalOccurrence): string => {
     if (!time) return '';
     const values = { start: l10n.number(time.start), end: l10n.number(time.end) };
@@ -23,6 +30,7 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
         const { event, step } = occurrence;
         const found = category(event.categoryId);
         const time = timeOn(occurrence);
+        const card = cards && cardFor(occurrence);
         return (
           <li
             key={`${event.id}-${step}`}
@@ -42,6 +50,7 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
               )}
             </button>
             {event.location && <PlaceLink location={event.location} />}
+            {card && <CardButton start={card} title={event.title} />}
           </li>
         );
       })}

@@ -226,3 +226,40 @@ test.describe('with two fingers', () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 });
+
+test('leads from birthdays and occasions to their cards', async ({ page }) => {
+  // Yalda Night, and the birthday of somebody
+  await page.clock.setFixedTime(new Date('2026-12-21T06:00:00Z'));
+  await page.goto('./#birthdays');
+  await page.getByRole('button', { name: 'Add a birthday' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name', { exact: true }).fill('Mina');
+  await dialog.getByLabel('Year', { exact: true }).fill('1996');
+  await dialog.getByLabel('Day', { exact: true }).first().fill('21');
+  await dialog
+    .getByRole('combobox', { name: 'Month', exact: true })
+    .selectOption({ label: 'December' });
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.goto('./#day');
+  await expect(page.getByRole('button', { name: 'Make a card: Mina' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Make a card: Yalda Night' }).click();
+  await expect(page.getByRole('combobox', { name: 'Occasion' })).toHaveValue('yalda');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Make a card: Mina' }).click();
+  const texts = page.locator('.card-line input');
+  await expect(texts.nth(1)).toHaveValue('Mina');
+  await expect(texts.nth(2)).toHaveValue('30 years');
+
+  // The reminder in the morning offers it, too.
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+  await page.goto('./#occasions');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Make a card: Yalda Night' })).toBeVisible();
+  const reminders = page.getByRole('region', { name: 'Reminders' });
+  await reminders.getByRole('button', { name: 'Make a card: Mina' }).click();
+  await expect(texts.nth(1)).toHaveValue('Mina');
+  await expect(reminders).toHaveCount(0);
+});

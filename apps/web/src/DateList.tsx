@@ -3,6 +3,8 @@ import type { EventOccurrence } from '@rojan/calendar-data';
 import { BriefcaseBusiness, Church, Flag, Flame, Globe, MoonStar } from 'lucide-react';
 import { engine, eventCalendar } from './calendar';
 import { useApp } from './context';
+import { CardButton } from './cards/CardButton';
+import { CARD_OF } from './cards/occasion-cards';
 import { to } from './pages/addresses';
 
 /** One day in all three calendars, the main one first. */
@@ -76,7 +78,12 @@ const KIND_ICONS = {
 };
 
 /** The occasions of one day whose dates are on the screen already: only an icon and the title. */
-export function OccasionList({ occurrences }: { occurrences: readonly EventOccurrence[] }) {
+export function OccasionList(props: {
+  occurrences: readonly EventOccurrence[];
+  /** Offers greeting cards. */
+  cards?: boolean;
+}) {
+  const { occurrences, cards } = props;
   const { l10n } = useApp();
   return (
     <ul className="occasions">
@@ -94,6 +101,9 @@ export function OccasionList({ occurrences }: { occurrences: readonly EventOccur
               {title[l10n.locale]}
               {isUncertain(occurrence) && '*'}
             </span>
+            {cards && CARD_OF[id] && (
+              <CardButton start={{ occasion: CARD_OF[id] }} title={title[l10n.locale]} />
+            )}
           </li>
         );
       })}
