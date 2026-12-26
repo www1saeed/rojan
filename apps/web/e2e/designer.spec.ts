@@ -97,7 +97,8 @@ test('changes the background, keeps the design and saves it', async ({ page }) =
   expect(await corner).toBe(255);
   // The card is also there after a new start.
   await page.reload();
-  const mine = page.getByRole('region', { name: 'My cards' });
+  const mine = page.getByRole('dialog', { name: 'My cards' });
+  await openMine(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await mine.getByRole('button', { name: 'Sara', exact: true }).click();
   await expect(part(page, 'See you soon')).toBeVisible();
@@ -108,6 +109,9 @@ test('changes the background, keeps the design and saves it', async ({ page }) =
   const content = await readFile(await (await download).path());
   expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([1080, 1920]);
 });
+
+/** Opens the list of the own cards. */
+const openMine = (page: Page) => page.getByRole('button', { name: /^My cards/ }).click();
 
 /** A photo of 300 × 200 points, red on the left and blue on the right. */
 async function photo(page: Page) {
@@ -190,12 +194,15 @@ test('uses a card with a photo for somebody else, deletes it and brings it back'
   await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.getByRole('button', { name: 'Back to the templates' }).click();
 
-  const mine = page.getByRole('region', { name: 'My cards' });
+  const mine = page.getByRole('dialog', { name: 'My cards' });
+  await openMine(page);
   await mine.getByRole('button', { name: 'Use for somebody else: Sara' }).click();
   // The name is selected, so it only has to be typed.
   await expect(page.getByRole('textbox', { name: 'Text' })).toBeFocused();
   await page.keyboard.type('Reza');
   await page.goBack();
+  await expect(mine).toBeHidden();
+  await openMine(page);
   await expect(mine.getByRole('listitem')).toHaveCount(2);
 
   await mine.getByRole('button', { name: 'Delete the card: Sara' }).click();
@@ -205,11 +212,12 @@ test('uses a card with a photo for somebody else, deletes it and brings it back'
 
   // Photos come from the storage after a new start.
   await page.reload();
+  await openMine(page);
   await mine.getByRole('button', { name: 'Reza', exact: true }).dblclick();
   await expect.poll(() => colorAt(page, 0.4, 0.55)).toBe('red');
   // Pressed twice, but opened once, so that one step back is enough.
   await page.goBack();
-  await expect(mine).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Greeting cards' })).toBeVisible();
 });
 
 test.describe('with two fingers', () => {
@@ -235,6 +243,57 @@ test.describe('with two fingers', () => {
     expect((await middleOf(page, 'Sara')).width / width).toBeGreaterThan(1.6);
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
+});
+
+test('takes the cards to another device in a file', async ({ page, browser }) => {
+  await open(page);
+  await page.locator('input[type=file]').first().setInputFiles('public/icon-192.png');
+  await expect(page.getByText('Saved on this device.')).toBeVisible();
+  await page.goto('./#cards');
+  await page.reload();
+  const download = page.waitForEvent('download');
+  await openMine(page);
+  await page.getByRole('button', { name: 'Save my cards as a file' }).click();
+  const file = await (await download).path();
+  const { cards, photos } = JSON.parse(await readFile(file, 'utf8')) as {
+    cards: unknown[];
+    photos: object;
+  };
+  expect(cards).toHaveLength(1);
+  expect(Object.keys(photos)).toHaveLength(1);
+  const load = async (on: Page, buffer: Buffer) =>
+    on
+      .locator('.saved-file input')
+      .setInputFiles({ name: 'cards.json', mimeType: 'application/json', buffer });
+  await load(page, await readFile(file));
+  await expect(page.getByText('Already here: 1.')).toBeVisible();
+
+  // A newer state from the file is the one that opens, also if the card was open before.
+  await page.locator('.saved-card').click();
+  await expect(part(page, 'Sara')).toBeVisible();
+  await page.goBack();
+  await openMine(page);
+  const newer = (await readFile(file, 'utf8'))
+    .replace(/"changed":\d+/, `"changed":${Date.now() + 60_000}`)
+    .replace('"text":"Sara"', '"text":"Mina"');
+  await load(page, Buffer.from(newer));
+  await expect(page.getByText('Cards updated: 1.')).toBeVisible();
+  await page.locator('.saved-card').click();
+  await expect(part(page, 'Mina')).toBeVisible();
+
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  await other.goto('http://localhost:4173/en/#cards');
+  await openMine(other);
+  await load(other, Buffer.from('{}'));
+  await expect(other.getByRole('alert').getByText('This is not a file with cards')).toBeVisible();
+  await load(other, await readFile(file));
+  await expect(other.getByText('Cards added: 1.')).toBeVisible();
+  expect((await new AxeBuilder({ page: other }).analyze()).violations).toEqual([]);
+  await other.locator('.saved-card').click();
+  await expect(part(other, 'Sara')).toBeVisible();
+  await expect(part(other, 'Photo')).toBeVisible();
+  await context.close();
 });
 
 test('leads from birthdays and occasions to their cards', async ({ page }) => {

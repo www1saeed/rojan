@@ -10,6 +10,8 @@ App, data and schema versions are independent of each other.
 - Themes for special days: on Nowruz, Yalda, Eid al-Fitr, Christmas, Halloween, birthdays and many other days, the start
   page gets a picture, a greeting and colors that fit. Days of mourning are black. The settings have a switch for each kind
   of day and an order for days with more than one occasion.
+- "My cards" can be saved as a file, with their photos, and loaded on another device. Of the same card, the newer one stays.
+- "My cards" open in a window of their own, so that the templates come first.
 
 ## App 0.20.0 (2026-12-26)
 

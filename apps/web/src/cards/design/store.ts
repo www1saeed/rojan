@@ -20,7 +20,7 @@ export interface SavedCard {
   readonly thumbnail: string;
 }
 /** Bytes instead of a Blob, because not every browser can store a Blob. */
-interface StoredPhoto {
+export interface StoredPhoto {
   readonly type: string;
   readonly bytes: ArrayBuffer;
 }
@@ -65,6 +65,40 @@ export const createCardStore = (name: string) => {
       await change.done;
     },
 
+    /** All cards that this version knows, with their photos. */
+    async all(): Promise<{ cards: readonly SavedCard[]; photos: Map<string, StoredPhoto> }> {
+      const read = (await open()).transaction(['cards', 'photos']);
+      const cards = ((await read.objectStore('cards').getAll()) as SavedCard[]).filter(isKnown);
+      const photos = new Map<string, StoredPhoto>();
+      for (const id of new Set(cards.flatMap(({ design }) => photosOf(design)))) {
+        const stored = (await read.objectStore('photos').get(id)) as StoredPhoto | undefined;
+        if (stored) photos.set(id, stored);
+      }
+      return { cards, photos };
+    },
+
+    /** Adds cards of another device, all or none. Of the same card, the newer one stays. */
+    async add(cards: readonly SavedCard[], photos: ReadonlyMap<string, StoredPhoto>) {
+      const change = (await open()).transaction(['cards', 'photos'], 'readwrite');
+      const count = { added: 0, updated: 0, same: 0 };
+      for (const card of cards) {
+        const known = (await change.objectStore('cards').get(card.id)) as SavedCard | undefined;
+        if (known && known.changed >= card.changed) {
+          count.same += 1;
+          continue;
+        }
+        count[known ? 'updated' : 'added'] += 1;
+        await change.objectStore('cards').put(card);
+      }
+      const store = change.objectStore('photos');
+      for (const [id, photo] of photos) {
+        if ((await store.getKey(id)) === undefined) await store.put(photo, id);
+      }
+      await tidy(change);
+      await change.done;
+      return count;
+    },
+
     async remove(id: string): Promise<DeletedCard | undefined> {
       const change = (await open()).transaction(['cards', 'photos'], 'readwrite');
       const card = (await change.objectStore('cards').get(id)) as SavedCard | undefined;
@@ -104,13 +138,13 @@ async function tidy(change: IDBPTransaction<unknown, string[], 'readwrite'>): Pr
   }
 }
 
-const isKnown = ({ occasion, format, design }: SavedCard): boolean =>
+export const isKnown = ({ occasion, format, design }: SavedCard): boolean =>
   OCCASIONS.includes(occasion) &&
   format in FORMATS &&
-  design.motif in MOTIFS &&
+  Object.hasOwn(MOTIFS, design.motif) &&
   design.parts.every(
     (part) =>
       part.kind === 'text' ||
-      (part.kind === 'sticker' && part.sticker in STICKERS) ||
-      (part.kind === 'photo' && part.frame in FRAMES),
+      (part.kind === 'sticker' && Object.hasOwn(STICKERS, part.sticker)) ||
+      (part.kind === 'photo' && Object.hasOwn(FRAMES, part.frame)),
   );
