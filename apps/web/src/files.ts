@@ -7,21 +7,20 @@ import type { ImageFile, TextFile } from './platform/types';
 export function useFiles() {
   const { l10n } = useApp();
   const [failed, setFailed] = useState(false);
-  /** Tells whether it worked. */
-  const run = (task: Promise<void>): Promise<boolean> => {
+  /** "done" is called unless it fails or the user cancels. */
+  const run = (task: Promise<boolean>, done?: () => void) => {
     setFailed(false);
-    return task.then(
-      () => true,
-      () => {
-        setFailed(true);
-        return false;
+    void task.then(
+      (worked) => {
+        if (worked) done?.();
       },
+      () => setFailed(true),
     );
   };
   const { share } = platform.files;
   return {
     problem: failed ? l10n.text('file.failed') : '',
-    save: (file: TextFile | ImageFile) => void run(platform.files.save(file)),
-    share: share && ((file: TextFile) => void run(share(file))),
+    save: (file: TextFile | ImageFile, done?: () => void) => run(platform.files.save(file), done),
+    share: share && ((file: TextFile, done?: () => void) => run(share(file), done)),
   };
 }

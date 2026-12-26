@@ -55,6 +55,15 @@ interface FilesPlugin {
 }
 const files = registerPlugin<FilesPlugin>('Files');
 
+/** BackupFolderPlugin.java */
+interface BackupFolderPlugin {
+  choose(): Promise<{ folder?: string }>;
+  write(file: { name: string; text: string }): Promise<{ names: string[]; written: string }>;
+  remove(options: { names: readonly string[] }): Promise<void>;
+  forget(): Promise<void>;
+}
+const backupFolder = registerPlugin<BackupFolderPlugin>('BackupFolder');
+
 /** WidgetPlugin.java */
 interface WidgetPlugin {
   update(options: { content: string }): Promise<void>;
@@ -135,8 +144,12 @@ export const platform: Platform = {
   },
   notifier: androidNotifier,
   files: {
-    save: async (file) => void (await files.save('data' in file ? await encoded(file) : file)),
-    share: (file) => files.share(file),
+    save: async (file) => (await files.save('data' in file ? await encoded(file) : file)).saved,
+    share: async (file) => {
+      await files.share(file);
+      // Android does not tell what became of it.
+      return true;
+    },
     shareImage: async (file) => files.share(await encoded(file)),
     onIncoming(listener, most) {
       const take = async () => {
@@ -149,6 +162,13 @@ export const platform: Platform = {
     },
   },
   shareLink: ({ title, url }) => files.shareText({ text: `${title}\n${url}` }),
+  autoBackup: {
+    // Android answers with nothing at all if the user cancels.
+    choose: async () => ((await backupFolder.choose()) as { folder?: string } | undefined)?.folder,
+    write: (file) => backupFolder.write(file),
+    remove: (names) => backupFolder.remove({ names }),
+    forget: () => backupFolder.forget(),
+  },
   apps: {
     installed: async (names) => (await files.installed({ names })).names,
     sendLink: ({ title, url }, app) => files.shareText({ text: `${title}\n${url}`, app }),

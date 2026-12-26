@@ -66,6 +66,8 @@ Android would treat the app as a different one.
   Another app can hand over a calendar file as well; the page shows the same preview, and nothing is stored
   before the user agrees. Backups are the same
   as on the website and work in both directions; this is how events move from the browser to the app.
+- **Backup folder:** `BackupFolderPlugin.java` writes to a folder that the user picks once, see
+  [personal events](personal-events.md). It touches only files whose names start with `rojan-auto-`.
 - **Widget:** the app writes finished texts for the next 400 days to a private file
   (`apps/web/src/widget.ts`); `RojanWidget.java` only picks the day and the event. So there is one
   calendar calculation. When the days run out, the widget asks to open the app. Events are written to the

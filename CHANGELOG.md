@@ -2,6 +2,11 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- Android: automatic backup to a folder of your choice, whenever something has changed. The files of the last seven days with changes are kept.
+- The start page says when much has changed and the last backup is long ago.
+
 ## App 0.23.0 (2026-12-26)
 
 - The app starts faster. Forms and less used pages have files of their own.

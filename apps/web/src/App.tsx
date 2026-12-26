@@ -36,6 +36,8 @@ import { useDeviceEvents } from './device-calendars';
 import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { MAX_CALENDAR_FILE } from './calendar-file-size';
+import { BackupNotice } from './backup/BackupNotice';
+import { useAutoBackup } from './backup/use-auto-backup';
 import { InstallNotice } from './install/InstallNotice';
 import { ThemeHero } from './themes/ThemeHero';
 import { NowruzNotice } from './nowruz/NowruzNotice';
@@ -392,6 +394,12 @@ export function App({ initial }: { initial: Settings }) {
       return change(next, l10n.text('reminders.ticked', { title }));
     },
   });
+  // With unreadable entries, a new backup would be worse than the older ones.
+  useAutoBackup({
+    ready: personal.status === 'ready' && personal.unreadable === 0,
+    data: personal.data,
+    settings: stored,
+  });
   const updateCopies = async ({ copies, ...message }: Message) => {
     if (!copies) return;
     // Without the button, so that nobody presses it twice.
@@ -498,6 +506,7 @@ export function App({ initial }: { initial: Settings }) {
             <NowruzNotice onChange={changeSettings} />
             <Countdowns onChange={changeSettings} />
             <InstallNotice onChange={changeSettings} />
+            <BackupNotice />
             <div className="month-layout">
               <MonthView />
               <DayDetails />

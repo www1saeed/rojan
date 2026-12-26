@@ -18,19 +18,21 @@ const save: Files['save'] = (file) => {
   link.click();
   // The browser needs the address until the download has started.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return Promise.resolve();
+  return Promise.resolve(true);
 };
 
 /** On the iPhone, an app on the home screen has no list of downloads, but it can hand files over. */
-const share = async (file: TextFile | ImageFile): Promise<void> => {
+const share = async (file: TextFile | ImageFile): Promise<boolean> => {
   const content = 'data' in file ? file.data : file.text;
   const files = [new File([content], file.name, { type: file.type })];
   if (!navigator.canShare?.({ files })) return save(file);
   try {
     await navigator.share({ files });
+    return true;
   } catch (error) {
     // The user has closed the list without a choice.
     if ((error as DOMException).name !== 'AbortError') throw error;
+    return false;
   }
 };
 
