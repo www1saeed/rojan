@@ -1,5 +1,7 @@
 import { Bell, CalendarDays, Check, CheckCheck } from 'lucide-react';
 import type { PersonalOccurrence } from '@rojan/event-engine';
+import { CardButton } from './cards/CardButton';
+import { cardFor } from './cards/occasion-cards';
 import { useApp } from './context';
 import type { Reminders } from './reminders';
 
@@ -21,6 +23,7 @@ export function ReminderNotice(props: {
       <ul>
         {open.map((occurrence) => {
           const { id, title } = occurrence.event;
+          const card = cardFor(occurrence);
           return (
             <li key={id}>
               <span>
@@ -39,6 +42,7 @@ export function ReminderNotice(props: {
                 <CalendarDays size={18} aria-hidden="true" />
                 {l10n.text('reminders.open')}
               </button>
+              {card && <CardButton start={card} title={title} onOpen={() => dismiss([id])} />}
               <button type="button" className="quiet" onClick={() => dismiss([id])}>
                 <Check size={18} aria-hidden="true" />
                 {l10n.text('reminders.done')}

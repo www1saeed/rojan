@@ -940,11 +940,25 @@ dialog::backdrop {
 }
 .occasions li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.65rem;
 }
-.occasions li > :last-child {
+.occasions li > .occasion-icon + span {
   padding-block: 0.1rem;
+}
+/* From an occasion to its greeting card */
+.card-button {
+  gap: 0.35rem;
+  align-self: start;
+  color: var(--strong);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.events li > .card-button {
+  flex: none;
+  align-self: stretch;
+  width: auto;
+  border-inline-start: 1px solid var(--line);
 }
 .occasion-icon {
   display: grid;
@@ -1072,7 +1086,7 @@ main > .day {
 }
 .occasion-month li {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-columns: 15rem minmax(0, 1fr) auto;
   gap: 0 1rem;
   padding: 0.6rem 0;
 }
@@ -1433,8 +1447,11 @@ body:has(.to-top) .app-footer {
   .agenda > section,
   .week > li,
   .occasion-month li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.5rem;
+  }
+  .occasion-month li > a {
+    grid-column: 1 / -1;
   }
   .week > li > div {
     padding-inline: 0.9rem;
