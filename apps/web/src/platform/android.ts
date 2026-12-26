@@ -58,7 +58,7 @@ const files = registerPlugin<FilesPlugin>('Files');
 /** BackupFolderPlugin.java */
 interface BackupFolderPlugin {
   choose(): Promise<{ folder?: string }>;
-  write(file: { name: string; text: string }): Promise<{ names: string[] }>;
+  write(file: { name: string; text: string }): Promise<{ names: string[]; written: string }>;
   remove(options: { names: readonly string[] }): Promise<void>;
   forget(): Promise<void>;
 }
@@ -165,7 +165,7 @@ export const platform: Platform = {
   autoBackup: {
     // Android answers with nothing at all if the user cancels.
     choose: async () => ((await backupFolder.choose()) as { folder?: string } | undefined)?.folder,
-    write: async (file) => (await backupFolder.write(file)).names,
+    write: (file) => backupFolder.write(file),
     remove: (names) => backupFolder.remove({ names }),
     forget: () => backupFolder.forget(),
   },

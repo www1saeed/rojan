@@ -57,14 +57,14 @@ public class BackupFolderPlugin extends Plugin {
             try {
                 resolver().takePersistableUriPermission(tree, ACCESS);
                 release(tree);
-                call.resolve(new JSObject().put("folder", nameOf(tree)));
+                call.resolve(new JSObject().put("folder", nameOf(folder(tree))));
             } catch (RuntimeException error) {
                 call.reject(error.getMessage(), error);
             }
         });
     }
 
-    /** Always a new file, so that a failure leaves the older ones as they are. Resolves with the names of all of them. */
+    /** Always a new file, so that a failure leaves the older ones as they are. Resolves with its name and the names of all. */
     @PluginMethod
     public void write(PluginCall call) {
         try {
@@ -84,7 +84,8 @@ public class BackupFolderPlugin extends Plugin {
             }
             JSArray names = new JSArray();
             for (String name : files(tree).keySet()) names.put(name);
-            call.resolve(new JSObject().put("names", names));
+            // Some apps store a file under another name.
+            call.resolve(new JSObject().put("names", names).put("written", nameOf(file)));
         } catch (IOException | RuntimeException error) {
             call.reject(error.getMessage(), new Exception(error));
         }
@@ -136,12 +137,12 @@ public class BackupFolderPlugin extends Plugin {
         return name;
     }
 
-    private String nameOf(Uri tree) {
+    private String nameOf(Uri document) {
         String[] columns = { Document.COLUMN_DISPLAY_NAME };
-        try (Cursor cursor = resolver().query(folder(tree), columns, null, null, null)) {
+        try (Cursor cursor = resolver().query(document, columns, null, null, null)) {
             if (cursor != null && cursor.moveToFirst() && cursor.getString(0) != null) return cursor.getString(0);
         } catch (RuntimeException error) {
-            // The name is only for display.
+            // It works without the name.
         }
         return "";
     }

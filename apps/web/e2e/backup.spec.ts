@@ -175,7 +175,7 @@ test('suggests a backup when the last one is long ago', async ({ page }) => {
   await button(page, 'Restore').click();
 
   await page.goto('./');
-  await expect(notice).toContainText('there is no backup yet');
+  await expect(notice).toContainText('exist only on this device');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await notice.getByRole('link', { name: 'To the backup' }).click();
   await expect(button(page, 'Save backup')).toBeInViewport();

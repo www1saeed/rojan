@@ -17,14 +17,17 @@ export function BackupNotice() {
   const last = useLastBackup();
   // It does not have to appear while the page is open.
   const [now] = useState(Date.now);
-  const broken = last.folder !== undefined && last.failed === true;
+  const paused = last.folder !== undefined && personal.unreadable > 0;
+  const broken = paused || (last.folder !== undefined && last.failed === true);
   if (personal.status !== 'ready') return null;
   if (!broken && (last.folder !== undefined || !wantsBackup(personal.data, last, now))) return null;
   return (
     <section className="install-notice" aria-label={text('title')}>
       <DatabaseBackup size={22} aria-hidden="true" />
       <p>
-        {text(broken ? 'failed' : last.at === undefined ? 'noticeNever' : 'notice')}{' '}
+        {text(
+          paused ? 'paused' : broken ? 'failed' : last.at === undefined ? 'noticeNever' : 'notice',
+        )}{' '}
         <a href="#settings/backup">{text('open')}</a>
       </p>
       {!broken && (
