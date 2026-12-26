@@ -53,6 +53,8 @@ const en = {
   'reminders.unsupported.ios': 'On iPhone and iPad, only the installed app can show notifications.',
   'view.nowruz': 'Nowruz',
   'explore.nowruz': 'When the Persian new year begins, with a countdown.',
+  'view.ramadan': 'Ramadan',
+  'explore.ramadan': 'When the fast begins and ends each day, for your city.',
   'explore.title': 'Behind the calendar',
   'explore.lead':
     'Why does the year begin at this moment, and who made our months? Short chapters with drawings to move and pictures from history.',
@@ -587,6 +589,8 @@ const de: Record<MessageKey, string> = {
     'Auf iPhone und iPad kann nur die installierte App Benachrichtigungen zeigen.',
   'view.nowruz': 'Nouruz',
   'explore.nowruz': 'Wann das persische Neujahr beginnt, mit Countdown.',
+  'view.ramadan': 'Ramadan',
+  'explore.ramadan': 'Wann das Fasten jeden Tag beginnt und endet, für deine Stadt.',
   'explore.title': 'Hinter dem Kalender',
   'explore.lead':
     'Warum beginnt das Jahr genau in diesem Augenblick, und wer hat unsere Monate gemacht? Kurze Kapitel mit Grafiken zum Bewegen und Bildern aus der Geschichte.',
@@ -1129,6 +1133,8 @@ const fa: Record<MessageKey, string> = {
   'reminders.unsupported.ios': 'در آیفون و آیپد فقط برنامه نصب‌شده می‌تواند اعلان نشان دهد.',
   'view.nowruz': 'نوروز',
   'explore.nowruz': 'لحظه تحویل سال و شمارش معکوس.',
+  'view.ramadan': 'ماه رمضان',
+  'explore.ramadan': 'زمان سحر و افطار هر روز، برای شهر شما.',
   'explore.title': 'پشت صفحه تقویم',
   'explore.lead':
     'چرا سال درست در این لحظه آغاز می‌شود و ماه‌های ما را چه کسی ساخت؟ فصل‌هایی کوتاه با شکل‌های متحرک و تصویرهایی از تاریخ.',

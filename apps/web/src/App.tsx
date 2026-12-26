@@ -87,6 +87,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'science',
   'history',
   'nowruz',
+  'ramadan',
   'install',
   'calendar',
   'subscribe',
@@ -99,6 +100,7 @@ const WITHOUT_PERIOD: readonly View[] = [
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
+const RamadanView = later(() => import('./ramadan/RamadanView'));
 const InstallView = later(() => import('./install/InstallView'));
 const CalendarPage = later(() => import('./year/CalendarPage'));
 const SubscribeView = later(() => import('./subscribe/SubscribeView'));
@@ -110,6 +112,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
   history: HistoryView,
   nowruz: NowruzView,
+  ramadan: RamadanView,
   install: InstallView,
   calendar: CalendarPage,
   subscribe: SubscribeView,
@@ -359,6 +362,7 @@ export function App({ initial }: { initial: Settings }) {
     l10n,
     l10nFor: (calendar) => createLocalizer(locale, digitsFor(settings, calendar)),
     settings,
+    changeSettings,
     today,
     selected: chosen ?? today,
     select: (day) => setChosen(clampDay(day)),

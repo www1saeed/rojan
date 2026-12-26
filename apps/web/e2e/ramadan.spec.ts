@@ -1,0 +1,46 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('counts the days until Ramadan and shows the times of a city', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-26T09:00:00Z'));
+  // Where a browser cannot share, the picture is saved.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'canShare', { value: () => false }),
+  );
+  await page.goto('./en/ramadan/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ramadan 1448');
+  await expect(page.getByText('44 days until Ramadan')).toBeVisible();
+  await expect(page.getByText('First day of fasting: Monday, 8 February 2027')).toBeVisible();
+  await expect(page.getByText('These dates are expected.').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fasting times for Tehran' })).toBeVisible();
+  await expect(page.getByRole('row')).toHaveCount(31);
+  await expect(page.getByRole('table').getByText('Qadr Night')).toHaveCount(3);
+
+  const sahar = page.getByRole('row').nth(1).getByRole('cell').nth(1);
+  const before = await sahar.innerText();
+  await page.getByLabel('Stop eating before dawn').selectOption({ label: '10 minutes before' });
+  await expect(sahar).not.toHaveText(before);
+  await page.getByRole('searchbox').or(page.getByRole('textbox')).first().fill('Berlin');
+  await page
+    .getByRole('button', { name: /Berlin/ })
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Fasting times for Berlin' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Share as a picture' }).click();
+  expect((await download).suggestedFilename()).toBe('ramadan-1448.png');
+  await page.reload();
+  await expect(page.getByLabel('Stop eating before dawn')).toHaveValue('10');
+});
+
+test('counts down to the next meal during Ramadan', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-02-10T12:00:00Z') });
+  await page.goto('./en/ramadan/');
+  await expect(page.getByText('Blessed Ramadan!')).toBeVisible();
+  await expect(page.locator('.ramadan-meal')).toContainText('until Iftar');
+  await expect(page.locator('tr[aria-current=date]')).toContainText('10 February');
+  await page.clock.fastForward('04:00:00');
+  await expect(page.locator('.ramadan-meal')).toContainText('until the end of Sahar');
+});

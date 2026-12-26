@@ -12,6 +12,7 @@ export interface AppState {
   /** For dates of one calendar, which may be written in other digits than the rest. */
   l10nFor(calendar: CalendarKind): Localizer;
   readonly settings: Settings;
+  changeSettings(change: Partial<Settings>): void;
   readonly today: DayNumber;
   readonly selected: DayNumber;
   select(day: DayNumber): void;

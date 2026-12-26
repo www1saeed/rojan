@@ -1,0 +1,12 @@
+# Ramadan
+
+The page `ramadan` (`apps/web/src/ramadan/`) is public and written in advance for search engines, with Tehran as the example.
+
+- **Dates** come from the lunar calendar of the app. As long as the first day or Eid al-Fitr is not official there, the page,
+  the print and the picture say that the dates are expected.
+- **Times** come from `@rojan/prayer-times` with the method and the night rule of the settings. The fast ends at Maghrib, and
+  begins at dawn or, if the user wants, some minutes earlier (`imsak` in the settings). There is no margin at first, because
+  the customs differ.
+- **Nights of Qadr** are those of the Iranian calendar data. The page says that others keep the 27th night.
+- **A city** chosen on the page is only for looking; the place for the prayer times of the app stays the same.
+- Where the sun does not rise or set, the page shows no times and says why.
