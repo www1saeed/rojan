@@ -185,6 +185,9 @@ test('keeps a checklist as a template', async ({ page }) => {
   await item.fill('Lamp');
   await dialog.getByRole('button', { name: 'Keep as a template' }).click();
   await expect(dialog.getByRole('status')).toContainText(['“Camping” is a template now']);
+  // The message was about that title, not about the next one.
+  await dialog.getByRole('combobox', { name: 'What is there to do?' }).fill('Camping 2027');
+  await expect(dialog.locator('.task-steps [role=status]')).toBeEmpty();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await page.reload();
   await page.getByRole('button', { name: 'Camping', exact: true }).click();

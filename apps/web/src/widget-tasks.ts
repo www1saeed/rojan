@@ -24,8 +24,9 @@ export interface WidgetTasks {
   readonly empty: string;
   /** There is no room for all of them. */
   readonly more: string;
-  /** What the box does, for screen readers. */
+  /** What the box of an open task and that of a ticked one does, for screen readers. */
   readonly tick: string;
+  readonly untick: string;
   readonly items: readonly {
     readonly id: string;
     readonly title: string;
@@ -58,7 +59,8 @@ export function widgetTasks(
     title: text.title,
     empty: text.widgetEmpty,
     more: text.widgetMore,
-    tick: text.reminderDone,
+    tick: text.widgetTick,
+    untick: text.widgetUntick,
     items: dated.map((task) => {
       const events = taskEvents([task]);
       const start = dayOf(task)!;

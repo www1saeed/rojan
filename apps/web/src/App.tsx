@@ -384,7 +384,7 @@ export function App({ initial }: { initial: Settings }) {
   };
   const change = (next: PersonalChange, text: string) => store(next, text, true);
   useTicked({
-    ready: personal.status === 'ready',
+    ready: personal.status === 'ready' && !(dialog && 'task' in dialog),
     data: personal.data,
     zone,
     store: (next, titles) => {

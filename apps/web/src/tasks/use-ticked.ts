@@ -5,6 +5,7 @@ import { changeOf } from './ticked';
 
 /** Stores what was ticked off in the widget or in a notification, as soon as somebody sees the app. */
 export function useTicked(options: {
+  /** False while a form is open that would write the old state of a task over the new one. */
   ready: boolean;
   data: PersonalData;
   zone: string;

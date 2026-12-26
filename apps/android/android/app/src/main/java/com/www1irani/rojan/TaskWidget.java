@@ -170,7 +170,7 @@ public class TaskWidget extends AppWidgetProvider {
             boolean late = row.on.compareTo(today.toString()) < 0;
             RojanWidget.show(line, R.id.task_when, late || !times ? "" : row.time, rtl);
             RojanWidget.show(line, R.id.task_late, late ? row.date : "", rtl);
-            line.setContentDescription(R.id.task_box, tasks.optString("tick") + ": " + row.title);
+            line.setContentDescription(R.id.task_box, tasks.optString(row.done ? "untick" : "tick") + ": " + row.title);
             line.setOnClickPendingIntent(R.id.task_box, tick(context, row));
             views.addView(R.id.tasks_rows, line);
         }

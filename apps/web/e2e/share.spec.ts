@@ -127,3 +127,15 @@ test('gives a copy of a list to somebody else', async ({ page, browser }) => {
   await expect(theirs.locator('.task-list > li')).toHaveCount(2);
   await other.close();
 });
+
+test('does not share a task as it was before a change', async ({ page }) => {
+  await page.goto('./#tasks');
+  await page.getByRole('combobox', { name: 'New task' }).fill('Tea today');
+  await page.locator('.task-new').getByRole('button', { name: 'Add', exact: true }).click();
+  await page.locator('.task-list').getByRole('button', { name: 'Tea' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Tomorrow' }).click();
+  await dialog.getByRole('button', { name: 'Share as a link' }).click();
+  await expect(dialog).toContainText('save your changes first');
+  await expect(dialog.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
+});

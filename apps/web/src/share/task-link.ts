@@ -1,4 +1,4 @@
-import { checkTask, checkTaskList, type Task } from '@rojan/event-engine';
+import { checkTask, checkTaskList, isoToDay, type Task } from '@rojan/event-engine';
 import type { Locale } from '@rojan/localization';
 import { engine } from '../calendar';
 import { addressOf, decode, MOST } from './link';
@@ -32,6 +32,8 @@ export interface TaskLink {
   readonly withoutNotes: boolean;
   /** How many tasks did not fit into the link. */
   readonly left: number;
+  /** Some apps cut such an address. Only a single task can lead to one. */
+  readonly tooLong: boolean;
 }
 
 export function linkToTasks({ name, tasks }: TaskCopy, locale: Locale): TaskLink {
@@ -40,13 +42,14 @@ export function linkToTasks({ name, tasks }: TaskCopy, locale: Locale): TaskLink
     addressOf({ v: VERSION, k: KIND, ...(name ? { l: name } : {}), i: list }, locale);
   const full = address(all);
   const left = tasks.length - all.length;
-  if (full.length <= MOST) return { url: full, withoutNotes: false, left };
+  if (full.length <= MOST) return { url: full, withoutNotes: false, left, tooLong: false };
   const plain = all.map(({ n: _, ...task }) => task);
   const withoutNotes = all.some(({ n }) => n);
   // One task is never left out, however long it is.
   let count = plain.length;
   while (count > 1 && address(plain.slice(0, count)).length > MOST) count -= 1;
-  return { url: address(plain.slice(0, count)), withoutNotes, left: tasks.length - count };
+  const url = address(plain.slice(0, count));
+  return { url, withoutNotes, left: tasks.length - count, tooLong: url.length > MOST };
 }
 
 /** Reads what is behind the "#". It can come from anybody, so it is checked like a file. */
@@ -86,6 +89,22 @@ export function readSharedTasks(data: string, now: string): TaskCopy | undefined
   }
 }
 
-/** Whether two tasks say the same to another person. */
-export const sameTask = (a: Task, b: Task): boolean =>
-  JSON.stringify(short(a)) === JSON.stringify(short(b));
+/** What stays the same while somebody works on a task: no ticks, and of a series only its rule. */
+function lasting(task: Task): string {
+  const { t, d, h, r, n, s } = short(task);
+  if (!r || !d) return JSON.stringify([t, d, h, n, s]);
+  const { frequency, interval, calendar, anchor, position, week } = r;
+  const day = {
+    daily: 0,
+    weekly: week?.days ?? engine.weekday(isoToDay(engine, d)),
+    monthly: position ?? anchor.day,
+    yearly: [anchor.month, position ?? anchor.day],
+  }[frequency];
+  return JSON.stringify([t, h, n, s, frequency, interval, calendar, day]);
+}
+
+/** Those that somebody does not have yet. What was done without a day can be wanted again. */
+export const newTasks = (shared: readonly Task[], own: readonly Task[]): readonly Task[] => {
+  const known = new Set(own.filter(({ doneAt, due }) => !doneAt || due).map(lasting));
+  return shared.filter((task) => !known.has(lasting(task)));
+};

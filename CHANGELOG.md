@@ -6,7 +6,7 @@ App, data and schema versions are independent of each other.
 
 - The app starts faster. Forms and less used pages have files of their own.
 - Tasks can repeat, in all three calendars: "Take out the trash every Saturday". Ticked off, they come back on their next day; one time can be skipped. Older versions of Rojan cannot read a backup with such tasks.
-- Checklists can be kept as templates of your own.
+- Checklists can be kept as templates of your own. Older versions of Rojan cannot read a backup with templates.
 - Tasks and whole lists can be shared as a link, like events. The other person gets a copy. Older versions of Rojan cannot open such a link.
 - Android: a widget with what is due today, to tick off without opening the app. Reminders of tasks have the buttons "Done" and "In an hour".
 - Entering in one sentence understands "on the 1st of every month".
