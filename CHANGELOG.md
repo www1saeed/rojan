@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.23.0 (2026-12-26)
 
 - The app starts faster. Forms and less used pages have files of their own.
 - Tasks can repeat, in all three calendars: "Take out the trash every Saturday". Ticked off, they come back on their next day; one time can be skipped. Older versions of Rojan cannot read a backup with such tasks.
