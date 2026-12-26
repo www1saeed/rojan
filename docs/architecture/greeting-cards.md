@@ -35,3 +35,8 @@ device: no picture is loaded, and no text leaves it before the user shares the c
   comma, period and Delete do the same, and so do the fields next to the card.
 - **History** (`history.ts`): a whole movement or a typed text is one step for "Undo".
 - **Stickers** (`stickers.ts`) are drawn like the motifs and share their figures (`figures.ts`).
+- **Photos** (`photos.ts`) are read with `createImageBitmap`, made smaller (1800 points at most) and drawn anew, so that the
+  place, the time and the camera in the file are lost. They stay in the memory of the page and never leave the device,
+  except as a part of the finished picture. Formats that the browser cannot read, such as HEIC outside Safari, lead to a
+  message. A photo can stand in one of seven frames (`frames.ts`) or behind everything. Then a veil in the color of the
+  paper keeps the text readable.

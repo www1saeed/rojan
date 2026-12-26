@@ -7,14 +7,18 @@ import {
   caught,
   inkOf,
   moved,
+  photosOf,
   readableOn,
   resized,
   shifted,
   turned,
+  withGround,
   type Design,
+  type PhotoPart,
   type StickerPart,
   type TextPart,
 } from './model';
+import { cover, WHOLE } from './photos';
 import { DESIGN_TEXTS } from './texts';
 
 const place = { x: 300, y: 400, angle: 0 };
@@ -78,6 +82,47 @@ describe('parts of a design', () => {
     expect(inkOf({ ...design, ground: '#fff5e0' }, 'accent')).toBe('#1d1d1d');
     expect(inkOf(design, '#123456')).toBe('#123456');
     expect(readableOn('#10204a')).toBe('#ffffff');
+  });
+});
+
+describe('photos', () => {
+  const wide = { width: 400, height: 200 };
+
+  it('fill their frame without a gap', () => {
+    expect(cover(wide, WHOLE, 100, 100)).toEqual({ scale: 0.5, x: 0, y: 0 });
+    // At its edge, the photo ends with the frame: 200 points wide, 50 of them on each side.
+    expect(cover(wide, { ...WHOLE, x: 1, y: 1 }, 100, 100)).toEqual({ scale: 0.5, x: 50, y: 0 });
+    expect(cover(wide, { ...WHOLE, zoom: 2, y: -1 }, 100, 100)).toMatchObject({ scale: 1, y: -50 });
+    // Lying on its side
+    expect(cover(wide, { ...WHOLE, quarter: 1, y: 1 }, 100, 100)).toEqual({
+      scale: 0.5,
+      x: 0,
+      y: 50,
+    });
+  });
+
+  it('are known to the design, each of them once', () => {
+    const photo = (id: string): PhotoPart => ({
+      ...place,
+      id,
+      kind: 'photo',
+      photo: 'p1',
+      crop: WHOLE,
+      frame: 'circle',
+      size: 300,
+    });
+    const design: Design = {
+      motif: 'night',
+      palette: 0,
+      ground: 'motif',
+      parts: [photo('a'), text, photo('b')],
+    };
+    expect(photosOf(design)).toEqual(['p1']);
+    const behind = withGround(design, 'p2', WHOLE);
+    expect(photosOf(behind)).toEqual(['p1', 'p2']);
+    // Letters on a photo need light or shadow around them.
+    expect(behind.parts[1]).toMatchObject({ shadow: true });
+    expect(inkOf(behind, 'ink')).toBe(MOTIFS.night.palettes[0].ink);
   });
 });
 

@@ -10,6 +10,8 @@ import { HEIGHT, WIDTH, type Context } from '../draw';
 import type { FontId } from '../fonts';
 import { MOTIFS, type MotifId } from '../motifs';
 import { stickerOf, type StickerId } from '../stickers';
+import { frameOf, type FrameId } from './frames';
+import { aspectOf, type Crop } from './photos';
 
 /** A color of the card, which changes with its palette, or one of its own. */
 export type Ink = 'ink' | 'accent' | `#${string}`;
@@ -42,20 +44,36 @@ export interface StickerPart extends Part {
   readonly size: number;
   readonly mirrored: boolean;
 }
-export type DesignPart = TextPart | StickerPart;
+export interface PhotoPart extends Part {
+  readonly kind: 'photo';
+  /** The photo is kept apart from the design, see "photos.ts". */
+  readonly photo: string;
+  readonly crop: Crop;
+  readonly frame: FrameId;
+  /** The width of the frame. */
+  readonly size: number;
+}
+export type DesignPart = TextPart | StickerPart | PhotoPart;
 
 export interface Design {
   readonly motif: MotifId;
   readonly palette: number;
-  /** The whole motif, only its paper, or one color. */
-  readonly ground: 'motif' | 'paper' | `#${string}`;
+  /** The whole motif, only its paper, a photo, or one color. */
+  readonly ground: 'motif' | 'paper' | 'photo' | `#${string}`;
+  /** The photo of the background, which stays known when another one is tried. */
+  readonly photo?: {
+    readonly id: string;
+    readonly crop: Crop;
+    /** How much of the paper lies over it, from 0 to 1, so that the text can be read. */
+    readonly veil: number;
+  };
   /** From the back to the front. */
   readonly parts: readonly DesignPart[];
 }
 
 export const newId = (): string => crypto.randomUUID();
 
-export const SIZES = { text: [20, 360], sticker: [40, 1300] } as const;
+export const SIZES = { text: [20, 360], sticker: [40, 1300], photo: [100, 1500] } as const;
 const clamp = (value: number, least: number, most: number) =>
   Math.min(most, Math.max(least, value));
 
@@ -117,7 +135,10 @@ export function caught<T extends DesignPart>(part: T) {
   };
 }
 
-export const heightOf = (part: StickerPart): number => {
+export const heightOf = (part: StickerPart | PhotoPart): number => {
+  if (part.kind === 'photo') {
+    return part.size * (frameOf(part.frame).aspect ?? aspectOf(part.photo, part.crop));
+  }
   const { width, height } = stickerOf(part.sticker);
   return (part.size * height) / width;
 };
@@ -129,9 +150,7 @@ export function readableOn(color: string): '#1d1d1d' | '#ffffff' {
 }
 export function inkOf({ motif, palette, ground }: Design, color: Ink): string {
   if (color !== 'ink' && color !== 'accent') return color;
-  return ground === 'motif' || ground === 'paper'
-    ? MOTIFS[motif].palettes[palette]![color]
-    : readableOn(ground);
+  return ground.startsWith('#') ? readableOn(ground) : MOTIFS[motif].palettes[palette]![color];
 }
 
 /** Puts a part one step to the front or to the back. */
@@ -143,3 +162,19 @@ export function shifted(parts: readonly DesignPart[], id: string, by: 1 | -1) {
   [next[from], next[to]] = [next[to]!, next[from]!];
   return next;
 }
+
+/** The photos that a design needs. */
+export const photosOf = ({ parts, photo }: Design): readonly string[] => [
+  ...new Set([
+    ...parts.flatMap((part) => (part.kind === 'photo' ? [part.photo] : [])),
+    ...(photo ? [photo.id] : []),
+  ]),
+];
+
+/** Puts a photo behind everything, with light or shadow around the letters. */
+export const withGround = (design: Design, id: string, crop: Crop): Design => ({
+  ...design,
+  ground: 'photo',
+  photo: { id, crop, veil: 0.5 },
+  parts: design.parts.map((part) => (part.kind === 'text' ? { ...part, shadow: true } : part)),
+});
