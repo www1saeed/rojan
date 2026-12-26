@@ -1,5 +1,6 @@
 import type { PersonalEvent, PersonalOccurrence } from '@rojan/event-engine';
 import { createLocalizer, LOCALES, type Localizer } from '@rojan/localization';
+import { isTaskEvent } from '../tasks/model';
 
 /** An event as others should read it: "Birthday of Sara", and not only the name. */
 export const named = (l10n: Localizer, event: PersonalEvent): PersonalEvent =>
@@ -18,6 +19,7 @@ export const titlesOf = (event: PersonalEvent): readonly string[] =>
 /** The title of one occurrence, with the age if it is known. */
 export function titleOf(l10n: Localizer, { event, step }: PersonalOccurrence): string {
   const { title } = named(l10n, event);
+  if (isTaskEvent(event)) return `☐ ${title}`;
   // Step 0 is the day of the birth itself.
   return event.person?.yearKnown && step > 0
     ? l10n.text('person.age', { title, age: step })

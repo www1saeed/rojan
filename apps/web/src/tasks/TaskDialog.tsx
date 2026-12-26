@@ -1,0 +1,326 @@
+import { checkTask, dayToIso, MAX_STEPS, type Step, type Task } from '@rojan/event-engine';
+import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { engine } from '../calendar';
+import { Choice } from '../Choice';
+import { useApp } from '../context';
+import { DateInput } from '../DateInput';
+import { dateFields, tryReadDate, type DateFields } from '../event-draft';
+import { IconButton } from '../IconButton';
+import { askForReminders } from '../notification-state';
+import { ReminderStatus } from '../ReminderStatus';
+import { useScience } from '../science/use-science';
+import { viewerZone } from '../settings';
+import { TimeInput } from '../TimeInput';
+import { dayOf, newSteps, taskEvents } from './model';
+import { TEXTS } from './texts';
+import './tasks.css';
+
+const NONE = 'none';
+const ALL_DAY = [NONE, -540, 900] as const;
+const TIMED = [NONE, 0, 10, 30, 60, 1440] as const;
+type Reminder = (typeof ALL_DAY)[number] | (typeof TIMED)[number];
+
+/** Creates or edits a task. */
+export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: () => void }) {
+  const { settings, personal, change, today } = useApp();
+  const { l10n, text } = useScience(TEXTS);
+  const { primary } = settings;
+  const { lists = [] } = personal.data;
+  const ref = useRef<HTMLDialogElement>(null);
+  const dirty = useRef(false);
+  const lastInput = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  const fields = (day: number): DateFields => dateFields(day, primary, l10n.number);
+  const [title, setTitle] = useState(task.title ?? '');
+  const [listId, setListId] = useState(task.listId ?? '');
+  const [date, setDate] = useState<DateFields | null>(() => {
+    const day = dayOf(task as Task);
+    return day === undefined ? null : fields(day);
+  });
+  const [time, setTime] = useState(task.time?.at ?? '');
+  const [reminder, setReminder] = useState<Reminder>((task.reminder ?? NONE) as Reminder);
+  const [notes, setNotes] = useState(task.notes ?? '');
+  const [steps, setSteps] = useState<readonly Step[]>(task.steps ?? []);
+  const [draft, setDraft] = useState('');
+  const [problem, setProblem] = useState<'title' | 'date' | 'time' | 'malformed' | null>(null);
+
+  const known: readonly Reminder[] = time ? TIMED : ALL_DAY;
+  // A choice for a time makes no sense without one, and the other way round.
+  const remind = known.includes(reminder) ? reminder : reminder === task.reminder ? reminder : NONE;
+  const options = known.includes(remind) ? known : [...known, remind];
+  const nameOf = (option: Reminder): string => {
+    if (option === NONE) return text('never');
+    if (!time && option === -540) return text('morning');
+    if (!time && option === 900) return text('evening');
+    if (option === 0) return text('onTime');
+    if (option === 60) return text('hour');
+    if (option === 1440) return text('dayBefore');
+    return text('before', { count: option });
+  };
+
+  const add = (texts: readonly string[]) => {
+    setSteps((current) => [...current, ...newSteps(texts)].slice(0, MAX_STEPS));
+    setDraft('');
+  };
+  const save = async () => {
+    const day = date ? tryReadDate(date, primary) : undefined;
+    if (!title.trim()) return setProblem('title');
+    if (date && day === undefined) return setProblem('date');
+    // A time that cannot be read must not get lost without a word.
+    const typed = ref.current?.querySelector<HTMLInputElement>('input.time')?.value ?? '';
+    if (date && typed.trim() && !time) return setProblem('time');
+    const now = new Date().toISOString();
+    const checked = checkTask(engine, {
+      id: task.id ?? crypto.randomUUID(),
+      title,
+      notes: notes.trim(),
+      listId,
+      ...(day === undefined ? {} : { due: dayToIso(engine, day) }),
+      // The zone stays, unless the time is another one.
+      ...(time
+        ? { time: time === task.time?.at ? task.time : { at: time, zone: viewerZone(settings) } }
+        : {}),
+      ...(remind === NONE ? {} : { reminder: remind }),
+      steps: [...steps.filter((step) => step.text.trim()), ...newSteps([draft])].slice(
+        0,
+        MAX_STEPS,
+      ),
+      doneAt: task.doneAt,
+      createdAt: task.createdAt ?? now,
+      updatedAt: now,
+    });
+    if ('problem' in checked) {
+      return setProblem(checked.problem === 'date' ? 'date' : 'malformed');
+    }
+    askForReminders(taskEvents([checked.value]));
+    const stored = await change(
+      { tasks: { put: [checked.value] } },
+      text('saved', { title: checked.value.title }),
+    );
+    if (stored) onClose();
+  };
+  const remove = async () => {
+    const stored = await change(
+      { tasks: { remove: [task.id!] } },
+      text('deleted', { title: task.title! }),
+    );
+    if (stored) onClose();
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="task-dialog-title"
+      onCancel={(e) => {
+        // Escape must not discard input; the Cancel button does.
+        if (dirty.current) e.preventDefault();
+      }}
+      onClose={(e) => {
+        if (!e.currentTarget.open) onClose();
+      }}
+    >
+      <form
+        className="event-form task-form"
+        noValidate
+        onChange={() => (dirty.current = true)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <h2 id="task-dialog-title">{text(task.id ? 'edit' : 'new')}</h2>
+        <label>
+          {text('name')}
+          <input
+            dir="auto"
+            autoComplete="off"
+            maxLength={300}
+            value={title}
+            aria-invalid={problem === 'title'}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        {lists.length > 0 && (
+          <Choice
+            label={text('list')}
+            value={listId}
+            options={['', ...lists.map(({ id }) => id)]}
+            name={(id) => lists.find((list) => list.id === id)?.name ?? text('noList')}
+            onChange={setListId}
+          />
+        )}
+        <fieldset className="task-steps">
+          <legend>{text('steps')}</legend>
+          {steps.length > 0 && (
+            <ul>
+              {steps.map((step, i) => {
+                const set = (part: Partial<Step>) =>
+                  setSteps(
+                    steps.map((other) => (other.id === step.id ? { ...step, ...part } : other)),
+                  );
+                return (
+                  <li key={step.id}>
+                    <input
+                      type="checkbox"
+                      aria-label={text('stepDone', { number: i + 1 })}
+                      checked={step.done}
+                      onChange={(e) => set({ done: e.target.checked })}
+                    />
+                    <input
+                      dir="auto"
+                      autoComplete="off"
+                      maxLength={300}
+                      aria-label={text('step', { number: i + 1 })}
+                      value={step.text}
+                      onChange={(e) => set({ text: e.target.value })}
+                    />
+                    <IconButton
+                      icon={X}
+                      label={text('removeStep', { number: i + 1 })}
+                      onClick={() => {
+                        dirty.current = true;
+                        setSteps(steps.filter(({ id }) => id !== step.id));
+                        lastInput.current?.focus();
+                      }}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {steps.length < MAX_STEPS ? (
+            <div className="task-step-new">
+              <input
+                ref={lastInput}
+                dir="auto"
+                autoComplete="off"
+                maxLength={300}
+                placeholder={text('addStep')}
+                aria-label={text('addStep')}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter adds the item; it saves the task only when there is none to add.
+                  if (e.key !== 'Enter' || !draft.trim() || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  add([draft]);
+                }}
+                onPaste={(e) => {
+                  const lines = e.clipboardData.getData('text').split(/\r?\n/);
+                  if (lines.filter((line) => line.trim()).length < 2) return;
+                  e.preventDefault();
+                  dirty.current = true;
+                  add([draft, ...lines]);
+                }}
+              />
+              <IconButton
+                icon={Plus}
+                label={text('addStep')}
+                disabled={!draft.trim()}
+                onClick={() => {
+                  add([draft]);
+                  lastInput.current?.focus();
+                }}
+              />
+            </div>
+          ) : (
+            <p className="hint">{text('full', { count: MAX_STEPS })}</p>
+          )}
+          <p className="hint">{text('stepHint')}</p>
+          {steps.some(({ done }) => done) && (
+            <button
+              type="button"
+              onClick={() => {
+                dirty.current = true;
+                setSteps(steps.map((step) => ({ ...step, done: false })));
+              }}
+            >
+              <RotateCcw size={18} aria-hidden="true" />
+              {text('reset')}
+            </button>
+          )}
+        </fieldset>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={date !== null}
+            onChange={(e) => setDate(e.target.checked ? fields(today) : null)}
+          />
+          {text('hasDay')}
+        </label>
+        {date && (
+          <>
+            <div className="card-actions">
+              {([0, 1] as const).map((days) => (
+                <button key={days} type="button" onClick={() => setDate(fields(today + days))}>
+                  {text(days === 0 ? 'today' : 'tomorrow')}
+                </button>
+              ))}
+            </div>
+            <div className="fields">
+              <DateInput
+                calendar={primary}
+                value={date}
+                invalid={problem === 'date'}
+                onChange={setDate}
+              />
+              <label>
+                {text('time')}
+                <TimeInput
+                  value={time}
+                  onChange={(next) => {
+                    dirty.current = true;
+                    setTime(next);
+                  }}
+                />
+              </label>
+            </div>
+            <Choice
+              label={text('reminder')}
+              value={remind}
+              options={options}
+              name={nameOf}
+              onChange={setReminder}
+            />
+            {remind !== NONE && <ReminderStatus />}
+          </>
+        )}
+        <label>
+          {l10n.text('event.description')}
+          <textarea
+            dir="auto"
+            rows={2}
+            maxLength={20000}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </label>
+        <p role="alert" className="error">
+          {problem && l10n.text(`problem.${problem}`)}
+        </p>
+        <div className="actions sticky">
+          <button type="submit" className="primary">
+            <Check size={18} aria-hidden="true" />
+            {l10n.text('event.save')}
+          </button>
+          <button type="button" onClick={onClose}>
+            <X size={18} aria-hidden="true" />
+            {l10n.text('event.cancel')}
+          </button>
+          {task.id && (
+            <button type="button" className="danger" onClick={() => void remove()}>
+              <Trash2 size={18} aria-hidden="true" />
+              {l10n.text('event.delete')}
+            </button>
+          )}
+        </div>
+      </form>
+    </dialog>
+  );
+}

@@ -1,24 +1,26 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
 import type { PersonalChange } from './repository';
-import type { Category, Deletion, PersonalData, PersonalEvent } from './types';
-import { checkCategory, checkDeletion, checkEvent } from './validation';
+import type { Category, Deletion, PersonalData, PersonalEvent, Task, TaskList } from './types';
+import { checkCategory, checkDeletion, checkEvent, checkTask, checkTaskList } from './validation';
 
 export const BACKUP_FORMAT = 'rojan-backup';
 /**
  * Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons.
  * 4: encrypted with a password. The app encrypts and decrypts; this package only sees what is inside.
- * 5: the first Monday of a month.
+ * 5: the first Monday of a month. 6: tasks.
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 /** A file with a password; what is inside has a version of its own. */
 export const ENCRYPTED_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
-const versionFor = ({ events }: PersonalData): number =>
-  events.some(({ recurrence }) => recurrence?.position)
-    ? 5
-    : events.some(({ person }) => person)
-      ? 3
-      : 2;
+const versionFor = ({ events, tasks, lists }: PersonalData): number =>
+  tasks?.length || lists?.length
+    ? 6
+    : events.some(({ recurrence }) => recurrence?.position)
+      ? 5
+      : events.some(({ person }) => person)
+        ? 3
+        : 2;
 
 export interface Backup {
   readonly createdAt: string;
@@ -70,20 +72,38 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     categories.push(checked.value);
   }
-  const deletions: Deletion[] = [];
-  // Older backups have none.
-  if (file.deletions !== undefined && !Array.isArray(file.deletions)) {
-    return { problem: 'invalid-entry' };
+  // Older backups have none of these.
+  for (const list of [file.tasks, file.lists, file.deletions]) {
+    if (list !== undefined && !Array.isArray(list)) return { problem: 'invalid-entry' };
   }
+  const tasks: Task[] = [];
+  for (const entry of (file.tasks as unknown[] | undefined) ?? []) {
+    const checked = checkTask(engine, entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    tasks.push(checked.value);
+  }
+  const lists: TaskList[] = [];
+  for (const entry of (file.lists as unknown[] | undefined) ?? []) {
+    const checked = checkTaskList(entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    lists.push(checked.value);
+  }
+  const deletions: Deletion[] = [];
   for (const entry of (file.deletions as unknown[] | undefined) ?? []) {
     const checked = checkDeletion(entry);
     if ('problem' in checked) return { problem: 'invalid-entry' };
     deletions.push(checked.value);
   }
-  for (const list of [events, categories, deletions]) {
+  for (const list of [events, categories, tasks, lists, deletions]) {
     if (new Set(list.map(({ id }) => id)).size !== list.length) return { problem: 'invalid-entry' };
   }
-  const data = { events, categories, ...(deletions.length > 0 ? { deletions } : {}) };
+  const data = {
+    events,
+    categories,
+    ...(tasks.length > 0 ? { tasks } : {}),
+    ...(lists.length > 0 ? { lists } : {}),
+    ...(deletions.length > 0 ? { deletions } : {}),
+  };
   return { backup: { createdAt, data, settings } };
 }
 
@@ -96,7 +116,18 @@ export function restoreChange(
   current: PersonalData,
   backup: PersonalData,
   mode: RestoreMode,
-): Required<Pick<PersonalChange, 'events' | 'categories'>> {
+): Required<Omit<PersonalChange, 'deletions'>> {
+  type Dated = { readonly id: string; readonly updatedAt: string };
+  const dated = <T extends Dated>(own: readonly T[] = [], other: readonly T[] = []) => {
+    const known = new Map(own.map((record) => [record.id, record]));
+    if (mode === 'merge') {
+      return { put: other.filter((r) => r.updatedAt > (known.get(r.id)?.updatedAt ?? '')) };
+    }
+    return {
+      put: other.filter((r) => differs(known.get(r.id), r)),
+      remove: missing(own, other),
+    };
+  };
   const events = new Map(current.events.map((event) => [event.id, event]));
   const categories = new Map(current.categories.map((category) => [category.id, category]));
   const differs = (a: object | undefined, b: object): boolean =>
@@ -117,6 +148,8 @@ export function restoreChange(
         put: backup.categories.filter((category) => differs(categories.get(category.id), category)),
         remove: missing(current.categories, backup.categories),
       },
+      tasks: dated(current.tasks, backup.tasks),
+      lists: dated(current.lists, backup.lists),
     };
   }
   return {
@@ -127,5 +160,7 @@ export function restoreChange(
       }),
     },
     categories: { put: backup.categories.filter(({ id }) => !categories.has(id)) },
+    tasks: dated(current.tasks, backup.tasks),
+    lists: dated(current.lists, backup.lists),
   };
 }

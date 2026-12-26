@@ -1,9 +1,7 @@
 import type { CalendarEngine } from '@rojan/calendar-core';
 import type { PersonalDataRepository } from '@rojan/event-engine';
 import { lazyDatabase } from './database';
-import { checkRecords } from './records';
-
-const TABLES = ['events', 'categories', 'deletions'] as const;
+import { checkRecords, TABLES } from './records';
 
 export function createIndexedDbRepository(
   engine: CalendarEngine,
@@ -15,12 +13,16 @@ export function createIndexedDbRepository(
   return {
     async load() {
       const transaction = (await database()).transaction(TABLES);
-      const [events, categories, deletions] = await Promise.all([
-        transaction.objectStore('events').getAll(),
-        transaction.objectStore('categories').getAll(),
-        transaction.objectStore('deletions').getAll(),
+      const all = (name: (typeof TABLES)[number]) =>
+        transaction.objectStore(name).getAll() as Promise<unknown[]>;
+      const [events, categories, tasks, lists, deletions] = await Promise.all([
+        all('events'),
+        all('categories'),
+        all('tasks'),
+        all('lists'),
+        all('deletions'),
       ]);
-      return checkRecords(engine, events, categories, deletions);
+      return checkRecords(engine, { events, categories, tasks, lists, deletions });
     },
 
     async apply(change) {

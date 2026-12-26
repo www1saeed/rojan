@@ -3,28 +3,43 @@ import {
   checkCategory,
   checkDeletion,
   checkEvent,
+  checkTask,
+  checkTaskList,
+  type PersonalChange,
   type Checked,
   type PersonalDataRepository,
 } from '@rojan/event-engine';
 
 type Loaded = Awaited<ReturnType<PersonalDataRepository['load']>>;
 
+export const TABLES = [
+  'events',
+  'categories',
+  'tasks',
+  'lists',
+  'deletions',
+] as const satisfies (keyof PersonalChange)[];
+
 /** Checks what was stored. Unreadable records are counted and stay where they are. */
 export function checkRecords(
   engine: CalendarEngine,
-  events: readonly unknown[],
-  categories: readonly unknown[],
-  deletions: readonly unknown[],
+  stored: Record<keyof PersonalChange, readonly unknown[]>,
 ): Loaded {
   const valid = <T>(records: Checked<T>[]): T[] =>
     records.flatMap((record) => ('value' in record ? [record.value] : []));
+  const { events, categories, deletions } = stored;
+  const tasks = valid(stored.tasks.map((record) => checkTask(engine, record)));
+  const lists = valid(stored.lists.map((record) => checkTaskList(record)));
   // A broken one is no loss for the user, so it is not counted.
   const gone = valid(deletions.map((record) => checkDeletion(record)));
   const data = {
     events: valid(events.map((record) => checkEvent(engine, record))),
     categories: valid(categories.map((record) => checkCategory(record))),
+    ...(tasks.length > 0 ? { tasks } : {}),
+    ...(lists.length > 0 ? { lists } : {}),
     ...(gone.length > 0 ? { deletions: gone } : {}),
   };
-  const total = events.length + categories.length;
-  return { data, unreadable: total - data.events.length - data.categories.length };
+  const total = events.length + categories.length + stored.tasks.length + stored.lists.length;
+  const readable = data.events.length + data.categories.length + tasks.length + lists.length;
+  return { data, unreadable: total - readable };
 }

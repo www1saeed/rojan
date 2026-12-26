@@ -4,10 +4,14 @@ import { useApp, usePersonalEvents } from '../context';
 import { DateList, OccasionList, OccasionNote } from '../DateList';
 import { EventList } from '../EventList';
 import { QuickEntry } from '../quick/QuickEntry';
+import { to } from '../pages/addresses';
 import { PrayerTimes } from '../PrayerTimes';
+import { overdueCount } from '../tasks/model';
+import { TEXTS } from '../tasks/texts';
 
 export function DayDetails() {
-  const { l10n, settings, selected, occasions, createEvent } = useApp();
+  const { l10n, settings, selected, today, personal, occasions, createEvent } = useApp();
+  const overdue = overdueCount(personal.data.tasks, today);
   const events = usePersonalEvents(selected);
   const found = occasions(selected);
   return (
@@ -34,6 +38,13 @@ export function DayDetails() {
         </button>
       </div>
       <QuickEntry />
+      {selected === today && overdue > 0 && (
+        <p>
+          <a href={to('tasks', l10n.locale)}>
+            {l10n.number(TEXTS[l10n.locale].overdueCount.replace('{count}', String(overdue)))}
+          </a>
+        </p>
+      )}
       {events.length > 0 ? (
         <EventList day={selected} occurrences={events} cards />
       ) : (

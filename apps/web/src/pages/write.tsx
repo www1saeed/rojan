@@ -73,6 +73,7 @@ function state(locale: Locale): AppState {
     change: () => Promise.resolve(false),
     createEvent: nothing,
     openEvent: nothing,
+    openTask: nothing,
   };
 }
 

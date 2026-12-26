@@ -4,6 +4,7 @@ import {
   occurrencesBetween,
   type PersonalChange,
   type PersonalOccurrence,
+  type Task,
 } from '@rojan/event-engine';
 import { createLocalizer, direction } from '@rojan/localization';
 import {
@@ -72,6 +73,8 @@ import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
 import { SettingsView } from './views/SettingsView';
 import { dataIn } from './share/link';
+import { taskEvents, taskOf } from './tasks/model';
+import { TaskDialog } from './tasks/TaskDialog';
 import { useOpenAlerts } from './ramadan/use-open-alerts';
 import { alertPlan } from './prayer-alerts';
 import { widgetContent } from './widget';
@@ -99,6 +102,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'age',
   'cards',
   'event',
+  'tasks',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -112,6 +116,7 @@ const AgeView = later(() => import('./dates/AgeView'));
 const BirthdaysView = later(() => import('./people/BirthdaysView'));
 const CardsView = later(() => import('./cards/CardsView'));
 const SharedEventView = later(() => import('./share/SharedEventView'));
+const TasksView = later(() => import('./tasks/TasksView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
@@ -126,6 +131,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   age: AgeView,
   cards: CardsView,
   event: SharedEventView,
+  tasks: TasksView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
@@ -174,7 +180,8 @@ interface Message {
 
 type OpenDialog =
   | { readonly day: DayNumber; readonly draft?: EventDraft }
-  | { readonly occurrence: PersonalOccurrence };
+  | { readonly occurrence: PersonalOccurrence }
+  | { readonly task: Partial<Task> };
 
 export function App({ initial }: { initial: Settings }) {
   const [stored, setSettings] = useState(initial);
@@ -257,7 +264,9 @@ export function App({ initial }: { initial: Settings }) {
   );
 
   const zone = useZone(settings);
-  const { events, categories: ownCategories } = personal.data;
+  const { events, categories: ownCategories, tasks } = personal.data;
+  // Tasks with a day are shown and reminded of like events, but they are not in the lists of events.
+  const withTasks = useMemo(() => [...events, ...taskEvents(tasks)], [events, tasks]);
   const { occurrences: deviceEvents, need: needEvents } = useDeviceEvents(
     zone,
     l10n.text('device.untitled'),
@@ -265,12 +274,12 @@ export function App({ initial }: { initial: Settings }) {
   const ownIds = useMemo(() => new Set(events.map(({ id }) => id)), [events]);
   const personalEvents = useCallback(
     (first: DayNumber, last = first) => {
-      const own = occurrencesBetween(engine, events, first, last, zone);
+      const own = occurrencesBetween(engine, withTasks, first, last, zone);
       const near = deviceEvents.filter((o) => o.firstDay <= last && o.lastDay >= first);
       const others = withoutCopies(own, near, ownIds);
       return others.length > 0 ? [...own, ...others].sort(byTime) : own;
     },
-    [events, ownIds, deviceEvents, zone],
+    [withTasks, ownIds, deviceEvents, zone],
   );
 
   const describe = useCallback(
@@ -284,7 +293,7 @@ export function App({ initial }: { initial: Settings }) {
   const reminders = useReminders({
     titled,
     log: storage.reminders,
-    events,
+    events: withTasks,
     ready: personal.status === 'ready',
     zone,
     describe,
@@ -321,10 +330,10 @@ export function App({ initial }: { initial: Settings }) {
   const loading = personal.status === 'loading';
   useEffect(() => {
     if (loading || !platform.widget) return;
-    const content = widgetContent(settings, occasions, events, today);
+    const content = widgetContent(settings, occasions, withTasks, today);
     platform.widget.update(content).catch(() => undefined);
     // The texts of events depend on the zone as well.
-  }, [loading, settings, occasions, events, today, zone]);
+  }, [loading, settings, occasions, withTasks, today, zone]);
 
   useOpenAlerts(settings, today);
   useEffect(() => {
@@ -393,13 +402,16 @@ export function App({ initial }: { initial: Settings }) {
     change,
     createEvent: (day, draft) => setDialog({ day, ...(draft ? { draft } : {}) }),
     openEvent: (occurrence) => {
-      if (!isFromDevice(occurrence)) setDialog({ occurrence });
+      const task = taskOf(occurrence.event, personal.data);
+      if (task) setDialog({ task });
+      else if (!isFromDevice(occurrence)) setDialog({ occurrence });
       else {
         platform.deviceCalendars
           ?.open(occurrence.device)
           .catch(() => setMessage({ text: l10n.text('device.open.failed') }));
       }
     },
+    openTask: (task) => setDialog({ task }),
   };
   const hasPeriod = !WITHOUT_PERIOD.includes(view);
 
@@ -484,7 +496,9 @@ export function App({ initial }: { initial: Settings }) {
       <BackToTop />
       <Tooltip />
       {dialog &&
-        ('occurrence' in dialog && dialog.occurrence.event.person ? (
+        ('task' in dialog ? (
+          <TaskDialog task={dialog.task} onClose={() => setDialog(null)} />
+        ) : 'occurrence' in dialog && dialog.occurrence.event.person ? (
           <PersonDialog
             key={dialog.occurrence.event.id}
             event={dialog.occurrence.event}

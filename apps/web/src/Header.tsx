@@ -16,6 +16,7 @@ import {
   Printer,
   Rss,
   SlidersHorizontal,
+  SquareCheckBig,
   Sparkles,
   Sun,
   WifiOff,
@@ -49,10 +50,11 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   age: Hourglass,
   cards: Gift,
   event: CalendarPlus,
+  tasks: SquareCheckBig,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];
-const MORE_VIEWS: readonly View[] = ['birthdays', 'occasions', 'converter', 'settings'];
+const MORE_VIEWS: readonly View[] = ['tasks', 'birthdays', 'occasions', 'converter', 'settings'];
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const { l10n } = useApp();

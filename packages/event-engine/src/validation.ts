@@ -15,6 +15,10 @@ import {
   PERSON_KINDS,
   type Person,
   type Deletion,
+  MAX_STEPS,
+  type Step,
+  type Task,
+  type TaskList,
 } from './types';
 
 export type Problem =
@@ -202,12 +206,6 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
         ...(isEmpty(p.group) ? {} : { group: text(p.group, 'malformed', MAX_GROUP).trim() }),
       };
     };
-    const timestamp = (value: unknown): string => {
-      if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
-        throw new Rejected('malformed');
-      }
-      return new Date(value).toISOString();
-    };
     return {
       id: text(f.id, 'malformed', MAX_ID),
       title: text(f.title, 'title', MAX_TITLE).trim(),
@@ -229,6 +227,75 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
     };
   });
 }
+
+const timestamp = (value: unknown): string => {
+  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
+    throw new Rejected('malformed');
+  }
+  return new Date(value).toISOString();
+};
+
+export const checkTask = (engine: CalendarEngine, input: unknown): Checked<Task> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    let due: string | undefined;
+    if (!isEmpty(f.due)) {
+      due = matching(f.due, /^\d{4}-\d{2}-\d{2}$/, 'date');
+      try {
+        isoToDay(engine, due);
+      } catch {
+        throw new Rejected('date');
+      }
+    }
+    let time: Task['time'];
+    if (due && f.time !== undefined) {
+      const t = fields(f.time, 'time');
+      time = {
+        at: matching(t.at, /^([01]\d|2[0-3]):[0-5]\d$/, 'time'),
+        zone: text(t.zone, 'time-zone'),
+      };
+      if (!isTimeZone(time.zone)) throw new Rejected('time-zone');
+    }
+    const reminder =
+      due && f.reminder !== undefined
+        ? integer(f.reminder, time ? 0 : 1 - DAY_MINUTES, MAX_REMINDER_MINUTES, 'reminder')
+        : undefined;
+    const listed = f.steps === undefined ? [] : f.steps;
+    if (!Array.isArray(listed) || listed.length > MAX_STEPS) throw new Rejected('malformed');
+    const steps = listed.map((step): Step => {
+      const s = fields(step, 'malformed');
+      return {
+        id: text(s.id, 'malformed'),
+        text: text(s.text, 'title', MAX_TITLE).trim(),
+        done: oneOf(s.done, [true, false], 'malformed'),
+      };
+    });
+    if (new Set(steps.map(({ id }) => id)).size !== steps.length) throw new Rejected('malformed');
+    return {
+      id: text(f.id, 'malformed', MAX_ID),
+      title: text(f.title, 'title', MAX_TITLE).trim(),
+      ...(isEmpty(f.notes) ? {} : { notes: text(f.notes, 'malformed', MAX_TEXT) }),
+      ...(isEmpty(f.listId) ? {} : { listId: text(f.listId, 'malformed') }),
+      ...(due ? { due } : {}),
+      ...(time ? { time } : {}),
+      ...(reminder === undefined ? {} : { reminder }),
+      ...(steps.length > 0 ? { steps } : {}),
+      ...(isEmpty(f.doneAt) ? {} : { doneAt: timestamp(f.doneAt) }),
+      createdAt: timestamp(f.createdAt),
+      updatedAt: timestamp(f.updatedAt),
+    };
+  });
+
+export const checkTaskList = (input: unknown): Checked<TaskList> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    return {
+      id: text(f.id, 'malformed'),
+      name: text(f.name, 'title', MAX_TITLE).trim(),
+      createdAt: timestamp(f.createdAt),
+      updatedAt: timestamp(f.updatedAt),
+    };
+  });
 
 export const checkDeletion = (input: unknown): Checked<Deletion> =>
   check(() => {

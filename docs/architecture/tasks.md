@@ -1,0 +1,16 @@
+# Tasks
+
+`apps/web/src/tasks/`; the records are checked in `packages/event-engine` (`checkTask`, `checkTaskList`).
+
+- **A task** has a title and, if wanted, a day, a time, one reminder, notes, a list and a checklist of up to 100 items. The
+  checklist is part of its task and not a record of its own. **A list** has only a name; if it is deleted, its tasks stay.
+- **Stored** in tables of their own (`tasks`, `lists`), next to the events. A backup with tasks has version 6, so that older
+  versions refuse it instead of losing the tasks. A backup without tasks stays readable for them.
+- **Exchange between devices:** the later version of a task counts, and so does a later deletion. Unlike events, nobody is asked,
+  because tasks change often. Two devices that tick different items of the same checklist keep only the later one.
+- **In the calendar:** `taskEvents` turns open tasks with a day into events with the ID `task:…`. All views, the reminders and the
+  widgets take them like events. They are never stored, exported or searched in this form.
+- **One line:** `readTask` uses the parser of the quick entry for events. If the text names a repetition or several days, it stays
+  as it is, because tasks have neither.
+- Tasks do not repeat. For that, there are events.
+- The checklist for Nowruz stays on its page, because its days follow from the year.

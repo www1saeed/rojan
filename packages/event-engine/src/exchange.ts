@@ -61,6 +61,38 @@ export function compareData(mine: PersonalData, theirs: PersonalData): Compariso
   return { added, differences, stayDeleted };
 }
 
+/** Tasks change often and matter less, so the later version counts and nobody is asked. */
+function newer<T extends { readonly id: string; readonly updatedAt: string }>(
+  mine: readonly T[] = [],
+  theirs: readonly T[] = [],
+  myDeletions: ReadonlyMap<string, Deletion>,
+  theirDeletions: ReadonlyMap<string, Deletion>,
+): { put: T[]; remove: string[] } {
+  const own = byId(mine);
+  const present = byId(theirs);
+  return {
+    put: theirs.filter(
+      ({ id, updatedAt }) =>
+        updatedAt > (own.get(id)?.updatedAt ?? myDeletions.get(id)?.deletedAt ?? ''),
+    ),
+    remove: mine
+      .filter(
+        ({ id, updatedAt }) =>
+          !present.has(id) && (theirDeletions.get(id)?.deletedAt ?? '') > updatedAt,
+      )
+      .map(({ id }) => id),
+  };
+}
+
+/** What an exchange does to tasks and their lists. */
+export function exchangeTasks(mine: PersonalData, theirs: PersonalData) {
+  const deletions = [byId(mine.deletions), byId(theirs.deletions)] as const;
+  return {
+    tasks: newer(mine.tasks, theirs.tasks, ...deletions),
+    lists: newer(mine.lists, theirs.lists, ...deletions),
+  };
+}
+
 /**
  * The change that brings this device to the common state. A choice against the later version gets the
  * time of now, so that the other device follows it at the next exchange.
@@ -103,7 +135,17 @@ export function exchangeChange(
   const lostCategories = mine.categories.filter(lost).map(({ id }) => id);
 
   // Both devices remember all deletions, so that a third one learns of them, too.
-  const kept = new Set([...events, ...mine.categories, ...newCategories].map(({ id }) => id));
+  const { tasks, lists } = exchangeTasks(mine, theirs);
+  const lostTasks = new Set([...tasks.remove, ...lists.remove]);
+  const withTasks = [...(mine.tasks ?? []), ...(mine.lists ?? []), ...tasks.put, ...lists.put];
+  const kept = new Set(
+    [
+      ...events,
+      ...mine.categories,
+      ...newCategories,
+      ...withTasks.filter(({ id }) => !lostTasks.has(id)),
+    ].map(({ id }) => id),
+  );
   for (const deletion of theirs.deletions ?? []) {
     const { id, deletedAt } = deletion;
     if (deletions.has(id) || (kept.has(id) && !lostCategories.includes(id))) continue;
@@ -112,6 +154,8 @@ export function exchangeChange(
   return {
     events: { put, remove },
     categories: { put: newCategories, remove: lostCategories },
+    tasks,
+    lists,
     deletions: { put: [...deletions.values()], remove: [] },
   };
 }

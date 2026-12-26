@@ -1,4 +1,4 @@
-import type { Category, Deletion, PersonalData, PersonalEvent } from './types';
+import type { Category, Deletion, PersonalData, PersonalEvent, Task, TaskList } from './types';
 
 interface RecordChange<T> {
   /** Records to add or to replace. */
@@ -11,6 +11,8 @@ interface RecordChange<T> {
 export interface PersonalChange {
   readonly events?: RecordChange<PersonalEvent>;
   readonly categories?: RecordChange<Category>;
+  readonly tasks?: RecordChange<Task>;
+  readonly lists?: RecordChange<TaskList>;
   readonly deletions?: RecordChange<Deletion>;
 }
 
@@ -32,9 +34,13 @@ function applyRecords<T extends { readonly id: string }>(
 
 export function applyChange(data: PersonalData, change: PersonalChange): PersonalData {
   const deletions = applyRecords(data.deletions ?? [], change.deletions);
+  const tasks = applyRecords(data.tasks ?? [], change.tasks);
+  const lists = applyRecords(data.lists ?? [], change.lists);
   return {
     events: applyRecords(data.events, change.events),
     categories: applyRecords(data.categories, change.categories),
+    ...(tasks.length > 0 ? { tasks } : {}),
+    ...(lists.length > 0 ? { lists } : {}),
     ...(deletions.length > 0 ? { deletions } : {}),
   };
 }
@@ -48,9 +54,10 @@ export function withDeletions(
   change: PersonalChange,
   now: string,
 ): PersonalChange {
-  const { events, categories, deletions } = change;
-  const removed = [...(events?.remove ?? []), ...(categories?.remove ?? [])];
-  const stored = [...(events?.put ?? []), ...(categories?.put ?? [])].map(({ id }) => id);
+  const { events, categories, tasks, lists, deletions } = change;
+  const changes = [events, categories, tasks, lists];
+  const removed = changes.flatMap((records) => records?.remove ?? []);
+  const stored = changes.flatMap((records) => (records?.put ?? []).map(({ id }) => id));
   const given = new Set(deletions?.put?.map(({ id }) => id));
   const put = [
     ...(deletions?.put ?? []),
@@ -59,11 +66,13 @@ export function withDeletions(
   const gone = new Set(put.map(({ id }) => id));
   const remove = [...(deletions?.remove ?? []), ...stored].filter((id) => !gone.has(id));
   const deletedAt = new Map(data.deletions?.map((deletion) => [deletion.id, deletion.deletedAt]));
-  const back = (event: PersonalEvent): PersonalEvent =>
-    event.updatedAt <= (deletedAt.get(event.id) ?? '') ? { ...event, updatedAt: now } : event;
+  const back = <T extends { readonly id: string; readonly updatedAt: string }>(record: T): T =>
+    record.updatedAt <= (deletedAt.get(record.id) ?? '') ? { ...record, updatedAt: now } : record;
   return {
     ...change,
     ...(events?.put ? { events: { ...events, put: events.put.map(back) } } : {}),
+    ...(tasks?.put ? { tasks: { ...tasks, put: tasks.put.map(back) } } : {}),
+    ...(lists?.put ? { lists: { ...lists, put: lists.put.map(back) } } : {}),
     deletions: { put, remove },
   };
 }
@@ -82,5 +91,7 @@ function invertRecords<T extends { readonly id: string }>(
 export const invertChange = (data: PersonalData, change: PersonalChange): PersonalChange => ({
   events: invertRecords(data.events, change.events),
   categories: invertRecords(data.categories, change.categories),
+  ...(change.tasks ? { tasks: invertRecords(data.tasks ?? [], change.tasks) } : {}),
+  ...(change.lists ? { lists: invertRecords(data.lists ?? [], change.lists) } : {}),
   ...(change.deletions ? { deletions: invertRecords(data.deletions ?? [], change.deletions) } : {}),
 });

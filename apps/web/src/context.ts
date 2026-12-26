@@ -1,7 +1,7 @@
 import type { EventDraft } from './event-draft';
 import type { CalendarKind, DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
-import type { Category, PersonalChange, PersonalOccurrence } from '@rojan/event-engine';
+import type { Category, PersonalChange, PersonalOccurrence, Task } from '@rojan/event-engine';
 import type { Localizer } from '@rojan/localization';
 import { createContext, useContext, useEffect } from 'react';
 import type { Settings } from './settings';
@@ -32,6 +32,8 @@ export interface AppState {
   /** Opens the form for a new event, which can be filled in already. */
   createEvent(day: DayNumber, draft?: EventDraft): void;
   openEvent(occurrence: PersonalOccurrence): void;
+  /** Opens the form for a task, or for a new one that can be filled in already. */
+  openTask(task: Partial<Task>): void;
 }
 
 export const AppContext = createContext<AppState | null>(null);
