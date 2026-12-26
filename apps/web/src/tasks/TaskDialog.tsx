@@ -104,10 +104,11 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
     askForReminders(taskEvents([checked.value]));
     const before = new Set([
       task.id && task.title,
-      ...(task.id ? (task.steps ?? []) : []).map((s) => s.text),
+      // A new task has some already if it comes from a ready-made list.
+      ...(task.steps ?? []).map((step) => step.text),
     ]);
     const { title: name, steps: items = [] } = checked.value;
-    // Only what is new or changed.
+    // Only what the user has written or changed here.
     const fresh = [name, ...items.map((step) => step.text)].filter((part) => !before.has(part));
     const stored = await change(
       { tasks: { put: [checked.value] }, ...remember(personal.data, fresh, now) },

@@ -5,7 +5,7 @@ import { IconButton } from '../IconButton';
 import { useScience } from '../science/use-science';
 import { SearchField } from '../SearchField';
 import { textFilter } from '../search';
-import { remember, sortedPhrases } from './phrases';
+import { idsOf, remember, sortedPhrases } from './phrases';
 import { TEXTS } from './texts';
 
 const FIRST = 20;
@@ -15,12 +15,13 @@ export function SavedPhrases() {
   const { personal, change } = useApp();
   const { text } = useScience(TEXTS);
   const { phrases = [] } = personal.data;
+  const sorted = sortedPhrases(phrases);
   const [query, setQuery] = useState('');
   const [added, setAdded] = useState('');
   const [edited, setEdited] = useState<{ id: string; name: string } | null>(null);
   const [all, setAll] = useState(false);
   const matches = textFilter(query);
-  const found = sortedPhrases(phrases).filter(({ name }) => matches(name));
+  const found = sorted.filter(({ name }) => matches(name));
   const now = () => new Date().toISOString();
 
   const add = async () => {
@@ -35,11 +36,14 @@ export function SavedPhrases() {
     const old = phrases.find(({ id }) => id === edited?.id);
     if (!name || !old) return;
     const put = [{ ...old, name, updatedAt: now() }];
-    if (await change({ phrases: { put } }, text('saved', { title: name }))) setEdited(null);
+    // The old text, and the new one if it was there already.
+    const same = [...idsOf(phrases, old.name), ...idsOf(phrases, name)];
+    const remove = [...new Set(same)].filter((id) => id !== old.id);
+    if (await change({ phrases: { put, remove } }, text('saved', { title: name }))) setEdited(null);
   };
   return (
     <details className="panel phrases">
-      <summary>{text('phrasesCount', { count: phrases.length })}</summary>
+      <summary>{text('phrasesCount', { count: sorted.length })}</summary>
       <p className="hint">{text('phrasesHint')}</p>
       <form
         className="task-new"
@@ -63,7 +67,7 @@ export function SavedPhrases() {
           {text('phraseAdd')}
         </button>
       </form>
-      {phrases.length > FIRST && (
+      {sorted.length > FIRST && (
         <SearchField
           value={query}
           onChange={setQuery}
@@ -110,7 +114,10 @@ export function SavedPhrases() {
                   icon={Trash2}
                   label={text('phraseDelete', { title: name })}
                   onClick={() =>
-                    void change({ phrases: { remove: [id] } }, text('deleted', { title: name }))
+                    void change(
+                      { phrases: { remove: idsOf(phrases, name) } },
+                      text('deleted', { title: name }),
+                    )
                   }
                 />
               </>

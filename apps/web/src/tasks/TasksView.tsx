@@ -11,7 +11,7 @@ import { viewerZone } from '../settings';
 import { dayOf, newSteps, readTask, sorted, withDone, withoutList, withStep } from './model';
 import { PhraseInput } from './PhraseInput';
 import { SavedPhrases } from './SavedPhrases';
-import { remember } from './phrases';
+import { remember, replaceTitle } from './phrases';
 import { TEXTS } from './texts';
 import './tasks.css';
 
@@ -135,13 +135,7 @@ function NewTask({ listId, disabled }: { listId: string | undefined; disabled: b
           disabled={disabled}
           onChange={setInput}
           // A day and a time next to the text stay.
-          onPick={(phrase) =>
-            setInput(
-              read.title && input.includes(read.title)
-                ? input.replace(read.title, () => phrase)
-                : phrase,
-            )
-          }
+          onPick={(phrase) => setInput(replaceTitle(input, read.title, phrase))}
         />
       </label>
       <button type="submit" className="primary" disabled={disabled || !read.title}>

@@ -18,6 +18,7 @@ export function remember(
   now: string,
 ): Pick<PersonalChange, 'phrases'> {
   const known = new Map(phrases.map((phrase) => [key(phrase.name), phrase]));
+  const again = new Set<string>();
   const used = new Map<string, Phrase>();
   for (const text of texts) {
     const name = text.trim();
@@ -25,18 +26,47 @@ export function remember(
     const old = known.get(key(name));
     const fresh = { id: old?.id ?? crypto.randomUUID(), createdAt: old?.createdAt ?? now };
     // As it was written last.
+    again.add(key(name));
     used.set(key(name), { id: fresh.id, name, createdAt: fresh.createdAt, updatedAt: now });
   }
   if (used.size === 0) return {};
   const put = [...used.values()];
   const ids = new Set(put.map(({ id }) => id));
-  const others = phrases.filter(({ id }) => !ids.has(id)).sort(lastUsedFirst);
-  const remove = others.slice(Math.max(0, MOST_PHRASES - put.length)).map(({ id }) => id);
+  const others = phrases.filter(({ id }) => !ids.has(id));
+  const twice = others.filter(({ name }) => again.has(key(name)));
+  const kept = others.filter(({ name }) => !again.has(key(name))).sort(lastUsedFirst);
+  const remove = [...twice, ...kept.slice(Math.max(0, MOST_PHRASES - put.length))].map(
+    ({ id }) => id,
+  );
   return { phrases: { put, ...(remove.length > 0 ? { remove } : {}) } };
 }
 
-export const sortedPhrases = (phrases: readonly Phrase[] = []): readonly Phrase[] =>
-  [...phrases].sort(lastUsedFirst);
+/** All with this text. Two devices can have stored it, each with an ID of its own. */
+export const idsOf = (phrases: readonly Phrase[], name: string): string[] =>
+  phrases.filter((phrase) => key(phrase.name) === key(name)).map(({ id }) => id);
+
+/** Every text once, the last used first. */
+export function sortedPhrases(phrases: readonly Phrase[] = []): readonly Phrase[] {
+  const seen = new Set<string>();
+  return [...phrases].sort(lastUsedFirst).filter(({ name }) => {
+    const isNew = !seen.has(key(name));
+    seen.add(key(name));
+    return isNew;
+  });
+}
+
+/** Puts a chosen text in the place of the typed one. A day and a time around it stay. */
+export function replaceTitle(input: string, title: string, phrase: string): string {
+  if (title && input.includes(title)) return input.replace(title, () => phrase);
+  // The day was in the middle of the text.
+  const typed = title.split(/\s+/);
+  const rest = input.split(/\s+/).filter((word) => {
+    const at = typed.indexOf(word);
+    if (at >= 0) typed.splice(at, 1);
+    return at < 0;
+  });
+  return [phrase, ...rest].filter(Boolean).join(' ');
+}
 
 /** Texts that go on like the typed one come first, then those with it inside. */
 export function suggest(phrases: readonly Phrase[] = [], typed: string): readonly Phrase[] {
