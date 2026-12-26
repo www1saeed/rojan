@@ -78,4 +78,32 @@ test('counts down on the start page, greets, and can be hidden', async ({ page }
   await expect(notice).toContainText('Nowruz 1406 has begun. Happy new year!');
 });
 
+test('names what is on the table when it is tapped', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+  await page.goto('en/nowruz/');
+  const garlic = page.getByRole('button', { name: '6 Sir: garlic' });
+  await garlic.click();
+  await expect(garlic).toHaveAttribute('aria-pressed', 'true');
+  const found = page.getByRole('listitem').filter({ hasText: 'garlic' });
+  await expect(found).toHaveAttribute('data-chosen', 'true');
+  await expect(found).toBeInViewport();
+  const article = page.getByRole('article');
+  await expect(article).toContainText('For Nowruz 1406: Tuesday, 16 March 2027');
+  await expect(article).toContainText('For Nowruz 1406: Friday, 2 April 2027');
+});
+
+test('gives search engines the questions and the moment', async ({ request }) => {
+  const html = await (await request.get('de/nowruz/')).text();
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]!);
+  const [page] = data['@graph'];
+  expect(page.mainEntity).toHaveLength(5);
+  for (const { name, acceptedAnswer } of page.mainEntity) {
+    // Only what visitors can read as well.
+    expect(html).toContain(name);
+    expect(html).toContain(acceptedAnswer.text);
+    expect(name + acceptedAnswer.text).not.toMatch(/[{}]/);
+  }
+  expect(page.about.startDate).toMatch(/^\d{4}-03-\d\dT/);
+});
+
 checkAccessibility(['nowruz']);

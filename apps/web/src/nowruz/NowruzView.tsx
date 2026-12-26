@@ -7,12 +7,15 @@ import { engine } from '../calendar';
 import { CitySearch } from '../CitySearch';
 import { useApp } from '../context';
 import { useFiles } from '../files';
+import '../history/history.css';
 import { PanelTitle } from '../PanelTitle';
 import { to } from '../pages/addresses';
 import { ReminderStatus } from '../ReminderStatus';
 import { useScience } from '../science/use-science';
 import '../science/sky.css';
 import { viewerZone } from '../settings';
+import { Customs } from './Customs';
+import { writeDate } from './dates';
 import {
   IRAN,
   localTime,
@@ -34,12 +37,13 @@ const YEARS = 5;
 
 /** When the year begins, here and elsewhere, and how long it is until then. */
 export default function NowruzView() {
-  const { l10n, settings } = useApp();
+  const app = useApp();
+  const { l10n, settings } = app;
   const { text } = useScience(TEXTS);
   const now = useNow();
   const { begun, ...nowruz } = nowruzAt(now);
   const { year, time, day, sourceId } = nowruz;
-  const date = useDate();
+  const date = (value: DayNumber) => writeDate(app, value);
   const iran = localTime(time, IRAN);
   const own = localTime(time, viewerZone(settings));
   const source = bundledData.sources.find(({ id }) => id === sourceId);
@@ -97,19 +101,9 @@ export default function NowruzView() {
         </div>
         <World time={time} />
       </div>
+      <Customs nowruz={nowruz} />
     </article>
   );
-}
-
-/** A day as the visitor counts, and also as Gregorian if that is something else. */
-function useDate(): (day: DayNumber) => string {
-  const { l10nFor, settings } = useApp();
-  const write = (day: DayNumber, calendar: typeof settings.primary) =>
-    l10nFor(calendar).date(engine.fromDayNumber(day, calendar));
-  return (day) =>
-    settings.primary === 'gregorian'
-      ? write(day, 'gregorian')
-      : `${write(day, settings.primary)} (${write(day, 'gregorian')})`;
 }
 
 function Countdown({ left }: { left: Record<(typeof UNITS)[number], number> }) {
