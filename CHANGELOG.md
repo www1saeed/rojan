@@ -13,6 +13,8 @@ App, data and schema versions are independent of each other.
 - "My cards" can be saved as a file, with their photos, and loaded on another device. Of the same card, the newer one stays.
 - One card for many people: type names or take a group from the birthday list, and everybody gets a picture with their own
   name and, if it is known, their own age.
+- A checklist before Nowruz: spring cleaning, sabzeh, the shopping for the Haft Sin and more, with suggested days, reminders
+  and room for own items. The list is part of the backup.
 
 ## App 0.20.0 (2026-12-26)
 

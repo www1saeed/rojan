@@ -15,6 +15,7 @@ import { useScience } from '../science/use-science';
 import '../science/sky.css';
 import { viewerZone } from '../settings';
 import { openCards } from '../cards/handover';
+import { Checklist } from './Checklist';
 import { Customs } from './Customs';
 import { writeDate } from './dates';
 import {
@@ -100,6 +101,7 @@ export default function NowruzView() {
         </div>
         <World time={time} />
       </div>
+      <Checklist nowruz={nowruz} />
       <Customs nowruz={nowruz} />
     </article>
   );
