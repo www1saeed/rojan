@@ -79,7 +79,7 @@ test('names icon buttons in a tooltip and credits the author in the footer', asy
     'href',
     'https://1saeed.com',
   );
-  await expect(footer.getByRole('link')).toHaveCount(2);
+  await expect(footer.getByRole('link', { name: 'Install Rojan' })).toBeVisible();
   await expect(footer).not.toContainText('1saeed.com');
   await footer.getByRole('button', { name: 'فارسی' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('دی ۱۴۰۵');

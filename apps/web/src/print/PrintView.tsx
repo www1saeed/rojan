@@ -35,7 +35,11 @@ export default function PrintView() {
     return {
       calendar,
       year: asked ?? within(calendar, engine.fromDayNumber(selected, calendar).year),
-      others: CALENDAR_KINDS.filter((kind) => settings.secondary.includes(kind)),
+      // All that the screen shows, also when another one of them is the main calendar here.
+      others: CALENDAR_KINDS.filter(
+        (kind) =>
+          kind !== calendar && (kind === settings.primary || settings.secondary.includes(kind)),
+      ),
       occasions: false,
       own: false,
     };
@@ -50,7 +54,11 @@ export default function PrintView() {
     // The same time in the other calendar.
     const day = engine.toDayNumber({ calendar, year, month, day: 1 });
     const date = engine.fromDayNumber(day, next);
-    change({ calendar: next, year: within(next, date.year) });
+    // The former main calendar stays on the sheet.
+    const kept = CALENDAR_KINDS.filter(
+      (kind) => kind !== next && (kind === calendar || others.includes(kind)),
+    );
+    change({ calendar: next, year: within(next, date.year), others: kept });
     setMonth(date.month);
   };
   const print = () => {
