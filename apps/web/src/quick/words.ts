@@ -91,7 +91,7 @@ export const FOR = words([['for|fur|برای|بهمدت', true]]);
 export const AT = words([['at|um|ab|gegen|ساعت', true]]);
 export const FROM = words([['from|von|vom|از|ازساعت', true]]);
 export const UNTIL = words([['to|until|till|bis|تا|-|–', true]]);
-export const ON = words([['on|am|den|der|dem|the|در|روز', true]]);
+export const ON = words([['on|onthe|am|den|der|dem|the|در|روز|درروز', true]]);
 export const CLOCK = words([["uhr|oclock|o'clock|o’clock", true]]);
 export const HALF = words([
   ['ونیم', 30],

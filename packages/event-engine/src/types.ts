@@ -125,6 +125,8 @@ export interface Task {
   readonly time?: { readonly at: ClockTime; readonly zone: string };
   /** Minutes before, as for events: -540 is 09:00 on a day without a time. Only with a day. */
   readonly reminder?: number;
+  /** Only with a day, which is the first one of the series. A finished step moves the day and the rule. */
+  readonly recurrence?: Recurrence;
   readonly steps?: readonly Step[];
   /** UTC timestamp; missing while it is open. */
   readonly doneAt?: string;

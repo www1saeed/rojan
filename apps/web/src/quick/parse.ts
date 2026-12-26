@@ -376,6 +376,8 @@ function lengthAt(tokens: readonly Token[], at: number): Found<number> {
 
 interface Repeat {
   readonly position?: MonthPosition;
+  /** "The 5th of every month". */
+  readonly dayOfMonth?: number;
   readonly frequency: Frequency;
   readonly weekdays?: readonly Weekday[];
 }
@@ -403,6 +405,8 @@ function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
       return { value: { frequency: 'monthly', position }, end };
     }
   }
+  const monthly = dayOfMonthAt(tokens, at);
+  if (monthly) return monthly;
   if (!every) return undefined;
   const weekdays: Weekday[] = [];
   let { end } = every;
@@ -418,6 +422,21 @@ function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
   if (weekdays.length > 0) return { value: { frequency: 'weekly', weekdays }, end };
   const period = lookUp(tokens, every.end, W.PERIODS);
   return period && { value: { frequency: period.value }, end: period.end };
+}
+
+/** "The 5th of every month", or "every month on the 5th". */
+function dayOfMonthAt(tokens: readonly Token[], at: number): Found<Repeat> {
+  const month = lookUp(tokens, at, W.EVERY_MONTH);
+  const on = lookUp(tokens, month?.end ?? at, W.ON);
+  const from = on?.end ?? month?.end ?? at;
+  const dayOfMonth = dayOf(tokens[from]);
+  if (dayOfMonth === undefined) return undefined;
+  const value = { frequency: 'monthly', dayOfMonth } as const;
+  // A bare number after the month can be a time: "every month 5 pm".
+  if (month)
+    return on && !clockAt(tokens, from)?.value.marked ? { value, end: from + 1 } : undefined;
+  const after = lookUp(tokens, from + 1, W.EVERY_MONTH);
+  return after && { value, end: after.end };
 }
 
 /** Reads a sentence such as "Friday 2 pm team meeting". Nothing leaves the device. */
@@ -474,13 +493,17 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
     at += 1;
   }
 
-  const { frequency, weekdays, position } = repeat ?? {};
+  const { frequency, weekdays, position, dayOfMonth } = repeat ?? {};
   if (day?.minute !== undefined) time ??= { start: day.minute };
   let first = day?.day;
   if (position) {
     // The position decides about the day, from the named one on.
     const from = first ?? (time && time.start <= minute ? today + 1 : today);
     first = nextPosition(day?.calendar ?? calendar, position, from);
+  }
+  if (dayOfMonth !== undefined) {
+    const from = first ?? (time && time.start <= minute ? today + 1 : today);
+    first = nextDayOfMonth(day?.calendar ?? calendar, dayOfMonth, from);
   }
   if (first === undefined && weekdays) {
     first = time && time.start <= minute ? today + 1 : today;
@@ -518,6 +541,16 @@ function nextPosition(calendar: CalendarKind, position: MonthPosition, from: Day
     if (inYear > engine.yearRange(calendar).last) break;
     const day = dayOfPosition(engine, calendar, inYear, (index % 12) + 1, position);
     if (day !== undefined && day >= from) return day;
+  }
+  return undefined;
+}
+
+function nextDayOfMonth(calendar: CalendarKind, day: number, from: DayNumber) {
+  const { year, month } = engine.fromDayNumber(from, calendar);
+  // Not every month has a 31st.
+  for (let index = month - 1; index < month + 11; index += 1) {
+    const found = tryDay(calendar, year + Math.floor(index / 12), (index % 12) + 1, day);
+    if (found !== undefined && found >= from) return found;
   }
   return undefined;
 }

@@ -1,14 +1,35 @@
-import type { Task, TaskList } from '@rojan/event-engine';
-import { Check, ListPlus, Pencil, Plus, SquareCheckBig, Trash2 } from 'lucide-react';
+import type { Recurrence, Task, TaskList } from '@rojan/event-engine';
+import type { Localizer } from '@rojan/localization';
+import {
+  Check,
+  ListPlus,
+  Pencil,
+  Plus,
+  Repeat,
+  SkipForward,
+  SquareCheckBig,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useMinute } from '../browser-state';
 import { engine } from '../calendar';
 import { useApp } from '../context';
 import { to } from '../pages/addresses';
+import { IconButton } from '../IconButton';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
-import { dayOf, newSteps, readTask, sorted, withDone, withoutList, withStep } from './model';
+import { repetition } from '../table-file';
+import {
+  dayOf,
+  newSteps,
+  readTask,
+  sorted,
+  withDone,
+  withoutList,
+  withoutThisTime,
+  withStep,
+} from './model';
 import { PhraseInput } from './PhraseInput';
 import { SavedPhrases } from './SavedPhrases';
 import { remember, replaceTitle } from './phrases';
@@ -160,6 +181,7 @@ function NewTask({ listId, disabled }: { listId: string | undefined; disabled: b
               l10n.weekday(engine.weekday(day)),
               l10n.date(engine.fromDayNumber(day, settings.primary)),
               ...(read.time ? [l10n.number(read.time.at)] : []),
+              ...(read.recurrence ? [ruleText(read.recurrence, { l10n, text })] : []),
             ].join(l10n.text('list.separator')),
           })}
       </p>
@@ -265,9 +287,9 @@ function Lists(props: {
 }
 
 function Item({ task, lists }: { task: Task; lists: readonly TaskList[] }) {
-  const { settings, change, openTask } = useApp();
+  const { settings, personal, today, change, openTask } = useApp();
   const { l10n, text } = useScience(TEXTS);
-  const { title, steps = [], time, listId, doneAt } = task;
+  const { title, steps = [], time, listId, recurrence, doneAt } = task;
   const day = dayOf(task);
   const list = lists.find(({ id }) => id === listId);
   const ready = steps.filter(({ done }) => done).length;
@@ -281,7 +303,7 @@ function Item({ task, lists }: { task: Task; lists: readonly TaskList[] }) {
           checked={doneAt !== undefined}
           onChange={(e) =>
             void change(
-              withDone(task, e.target.checked, nowText()),
+              withDone(task, e.target.checked, personal.data, { now: nowText(), today }),
               text(e.target.checked ? 'ticked' : 'unticked', { title }),
             )
           }
@@ -297,9 +319,28 @@ function Item({ task, lists }: { task: Task; lists: readonly TaskList[] }) {
                 {time && ` · ${l10n.number(time.at)}`}
               </span>
             )}
+            {recurrence && (
+              <span>
+                <Repeat size={14} aria-hidden="true" /> {ruleText(recurrence, { l10n, text })}
+              </span>
+            )}
             {list && <span className="chip">{list.name}</span>}
           </small>
         </button>
+        {recurrence && !doneAt && (
+          <IconButton
+            icon={SkipForward}
+            label={text('skip', { title })}
+            onClick={() => {
+              const next = withoutThisTime(task, { now: nowText(), today });
+              // Without another day, there is nothing left to do.
+              void change(
+                next ?? { tasks: { remove: [task.id] } },
+                text(next ? 'skipped' : 'deleted', { title }),
+              );
+            }}
+          />
+        )}
       </div>
       {steps.length > 0 && (
         <details>
@@ -330,4 +371,15 @@ function Item({ task, lists }: { task: Task; lists: readonly TaskList[] }) {
       )}
     </li>
   );
+}
+
+function ruleText(
+  rule: Recurrence,
+  { l10n, text }: { l10n: Localizer; text: (key: 'every', values: { count: number }) => string },
+): string {
+  const { interval } = rule;
+  return [
+    repetition(rule, l10n),
+    ...(interval > 1 ? [text('every', { count: interval })] : []),
+  ].join(l10n.text('list.separator'));
 }

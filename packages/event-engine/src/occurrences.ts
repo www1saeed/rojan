@@ -1,4 +1,4 @@
-import type { CalendarEngine, CalendarKind, DayNumber } from '@rojan/calendar-core';
+import type { CalendarEngine, CalendarKind, CivilDate, DayNumber } from '@rojan/calendar-core';
 import { fromInstant, isoToDay, toInstant } from './time';
 import type { ClockTime, MonthPosition, PersonalEvent, Recurrence } from './types';
 
@@ -199,3 +199,44 @@ export function startOfStep(
 export function firstDayOf(engine: CalendarEngine, event: PersonalEvent): DayNumber {
   return startOfStep(engine, event, 0) ?? isoToDay(engine, event.startDate);
 }
+
+/**
+ * The first day of a series after another day, with the rule of a series that begins there. Undefined
+ * if the series is over by then.
+ */
+export function nextOf(
+  engine: CalendarEngine,
+  startDate: string,
+  recurrence: Recurrence,
+  after: DayNumber,
+): { readonly day: DayNumber; readonly recurrence: Recurrence } | undefined {
+  const start = isoToDay(engine, startDate);
+  const { calendar, anchor, end } = recurrence;
+  const count = end && 'count' in end ? end.count : Infinity;
+  const last = end && 'until' in end ? isoToDay(engine, end.until) : engine.range.last;
+  let used = 0;
+  for (let step = 0; used < count; step += 1) {
+    const day = dayOfStep(engine, recurrence, start, step);
+    if (day === undefined) continue;
+    if (day > last) return undefined;
+    if (day > after) {
+      const month = anchor.year * 12 + anchor.month - 1 + step * monthsPerStep(recurrence);
+      return {
+        day,
+        recurrence: {
+          ...recurrence,
+          // The 31st stays the 31st, even if this month ended before it.
+          anchor: byMonth(recurrence)
+            ? { year: Math.floor(month / 12), month: (month % 12) + 1, day: anchor.day }
+            : civil(engine.fromDayNumber(day, calendar)),
+          ...(count === Infinity ? {} : { end: { count: count - used } }),
+          removed: [],
+        },
+      };
+    }
+    used += 1;
+  }
+  return undefined;
+}
+
+const civil = ({ year, month, day }: CivilDate): CivilDate => ({ year, month, day });
