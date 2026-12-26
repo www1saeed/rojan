@@ -10,6 +10,7 @@ import {
   ListTodo,
   Orbit,
   Printer,
+  Rss,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -36,6 +37,7 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   install: MonitorSmartphone,
   year: Grid3x3,
   calendar: Calendar1,
+  subscribe: Rss,
   print: Printer,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */

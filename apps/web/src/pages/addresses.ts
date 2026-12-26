@@ -17,6 +17,7 @@ export const VIEWS = [
   'nowruz',
   'install',
   'calendar',
+  'subscribe',
   'print',
 ] as const;
 export type View = (typeof VIEWS)[number];
@@ -31,6 +32,7 @@ const PUBLIC = [
   'nowruz',
   'install',
   'calendar',
+  'subscribe',
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
@@ -52,6 +54,7 @@ export const PAGES: readonly Target[] = [
   'nowruz',
   'converter',
   'occasions',
+  'subscribe',
   'install',
   'about',
 ];

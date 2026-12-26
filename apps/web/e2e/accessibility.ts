@@ -18,7 +18,7 @@ export function checkAccessibility(pages: readonly string[]): void {
             for (const name of pages) {
               await page.goto(`./#${name}`);
               // Some parts are loaded only when they are needed.
-              const lazy = /^(science|history|nowruz|install|calendar|print)/.test(name);
+              const lazy = /^(science|history|nowruz|install|calendar|subscribe|print)/.test(name);
               if (lazy)
                 await expect(page.locator('main article, main .sheet').first()).toBeVisible();
               else await expect(page.locator('h1').first()).toBeVisible();
