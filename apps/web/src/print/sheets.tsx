@@ -1,3 +1,4 @@
+import { titleOf } from '../people/titles';
 import { CALENDAR_KINDS, type CalendarKind, type DayNumber } from '@rojan/calendar-core';
 import type { ReactNode } from 'react';
 import brand from '../../../../config/brand.json';
@@ -142,7 +143,7 @@ export function MonthSheet(props: SheetChoice & { month: number }) {
                     .filter((item) => item.firstDay <= day && item.lastDay >= day)
                     .map((item) => ({
                       key: `${item.event.id}-${item.step}`,
-                      title: [item.time && l10n.number(item.time.start), item.event.title]
+                      title: [item.time && l10n.number(item.time.start), titleOf(l10n, item)]
                         .filter(Boolean)
                         .join(' '),
                       kind: 'own',

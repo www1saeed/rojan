@@ -32,7 +32,7 @@ function Export() {
     }),
     [data, categoryId],
   );
-  const file = useMemo(() => calendarFile(chosen, today), [chosen, today]);
+  const file = useMemo(() => calendarFile(chosen, today, l10n), [chosen, today, l10n]);
   const { written, expanded } = file;
   const { save, share, problem } = useFiles();
   return (

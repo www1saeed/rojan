@@ -23,6 +23,24 @@ describe('checkEvent', () => {
     ['series with an end', { ...yearly, recurrence: { ...recurrence, end: { count: 3 } } }],
   ])('accepts: %s', (_, value) => expect(checkEvent(engine, value)).toEqual({ value }));
 
+  it('accepts a person for a yearly all-day series only', () => {
+    const person = { kind: 'birthday', yearKnown: true };
+    const value = { ...yearly, person };
+    expect(checkEvent(engine, value)).toEqual({ value });
+    expect(checkEvent(engine, { ...value, person: { ...person, group: ' Chess ' } })).toEqual({
+      value: { ...value, person: { ...person, group: 'Chess' } },
+    });
+    expect(checkEvent(engine, { ...valid, person })).toEqual({ problem: 'recurrence' });
+    expect(checkEvent(engine, { ...value, time })).toEqual({ problem: 'recurrence' });
+    const everySecond = { ...recurrence, interval: 2 };
+    expect(checkEvent(engine, { ...value, recurrence: everySecond })).toEqual({
+      problem: 'recurrence',
+    });
+    expect(checkEvent(engine, { ...value, person: { kind: 'pet', yearKnown: true } })).toEqual({
+      problem: 'malformed',
+    });
+  });
+
   it('treats a single weekday like a plain weekly series', () => {
     const value = series('gregorian', [2026, 12, 24], 'weekly');
     expect(checkEvent(engine, withWeek({ days: [4] }))).toEqual({ value });

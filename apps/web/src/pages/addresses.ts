@@ -19,6 +19,7 @@ export const VIEWS = [
   'calendar',
   'subscribe',
   'print',
+  'birthdays',
 ] as const;
 export type View = (typeof VIEWS)[number];
 

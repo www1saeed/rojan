@@ -1,3 +1,4 @@
+import { titleOf } from './people/titles';
 import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
 import {
@@ -118,13 +119,16 @@ export function widgetContent(
     }),
     eventZone: zone,
     moreEvents: coming.more,
-    events: coming.events.map(({ event, firstDay, lastDay, time }) => ({
-      day: dayToIso(engine, firstDay),
-      date: l10n.dayAndMonth(engine.fromDayNumber(clampDay(firstDay), primary)),
-      time: time ? l10n.number(time.start) : '',
-      title: isolate(event.title),
-      until: time ? toInstant(lastDay, time.end, zone) : toInstant(lastDay + 1, '00:00', zone),
-    })),
+    events: coming.events.map((occurrence) => {
+      const { firstDay, lastDay, time } = occurrence;
+      return {
+        day: dayToIso(engine, firstDay),
+        date: l10n.dayAndMonth(engine.fromDayNumber(clampDay(firstDay), primary)),
+        time: time ? l10n.number(time.start) : '',
+        title: isolate(titleOf(l10n, occurrence)),
+        until: time ? toInstant(lastDay, time.end, zone) : toInstant(lastDay + 1, '00:00', zone),
+      };
+    }),
   };
 }
 

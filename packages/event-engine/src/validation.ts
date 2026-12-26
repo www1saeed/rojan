@@ -10,6 +10,8 @@ import {
   type Category,
   type PersonalEvent,
   type Recurrence,
+  PERSON_KINDS,
+  type Person,
 } from './types';
 
 export type Problem =
@@ -28,6 +30,7 @@ export type Problem =
 
 export type Checked<T> = { readonly value: T } | { readonly problem: Problem };
 
+export const MAX_GROUP = 60;
 const MAX_TITLE = 300;
 const MAX_TEXT = 20_000;
 /** Imported events keep the ID of the other calendar, which can be long. */
@@ -164,6 +167,18 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       const minutes = value.map((v) => integer(v, min, MAX_REMINDER_MINUTES, 'reminder'));
       return [...new Set(minutes)].sort((a, b) => b - a);
     };
+    const series = f.recurrence === undefined ? undefined : recurrence(f.recurrence, startDate);
+    const person = (value: unknown): Person => {
+      const p = fields(value, 'malformed');
+      if (time || series?.frequency !== 'yearly' || series.interval !== 1) {
+        throw new Rejected('recurrence');
+      }
+      return {
+        kind: oneOf(p.kind, PERSON_KINDS, 'malformed'),
+        yearKnown: oneOf(p.yearKnown, [true, false], 'malformed'),
+        ...(isEmpty(p.group) ? {} : { group: text(p.group, 'malformed', MAX_GROUP).trim() }),
+      };
+    };
     const timestamp = (value: unknown): string => {
       if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
         throw new Rejected('malformed');
@@ -181,7 +196,8 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       startDate,
       endDate,
       ...(time ? { time } : {}),
-      ...(f.recurrence === undefined ? {} : { recurrence: recurrence(f.recurrence, startDate) }),
+      ...(series ? { recurrence: series } : {}),
+      ...(f.person === undefined ? {} : { person: person(f.person) }),
       ...(f.reminders === undefined || (Array.isArray(f.reminders) && f.reminders.length === 0)
         ? {}
         : { reminders: reminders(f.reminders) }),

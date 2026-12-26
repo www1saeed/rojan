@@ -1,3 +1,4 @@
+import { titleOf } from '../people/titles';
 import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
 import { direction } from '@rojan/localization';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
@@ -84,7 +85,7 @@ export function MonthView() {
                 ...occasionLines(true, 'holiday'),
                 ...own.map((occurrence) => ({
                   key: `${occurrence.event.id}-${occurrence.step}`,
-                  title: occurrence.event.title,
+                  title: titleOf(l10n, occurrence),
                   color: category(occurrence.event.categoryId)?.color,
                   style: eventColor(occurrence),
                 })),
@@ -96,7 +97,7 @@ export function MonthView() {
                 l10n.date(date),
                 ...(holiday ? [l10n.text('day.holiday')] : []),
                 ...titles,
-                ...own.map(({ event }) => event.title),
+                ...own.map((occurrence) => titleOf(l10n, occurrence)),
               ].join(l10n.text('list.separator'));
               return (
                 <td key={day} aria-selected={day === selected}>

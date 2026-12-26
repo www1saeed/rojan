@@ -1,3 +1,4 @@
+import { titleOf } from './people/titles';
 import type { DayNumber } from '@rojan/calendar-core';
 import type { PersonalOccurrence } from '@rojan/event-engine';
 import { useApp } from './context';
@@ -34,7 +35,7 @@ export function EventList(props: { day: DayNumber; occurrences: readonly Persona
                   <bdi>{time}</bdi>
                 </time>
               )}
-              <bdi>{event.title}</bdi>
+              <bdi>{titleOf(l10n, occurrence)}</bdi>
               {found && <span className="hint">{found.name}</span>}
               {isFromDevice(occurrence) && (
                 <span className="hint">{l10n.text('device.label')}</span>

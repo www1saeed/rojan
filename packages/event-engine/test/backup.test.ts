@@ -34,6 +34,19 @@ describe('backup file', () => {
     expect(readBackup(engine, writeBackup(backup))).toEqual({ backup });
   });
 
+  it('raises the version only for what older apps do not know', () => {
+    const version = (data: PersonalData) =>
+      (JSON.parse(writeBackup({ ...backup, data })) as { schemaVersion: number }).schemaVersion;
+    expect(version(data)).toBe(2);
+    const birthday = {
+      ...series('solar-hijri', [1370, 5, 1], 'yearly'),
+      person: { kind: 'birthday', yearKnown: true, group: 'family' },
+    } as const;
+    expect(version({ ...data, events: [birthday] })).toBe(3);
+    const text = writeBackup({ ...backup, data: { ...data, events: [birthday] } });
+    expect(readBackup(engine, text)).toMatchObject({ backup: { data: { events: [birthday] } } });
+  });
+
   it('reads backups of version 0.2', () => {
     const old = JSON.stringify({ ...file, schemaVersion: 1 });
     expect(readBackup(engine, old)).toEqual({ backup });
@@ -45,7 +58,7 @@ describe('backup file', () => {
     ['null', 'null', 'not-a-backup'],
     ['other JSON', '{"events":[]}', 'not-a-backup'],
     ['no events', JSON.stringify({ ...file, events: undefined }), 'not-a-backup'],
-    ['newer', JSON.stringify({ ...file, schemaVersion: 3 }), 'newer-version'],
+    ['newer', JSON.stringify({ ...file, schemaVersion: 4 }), 'newer-version'],
     ['one bad event', JSON.stringify({ ...file, events: [old, { id: 'x' }] }), 'invalid-entry'],
     ['duplicate', JSON.stringify({ ...file, events: [old, old] }), 'invalid-entry'],
     ['bad category', JSON.stringify({ ...file, categories: [{ id: 'x' }] }), 'invalid-entry'],
