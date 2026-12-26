@@ -241,7 +241,7 @@ test('lists the occasions of a year and shows or hides groups on request', async
   ] as const) {
     await expect(page.getByText(title, { exact: true })).toHaveCount(0);
     await page.goto('./#settings');
-    await setting(page, group).check();
+    await page.getByRole('group', { name: 'Occasions shown' }).getByLabel(group).check();
     await page.goto('./#occasions');
     await page.reload();
     await expect(page.getByText(title, { exact: true })).toBeVisible();
