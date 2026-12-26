@@ -7,6 +7,9 @@ App, data and schema versions are independent of each other.
 - A page about Ramadan: the days until it begins, then the time until the end of Sahar or Iftar. A table shows the fasting
   times of all days for every city, to print or to share as a picture. Dates that still depend on the new moon are marked
   as expected.
+- Themes for special days: on Nowruz, Yalda, Eid al-Fitr, Christmas, Halloween, birthdays and many other days, the start
+  page gets a picture, a greeting and colors that fit. Days of mourning are black. The settings have a switch for each kind
+  of day and an order for days with more than one occasion.
 
 ## App 0.20.0 (2026-12-26)
 

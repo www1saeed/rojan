@@ -1,0 +1,169 @@
+.theme-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 19rem);
+  align-items: center;
+  overflow: hidden;
+  min-height: 11rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-large);
+  background: linear-gradient(to right, var(--from), var(--to));
+  color: var(--ink);
+}
+:dir(rtl).theme-hero {
+  background: linear-gradient(to left, var(--from), var(--to));
+}
+.theme-hero > div:not(.theme-corner) {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 0.45rem;
+  padding: 1.2rem clamp(1rem, 3vw, 2rem);
+}
+.theme-hero h2 {
+  color: var(--accent);
+  font-size: clamp(1.3rem, 3.4vw, 1.8rem);
+  line-height: 1.45;
+}
+.theme-hero p {
+  font-size: 1.05rem;
+}
+.theme-hero .theme-also {
+  font-size: 0.92rem;
+}
+.theme-hero canvas {
+  grid-area: 1 / 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+  transition: opacity 0.4s;
+}
+.theme-hero:dir(rtl) canvas {
+  mask-image: linear-gradient(to left, transparent, #000 35%);
+}
+.theme-hero canvas[data-drawn] {
+  opacity: 1;
+}
+.theme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.theme-actions:empty {
+  display: none;
+}
+.theme-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.theme-actions :is(a, button):hover {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.theme-actions a:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.theme-corner {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: flex;
+  gap: 0.35rem;
+}
+/* On the picture, so they have a ground of their own. */
+.theme-corner .icon-button {
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+  border-radius: var(--radius);
+  background: rgb(10 10 14 / 62%);
+  color: #ffffff;
+}
+@media (max-width: 600px) {
+  .theme-hero {
+    grid-template-columns: 1fr;
+  }
+  .theme-hero canvas {
+    grid-area: 1 / 1;
+    height: 9.5rem;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .theme-hero:dir(rtl) canvas {
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .theme-hero > div:not(.theme-corner) {
+    grid-area: 2 / 1;
+    padding-top: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-hero canvas {
+    transition: none;
+  }
+}
+
+.theme-panel ol {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.theme-panel li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.theme-panel li label {
+  flex: 1;
+}
+.theme-panel fieldset label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.theme-colors {
+  margin-top: 0.6rem;
+}
+.theme-panel [aria-disabled='true'] {
+  opacity: 0.4;
+}
+.theme-panel .theme-hero {
+  grid-template-columns: 1fr minmax(0, 11rem);
+  margin: 1rem 0 0;
+}
+
+/* Days of mourning are black, on a light screen as well. Paper stays white. */
+@media screen {
+  :root[data-still] {
+    color-scheme: dark;
+    --ground: #000000;
+    --surface: #121214;
+    --sunken: #0b0b0d;
+    --line: #2f2f34;
+    --field: #7d7d84;
+    --text: #ececee;
+    --muted: #adadb4;
+    --strong: #d8d8dc;
+    --strong-hover: #ffffff;
+    --soft: #2a2a2e;
+    --on-strong: #0d0d0f;
+  }
+  :root[data-still] .brand img {
+    filter: grayscale(1);
+  }
+  :root[data-still] .theme-hero {
+    border: 1px solid var(--line);
+  }
+}

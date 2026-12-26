@@ -8,9 +8,15 @@ import {
   type PrayerMethod,
   type PrayerName,
 } from '@rojan/prayer-times';
-import { CALENDAR_KINDS, type CalendarKind, type Weekday } from '@rojan/calendar-core';
+import {
+  CALENDAR_KINDS,
+  type CalendarKind,
+  type DayNumber,
+  type Weekday,
+} from '@rojan/calendar-core';
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
+import { parseOrder, THEME_GROUPS, type ThemeGroup } from './themes/groups';
 
 export const TIME_ZONES = ['system', 'Asia/Tehran'] as const;
 export const DIGIT_STYLES: readonly DigitStyle[] = ['latin', 'persian'];
@@ -60,6 +66,13 @@ export interface Settings {
   readonly nowruzHidden: string;
   /** IDs of the events whose days are counted down on the start page. */
   readonly countdowns: readonly string[];
+  /** Kinds of days with a theme on the start page: the first one decides if there are several. */
+  readonly themeOrder: readonly ThemeGroup[];
+  readonly themesOff: readonly ThemeGroup[];
+  /** Whether a theme also changes the colors of the page. */
+  readonly themeColors: boolean;
+  /** The day whose theme was hidden. */
+  readonly themeHidden: DayNumber | null;
   /** Minutes before dawn at which the fast begins on the page about Ramadan. */
   readonly imsak: ImsakMinutes;
   /** Whether the notice about the app for the home screen was hidden. */
@@ -107,6 +120,10 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     prayerAlerts: {},
     nowruzHidden: '',
     countdowns: [],
+    themeOrder: THEME_GROUPS,
+    themesOff: [],
+    themeColors: true,
+    themeHidden: null,
     imsak: 0,
     installHidden: false,
   };
@@ -195,6 +212,11 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     countdowns: Array.isArray(stored['countdowns'])
       ? stored['countdowns'].filter((id): id is string => typeof id === 'string').slice(-100)
       : defaults.countdowns,
+    themeOrder: 'themeOrder' in stored ? parseOrder(stored['themeOrder']) : defaults.themeOrder,
+    themesOff: many('themesOff', THEME_GROUPS, defaults.themesOff),
+    themeColors: one('themeColors', [true, false], defaults.themeColors),
+    themeHidden:
+      typeof stored['themeHidden'] === 'number' ? stored['themeHidden'] : defaults.themeHidden,
     imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
