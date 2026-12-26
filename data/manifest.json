@@ -1,7 +1,7 @@
 {
-  "dataVersion": "2026.12.25.1",
+  "dataVersion": "2026.12.26.1",
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T18:19:15.018Z",
+  "generatedAt": "2026-12-25T23:47:32.200Z",
   "supportedRange": {
     "calendar": "solar-hijri",
     "firstYear": 1405,
@@ -19,6 +19,10 @@
     {
       "path": "lunar-hijri/iran-months.json",
       "sha256": "b8fd0a81159a6775233abea8a4fc32c881d2d36f1d0493a86fbf013a428748cc"
+    },
+    {
+      "path": "new-year/iran.json",
+      "sha256": "9d4b87c524975766d77c6e1a2c8ea787618dc530aee6a7e3556d26042bd551f9"
     },
     {
       "path": "sources/sources.json",

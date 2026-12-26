@@ -2,6 +2,10 @@
 
 App, data and schema versions are independent of each other.
 
+## Unreleased
+
+- The moment at which the Persian year begins, to the second as announced in the official calendar.
+
 ## App 0.15.0 (2026-12-26)
 
 - An extension for Chrome, Edge and Firefox: a click shows today in the three calendars, its occasions and the next public

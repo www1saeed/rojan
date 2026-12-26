@@ -14,6 +14,7 @@ import occasions from '../../../data/occasions/iran/occasions.json';
 import sources from '../../../data/sources/sources.json';
 import { isFixed, movableDate, type EventRule, type FixedRule, type MovableRule } from './rules';
 
+export { newYearMoment, type NewYearMoment } from './new-year';
 export type { EasterRule, EventRule, FixedRule, WeekdayRule } from './rules';
 
 export type EventCategory =
