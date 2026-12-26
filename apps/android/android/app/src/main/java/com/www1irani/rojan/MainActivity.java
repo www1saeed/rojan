@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         // Android creates the activity again after it has ended the process. What had started it, such as
         // a calendar file or a tapped reminder, is done by then.
         if (savedInstanceState != null) setIntent(new Intent(Intent.ACTION_MAIN));
+        registerPlugin(BarsPlugin.class);
         registerPlugin(DatabasePlugin.class);
         registerPlugin(DeviceCalendarPlugin.class);
         registerPlugin(FilesPlugin.class);
