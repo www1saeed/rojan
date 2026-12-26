@@ -10,8 +10,8 @@
   because tasks change often. Two devices that tick different items of the same checklist keep only the later one.
 - **In the calendar:** `taskEvents` turns open tasks with a day into events with the ID `task:…`. All views, the reminders and the
   widgets take them like events. They are never stored, exported or searched in this form.
-- **One line:** `readTask` uses the parser of the quick entry for events. If the text names a repetition or several days, it stays
-  as it is, because tasks have neither.
+- **One line:** `readTask` uses the parser of the quick entry for events. If the text names several days, it stays as it is, because
+  tasks do not last for days.
 - **Saved texts** (`phrases`, a table and part of the backup like lists): every title and every item is remembered with its last
   use, once regardless of case, up to 500. `PhraseInput` offers them while typing. A deleted one stays deleted on all devices.
 - **Repeating tasks** have the same rule as events (`recurrence`), and `due` is always its first day. Ticking one off moves both to

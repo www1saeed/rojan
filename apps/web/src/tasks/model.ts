@@ -8,6 +8,7 @@ import {
   type PersonalChange,
   type PersonalData,
   type PersonalEvent,
+  type PersonalOccurrence,
   type Recurrence,
   type Step,
   type Task,
@@ -45,6 +46,15 @@ export const taskEvents = (tasks: readonly Task[] = []): readonly PersonalEvent[
       updatedAt,
     };
   });
+
+/**
+ * Whether a reminder was for this occurrence. Ticking off a repeating task renumbers the steps after it,
+ * but there is only one on a day.
+ */
+export const isRemindedOf = (
+  { event, step, firstDay }: Pick<PersonalOccurrence, 'event' | 'step' | 'firstDay'>,
+  reminder: { readonly step: number; readonly day: DayNumber },
+): boolean => (isTaskEvent(event) ? firstDay === reminder.day : step === reminder.step);
 
 export const GROUPS = ['overdue', 'today', 'coming', 'undated'] as const;
 export type Group = (typeof GROUPS)[number];
