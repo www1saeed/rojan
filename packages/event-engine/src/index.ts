@@ -21,6 +21,7 @@ export {
   checkEvent,
   checkTask,
   checkTaskList,
+  checkTemplate,
   MAX_GROUP,
   type Checked,
   type Problem,

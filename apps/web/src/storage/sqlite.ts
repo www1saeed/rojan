@@ -35,6 +35,7 @@ export const SQL_UPGRADES: readonly (readonly string[])[] = [
     'CREATE TABLE lists (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)',
   ],
   ['CREATE TABLE phrases (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)'],
+  ['CREATE TABLE templates (id TEXT PRIMARY KEY NOT NULL, record TEXT NOT NULL)'],
 ];
 
 type Table = keyof PersonalChange | 'reminders' | 'device';
@@ -91,6 +92,7 @@ export function createSqliteRepository(
         tasks: await read('tasks'),
         lists: await read('lists'),
         phrases: await read('phrases'),
+        templates: await read('templates'),
         deletions: await read('deletions'),
       }),
     async apply(change) {

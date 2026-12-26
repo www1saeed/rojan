@@ -30,6 +30,9 @@ export const UPGRADES: readonly Upgrade[] = [
   (database) => {
     database.createObjectStore('phrases', { keyPath: 'id' });
   },
+  (database) => {
+    database.createObjectStore('templates', { keyPath: 'id' });
+  },
 ];
 
 /** Opens the database on first use and hands the same connection to everyone who asks. */

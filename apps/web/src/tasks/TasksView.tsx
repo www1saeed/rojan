@@ -9,6 +9,7 @@ import {
   SkipForward,
   SquareCheckBig,
   Trash2,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useMinute } from '../browser-state';
@@ -43,7 +44,7 @@ const nowText = () => new Date().toISOString();
 export default function TasksView() {
   const { personal, today, change, openTask } = useApp();
   const { l10n, text } = useScience(TEXTS);
-  const { tasks = [], lists = [] } = personal.data;
+  const { tasks = [], lists = [], templates = [] } = personal.data;
   const [chosen, setChosen] = useState('');
   // The list can be deleted elsewhere, or by "undo".
   const list = lists.find(({ id }) => id === chosen);
@@ -97,6 +98,35 @@ export default function TasksView() {
       <section className="panel task-templates">
         <PanelTitle icon={SquareCheckBig}>{text('templates')}</PanelTitle>
         <div className="card-actions">
+          {[...templates]
+            .sort((a, b) => a.title.localeCompare(b.title, l10n.locale))
+            .map(({ id, title, items }) => (
+              <span key={id} className="own-template">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openTask({
+                      title,
+                      steps: items.map((item) => ({
+                        id: crypto.randomUUID(),
+                        text: item,
+                        done: false,
+                      })),
+                      ...(list ? { listId: list.id } : {}),
+                    })
+                  }
+                >
+                  <bdi>{title}</bdi>
+                </button>
+                <IconButton
+                  icon={X}
+                  label={text('templateDelete', { title })}
+                  onClick={() =>
+                    void change({ templates: { remove: [id] } }, text('deleted', { title }))
+                  }
+                />
+              </span>
+            ))}
           {TEMPLATES.map((name) => (
             <button
               key={name}
@@ -113,6 +143,7 @@ export default function TasksView() {
             </button>
           ))}
         </div>
+        <p className="hint">{text('templateHint')}</p>
         <p className="hint">
           <a href={to('nowruz', l10n.locale)}>{text('nowruz')}</a>
         </p>

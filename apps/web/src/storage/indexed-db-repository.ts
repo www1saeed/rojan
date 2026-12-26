@@ -15,15 +15,24 @@ export function createIndexedDbRepository(
       const transaction = (await database()).transaction(TABLES);
       const all = (name: (typeof TABLES)[number]) =>
         transaction.objectStore(name).getAll() as Promise<unknown[]>;
-      const [events, categories, tasks, lists, phrases, deletions] = await Promise.all([
+      const [events, categories, tasks, lists, phrases, templates, deletions] = await Promise.all([
         all('events'),
         all('categories'),
         all('tasks'),
         all('lists'),
         all('phrases'),
+        all('templates'),
         all('deletions'),
       ]);
-      return checkRecords(engine, { events, categories, tasks, lists, phrases, deletions });
+      return checkRecords(engine, {
+        events,
+        categories,
+        tasks,
+        lists,
+        phrases,
+        templates,
+        deletions,
+      });
     },
 
     async apply(change) {

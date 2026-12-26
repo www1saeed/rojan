@@ -141,10 +141,19 @@ export interface TaskList {
   readonly updatedAt: string;
 }
 
+/** A checklist to begin a task with. */
+export interface Template {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly string[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
 /** A text that was used for a task or an item, offered again while typing. "updatedAt" is its last use. */
 export type Phrase = TaskList;
 
-/** What is left of a deleted event, category, task, list or phrase, so that another device can delete it, too. */
+/** What is left of a deleted event, category, task, list, phrase or template, so that another device can delete it, too. */
 export interface Deletion {
   readonly id: string;
   readonly deletedAt: string;
@@ -157,6 +166,7 @@ export interface PersonalData {
   readonly tasks?: readonly Task[];
   readonly lists?: readonly TaskList[];
   readonly phrases?: readonly Phrase[];
+  readonly templates?: readonly Template[];
   /** Missing if nothing was deleted. */
   readonly deletions?: readonly Deletion[];
 }

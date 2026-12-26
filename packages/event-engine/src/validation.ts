@@ -19,6 +19,7 @@ import {
   type Step,
   type Task,
   type TaskList,
+  type Template,
 } from './types';
 
 export type Problem =
@@ -301,6 +302,21 @@ export const checkTaskList = (input: unknown): Checked<TaskList> =>
     return {
       id: text(f.id, 'malformed'),
       name: text(f.name, 'title', MAX_TITLE).trim(),
+      createdAt: timestamp(f.createdAt),
+      updatedAt: timestamp(f.updatedAt),
+    };
+  });
+
+export const checkTemplate = (input: unknown): Checked<Template> =>
+  check(() => {
+    const f = fields(input, 'malformed');
+    if (!Array.isArray(f.items) || f.items.length === 0 || f.items.length > MAX_STEPS) {
+      throw new Rejected('malformed');
+    }
+    return {
+      id: text(f.id, 'malformed'),
+      title: text(f.title, 'title', MAX_TITLE).trim(),
+      items: f.items.map((item) => text(item, 'title', MAX_TITLE).trim()),
       createdAt: timestamp(f.createdAt),
       updatedAt: timestamp(f.updatedAt),
     };
