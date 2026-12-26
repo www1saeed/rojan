@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { engine } from '../calendar';
+import { engine, eventCalendar } from '../calendar';
 import {
+  eveningOfFires,
   IRAN,
   localTime,
   noticeAt,
@@ -78,6 +79,22 @@ describe('localTime', () => {
       return `${day} ${clock}`;
     });
     expect(order).toEqual([...order].sort());
+  });
+});
+
+describe('eveningOfFires', () => {
+  it('is the Tuesday that the calendar shows as Chaharshanbe Suri', () => {
+    for (let year = 1395; year <= 1430; year += 1) {
+      const evening = eveningOfFires(nowruzOf(year).day);
+      expect(engine.weekday(evening)).toBe(2);
+      const found = eventCalendar
+        .between(evening, evening)
+        .some(({ event }) => event.id === 'ir-chaharshanbe-suri');
+      // The data of the calendar begins with 1405, at the end of which this is for 1406.
+      if (year === 1406) expect(found, String(year)).toBe(true);
+      expect(nowruzOf(year).day - evening).toBeLessThanOrEqual(8);
+      expect(nowruzOf(year).day - evening).toBeGreaterThanOrEqual(2);
+    }
   });
 });
 

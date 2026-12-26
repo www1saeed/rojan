@@ -87,6 +87,9 @@
 .picture {
   margin: 0;
 }
+.picture-frame {
+  position: relative;
+}
 .picture img,
 .picture-missing {
   display: block;

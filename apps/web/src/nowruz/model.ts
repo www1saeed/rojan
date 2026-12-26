@@ -26,6 +26,10 @@ export const nowruzOf = (year: number): Nowruz => ({
   day: engine.toDayNumber({ calendar: 'solar-hijri', year, month: 1, day: 1 }),
 });
 
+/** The evening before the last Wednesday of the old year, on which people jump over fires. */
+export const eveningOfFires = (firstDay: DayNumber): DayNumber =>
+  firstDay - 2 - ((engine.weekday(firstDay - 1) + 4) % 7);
+
 /** The festival that is on, or else the next one. */
 export function nowruzAt(now: number): Nowruz & { readonly begun: boolean } {
   const year = new Date(now).getUTCFullYear() - 621;

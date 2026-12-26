@@ -5,6 +5,7 @@ import susong from './susong.webp';
 import leo from './leo.webp';
 import majles from './majles.webp';
 import malikshah from './malikshah.webp';
+import haftsin from './haftsin.webp';
 import persepolis from './persepolis.webp';
 import tusi from './tusi.webp';
 
@@ -20,6 +21,13 @@ const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 
 /** Only pictures that are in the public domain or were released under CC0. */
 export const IMAGES = {
+  haftsin: {
+    src: haftsin,
+    width: 900,
+    height: 600,
+    credit: 'Babak Habibi, public domain',
+    url: `${COMMONS}HaftSin-Iran.jpg`,
+  },
   persepolis: {
     src: persepolis,
     width: 900,

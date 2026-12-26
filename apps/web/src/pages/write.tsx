@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createLocalizer, direction, LOCALES, type Locale } from '@rojan/localization';
 import { civilDateAt } from '@rojan/calendar-core';
+import { dayToIso } from '@rojan/event-engine';
 import { renderToStaticMarkup } from 'react-dom/server';
 import brand from '../../../../config/brand.json';
 import { writePage } from '../browser-state';
@@ -12,6 +13,8 @@ import { Explore } from '../Explore';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 import HistoryView from '../history/HistoryView';
+import { questions } from '../nowruz/faq';
+import { nowruzAt } from '../nowruz/model';
 import NowruzView from '../nowruz/NowruzView';
 import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
@@ -114,6 +117,28 @@ const element = (tag: string, attributes: Record<string, string>) =>
     .map(([key, value]) => `${key}="${escape(value)}"`)
     .join(' ')} />`;
 
+/** The moment as an event, and the questions with their answers. */
+function nowruzDescription(name: string, locale: Locale): object {
+  const { begun: _, ...nowruz } = nowruzAt(Date.now());
+  return {
+    '@type': ['WebPage', 'FAQPage'],
+    about: {
+      '@type': 'Event',
+      name,
+      startDate: new Date(nowruz.time).toISOString(),
+      endDate: dayToIso(engine, nowruz.day + 12),
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: { '@type': 'Country', name: 'Iran' },
+      sameAs: 'https://www.wikidata.org/wiki/Q483236',
+    },
+    mainEntity: questions(state(locale), nowruz).map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
 /** Tells search engines what a page is, in the vocabulary of schema.org. */
 function description(target: Target, locale: Locale): object {
   const url = full(target, locale);
@@ -180,6 +205,7 @@ function description(target: Target, locale: Locale): object {
         publisher: person,
         isAccessibleForFree: true,
         isPartOf: site,
+        ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
       },
       {
         '@type': 'BreadcrumbList',

@@ -1,8 +1,15 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { IMAGES, type ImageId } from './images';
 
 /** A historical picture, with where it comes from. */
-export function Picture({ id, alt, caption }: { id: ImageId; alt: string; caption: string }) {
+export function Picture(props: {
+  id: ImageId;
+  alt: string;
+  caption: string;
+  /** What is on top of the picture. */
+  children?: ReactNode;
+}) {
+  const { id, alt, caption, children } = props;
   const { src, width, height, credit, url } = IMAGES[id];
   const [missing, setMissing] = useState(false);
   return (
@@ -11,15 +18,18 @@ export function Picture({ id, alt, caption }: { id: ImageId; alt: string; captio
       {missing ? (
         <p className="sky picture-missing">{alt}</p>
       ) : (
-        <img
-          src={src}
-          width={width}
-          height={height}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onError={() => setMissing(true)}
-        />
+        <div className="picture-frame">
+          <img
+            src={src}
+            width={width}
+            height={height}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            onError={() => setMissing(true)}
+          />
+          {children}
+        </div>
       )}
       <figcaption>
         {caption}{' '}

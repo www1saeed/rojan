@@ -60,3 +60,103 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+.customs-title {
+  margin: 2rem 0 0.4rem;
+  font-size: 1.5rem;
+}
+.haft-sin {
+  margin-block: 1.2rem;
+}
+.haft-sin > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.2rem;
+  align-items: center;
+}
+.haft-sin ol {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: thing;
+}
+.haft-sin li {
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
+  counter-increment: thing;
+}
+.haft-sin li::before {
+  content: counter(thing) '. ';
+}
+.haft-sin li:lang(fa)::before {
+  content: counter(thing, persian) '. ';
+}
+.haft-sin li[data-chosen] {
+  outline: 2px solid var(--strong);
+  background: var(--soft);
+}
+.spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  min-width: 0;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0c1424;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.spot:hover,
+.spot[aria-pressed='true'] {
+  background: #f2b94b;
+  color: #0c1424;
+}
+.nowruz .panel h3 {
+  margin: 0.4rem 0;
+}
+.nowruz .panel ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+@media (max-width: 700px) {
+  .haft-sin > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* In percent, because the picture has any width. Pages that are written in advance cannot have styles inside. */
+[data-thing='sabzeh'] {
+  top: 16%;
+  left: 61%;
+}
+[data-thing='samanu'] {
+  top: 49%;
+  left: 40%;
+}
+[data-thing='senjed'] {
+  top: 66%;
+  left: 36%;
+}
+[data-thing='serkeh'] {
+  top: 38%;
+  left: 56%;
+}
+[data-thing='sib'] {
+  top: 73%;
+  left: 55%;
+}
+[data-thing='sir'] {
+  top: 57%;
+  left: 51%;
+}
+[data-thing='somaq'] {
+  top: 87%;
+  left: 47%;
+}
