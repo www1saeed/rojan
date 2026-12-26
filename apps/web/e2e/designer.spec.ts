@@ -237,6 +237,42 @@ test.describe('with two fingers', () => {
   });
 });
 
+test('takes the cards to another device in a file', async ({ page, browser }) => {
+  await open(page);
+  await page.locator('input[type=file]').first().setInputFiles('public/icon-192.png');
+  await expect(page.getByText('Saved on this device.')).toBeVisible();
+  await page.goto('./#cards');
+  await page.reload();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save my cards as a file' }).click();
+  const file = await (await download).path();
+  const { cards, photos } = JSON.parse(await readFile(file, 'utf8')) as {
+    cards: unknown[];
+    photos: object;
+  };
+  expect(cards).toHaveLength(1);
+  expect(Object.keys(photos)).toHaveLength(1);
+  const load = async (on: Page, buffer: Buffer) =>
+    on
+      .locator('.saved-file input')
+      .setInputFiles({ name: 'cards.json', mimeType: 'application/json', buffer });
+  await load(page, await readFile(file));
+  await expect(page.getByText('Already here: 1.')).toBeVisible();
+
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  await other.goto('http://localhost:4173/en/#cards');
+  await load(other, Buffer.from('{}'));
+  await expect(other.getByRole('alert').getByText('This is not a file with cards')).toBeVisible();
+  await load(other, await readFile(file));
+  await expect(other.getByText('Cards added: 1.')).toBeVisible();
+  expect((await new AxeBuilder({ page: other }).analyze()).violations).toEqual([]);
+  await other.locator('.saved-card').click();
+  await expect(part(other, 'Sara')).toBeVisible();
+  await expect(part(other, 'Photo')).toBeVisible();
+  await context.close();
+});
+
 test('leads from birthdays and occasions to their cards', async ({ page }) => {
   // Yalda Night, and the birthday of somebody
   await page.clock.setFixedTime(new Date('2026-12-21T06:00:00Z'));

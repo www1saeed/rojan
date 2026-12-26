@@ -1,8 +1,15 @@
-import { CopyPlus, Trash2, Undo2 } from 'lucide-react';
+import { platform } from '@platform';
+import { CopyPlus, Download, FolderOpen, Share2, Trash2, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { engine } from '../../calendar';
+import { useApp } from '../../context';
+import { useFiles } from '../../files';
 import { useScience } from '../../science/use-science';
 import { IconButton } from '../../IconButton';
+import type { TextFile } from '../../platform/types';
+import { dayToIso } from '@rojan/event-engine';
 import { TEXTS } from '../texts';
+import { readCards, writeCards } from './card-file';
 import { newId, type Design } from './model';
 import { loadFont } from '../fonts';
 import { fontsOf, thumbnailOf } from './paint';
@@ -13,6 +20,7 @@ import { DESIGN_TEXTS } from './texts';
 export type OpenCard = Omit<SavedCard, 'changed' | 'thumbnail'>;
 
 const REST = 500;
+const LARGEST_FILE = 300 * 1024 * 1024;
 
 /** The cards of this device, and the one that is being changed. */
 export function useSavedCards() {
@@ -86,6 +94,9 @@ export function SavedCards(props: {
   const { l10n, text } = useScience(DESIGN_TEXTS);
   const [deleted, setDeleted] = useState<DeletedCard>();
   const [failed, setFailed] = useState(false);
+  const [report, setReport] = useState<{ readonly text: string; readonly problem?: true }>();
+  const { today } = useApp();
+  const { save, share, problem } = useFiles();
 
   const attempt = async (task: () => Promise<unknown>) => {
     setFailed(false);
@@ -105,37 +116,64 @@ export function SavedCards(props: {
     const first = texts.find(({ role }) => role === 'name') ?? texts[0];
     onOpen({ ...card, id: newId() }, first?.id);
   };
-  if (cards.length === 0 && !deleted) return null;
+  const hand = (to: (file: TextFile) => void) =>
+    attempt(async () => {
+      setReport(undefined);
+      to({
+        name: `rojan-cards-${dayToIso(engine, today)}.json`,
+        text: writeCards(await cardStore.all(), new Date().toISOString()),
+        type: 'application/json',
+      });
+    });
+  const load = async (file: File) => {
+    setReport(undefined);
+    setDeleted(undefined);
+    const found =
+      file.size > LARGEST_FILE ? ({ problem: 'not-cards' } as const) : readCards(await file.text());
+    if ('problem' in found) {
+      setReport({ text: text(`file.${found.problem}`), problem: true });
+      return;
+    }
+    await attempt(async () => {
+      const count = await cardStore.add(found.cards, found.photos);
+      const counted = Object.entries({ ...count, skipped: found.skipped })
+        .filter(([, number]) => number > 0)
+        .map(([key, number]) => text(`file.${key as 'added'}`, { count: number }));
+      setReport({ text: counted.join(' ') || text('file.empty') });
+    });
+  };
   return (
     <section className="saved-cards" aria-labelledby="saved-cards">
       <h2 id="saved-cards">{text('mine')}</h2>
-      <ul>
-        {cards.map((card) => {
-          const name = nameOf(card.design) || cardText(`occasion.${card.occasion}`);
-          return (
-            <li key={card.id}>
-              <button type="button" className="saved-card" onClick={() => onOpen(card)}>
-                <img src={card.thumbnail} width={108} height={135} alt="" />
-                <span>{name}</span>
-              </button>
-              <div>
-                <IconButton
-                  icon={CopyPlus}
-                  label={text('forSomebody', { name })}
-                  onClick={() => copy(card)}
-                />
-                <IconButton
-                  icon={Trash2}
-                  label={text('deleteCard', { name })}
-                  onClick={() =>
-                    void attempt(async () => setDeleted(await cardStore.remove(card.id)))
-                  }
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      {cards.length > 0 && (
+        <ul>
+          {cards.map((card) => {
+            const name = nameOf(card.design) || cardText(`occasion.${card.occasion}`);
+            return (
+              <li key={card.id}>
+                <button type="button" className="saved-card" onClick={() => onOpen(card)}>
+                  <img src={card.thumbnail} width={108} height={135} alt="" />
+                  <span>{name}</span>
+                </button>
+                <div>
+                  <IconButton
+                    icon={CopyPlus}
+                    label={text('forSomebody', { name })}
+                    onClick={() => copy(card)}
+                  />
+                  <IconButton
+                    icon={Trash2}
+                    label={text('deleteCard', { name })}
+                    onClick={() =>
+                      void attempt(async () => setDeleted(await cardStore.remove(card.id)))
+                    }
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <p role="status" className="saved-deleted">
         {deleted && (
           <>
@@ -157,6 +195,41 @@ export function SavedCards(props: {
       </p>
       <p role="alert" className="error">
         {failed && text('keepFailed')}
+      </p>
+      <div className="saved-file">
+        {cards.length > 0 && (
+          <>
+            <button type="button" onClick={() => void hand(save)}>
+              <Download size={18} aria-hidden="true" />
+              {text('file.save')}
+            </button>
+            {share && (
+              <button type="button" onClick={() => void hand(share)}>
+                <Share2 size={18} aria-hidden="true" />
+                {text('file.share')}
+              </button>
+            )}
+          </>
+        )}
+        <label className="file button-like">
+          <FolderOpen size={18} aria-hidden="true" />
+          {text('file.load')}
+          <input
+            className="visually-hidden"
+            type="file"
+            accept={platform.files.accept?.backup}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              // Allow choosing the same file again.
+              e.target.value = '';
+              if (file) void load(file);
+            }}
+          />
+        </label>
+      </div>
+      <p role="status">{!report?.problem && report?.text}</p>
+      <p role="alert" className="error">
+        {report?.problem ? report.text : problem}
       </p>
       <p className="hint">{text('mineHint')}</p>
     </section>
