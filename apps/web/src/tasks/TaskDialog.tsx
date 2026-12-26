@@ -13,6 +13,8 @@ import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { TimeInput } from '../TimeInput';
 import { dayOf, newSteps, taskEvents } from './model';
+import { PhraseInput } from './PhraseInput';
+import { remember } from './phrases';
 import { TEXTS } from './texts';
 import './tasks.css';
 
@@ -100,8 +102,15 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
       return setProblem(checked.problem === 'date' ? 'date' : 'malformed');
     }
     askForReminders(taskEvents([checked.value]));
+    const before = new Set([
+      task.id && task.title,
+      ...(task.id ? (task.steps ?? []) : []).map((s) => s.text),
+    ]);
+    const { title: name, steps: items = [] } = checked.value;
+    // Only what is new or changed.
+    const fresh = [name, ...items.map((step) => step.text)].filter((part) => !before.has(part));
     const stored = await change(
-      { tasks: { put: [checked.value] } },
+      { tasks: { put: [checked.value] }, ...remember(personal.data, fresh, now) },
       text('saved', { title: checked.value.title }),
     );
     if (stored) onClose();
@@ -138,13 +147,13 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
         <h2 id="task-dialog-title">{text(task.id ? 'edit' : 'new')}</h2>
         <label>
           {text('name')}
-          <input
-            dir="auto"
-            autoComplete="off"
-            maxLength={300}
+          <PhraseInput
             value={title}
             aria-invalid={problem === 'title'}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(next) => {
+              dirty.current = true;
+              setTitle(next);
+            }}
           />
         </label>
         {lists.length > 0 && (
@@ -197,15 +206,16 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
           )}
           {steps.length < MAX_STEPS ? (
             <div className="task-step-new">
-              <input
+              <PhraseInput
                 ref={lastInput}
-                dir="auto"
-                autoComplete="off"
-                maxLength={300}
                 placeholder={text('addStep')}
                 aria-label={text('addStep')}
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={setDraft}
+                onPick={(phrase) => {
+                  dirty.current = true;
+                  add([phrase]);
+                }}
                 onKeyDown={(e) => {
                   // Enter adds the item; it saves the task only when there is none to add.
                   if (e.key !== 'Enter' || !draft.trim() || e.nativeEvent.isComposing) return;

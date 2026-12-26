@@ -31,6 +31,7 @@ const en = {
   'view.event': 'Shared event',
   'view.tasks': 'Tasks',
   'view.search': 'Search',
+  'search.clear': 'Clear search',
   'explore.cards': 'For birthdays, anniversaries, Nowruz and Yalda, with your own words.',
   'view.age': 'Age calculator',
   'explore.age': 'How old in years, months and days, in each of the three calendars.',
@@ -251,8 +252,11 @@ const en = {
   'prayer.alarm.hint':
     'An alarm rings at the alarm volume, also when the phone is silent, and stops by itself after 5 minutes.',
   'prayer.alarm.azan': 'Azan: {name}',
-  'prayer.alarm.none':
-    'You hear the azan recited by Aaqib Azeez (public domain, CC0). Or choose a file of your own.',
+  'prayer.alarm.version': 'Azan of the app',
+  'prayer.alarm.version.shia': 'Shia (Iran)',
+  'prayer.alarm.version.sunni': 'Sunni',
+  'prayer.alarm.by.shia': 'Recited by Saeed Hatamzadeh-Varmazyar, Wikimedia Commons, CC BY-SA 4.0.',
+  'prayer.alarm.by.sunni': 'Recited by Aaqib Azeez, Wikimedia Commons, public domain (CC0).',
   'prayer.alarm.choose': 'Choose another azan',
   'prayer.alarm.remove': 'Use the azan of the app',
   'prayer.alarm.failed': 'This file cannot be used. It must be audio of at most 30 MB.',
@@ -575,6 +579,7 @@ const de: Record<MessageKey, string> = {
   'view.event': 'Geteilter Termin',
   'view.tasks': 'Aufgaben',
   'view.search': 'Suche',
+  'search.clear': 'Suche leeren',
   'explore.cards': 'Für Geburtstage, Jahrestage, Nouruz und Yalda, mit eigenen Worten.',
   'view.age': 'Alter berechnen',
   'explore.age': 'Wie alt in Jahren, Monaten und Tagen, in jedem der drei Kalender.',
@@ -802,8 +807,12 @@ const de: Record<MessageKey, string> = {
   'prayer.alarm.hint':
     'Ein Weckruf klingelt in Wecker-Lautstärke, auch wenn das Handy stumm ist, und endet nach 5 Minuten von selbst.',
   'prayer.alarm.azan': 'Azan: {name}',
-  'prayer.alarm.none':
-    'Du hörst den Azan, gesungen von Aaqib Azeez (gemeinfrei, CC0). Oder wähle eine eigene Datei.',
+  'prayer.alarm.version': 'Azan der App',
+  'prayer.alarm.version.shia': 'Schiitisch (Iran)',
+  'prayer.alarm.version.sunni': 'Sunnitisch',
+  'prayer.alarm.by.shia':
+    'Gesungen von Saeed Hatamzadeh-Varmazyar, Wikimedia Commons, CC BY-SA 4.0.',
+  'prayer.alarm.by.sunni': 'Gesungen von Aaqib Azeez, Wikimedia Commons, gemeinfrei (CC0).',
   'prayer.alarm.choose': 'Anderen Azan wählen',
   'prayer.alarm.remove': 'Azan der App verwenden',
   'prayer.alarm.failed':
@@ -1131,6 +1140,7 @@ const fa: Record<MessageKey, string> = {
   'view.event': 'رویداد هم‌رسانی‌شده',
   'view.tasks': 'کارها',
   'view.search': 'جستجو',
+  'search.clear': 'پاک کردن جستجو',
   'explore.cards': 'برای تولد، سالگرد، نوروز و یلدا، با کلمات خودتان.',
   'view.age': 'محاسبه سن',
   'explore.age': 'سن دقیق به سال، ماه و روز در هر سه تقویم.',
@@ -1352,8 +1362,11 @@ const fa: Record<MessageKey, string> = {
   'prayer.alarm.hint':
     'زنگ با بلندی صدای ساعت زنگ‌دار پخش می‌شود، حتی وقتی گوشی بی‌صداست، و پس از ۵ دقیقه خودش قطع می‌شود.',
   'prayer.alarm.azan': 'اذان: {name}',
-  'prayer.alarm.none':
-    'اذان با صدای Aaqib Azeez پخش می‌شود (مالکیت عمومی، CC0). می‌توانید فایل خودتان را هم انتخاب کنید.',
+  'prayer.alarm.version': 'اذان برنامه',
+  'prayer.alarm.version.shia': 'شیعه (ایران)',
+  'prayer.alarm.version.sunni': 'اهل سنت',
+  'prayer.alarm.by.shia': 'با صدای سعید حاتم‌زاده ورمزیار، ویکی‌انبار، CC BY-SA ۴٫۰.',
+  'prayer.alarm.by.sunni': 'با صدای Aaqib Azeez، ویکی‌انبار، مالکیت عمومی (CC۰).',
   'prayer.alarm.choose': 'انتخاب اذان دیگر',
   'prayer.alarm.remove': 'استفاده از اذان برنامه',
   'prayer.alarm.failed': 'این فایل قابل استفاده نیست. باید فایل صوتی و حداکثر ۳۰ مگابایت باشد.',

@@ -59,3 +59,19 @@ test('leaves no page out of reach on small phones', async ({ page }) => {
   }
   await page.context().setOffline(false);
 });
+
+test('empties every search with one tap', async ({ page }) => {
+  for (const [address, name] of [
+    ['./#search', 'Search everything'],
+    ['./en/occasions/', 'Search occasions'],
+  ] as const) {
+    await page.goto(address);
+    const input = page.getByRole('searchbox', { name });
+    const clear = page.getByRole('button', { name: 'Clear search' });
+    await expect(clear).toHaveCount(0);
+    await input.fill('yalda');
+    await clear.click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+  }
+});

@@ -1,6 +1,5 @@
 import { platform } from '@platform';
 import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
-import { Search } from 'lucide-react';
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { useZone } from '../browser-state';
 import { clampDay, engine } from '../calendar';
@@ -10,6 +9,7 @@ import { searchEvents } from '../event-search';
 import { to } from '../pages/addresses';
 import { titleOf } from '../people/titles';
 import { useScience } from '../science/use-science';
+import { SearchField } from '../SearchField';
 import { dayOf } from '../tasks/model';
 import { findDay, findOccasions, findPages, findTasks } from './find';
 import { TEXTS } from './texts';
@@ -36,21 +36,15 @@ export default function SearchView() {
   return (
     <article className="find">
       <h1>{text('title')}</h1>
-      <label className="search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          type="search"
-          dir="auto"
-          autoFocus
-          autoComplete="off"
-          enterKeyHint="search"
-          maxLength={200}
-          value={query}
-          placeholder={text('label')}
-          aria-label={text('label')}
-          onChange={(e) => change(e.target.value)}
-        />
-      </label>
+      <SearchField
+        dir="auto"
+        autoFocus
+        maxLength={200}
+        value={query}
+        placeholder={text('label')}
+        aria-label={text('label')}
+        onChange={change}
+      />
       {searched ? (
         <Results key={searched} query={searched} />
       ) : (

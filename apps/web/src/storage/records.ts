@@ -17,6 +17,7 @@ export const TABLES = [
   'categories',
   'tasks',
   'lists',
+  'phrases',
   'deletions',
 ] as const satisfies (keyof PersonalChange)[];
 
@@ -30,6 +31,7 @@ export function checkRecords(
   const { events, categories, deletions } = stored;
   const tasks = valid(stored.tasks.map((record) => checkTask(engine, record)));
   const lists = valid(stored.lists.map((record) => checkTaskList(record)));
+  const phrases = valid(stored.phrases.map((record) => checkTaskList(record)));
   // A broken one is no loss for the user, so it is not counted.
   const gone = valid(deletions.map((record) => checkDeletion(record)));
   const data = {
@@ -37,6 +39,7 @@ export function checkRecords(
     categories: valid(categories.map((record) => checkCategory(record))),
     ...(tasks.length > 0 ? { tasks } : {}),
     ...(lists.length > 0 ? { lists } : {}),
+    ...(phrases.length > 0 ? { phrases } : {}),
     ...(gone.length > 0 ? { deletions: gone } : {}),
   };
   const total = events.length + categories.length + stored.tasks.length + stored.lists.length;

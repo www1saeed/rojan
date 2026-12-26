@@ -1,10 +1,11 @@
 import { platform } from '@platform';
 import type { PersonalEvent } from '@rojan/event-engine';
-import { Copy, Link, Share2 } from 'lucide-react';
+import { Copy, Link, Mail, Send, Share2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { named } from '../people/titles';
 import { useScience } from '../science/use-science';
 import { linkTo } from './link';
+import { targetsFor } from './targets';
 import { TEXTS } from './texts';
 import './share.css';
 
@@ -79,6 +80,33 @@ export function ShareEvent(props: {
           {text('copy')}
         </button>
       </div>
+      {/* The app for Android has the list of the system, which knows them all. */}
+      {platform.install && (
+        <div className="share-targets" role="group" aria-label={text('directly')}>
+          {targetsFor(title, url).map(({ id, href }) => (
+            <a
+              key={id}
+              className="button-like"
+              href={href}
+              // An address for mail opens no page.
+              {...(id === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+              onClick={(e) => {
+                if (!unsaved()) return setState('');
+                e.preventDefault();
+                setState('unsaved');
+              }}
+            >
+              {id === 'mail' ? (
+                <Mail size={18} aria-hidden="true" />
+              ) : (
+                <Send size={18} aria-hidden="true" />
+              )}
+              {id === 'mail' ? text('mail') : id}
+            </a>
+          ))}
+          <p className="hint">{text('service')}</p>
+        </div>
+      )}
       <p role="status" className="hint">
         {state && text(state)}
       </p>

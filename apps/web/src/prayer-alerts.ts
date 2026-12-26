@@ -35,6 +35,8 @@ export interface AlertPlan {
   /** The buttons of an alarm. */
   readonly stop: string;
   readonly later: string;
+  /** The recording, unless the user has a file. */
+  readonly azan: Settings['azan'];
   /** In chronological order. */
   readonly alerts: readonly PlannedAlert[];
 }
@@ -47,6 +49,7 @@ export function alertPlan(settings: Settings, today: DayNumber, now: number): Al
     alarmChannel: l10n.text('prayer.alarm.channel'),
     stop: l10n.text('prayer.alarm.stop'),
     later: l10n.text('prayer.alarm.later'),
+    azan: settings.azan,
   };
   const alerts: PlannedAlert[] = [];
   // These are few and are planned until the end of Ramadan, however far away it is.

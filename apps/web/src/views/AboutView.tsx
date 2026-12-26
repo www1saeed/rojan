@@ -67,6 +67,23 @@ export function AboutView() {
               <li>
                 <Link href="https://www.geonames.org">GeoNames</Link> <bdi>CC BY 4.0</bdi>
               </li>
+              {platform.prayerAlerts && (
+                <>
+                  <li>
+                    <Link href="https://commons.wikimedia.org/wiki/File:AzaanMaahur.ogg">
+                      AzaanMaahur
+                    </Link>{' '}
+                    <bdi>Saeed Hatamzadeh-Varmazyar</bdi>,{' '}
+                    <Link href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</Link>
+                  </li>
+                  <li>
+                    <Link href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3">
+                      The Adhan
+                    </Link>{' '}
+                    <bdi>Aaqib Azeez, CC0</bdi>
+                  </li>
+                </>
+              )}
             </ul>
           </section>
         </div>

@@ -1,5 +1,5 @@
 import { platform } from '@platform';
-import { ChevronDown, Plus, Search } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { clampDay, engine } from '../calendar';
 import { useApp, usePersonalEvents } from '../context';
@@ -7,6 +7,7 @@ import { searchEvents } from '../event-search';
 import { QuickEntry } from '../quick/QuickEntry';
 import { EventList } from '../EventList';
 import { useZone } from '../browser-state';
+import { SearchField } from '../SearchField';
 
 const PAGE = 90;
 /** More of them are no help. */
@@ -21,16 +22,12 @@ export function AgendaView() {
   return (
     <div className="agenda">
       {personal.data.events.length > 0 && (
-        <label className="search">
-          <Search size={18} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            placeholder={l10n.text('agenda.search')}
-            aria-label={l10n.text('agenda.search')}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <SearchField
+          value={query}
+          placeholder={l10n.text('agenda.search')}
+          aria-label={l10n.text('agenda.search')}
+          onChange={setQuery}
+        />
       )}
       {searched.trim() ? <Found query={searched} /> : <Coming />}
     </div>

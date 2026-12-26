@@ -12,5 +12,7 @@
   widgets take them like events. They are never stored, exported or searched in this form.
 - **One line:** `readTask` uses the parser of the quick entry for events. If the text names a repetition or several days, it stays
   as it is, because tasks have neither.
+- **Saved texts** (`phrases`, a table and part of the backup like lists): every title and every item is remembered with its last
+  use, once regardless of case, up to 500. `PhraseInput` offers them while typing. A deleted one stays deleted on all devices.
 - Tasks do not repeat. For that, there are events.
 - The checklist for Nowruz stays on its page, because its days follow from the year.

@@ -2,8 +2,10 @@ import { platform } from '@platform';
 import { AlarmClock, Maximize, Music, X } from 'lucide-react';
 import type { MessageKey } from '@rojan/localization';
 import { useState } from 'react';
+import { Choice } from './Choice';
 import { useApp } from './context';
 import type { AlarmState } from './platform/types';
+import { AZANS } from './settings';
 
 /** Shown once an alarm is chosen: the recording, what Android still has to allow, and a test. */
 export function AlarmOptions(props: {
@@ -13,7 +15,7 @@ export function AlarmOptions(props: {
   load: () => Promise<void>;
 }) {
   const { azan, allowed, state, load } = props;
-  const { l10n } = useApp();
+  const { l10n, settings, changeSettings } = useApp();
   const alarms = platform.prayerAlerts!;
   const [message, setMessage] = useState<MessageKey>();
 
@@ -35,11 +37,20 @@ export function AlarmOptions(props: {
       <p className="hint">{l10n.text('prayer.alarm.hint')}</p>
       {azan && state && (
         <div>
-          <p>
-            {state.azan === undefined
-              ? l10n.text('prayer.alarm.none')
-              : l10n.text('prayer.alarm.azan', { name: `\u2068${state.azan}\u2069` })}
-          </p>
+          {state.azan === undefined ? (
+            <>
+              <Choice
+                label={l10n.text('prayer.alarm.version')}
+                value={settings.azan}
+                options={AZANS}
+                name={(azan) => l10n.text(`prayer.alarm.version.${azan}`)}
+                onChange={(azan) => changeSettings({ azan })}
+              />
+              <p className="hint">{l10n.text(`prayer.alarm.by.${settings.azan}`)}</p>
+            </>
+          ) : (
+            <p>{l10n.text('prayer.alarm.azan', { name: `\u2068${state.azan}\u2069` })}</p>
+          )}
           <button type="button" onClick={() => void choose()}>
             <Music size={18} aria-hidden="true" />
             {l10n.text('prayer.alarm.choose')}

@@ -9,6 +9,9 @@ import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { dayOf, newSteps, readTask, sorted, withDone, withoutList, withStep } from './model';
+import { PhraseInput } from './PhraseInput';
+import { SavedPhrases } from './SavedPhrases';
+import { remember } from './phrases';
 import { TEXTS } from './texts';
 import './tasks.css';
 
@@ -93,13 +96,14 @@ export default function TasksView() {
           <a href={to('nowruz', l10n.locale)}>{text('nowruz')}</a>
         </p>
       </section>
+      {ready && <SavedPhrases />}
     </article>
   );
 }
 
 /** One line is enough; a day in it is understood. */
 function NewTask({ listId, disabled }: { listId: string | undefined; disabled: boolean }) {
-  const { settings, today, change, openTask } = useApp();
+  const { settings, today, personal, change, openTask } = useApp();
   const { l10n, text } = useScience(TEXTS);
   const [input, setInput] = useState('');
   const now = useMinute();
@@ -110,7 +114,8 @@ function NewTask({ listId, disabled }: { listId: string | undefined; disabled: b
     if (!read.title) return;
     const at = nowText();
     const put = [{ ...task, id: crypto.randomUUID(), createdAt: at, updatedAt: at }];
-    if (await change({ tasks: { put } }, text('saved', { title: read.title }))) setInput('');
+    const kept = { tasks: { put }, ...remember(personal.data, [read.title], at) };
+    if (await change(kept, text('saved', { title: read.title }))) setInput('');
   };
   return (
     <form
@@ -122,15 +127,21 @@ function NewTask({ listId, disabled }: { listId: string | undefined; disabled: b
     >
       <label>
         {text('new')}
-        <input
-          dir="auto"
-          autoComplete="off"
+        <PhraseInput
           enterKeyHint="done"
-          maxLength={300}
+          query={read.title}
           placeholder={text('example')}
           value={input}
           disabled={disabled}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={setInput}
+          // A day and a time next to the text stay.
+          onPick={(phrase) =>
+            setInput(
+              read.title && input.includes(read.title)
+                ? input.replace(read.title, () => phrase)
+                : phrase,
+            )
+          }
         />
       </label>
       <button type="submit" className="primary" disabled={disabled || !read.title}>

@@ -90,6 +90,7 @@ export function exchangeTasks(mine: PersonalData, theirs: PersonalData) {
   return {
     tasks: newer(mine.tasks, theirs.tasks, ...deletions),
     lists: newer(mine.lists, theirs.lists, ...deletions),
+    phrases: newer(mine.phrases, theirs.phrases, ...deletions),
   };
 }
 
@@ -135,9 +136,16 @@ export function exchangeChange(
   const lostCategories = mine.categories.filter(lost).map(({ id }) => id);
 
   // Both devices remember all deletions, so that a third one learns of them, too.
-  const { tasks, lists } = exchangeTasks(mine, theirs);
-  const lostTasks = new Set([...tasks.remove, ...lists.remove]);
-  const withTasks = [...(mine.tasks ?? []), ...(mine.lists ?? []), ...tasks.put, ...lists.put];
+  const { tasks, lists, phrases } = exchangeTasks(mine, theirs);
+  const lostTasks = new Set([...tasks.remove, ...lists.remove, ...phrases.remove]);
+  const withTasks = [
+    ...(mine.tasks ?? []),
+    ...(mine.lists ?? []),
+    ...(mine.phrases ?? []),
+    ...tasks.put,
+    ...lists.put,
+    ...phrases.put,
+  ];
   const kept = new Set(
     [
       ...events,
@@ -156,6 +164,7 @@ export function exchangeChange(
     categories: { put: newCategories, remove: lostCategories },
     tasks,
     lists,
+    phrases,
     deletions: { put: [...deletions.values()], remove: [] },
   };
 }

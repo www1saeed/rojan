@@ -56,3 +56,15 @@
   gap: 0.35rem;
   width: 100%;
 }
+
+.share-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.share-targets > p {
+  flex-basis: 100%;
+}
+.share-targets a {
+  text-decoration: none;
+}

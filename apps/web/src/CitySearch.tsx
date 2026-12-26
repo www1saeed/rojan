@@ -1,8 +1,8 @@
 import type { MessageKey } from '@rojan/localization';
 import type { City } from '@rojan/prayer-times/cities';
-import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useApp } from './context';
+import { SearchField } from './SearchField';
 
 const MOST_RESULTS = 8;
 // Large; most people never need it.
@@ -34,17 +34,12 @@ export function CitySearch({ onFound }: { onFound: (city: City) => void }) {
 
   return (
     <>
-      <label className="search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          type="search"
-          placeholder={l10n.text('prayer.search')}
-          aria-label={l10n.text('prayer.search')}
-          value={text}
-          autoComplete="off"
-          onChange={(e) => void search(e.target.value)}
-        />
-      </label>
+      <SearchField
+        value={text}
+        placeholder={l10n.text('prayer.search')}
+        aria-label={l10n.text('prayer.search')}
+        onChange={(next) => void search(next)}
+      />
       {found.length > 0 && (
         <ul className="cities">
           {found.map((city) => (
