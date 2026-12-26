@@ -27,6 +27,8 @@ export function AutoBackup() {
     }
   };
   const on = folder !== undefined;
+  // What is missing would be missing in the backup as well.
+  const paused = personal.unreadable > 0;
   return (
     <div className="backup-auto">
       <h3>{text('auto')}</h3>
@@ -37,7 +39,8 @@ export function AutoBackup() {
           <bdi>{text('folder', { name: folder })}</bdi>
         </p>
       )}
-      {on && failed && (
+      {paused && <p role="alert">{text('paused')}</p>}
+      {on && failed && !paused && (
         <p role="alert" className="error">
           {text('failed')}
         </p>
@@ -45,7 +48,7 @@ export function AutoBackup() {
       <div className="actions">
         <button
           type="button"
-          disabled={busy || personal.status !== 'ready'}
+          disabled={busy || paused || personal.status !== 'ready'}
           onClick={() => void run(() => chooseFolder(personal.data, settings))}
         >
           <FolderSync size={18} aria-hidden="true" />

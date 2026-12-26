@@ -549,7 +549,11 @@ export function App({ initial }: { initial: Settings }) {
       <Suspense fallback={null}>
         {/* An open form comes first, because it may hold something that is not stored. */}
         {received && !dialog && personal.status === 'ready' && (
-          <ReceivedDialog.Show shared={received} onClose={() => setReceived(undefined)} />
+          <ReceivedDialog.Show
+            key={`${received.title}\n${received.text}`}
+            shared={received}
+            onClose={() => setReceived(undefined)}
+          />
         )}
         {dialog &&
           ('task' in dialog ? (

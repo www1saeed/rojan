@@ -18,7 +18,10 @@ const en = {
     'The last automatic backup did not work. Perhaps the folder is gone or full. Choose it again, or another one.',
   notChosen: 'This folder cannot be used. Choose another one.',
   notice: 'Your last backup is long ago, and much has changed since.',
-  noticeNever: 'Your entries exist only on this device, and there is no backup yet.',
+  paused:
+    'Some entries cannot be read, so Rojan writes no automatic backups for now. The older ones stay as they are.',
+  noticeNever:
+    'As far as Rojan knows, your entries exist only on this device. A backup would protect them.',
   open: 'To the backup',
   later: 'Remind me in a month',
 };
@@ -44,7 +47,10 @@ export const TEXTS: Record<Locale, Record<BackupText, string>> = {
       'Die letzte automatische Sicherung hat nicht geklappt. Vielleicht ist der Ordner weg oder voll. Wähle ihn noch einmal oder einen anderen.',
     notChosen: 'Dieser Ordner lässt sich nicht verwenden. Wähle einen anderen.',
     notice: 'Deine letzte Sicherung ist lange her, und seitdem hat sich viel geändert.',
-    noticeNever: 'Deine Einträge gibt es nur auf diesem Gerät, und es gibt noch keine Sicherung.',
+    paused:
+      'Manche Einträge lassen sich nicht lesen. Rojan legt deshalb zurzeit keine automatische Sicherung ab. Die älteren bleiben, wie sie sind.',
+    noticeNever:
+      'Soweit Rojan weiß, gibt es deine Einträge nur auf diesem Gerät. Eine Sicherung würde sie schützen.',
     open: 'Zur Sicherung',
     later: 'In einem Monat erinnern',
   },
@@ -66,7 +72,10 @@ export const TEXTS: Record<Locale, Record<BackupText, string>> = {
       'آخرین پشتیبان‌گیری خودکار انجام نشد. شاید پوشه حذف شده یا پر است. دوباره آن را یا پوشه‌ی دیگری را انتخاب کنید.',
     notChosen: 'از این پوشه نمی‌توان استفاده کرد. پوشه‌ی دیگری انتخاب کنید.',
     notice: 'از آخرین پشتیبان شما مدت زیادی گذشته و از آن زمان چیزهای زیادی تغییر کرده است.',
-    noticeNever: 'داده‌های شما فقط روی این دستگاه است و هنوز پشتیبانی ندارید.',
+    paused:
+      'بعضی از داده‌ها خوانده نمی‌شوند، برای همین روژان فعلاً پشتیبان خودکار نمی‌گذارد. پشتیبان‌های قبلی دست‌نخورده می‌مانند.',
+    noticeNever:
+      'تا جایی که روژان می‌داند، داده‌های شما فقط روی این دستگاه است. یک پشتیبان از آن‌ها محافظت می‌کند.',
     open: 'رفتن به پشتیبان‌گیری',
     later: 'یک ماه دیگر یادآوری کن',
   },

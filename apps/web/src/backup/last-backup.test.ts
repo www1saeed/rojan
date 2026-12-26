@@ -38,10 +38,11 @@ it('counts deleted entries as changes', () => {
 it('recognizes the same data in another order', () => {
   const { events: list } = events(3, 1);
   const data: PersonalData = { events: list, categories: [] };
-  expect(printOf({ categories: [], events: [...list].reverse() })).toBe(printOf(data));
-  expect(printOf({ ...data, events: [{ ...list[0]!, title: 'B' }, ...list.slice(1)] })).not.toBe(
-    printOf(data),
-  );
+  expect(printOf({ categories: [], events: [...list].reverse() }, {})).toBe(printOf(data, {}));
+  expect(
+    printOf({ ...data, events: [{ ...list[0]!, title: 'B' }, ...list.slice(1)] }, {}),
+  ).not.toBe(printOf(data, {}));
+  expect(printOf(data, { city: 'A' })).not.toBe(printOf(data, { city: 'B' }));
 });
 
 it('keeps the last backup of each of seven days, and those of other devices', () => {
@@ -49,15 +50,20 @@ it('keeps the last backup of each of seven days, and those of other devices', ()
   const written = nameFor('aa', NOW);
   const earlier = nameFor('aa', NOW - 3_600_000);
   const others = [nameFor('bb', NOW - 90 * DAY), 'rojan-auto-notes.txt'];
-  expect(outdated([earlier, ...names, ...others], 'aa', written).sort()).toEqual(
-    [...names.slice(0, 4), earlier].sort(),
-  );
+  expect(
+    outdated(
+      { names: [earlier, ...names, ...others], written },
+      { device: 'aa', files: [earlier, ...names] },
+    ).sort(),
+  ).toEqual([...names.slice(0, 4), earlier].sort());
 });
 
 it('never removes the file just written, whatever the clock says', () => {
   const later = [1, 2, 3, 4, 5, 6, 7, 8].map((days) => nameFor('aa', NOW + days * DAY));
   const written = nameFor('aa', NOW);
-  expect(outdated([...later, written], 'aa', written)).toEqual([later[1], later[0]]);
+  expect(outdated({ names: [...later, written], written }, { device: 'aa', files: later })).toEqual(
+    [later[0], later[1]],
+  );
 });
 
 it('remembers and forgets', () => {
@@ -72,4 +78,20 @@ it('remembers and forgets', () => {
   expect(createLastBackup(() => memory).get()).toEqual({ at: 5, failed: false });
   stored.set('rojan.backup', 'broken');
   expect(createLastBackup(() => memory).get()).toEqual({});
+});
+
+it('does not take a file that was cut off for a backup', () => {
+  const written = nameFor('aa', NOW);
+  const good = nameFor('aa', NOW - 26 * 3_600_000);
+  const cut = nameFor('aa', NOW - 25 * 3_600_000);
+  const there = { names: [good, cut, written], written };
+  expect(outdated(there, { device: 'aa', files: [good] })).toEqual([cut]);
+});
+
+it('knows the new file by the name that it got, and removes nothing without it', () => {
+  const today = nameFor('aa', NOW - 3_600_000);
+  const written = nameFor('aa', NOW).replace('.json', ' (1).json');
+  const own = { device: 'aa', files: [today] };
+  expect(outdated({ names: [today, written], written }, own)).toEqual([today]);
+  expect(outdated({ names: [today, written], written: '' }, own)).toEqual([]);
 });

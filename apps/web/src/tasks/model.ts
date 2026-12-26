@@ -213,7 +213,8 @@ export function readTask(
   };
 }
 
-function ruleOf(
+/** The repetition of a text, if there is one. */
+export function ruleOf(
   { frequency, monthDay = 'date', weekdays = [], calendar }: QuickEntry,
   day: DayNumber,
   { weekStart }: Settings,
