@@ -15,6 +15,7 @@ App, data and schema versions are independent of each other.
   name and, if it is known, their own age.
 - A checklist before Nowruz: spring cleaning, sabzeh, the shopping for the Haft Sin and more, with suggested days, reminders
   and room for own items. The list is part of the backup.
+- "My cards" open in a window of their own, so that the templates come first.
 
 ## App 0.20.0 (2026-12-26)
 

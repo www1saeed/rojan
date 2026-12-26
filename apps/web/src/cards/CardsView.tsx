@@ -214,16 +214,18 @@ export default function CardsView() {
   return (
     <div className="cards">
       <header>
-        <h1 className="page-title">{text('title')}</h1>
+        <div className="cards-title">
+          <h1>{text('title')}</h1>
+          <SavedCards
+            cards={saved.cards}
+            onOpen={(opened, selected) => void openDesigner(opened, selected)}
+            onReload={saved.reload}
+            onLoaded={() => setOwn(undefined)}
+            settled={saved.settled}
+          />
+        </div>
         <p>{text('lead')}</p>
       </header>
-      <SavedCards
-        cards={saved.cards}
-        onOpen={(opened, selected) => void openDesigner(opened, selected)}
-        onReload={saved.reload}
-        onLoaded={() => setOwn(undefined)}
-        settled={saved.settled}
-      />
       <div className="cards-layout">
         <section className="card-preview" aria-label={text('preview')}>
           <canvas
