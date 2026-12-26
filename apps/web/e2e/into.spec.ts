@@ -42,6 +42,11 @@ test('turns a message into a task, or into nothing', async ({ page }) => {
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await page.goto('./#tasks');
   await expect(page.getByRole('button', { name: /^Dinner with Sara Sunday, 27/ })).toBeVisible();
+
+  await share(page, 'Training every Monday at 6 pm');
+  await expect(dialog).toContainText('Weekly');
+  await dialog.getByRole('button', { name: 'As a task' }).click();
+  await expect(form.getByRole('combobox', { name: /repeat/i })).toHaveValue('weekly');
 });
 
 test('receives a text without a connection, whatever its end', async ({ page, context }) => {

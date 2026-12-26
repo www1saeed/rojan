@@ -6,6 +6,7 @@ import { useApp } from '../context';
 import { draftFrom, whenOf } from '../quick/draft';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
+import { ruleOf } from '../tasks/model';
 import './into.css';
 import { readShared } from './read';
 import type { SharedText } from './shared';
@@ -42,11 +43,13 @@ export function ReceivedDialog({ shared, onClose }: { shared: SharedText; onClos
   };
   const asTask = () => {
     onClose();
+    const recurrence = day === undefined ? undefined : ruleOf(entry, day, settings);
     openTask({
       title,
       ...(notes ? { notes } : {}),
       ...(day === undefined ? {} : { due: dayToIso(engine, day) }),
       ...(day !== undefined && time ? { time: { at: time.start, zone } } : {}),
+      ...(recurrence ? { recurrence } : {}),
     });
   };
   return (
