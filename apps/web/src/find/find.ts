@@ -1,5 +1,5 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import type { EventOccurrence } from '@rojan/calendar-data';
+import { bundledData, type EventOccurrence } from '@rojan/calendar-data';
 import type { Task, TaskList } from '@rojan/event-engine';
 import { createLocalizer, LOCALES, type Locale } from '@rojan/localization';
 import { engine, eventCalendar } from '../calendar';
@@ -28,8 +28,16 @@ export function findDay(
 const AHEAD = 800;
 
 /** The next time of each occasion, soonest first, also of those hidden in the settings. */
-export function findOccasions(query: string, today: DayNumber): readonly EventOccurrence[] {
-  const matches = occasionFilter(query);
+export function findOccasions(
+  query: string,
+  today: DayNumber,
+  locale: Locale,
+): readonly EventOccurrence[] {
+  const own = textFilter(query);
+  const any = occasionFilter(query);
+  const inOwn = bundledData.events.some(({ title }) => own(title[locale]));
+  // Other languages only help where the own one has nothing: "Mond" is not Easter Monday.
+  const matches: typeof any = inOwn ? ({ title }) => own(title[locale]) : any;
   const found = new Map<string, EventOccurrence>();
   const last = Math.min(today + AHEAD, engine.range.last);
   for (const occurrence of eventCalendar.between(today, last)) {

@@ -81,7 +81,7 @@ function Results({ query }: { query: string }) {
     const names = new Map(categories.map(({ id, name }) => [id, name]));
     return searchEvents(events, (id) => names.get(id ?? ''), query, today, zone);
   }, [events, categories, query, today, zone]);
-  const occasions = useMemo(() => findOccasions(query, today), [query, today]);
+  const occasions = useMemo(() => findOccasions(query, today, locale), [query, today, locale]);
   const pages = useMemo(() => findPages(query, locale, Boolean(platform.install)), [query, locale]);
   const todo = findTasks(query, tasks, lists);
   const found = [...own.coming, ...own.past];

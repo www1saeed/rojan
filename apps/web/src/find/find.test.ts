@@ -23,14 +23,16 @@ describe('search for everything', () => {
   });
 
   it('finds each occasion once, at its next time', () => {
-    const found = findOccasions('yalda', today);
+    const found = findOccasions('yalda', today, 'fa');
     expect(found.map(({ event, day }) => [event.id, dayToIso(engine, day)])).toEqual([
       ['ir-yalda-night', '2027-12-21'],
     ]);
-    const many = findOccasions('imam', today).map(({ event }) => event.id);
+    const many = findOccasions('imam', today, 'en').map(({ event }) => event.id);
     expect(many.length).toBeGreaterThan(5);
     expect(new Set(many).size).toBe(many.length);
-    expect(findOccasions('yalda', engine.range.last)).toEqual([]);
+    expect(findOccasions('yalda', engine.range.last, 'en')).toEqual([]);
+    const moon = findOccasions('Mond', today, 'de').map(({ event }) => event.title.de);
+    expect(moon).not.toContain('Ostermontag');
   });
 
   it('finds pages in every language, those with the word in the title first', () => {

@@ -1391,7 +1391,8 @@ body:has(.to-top) .app-footer {
     clip-path: inset(50%);
   }
 }
-@media (max-width: 22rem) {
+/* On the smallest phones, and where all views stand next to each other with their names. */
+@media (max-width: 22rem), (min-width: 48.01rem) and (max-width: 62rem) {
   .brand span {
     position: absolute;
     width: 1px;
