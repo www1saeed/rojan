@@ -112,6 +112,7 @@ export default function CardsView() {
     });
   };
 
+  const [designing, setDesigning] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [missing, setMissing] = useState(false);
   useEffect(() => {
@@ -130,12 +131,12 @@ export default function CardsView() {
       draw();
     });
     return () => void (current = false);
-  }, [design, card, format]);
+    // The canvas is a new one after the designer.
+  }, [design, card, format, designing]);
 
   const files = useCardFiles(`rojan-${occasion}.png`, () => blobOf(canvas.current!));
 
   const [own, setOwn] = useState<Design>();
-  const [designing, setDesigning] = useState(false);
   // The back button leads from the designer to the templates, and not out of the cards.
   useEffect(() => {
     const leave = () => setDesigning(false);

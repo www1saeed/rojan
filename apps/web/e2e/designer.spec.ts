@@ -82,6 +82,12 @@ test('changes the background, keeps the design and saves it', async ({ page }) =
   // The back button leads to the templates, and the design is still there.
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Greeting cards' })).toBeVisible();
+  const corner = page
+    .locator('.card-preview canvas')
+    .evaluate(
+      (canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(5, 5, 1, 1).data[3],
+    );
+  expect(await corner).toBe(255);
   await page.getByRole('button', { name: 'Continue my design' }).click();
   await expect(part(page, 'See you soon')).toBeVisible();
 
