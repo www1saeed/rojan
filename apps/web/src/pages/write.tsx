@@ -22,6 +22,9 @@ import NowruzView from '../nowruz/NowruzView';
 import { PeriodNavigation } from '../PeriodNavigation';
 import ScienceView from '../science/ScienceView';
 import { defaultSettings, digitsFor, occasionGroup } from '../settings';
+import CalendarPage from '../year/CalendarPage';
+import { byDay } from '../year/Holidays';
+import { solarYear } from '../year/model';
 import { AboutView } from '../views/AboutView';
 import { ConverterView } from '../views/ConverterView';
 import { EMPTY_SEARCH, OccasionsView } from '../views/OccasionsView';
@@ -87,6 +90,7 @@ function Content({ target, locale }: { target: Target; locale: Locale }) {
   if (view === 'history') return <HistoryView />;
   if (view === 'nowruz') return <NowruzView />;
   if (view === 'install') return <InstallView />;
+  if (view === 'calendar') return <CalendarPage />;
   if (view === 'converter') return <ConverterView />;
   if (view === 'about') return <AboutView />;
   if (view === 'occasions') {
@@ -140,6 +144,27 @@ function nowruzDescription(name: string, locale: Locale): object {
       name: question,
       acceptedAnswer: { '@type': 'Answer', text: answer },
     })),
+  };
+}
+
+/** The holidays of a year as a list of days. */
+function calendarDescription(year: number, locale: Locale): object {
+  return {
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: byDay(solarYear(year).holidays).map(([day, found], i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Event',
+          name: found.map(({ event }) => event.title[locale]).join('; '),
+          startDate: dayToIso(engine, day),
+          endDate: dayToIso(engine, day),
+          eventStatus: 'https://schema.org/EventScheduled',
+          location: { '@type': 'Country', name: 'Iran' },
+        },
+      })),
+    },
   };
 }
 
@@ -215,9 +240,12 @@ function description(target: Target, locale: Locale): object {
     };
   }
   const parts = target.split('/');
+  // A year is not a chapter: there is no page above it.
+  const year = parts[0] === 'calendar' ? Number(parts[1]) : undefined;
+  const chapter = !year && parts.length > 1;
   const path = [
     'month' as Target,
-    ...parts.map((_, i) => parts.slice(0, i + 1).join('/') as Target),
+    ...(year ? [target] : parts.map((_, i) => parts.slice(0, i + 1).join('/') as Target)),
   ];
   const name = (item: Target) =>
     item === 'month' ? siteName(locale) : metaOf(item, locale).title.split(/ [|·] /)[0]!;
@@ -225,11 +253,11 @@ function description(target: Target, locale: Locale): object {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': parts.length > 1 ? 'Article' : target === 'about' ? 'AboutPage' : 'WebPage',
+        '@type': chapter ? 'Article' : target === 'about' ? 'AboutPage' : 'WebPage',
         '@id': url,
         url,
         name: title,
-        ...(parts.length > 1 ? { headline: name(target), mainEntityOfPage: url } : {}),
+        ...(chapter ? { headline: name(target), mainEntityOfPage: url } : {}),
         description,
         inLanguage: locale,
         image: IMAGE,
@@ -238,6 +266,7 @@ function description(target: Target, locale: Locale): object {
         isAccessibleForFree: true,
         isPartOf: site,
         ...(target === 'nowruz' ? nowruzDescription(title.split(':')[0]!, locale) : {}),
+        ...(year ? calendarDescription(year, locale) : {}),
         ...(target === 'install' ? installDescription(locale) : {}),
       },
       {
@@ -271,7 +300,7 @@ function head(target: Target, locale: Locale, styles: readonly string[]): string
     ),
     element('link', { rel: 'alternate', type: 'text/markdown', href: `${url}index.md` }),
     ...Object.entries({
-      'og:type': target.includes('/') ? 'article' : 'website',
+      'og:type': /^(science|history)\//.test(target) ? 'article' : 'website',
       'og:site_name': siteName(locale),
       'og:title': title,
       'og:description': text,
@@ -334,6 +363,7 @@ const VIEW_FILES: Record<string, string> = {
   history: 'src/history/HistoryView.tsx',
   nowruz: 'src/nowruz/NowruzView.tsx',
   install: 'src/install/InstallView.tsx',
+  calendar: 'src/year/CalendarPage.tsx',
 };
 // The service worker answers with this one, whatever the address is.
 await writeFile(
@@ -414,7 +444,7 @@ ${list(chapters('history'), 'en')}
 
 ## Calendar
 
-${list(['month', 'nowruz', 'converter', 'occasions', 'install', 'about'], 'en')}
+${list(['month', ...chapters('calendar'), 'nowruz', 'converter', 'occasions', 'install', 'about'], 'en')}
 
 ## Optional
 

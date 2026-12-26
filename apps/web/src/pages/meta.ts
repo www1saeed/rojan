@@ -1,9 +1,11 @@
 import { createLocalizer, type Locale } from '@rojan/localization';
 import brand from '../../../../config/brand.json';
+import { engine } from '../calendar';
 import { BOOK as HISTORY } from '../history/texts';
 import { nowruzAt } from '../nowruz/model';
 import { BOOK as SCIENCE } from '../science/texts';
-import type { Target, View } from './addresses';
+import { solarYear } from '../year/model';
+import { CALENDAR_YEARS, type Target, type View } from './addresses';
 
 export interface Meta {
   readonly title: string;
@@ -116,6 +118,24 @@ const NOWRUZ: Record<Locale, Meta> = {
   },
 };
 
+const CALENDAR: Record<Locale, Meta> = {
+  fa: {
+    title: 'تقویم {year} با تعطیلات رسمی',
+    description:
+      'تقویم کامل سال {year} هجری شمسی: دوازده ماه در یک صفحه، تعطیلات رسمی ایران با روز هفته و تاریخ میلادی، از {first} تا {last}.',
+  },
+  de: {
+    title: 'Persischer Kalender {year} mit Feiertagen',
+    description:
+      'Der persische Kalender {year} auf einer Seite: alle zwölf Monate und die gesetzlichen Feiertage Irans mit Wochentag und gregorianischem Datum, {first} bis {last}.',
+  },
+  en: {
+    title: 'Persian calendar {year} with public holidays',
+    description:
+      'The Persian (Shamsi) calendar {year} on one page: all twelve months and the public holidays of Iran with weekday and Gregorian date, {first} to {last}.',
+  },
+};
+
 export const siteName = (locale: Locale) => (locale === 'fa' ? brand.nativeName : brand.name);
 
 /** What the tab, a search engine and a shared link say about a page. */
@@ -131,6 +151,18 @@ export function metaOf(target: Target, locale: Locale): Meta {
       title: `${title.replace('{year}', year)} | ${name}`,
       description: description.replace('{year}', year),
     };
+  }
+  if (view === 'calendar') {
+    const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');
+    const { year, first, last } = solarYear(Number(chapter) || CALENDAR_YEARS[0]!);
+    const gregorian = createLocalizer(locale, 'latin');
+    const fill = (text: string) =>
+      text
+        .replace('{year}', l10n.number(year))
+        .replace('{first}', gregorian.date(engine.fromDayNumber(first, 'gregorian')))
+        .replace('{last}', gregorian.date(engine.fromDayNumber(last, 'gregorian')));
+    const { title, description } = CALENDAR[locale];
+    return { title: `${fill(title)} | ${name}`, description: fill(description) };
   }
   if (view === 'science' || view === 'history') {
     const l10n = createLocalizer(locale, locale === 'fa' ? 'persian' : 'latin');

@@ -1,5 +1,5 @@
 import { platform } from '@platform';
-import { ArrowLeft, ArrowRight, Info, Leaf, MonitorSmartphone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar1, Info, Leaf, MonitorSmartphone } from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { Locale } from '@rojan/localization';
 import { useApp } from './context';
@@ -12,11 +12,13 @@ import { PICTURES as SCIENCE_PICTURES } from './science/pictures';
 import './science/sky.css';
 import { BOOK as SCIENCE_TEXTS } from './science/texts';
 import { to } from './pages/addresses';
+import { wantedYear } from './year/model';
 
 /** Leads from the calendar to the pages that explain it. Their contents are loaded only there. */
 export function Explore() {
-  const { l10n } = useApp();
+  const { l10n, today } = useApp();
   const Forward = l10n.locale === 'fa' ? ArrowLeft : ArrowRight;
+  const year = wantedYear(today);
   return (
     <section className="explore" aria-labelledby="explore-title">
       <header>
@@ -35,6 +37,16 @@ export function Explore() {
         texts={HISTORY_TEXTS}
         picture={HISTORY_PICTURES.zodiac}
       />
+      <a className="explore-about" href={to(`calendar/${year}`, l10n.locale)}>
+        <Calendar1 size={24} aria-hidden="true" />
+        <span>
+          <strong>
+            {l10n.text('view.calendar')} {l10n.number(year)}
+          </strong>
+          {l10n.text('explore.calendar')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
       <a className="explore-about" href={to('nowruz', l10n.locale)}>
         <Leaf size={24} aria-hidden="true" />
         <span>

@@ -8,6 +8,8 @@ App, data and schema versions are independent of each other.
   Android. On a phone, the start page leads there; the notice can be hidden.
 - On the home screen, Rojan starts in the language in which it was installed. On iPhone and iPad, it hands backups and
   calendar files over to other apps, and fields no longer make the page zoom in.
+- A year at a glance: twelve months with the public holidays, days with own events, and a list of the holidays with both
+  dates. The Persian years 1405 and 1406 have pages of their own.
 
 ## App 0.16.0 (2026-12-26)
 

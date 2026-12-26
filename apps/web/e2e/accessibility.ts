@@ -17,11 +17,12 @@ export function checkAccessibility(pages: readonly string[]): void {
             await page.setViewportSize({ width, height: 800 });
             for (const name of pages) {
               await page.goto(`./#${name}`);
-              // This part is loaded only when it is needed.
-              if (name.startsWith('science')) await expect(page.locator('.science')).toBeVisible();
-              if (name === 'nowruz' || name === 'install') {
-                await expect(page.locator(`.${name}`)).toBeVisible();
-              }
+              // The address counts from the next frame on, and some views are loaded only then.
+              await page.evaluate(
+                () => new Promise((done) => requestAnimationFrame(() => setTimeout(done))),
+              );
+              await expect(page.getByRole('status').filter({ hasText: /^…$/ })).toHaveCount(0);
+              await expect(page.locator('h1').first()).toBeVisible();
               const { violations } = await new AxeBuilder({ page }).analyze();
               const found = violations.map(
                 ({ id, nodes }) => `${name} ${width} ${id}: ${nodes[0]?.html}`,

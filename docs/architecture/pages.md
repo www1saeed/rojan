@@ -31,3 +31,9 @@ for "today" in these files are from the day of the build.
 
 A new chapter only has to be added to `chapters.ts` and `texts.ts` of its book. `e2e/pages.spec.ts` checks all pages
 without JavaScript.
+
+## Years
+
+The view `#year` belongs to the calendar of the user. The pages `calendar/1405/` and `calendar/1406/` are for
+everyone: they always show the Persian year with all public holidays. `CALENDAR_YEARS` in
+`apps/web/src/pages/addresses.ts` lists them, and a test fails if a year with official data has no page.

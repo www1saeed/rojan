@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Calendar1,
   CalendarDays,
   CalendarRange,
   Info,
@@ -12,6 +13,7 @@ import {
   Sparkles,
   Sun,
   WifiOff,
+  Grid3x3,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from './context';
@@ -31,9 +33,11 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   history: Landmark,
   nowruz: Leaf,
   install: MonitorSmartphone,
+  year: Grid3x3,
+  calendar: Calendar1,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
-const MAIN_VIEWS: readonly View[] = ['month', 'week', 'day', 'agenda'];
+const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];
 const MORE_VIEWS: readonly View[] = ['occasions', 'converter', 'settings'];
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
