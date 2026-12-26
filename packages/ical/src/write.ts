@@ -21,7 +21,8 @@ const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
 
 /** The rule in the words of the format, or undefined if there is none that others understand. */
 export function ruleOf(engine: CalendarEngine, event: PersonalEvent): string | undefined {
-  const { frequency, interval, calendar, anchor, missingDay, week, end } = event.recurrence!;
+  const { frequency, interval, calendar, anchor, missingDay, week, position, end } =
+    event.recurrence!;
   const parts = [`FREQ=${frequency.toUpperCase()}`];
   if (interval > 1) parts.push(`INTERVAL=${interval}`);
   if (week) {
@@ -32,7 +33,9 @@ export function ruleOf(engine: CalendarEngine, event: PersonalEvent): string | u
     if (calendar !== 'gregorian') return undefined;
     if (frequency === 'yearly') parts.push(`BYMONTH=${anchor.month}`);
     const always = frequency === 'yearly' && anchor.month !== 2;
-    if (anchor.day <= 28 || always || missingDay === 'skip') {
+    if (position) {
+      parts.push(`BYDAY=${position.nth}${WEEKDAYS[position.weekday]}`);
+    } else if (anchor.day <= 28 || always || missingDay === 'skip') {
       // Dates that do not exist are left out by default.
       parts.push(`BYMONTHDAY=${anchor.day}`);
     } else if (missingDay === 'last-valid-day' && (frequency === 'yearly' || anchor.day === 31)) {

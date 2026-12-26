@@ -18,6 +18,8 @@ import { DeviceCopy } from './DeviceCopy';
 import {
   buildEvent,
   canLackDay,
+  monthDayOf,
+  monthPositions,
   draftOf,
   newDraft,
   startWeekday,
@@ -378,6 +380,7 @@ function RepeatFields(props: {
   const byMonth = draft.frequency === 'monthly' || draft.frequency === 'yearly';
   const first = startWeekday(draft);
   const { otherWeekdays } = draft;
+  const positions = monthPositions(draft);
   return (
     <>
       {byMonth && (
@@ -425,6 +428,30 @@ function RepeatFields(props: {
             onChange={(e) => set({ interval: l10n.number(e.target.value) })}
           />
         </Labelled>
+        {byMonth && positions.nth && (
+          <Labelled label={l10n.text('event.monthDay')}>
+            <select
+              value={monthDayOf(draft)}
+              onChange={(e) => set({ monthDay: e.target.value as EventDraft['monthDay'] })}
+            >
+              <option value="date">
+                {l10n.text('event.monthDay.date', { day: draft.start.day })}
+              </option>
+              {(['nth', 'last'] as const).map((kind) => {
+                const position = positions[kind];
+                return (
+                  position && (
+                    <option key={kind} value={kind}>
+                      {l10n.text(`event.monthDay.${position.nth}`, {
+                        weekday: l10n.weekday(position.weekday),
+                      })}
+                    </option>
+                  )
+                );
+              })}
+            </select>
+          </Labelled>
+        )}
         {canLackDay(draft) && (
           <Labelled label={l10n.text('event.missingDay')}>
             <select

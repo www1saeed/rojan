@@ -16,6 +16,13 @@ export const MISSING_DAY_POLICIES: readonly MissingDayPolicy[] = [
   'skip',
 ];
 
+/** "The first Monday" or, with -1, "the last Friday" of a month. A month can lack a fifth one. */
+export interface MonthPosition {
+  readonly nth: (typeof MONTH_POSITIONS)[number];
+  readonly weekday: Weekday;
+}
+export const MONTH_POSITIONS = [1, 2, 3, 4, 5, -1] as const;
+
 export interface Recurrence {
   readonly frequency: Frequency;
   /** 1 = every, 2 = every other, … */
@@ -33,6 +40,8 @@ export interface Recurrence {
    * startDate. With an interval, it matters on which day a week begins.
    */
   readonly week?: { readonly days: readonly Weekday[]; readonly start: Weekday };
+  /** For monthly and yearly events: this day of the month instead of the one of the anchor. */
+  readonly position?: MonthPosition;
   /** Without an end, the event repeats for good. A skipped day does not use up the count. */
   readonly end?: { readonly count: number } | { readonly until: IsoDate };
   /**

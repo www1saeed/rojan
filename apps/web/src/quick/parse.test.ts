@@ -31,6 +31,7 @@ describe('quick entry', () => {
     ['هر جمعه کوه', 'کوه | 2027-01-01 | weekly'],
     ['۳ روز دیگر تحویل پروژه', 'تحویل پروژه | 2026-12-29'],
     ['ساعت دو بعدازظهر دکتر', 'دکتر | 2026-12-26 | 14:00-15:00'],
+    ['اولین دوشنبه هر ماه جلسه', 'جلسه | 2026-12-28 | monthly'],
     ['مهر خریدن کتاب', 'مهر خریدن کتاب | '],
   ])('reads Persian: %s', (text, expected) => expect(read(text, 'solar-hijri')).toBe(expected));
 
@@ -48,6 +49,7 @@ describe('quick entry', () => {
     ['Montag morgen Abgabe', 'Abgabe | 2026-12-28'],
     ['Nächsten Dienstag Treffen für 2 Stunden um 10 Uhr', 'Treffen | 2026-12-29 | 10:00-12:00'],
     ['12 Farwardin Ausflug', 'Ausflug | 2027-04-01'],
+    ['jeden ersten Montag im Monat 19 Uhr Chor', 'Chor | 2027-01-04 | 19:00-20:00 | monthly'],
     ['Buch von Anna lesen', 'Buch von Anna lesen | '],
   ])('reads German: %s', (text, expected) => expect(read(text)).toBe(expected));
 
@@ -58,6 +60,8 @@ describe('quick entry', () => {
     ['Meeting Friday from 10 to 2', 'Meeting | 2027-01-01 | 10:00-14:00'],
     ['Call mum at 9', 'Call mum | 2026-12-27 | 09:00-10:00'],
     ['party 2026-12-31 at 11 pm for 3 hours', 'party | 2026-12-31 | 23:00-02:00+'],
+    ['Book club last Friday of every month', 'Book club | 2027-01-29 | monthly'],
+    ['First Monday blues', 'First blues | 2026-12-28'],
     ['Pay rent every month', 'Pay rent | 2026-12-26 | monthly'],
     ['Report next week', 'Report | 2027-01-02'],
     ['Friday next week team day', 'team day | 2027-01-01'],

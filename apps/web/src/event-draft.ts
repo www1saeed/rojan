@@ -10,6 +10,7 @@ import {
   type Checked,
   type Frequency,
   type MissingDayPolicy,
+  type MonthPosition,
   type PersonalEvent,
 } from '@rojan/event-engine';
 import { parseInteger } from '@rojan/localization';
@@ -58,6 +59,8 @@ export interface ReminderDraft {
 }
 export const newReminder = (): ReminderDraft => ({ minutes: 10, days: 0, time: '09:00' });
 
+export type MonthDay = 'date' | 'nth' | 'last';
+
 /** The state of the event form. */
 export interface EventDraft {
   readonly title: string;
@@ -75,6 +78,8 @@ export interface EventDraft {
   readonly frequency: Frequency | 'never';
   readonly interval: string;
   readonly missingDay: MissingDayPolicy;
+  /** Whether a month is counted by its days or by its weekdays, as in "the first Monday". */
+  readonly monthDay: MonthDay;
   /** Weekdays of a weekly event besides the one it starts on. */
   readonly otherWeekdays: readonly Weekday[];
   readonly weekStart: Weekday;
@@ -111,6 +116,7 @@ export function newDraft(
     frequency: 'never',
     interval: number(1),
     missingDay: 'last-valid-day',
+    monthDay: 'date',
     otherWeekdays: [],
     weekStart,
     endKind: 'never',
@@ -157,6 +163,9 @@ export function draftOf(
           frequency: recurrence.frequency,
           interval: number(recurrence.interval),
           missingDay: recurrence.missingDay,
+          ...(recurrence.position
+            ? { monthDay: recurrence.position.nth === -1 ? ('last' as const) : ('nth' as const) }
+            : {}),
         }
       : {}),
     ...(recurrence?.week
@@ -205,9 +214,35 @@ export function withCalendar(
   };
 }
 
+const byMonth = ({ frequency }: EventDraft): boolean =>
+  frequency === 'monthly' || frequency === 'yearly';
+
+/** The ways to name the first day within its month. Only a day of the last week can be "the last Monday". */
+export function monthPositions({
+  start,
+  calendar,
+}: EventDraft): Partial<Record<Exclude<MonthDay, 'date'>, MonthPosition>> {
+  const first = tryReadDate(start, calendar);
+  if (first === undefined) return {};
+  const weekday = engine.weekday(first);
+  const { year, month, day } = engine.fromDayNumber(first, calendar);
+  const nth = Math.ceil(day / 7) as MonthPosition['nth'];
+  return {
+    nth: { nth, weekday },
+    ...(day + 7 > engine.monthLength(calendar, year, month) ? { last: { nth: -1, weekday } } : {}),
+  };
+}
+
+/** The chosen way, or the next best one if the first day was moved. */
+export function monthDayOf(draft: EventDraft): MonthDay {
+  if (!byMonth(draft) || draft.monthDay === 'date') return 'date';
+  const positions = monthPositions(draft);
+  return positions[draft.monthDay] ? draft.monthDay : positions.nth ? 'nth' : 'date';
+}
+
 /** Whether a month or year can lack the chosen day, so that the policy matters. */
-export const canLackDay = ({ frequency, start }: EventDraft): boolean =>
-  (frequency === 'monthly' || frequency === 'yearly') && (parseInteger(start.day) ?? 0) >= 29;
+export const canLackDay = (draft: EventDraft): boolean =>
+  byMonth(draft) && monthDayOf(draft) === 'date' && (parseInteger(draft.start.day) ?? 0) >= 29;
 
 /** The weekday on which the event starts always belongs to a weekly series. */
 export function startWeekday({ start, calendar }: EventDraft): Weekday | undefined {
@@ -221,6 +256,7 @@ const RULE_FIELDS = [
   'frequency',
   'interval',
   'missingDay',
+  'monthDay',
   'otherWeekdays',
 ] as const;
 
@@ -272,11 +308,13 @@ export function buildEvent(
     const { year, month, day } = engine.fromDayNumber(start, calendar);
     const until = tryReadDate(draft.until, calendar);
     if (draft.endKind === 'until' && until === undefined) return { problem: 'until' };
+    const monthDay = monthDayOf(draft);
     recurrence = {
       frequency: draft.frequency,
       interval: parseInteger(draft.interval),
       calendar,
       missingDay: draft.missingDay,
+      ...(monthDay === 'date' ? {} : { position: monthPositions(draft)[monthDay] }),
       ...(draft.frequency === 'weekly' && draft.otherWeekdays.length > 0
         ? {
             week: {

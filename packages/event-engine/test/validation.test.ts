@@ -13,6 +13,11 @@ const withWeek = (week: object) => ({
   recurrence: { ...weekly.recurrence, week: { days: [1, 4], start: 1, ...week } },
 });
 
+const withPosition = (position: object, frequency: 'monthly' | 'weekly' = 'monthly') =>
+  series('gregorian', [2026, 12, 24], frequency, {
+    position: { nth: 4, weekday: 4, ...position },
+  });
+
 describe('checkEvent', () => {
   it.each([
     ['all-day', valid],
@@ -20,6 +25,7 @@ describe('checkEvent', () => {
     ['over midnight', { ...valid, endDate: '2026-12-25', time: { ...time, end: '01:00' } }],
     ['series', yearly],
     ['several weekdays', weekly],
+    ['the fourth Thursday', withPosition({})],
     ['series with an end', { ...yearly, recurrence: { ...recurrence, end: { count: 3 } } }],
   ])('accepts: %s', (_, value) => expect(checkEvent(engine, value)).toEqual({ value }));
 
@@ -32,6 +38,10 @@ describe('checkEvent', () => {
     });
     expect(checkEvent(engine, { ...valid, person })).toEqual({ problem: 'recurrence' });
     expect(checkEvent(engine, { ...value, time })).toEqual({ problem: 'recurrence' });
+    const { position } = withPosition({}).recurrence!;
+    expect(checkEvent(engine, { ...value, recurrence: { ...recurrence, position } })).toEqual({
+      problem: 'recurrence',
+    });
     const everySecond = { ...recurrence, interval: 2 };
     expect(checkEvent(engine, { ...value, recurrence: everySecond })).toEqual({
       problem: 'recurrence',
@@ -91,6 +101,10 @@ describe('checkEvent', () => {
     [withWeek({ days: [4, 4] }), 'recurrence'],
     [withWeek({ days: [4, 9] }), 'recurrence'],
     [withWeek({ start: 7 }), 'recurrence'],
+    [withPosition({ nth: 3 }), 'recurrence'],
+    [withPosition({ nth: 6 }), 'recurrence'],
+    [withPosition({ weekday: 5 }), 'recurrence'],
+    [withPosition({}, 'weekly'), 'recurrence'],
     [{ ...yearly, recurrence: { ...recurrence, week: { days: [1, 4], start: 1 } } }, 'recurrence'],
   ])('rejects %#: %s', (value, problem) => expect(checkEvent(engine, value)).toEqual({ problem }));
 });

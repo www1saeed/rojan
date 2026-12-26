@@ -1,4 +1,5 @@
 import { CALENDAR_KINDS, type CalendarEngine, type Weekday } from '@rojan/calendar-core';
+import { dayOfPosition } from './occurrences';
 import { isoToDay, isTimeZone } from './time';
 import {
   CATEGORY_COLORS,
@@ -7,6 +8,7 @@ import {
   MAX_REMINDERS,
   MAX_REMINDER_MINUTES,
   MISSING_DAY_POLICIES,
+  MONTH_POSITIONS,
   type Category,
   type PersonalEvent,
   type Recurrence,
@@ -121,6 +123,15 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       // A single day needs no pattern.
       if (days.length > 1) week = { days, start };
     }
+    let position: Recurrence['position'];
+    if (f.position !== undefined) {
+      const p = fields(f.position, 'recurrence');
+      if (frequency !== 'monthly' && frequency !== 'yearly') throw new Rejected('recurrence');
+      position = {
+        nth: oneOf(p.nth, MONTH_POSITIONS, 'recurrence'),
+        weekday: oneOf(p.weekday, WEEKDAYS, 'recurrence'),
+      };
+    }
     const result: Recurrence = {
       frequency,
       interval: integer(f.interval, 1, MAX_INTERVAL, 'interval'),
@@ -133,8 +144,19 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
       },
       missingDay: oneOf(f.missingDay, MISSING_DAY_POLICIES, 'recurrence'),
       ...(week ? { week } : {}),
+      ...(position ? { position } : {}),
       removed: f.removed.map((step) => integer(step, 0, 1_000_000, 'recurrence')),
     };
+    if (position) {
+      const first = isoToDay(engine, startDate);
+      const { year, month } = result.anchor;
+      // A corrected lunar month moves the day, but not its weekday.
+      const fits =
+        calendar === 'lunar-hijri'
+          ? engine.weekday(first) === position.weekday
+          : dayOfPosition(engine, calendar, year, month, position) === first;
+      if (!fits) throw new Rejected('recurrence');
+    }
     if (!end) return result;
     if ('count' in end)
       return { ...result, end: { count: integer(end.count, 1, MAX_COUNT, 'count') } };
@@ -171,7 +193,7 @@ export function checkEvent(engine: CalendarEngine, input: unknown): Checked<Pers
     const series = f.recurrence === undefined ? undefined : recurrence(f.recurrence, startDate);
     const person = (value: unknown): Person => {
       const p = fields(value, 'malformed');
-      if (time || series?.frequency !== 'yearly' || series.interval !== 1) {
+      if (time || series?.frequency !== 'yearly' || series.interval !== 1 || series.position) {
         throw new Rejected('recurrence');
       }
       return {

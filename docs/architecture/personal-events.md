@@ -27,6 +27,12 @@ A weekly series can list weekdays; the weekday of its start is always one of the
 one step. The rule stores the first day of the week, because "every other week" depends on it: a week
 that begins on Saturday groups the days differently from one that begins on Monday.
 
+## A weekday of the month
+
+`position` replaces the day of the anchor in a monthly or yearly series: 1 to 5 for "the first Monday", -1 for "the last
+one", counted in the calendar of the series. The form offers what the first day is, so nothing has to be typed. A month
+without a fifth such weekday has no occurrence and does not use up a count.
+
 ## Changing one occurrence
 
 A series lists removed occurrences by step number, not by date, because a date can change with a lunar
@@ -87,9 +93,10 @@ file is read completely or not at all: one invalid entry rejects it, and so does
 Version 2 (app 0.3) added weekdays and reminders; version 1 is still read.
 Version 3 (app 0.18) added persons; a backup without them is still written as version 2, so that older apps can read it.
 Version 4 (app 0.18) is a file with a password; what is inside has one of the other versions.
+Version 5 (app 0.19) added the weekday of the month, and is only used if an event has one.
 The user sees the effect before restoring. "Add" never deletes anything and keeps the newer version of
 an event; "Replace" restores the exact state. Both can be undone.
 
 ## Not supported yet
 
-Rules such as "first Monday of the month".
+Rules such as "the last working day of the month".

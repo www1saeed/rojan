@@ -43,6 +43,9 @@ describe('backup file', () => {
       person: { kind: 'birthday', yearKnown: true, group: 'family' },
     } as const;
     expect(version({ ...data, events: [birthday] })).toBe(3);
+    const position = { nth: 4, weekday: 4 } as const;
+    const fourth = series('gregorian', [2026, 12, 24], 'monthly', { position });
+    expect(version({ ...data, events: [birthday, fourth] })).toBe(5);
     const text = writeBackup({ ...backup, data: { ...data, events: [birthday] } });
     expect(readBackup(engine, text)).toMatchObject({ backup: { data: { events: [birthday] } } });
   });
@@ -69,7 +72,7 @@ describe('backup file', () => {
     ['null', 'null', 'not-a-backup'],
     ['other JSON', '{"events":[]}', 'not-a-backup'],
     ['no events', JSON.stringify({ ...file, events: undefined }), 'not-a-backup'],
-    ['newer', JSON.stringify({ ...file, schemaVersion: 5 }), 'newer-version'],
+    ['newer', JSON.stringify({ ...file, schemaVersion: 6 }), 'newer-version'],
     ['one bad event', JSON.stringify({ ...file, events: [old, { id: 'x' }] }), 'invalid-entry'],
     ['duplicate', JSON.stringify({ ...file, events: [old, old] }), 'invalid-entry'],
     ['bad category', JSON.stringify({ ...file, categories: [{ id: 'x' }] }), 'invalid-entry'],

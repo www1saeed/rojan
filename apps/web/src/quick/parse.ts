@@ -4,10 +4,17 @@ import {
   type DayNumber,
   type Weekday,
 } from '@rojan/calendar-core';
-import { DAY_MINUTES, minutesToClock, type Frequency } from '@rojan/event-engine';
+import {
+  DAY_MINUTES,
+  dayOfPosition,
+  minutesToClock,
+  type Frequency,
+  type MonthPosition,
+} from '@rojan/event-engine';
 import { createLocalizer, LOCALES } from '@rojan/localization';
 import { engine } from '../calendar';
 import { shifted } from '../dates/model';
+import type { MonthDay } from '../event-draft';
 import { fold } from '../search';
 import * as W from './words';
 
@@ -23,6 +30,7 @@ export interface QuickEntry {
     readonly overnight: boolean;
   };
   readonly frequency?: Frequency;
+  readonly monthDay?: MonthDay;
   /** The calendar of a named month; otherwise the main one. */
   readonly calendar: CalendarKind;
 }
@@ -311,6 +319,7 @@ function lengthAt(tokens: readonly Token[], at: number): Found<number> {
 }
 
 interface Repeat {
+  readonly position?: MonthPosition;
   readonly frequency: Frequency;
   readonly weekday?: Weekday;
 }
@@ -318,6 +327,22 @@ function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
   const adverb = lookUp(tokens, at, W.ADVERBS);
   if (adverb) return { value: { frequency: adverb.value }, end: adverb.end };
   const every = lookUp(tokens, at, W.EVERY);
+  // "every first Monday", "the first Monday of every month", "every month on the first Monday"
+  const month = lookUp(tokens, at, W.EVERY_MONTH);
+  const before = month ?? every;
+  const from = before?.end ?? at;
+  const ordinal =
+    lookUp(tokens, from, W.ORDINALS) ??
+    lookUp(tokens, lookUp(tokens, from, W.ON)?.end ?? from, W.ORDINALS);
+  const named = ordinal && lookUp(tokens, ordinal.end, W.WEEKDAYS);
+  if (named) {
+    const after = lookUp(tokens, named.end, W.EVERY_MONTH);
+    if (before ?? after) {
+      const end = (after ?? lookUp(tokens, named.end, W.OF_MONTH) ?? named).end;
+      const position = { nth: ordinal.value, weekday: named.value };
+      return { value: { frequency: 'monthly', position }, end };
+    }
+  }
   if (!every) return undefined;
   const weekday = lookUp(tokens, every.end, W.WEEKDAYS);
   if (weekday) return { value: { frequency: 'weekly', weekday: weekday.value }, end: weekday.end };
@@ -378,8 +403,13 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
     at += 1;
   }
 
-  const { frequency, weekday } = repeat ?? {};
+  const { frequency, weekday, position } = repeat ?? {};
   let first = day?.day;
+  if (position) {
+    // The position decides about the day, from the named one on.
+    const from = first ?? (time && time.start <= minute ? today + 1 : today);
+    first = nextPosition(day?.calendar ?? calendar, position, from);
+  }
   if (first === undefined && weekday !== undefined) {
     first = today + ((weekday - engine.weekday(today) + 7) % 7);
     if (first === today && time && time.start <= minute) first += 7;
@@ -402,8 +432,20 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
         }
       : {}),
     ...(frequency ? { frequency } : {}),
+    ...(position ? { monthDay: position.nth === -1 ? 'last' : 'nth' } : {}),
     calendar: day?.calendar ?? calendar,
   };
+}
+
+function nextPosition(calendar: CalendarKind, position: MonthPosition, from: DayNumber) {
+  const { year, month } = engine.fromDayNumber(from, calendar);
+  for (let index = month - 1; index < month + 1; index += 1) {
+    const inYear = year + Math.floor(index / 12);
+    if (inYear > engine.yearRange(calendar).last) break;
+    const day = dayOfPosition(engine, calendar, inYear, (index % 12) + 1, position);
+    if (day !== undefined && day >= from) return day;
+  }
+  return undefined;
 }
 
 function relativeAt(tokens: readonly Token[], at: number, today: DayNumber): Found<Day> {

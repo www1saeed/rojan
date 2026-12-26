@@ -4,6 +4,8 @@ import {
   buildEvent,
   canLackDay,
   draftOf,
+  monthDayOf,
+  monthPositions,
   newDraft,
   withCalendar,
   withStart,
@@ -39,6 +41,8 @@ describe('event form', () => {
       { ...draft, reminders: [{ minutes: 10, days: 2, time: '18:30' }] },
       { ...draft, allDay: false, reminders: [{ minutes: 45, days: 0, time: '09:00' }] },
       { ...draft, frequency: 'yearly', missingDay: 'skip' } as const,
+      { ...draft, frequency: 'yearly', monthDay: 'last' } as const,
+      { ...draft, frequency: 'monthly', monthDay: 'nth' } as const,
       { ...draft, frequency: 'weekly', interval: '2', endKind: 'count', count: '5' } as const,
       { ...draft, frequency: 'weekly', otherWeekdays: [6, 1], weekStart: 1 } as const,
       {
@@ -116,6 +120,20 @@ describe('event form', () => {
       start: { year: '2025', month: 3, day: '30' },
       end: { year: '2025', month: 4, day: '1' },
     });
+  });
+
+  it('names a day by its weekday, and moves on if it is not the last one any more', () => {
+    const last = { ...draft, frequency: 'monthly', monthDay: 'last' } as const;
+    // 30 Esfand 1403 is the fifth and last Thursday.
+    expect(monthPositions(last)).toEqual({
+      nth: { nth: 5, weekday: 4 },
+      last: { nth: -1, weekday: 4 },
+    });
+    expect(canLackDay(last)).toBe(false);
+    const moved = { ...last, start: { ...draft.start, day: '9' }, end: { ...draft.end, day: '9' } };
+    expect(monthDayOf(moved)).toBe('nth');
+    expect(value(buildEvent(moved, build)).recurrence?.position).toEqual({ nth: 2, weekday: 4 });
+    expect(monthDayOf({ ...last, frequency: 'weekly' })).toBe('date');
   });
 
   it('asks about missing days only where it matters', () => {

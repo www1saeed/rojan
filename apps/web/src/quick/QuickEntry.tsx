@@ -24,7 +24,7 @@ export function QuickEntry() {
   const complete = entry.day !== undefined && entry.title !== '';
 
   const draft = (): EventDraft => {
-    const { title, calendar, day = selected, time, frequency = 'never' } = entry;
+    const { title, calendar, day = selected, time, frequency = 'never', monthDay = 'date' } = entry;
     const base = newDraft(day, {
       calendar,
       zone,
@@ -35,6 +35,7 @@ export function QuickEntry() {
       ...base,
       title,
       frequency,
+      monthDay,
       ...(time
         ? {
             allDay: false,

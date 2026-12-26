@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - Events in one sentence, such as "Tomorrow 6 pm dinner with Sara" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
+- Events on the first Monday or the last Friday of a month, in each of the three calendars. Such events are also imported
+  from calendar files now, and written to them.
 
 ## App 0.18.0 (2026-12-26)
 
