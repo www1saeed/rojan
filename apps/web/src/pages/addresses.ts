@@ -25,6 +25,7 @@ export const VIEWS = [
   'cards',
   'event',
   'tasks',
+  'search',
 ] as const;
 export type View = (typeof VIEWS)[number];
 

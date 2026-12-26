@@ -103,6 +103,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'cards',
   'event',
   'tasks',
+  'search',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -116,6 +117,7 @@ const AgeView = later(() => import('./dates/AgeView'));
 const BirthdaysView = later(() => import('./people/BirthdaysView'));
 const CardsView = later(() => import('./cards/CardsView'));
 const SharedEventView = later(() => import('./share/SharedEventView'));
+const SearchView = later(() => import('./find/SearchView'));
 const TasksView = later(() => import('./tasks/TasksView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
@@ -132,6 +134,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   cards: CardsView,
   event: SharedEventView,
   tasks: TasksView,
+  search: SearchView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */

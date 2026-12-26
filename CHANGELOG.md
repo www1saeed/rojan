@@ -10,6 +10,7 @@ App, data and schema versions are independent of each other.
 - Android: a second widget shows the whole month with holidays, a second calendar and, if you like, dots for your events.
 - Share an event or a birthday as a link. Whoever opens it sees the event and can add it to their own calendar. The event is in the link itself, not on a server. On Android, such links open in the app.
 - Tasks: with or without a day, in lists, with a checklist and a reminder. One line is enough: "Buy a present on Friday at 5pm". Tasks with a day also appear in the calendar. They are part of the backup; older versions of Rojan cannot read a backup with tasks.
+- One search for everything: dates such as "13 Farvardin", your events and tasks, birthdays, occasions and pages.
 
 ## App 0.21.1 (2026-12-26)
 

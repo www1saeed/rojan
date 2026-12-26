@@ -93,7 +93,7 @@ test('leaves room for the whole header in the language with the longest names', 
   await page.goto('./#birthdays');
   await page.getByRole('contentinfo').getByText('Deutsch').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  for (const width of [780, 1100, 1240, 1260]) {
+  for (const width of [769, 780, 890, 900, 990, 1000, 1100, 1240, 1260]) {
     await page.setViewportSize({ width, height: 800 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
