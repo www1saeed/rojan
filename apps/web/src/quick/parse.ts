@@ -23,6 +23,8 @@ export interface QuickEntry {
   readonly title: string;
   /** Missing if the text names no day. */
   readonly day?: DayNumber;
+  /** For something that takes several days. */
+  readonly lastDay?: DayNumber;
   readonly time?: {
     readonly start: string;
     readonly end: string;
@@ -31,6 +33,8 @@ export interface QuickEntry {
   };
   readonly frequency?: Frequency;
   readonly monthDay?: MonthDay;
+  /** All days of a series with several days a week. */
+  readonly weekdays?: readonly Weekday[];
   /** The calendar of a named month; otherwise the main one. */
   readonly calendar: CalendarKind;
 }
@@ -118,11 +122,14 @@ const calendarOfYear = (year: number): CalendarKind =>
   year >= 1200 && year <= 1500 ? 'solar-hijri' : 'gregorian';
 
 interface Day {
+  readonly last?: DayNumber;
+  /** Minutes since midnight, for "in 30 minutes". */
+  readonly minute?: number;
   readonly day: DayNumber;
   readonly calendar?: CalendarKind;
 }
 
-function numericDate(word: string, today: DayNumber): Day | undefined {
+function numericDate(word: string, { today, calendar: main }: QuickOptions): Day | undefined {
   const yearFirst = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(word);
   if (yearFirst) {
     const [year, month, day] = yearFirst.slice(1).map(Number) as [number, number, number];
@@ -139,23 +146,27 @@ function numericDate(word: string, today: DayNumber): Day | undefined {
     if (day <= 12 && month <= 12 && day !== month) return undefined;
     if (month > 12) [day, month] = [month, day];
   } else if (!last && !word.endsWith('.')) return undefined;
-  const calendar = last ? calendarOfYear(Number(last)) : 'gregorian';
+  const calendar = last ? calendarOfYear(Number(last)) : mark === '/' ? main : 'gregorian';
   const found = last
     ? tryDay(calendar, Number(last), month, day)
     : nextDate(calendar, month, day, today);
   return found === undefined ? undefined : { day: found, calendar };
 }
 
-function dateAt(tokens: readonly Token[], at: number, { today }: QuickOptions): Found<Day> {
-  const numeric = numericDate(tokens[at]!.word, today);
+/** The number of a day, such as "3.", "3rd" or "سوم". */
+function dayOf(token: Token | undefined): number | undefined {
+  const word = token?.word.replace(/^(\d+)(?:\.|st|nd|rd|th|م)$/, '$1');
+  const day = integer(word) ?? (word === 'اول' ? 1 : undefined);
+  return day !== undefined && day >= 1 && day <= 31 ? day : undefined;
+}
+
+function dateAt(tokens: readonly Token[], at: number, options: QuickOptions): Found<Day> {
+  const { today } = options;
+  if (at >= tokens.length) return undefined;
+  const numeric = numericDate(tokens[at]!.word, options);
   if (numeric) return { value: numeric, end: at + 1 };
 
-  const dayOf = (index: number) => {
-    const word = tokens[index]?.word.replace(/(?<=\d)(\.|st|nd|rd|th|م)$/, '');
-    const day = integer(word) ?? (word === 'اول' ? 1 : undefined);
-    return day !== undefined && day >= 1 && day <= 31 ? day : undefined;
-  };
-  let day = dayOf(at);
+  let day = dayOf(tokens[at]);
   let month: Found<{ calendar: CalendarKind; month: number }>;
   let end: number;
   if (day !== undefined) {
@@ -165,7 +176,7 @@ function dateAt(tokens: readonly Token[], at: number, { today }: QuickOptions): 
   } else {
     // "March 12"
     month = lookUp(tokens, at, MONTHS);
-    day = month && dayOf(month.end);
+    day = month && dayOf(tokens[month.end]);
     if (!month || day === undefined) return undefined;
     end = month.end + 1;
   }
@@ -201,9 +212,32 @@ function weekdayAt(tokens: readonly Token[], at: number, options: QuickOptions):
   };
 }
 
+/** "3 to 9 March", "from March 3 to April 2" or "Monday to Wednesday". */
+function rangeAt(tokens: readonly Token[], at: number, options: QuickOptions): Found<Day> {
+  const from = lookUp(tokens, at, W.FROM)?.end ?? at;
+  const named = (index: number) =>
+    dateAt(tokens, index, options) ?? weekdayAt(tokens, index, options);
+  const first = named(from);
+  const number = dayOf(tokens[from]);
+  const until = lookUp(tokens, first?.end ?? from + 1, W.UNTIL);
+  const last = until && named(until.end);
+  if (!last) return undefined;
+  const { calendar = options.calendar } = last.value;
+  let day = first?.value.day;
+  if (day === undefined && number !== undefined && last.value.calendar) {
+    const end = engine.fromDayNumber(last.value.day, calendar);
+    day = tryDay(calendar, end.year, end.month, number);
+  }
+  if (day === undefined) return undefined;
+  // "Friday to Sunday", or "28 December to 3 January": the end is the next such day.
+  let end = last.value.day;
+  if (end < day && !last.value.calendar) end += 7;
+  return end > day ? { value: { day, last: end, calendar }, end: last.end } : undefined;
+}
+
 /** "in 3 weeks", or "3 weeks" and a word that says "from now". */
 function distanceAt(tokens: readonly Token[], at: number, options: QuickOptions): Found<Day> {
-  const { today, calendar } = options;
+  const { today, calendar, minute } = options;
   const before = lookUp(tokens, at, W.IN);
   const from = before?.end ?? at;
   const article = /^(a|an|einem|einer)$/.test(tokens[from]?.word ?? '');
@@ -212,9 +246,15 @@ function distanceAt(tokens: readonly Token[], at: number, options: QuickOptions)
   if (amount === undefined || !span) return undefined;
   const after = lookUp(tokens, span.end, W.LATER);
   const unit = span.value;
-  if ((!before && !after) || unit === 'minutes' || unit === 'hours') return undefined;
+  if (!before && !after) return undefined;
+  const end = after?.end ?? span.end;
+  if (unit === 'minutes' || unit === 'hours') {
+    const then = minute + amount * (unit === 'hours' ? 60 : 1);
+    const day = today + Math.floor(then / DAY_MINUTES);
+    return { value: { day, minute: then % DAY_MINUTES }, end };
+  }
   const day = shifted(today, amount, unit, calendar);
-  return day === undefined ? undefined : { value: { day }, end: after?.end ?? span.end };
+  return day === undefined ? undefined : { value: { day }, end };
 }
 
 interface Clock {
@@ -233,6 +273,12 @@ function clockAt(tokens: readonly Token[], at: number): Found<Clock & { marked: 
     if (hour > 23 || minute > 59) return undefined;
     const value = { minute: hour * 60 + minute, exact: word.startsWith('0') || !!dotted };
     return { value: { ...value, marked: true }, end: uhr(at + 1)?.end ?? at + 1 };
+  }
+  const halfTo = lookUp(tokens, at, W.HALF_TO);
+  const next = halfTo && numberAt(tokens, halfTo.end);
+  if (next !== undefined && next >= 1 && next <= 24) {
+    const end = uhr(halfTo!.end + 1)?.end ?? halfTo!.end + 1;
+    return { value: { minute: next * 60 - 30, exact: false, marked: true }, end };
   }
   const hour = numberAt(tokens, at);
   if (hour === undefined || hour > 24) return undefined;
@@ -263,7 +309,11 @@ interface Time {
   readonly end?: number;
 }
 
-function timeAt(tokens: readonly Token[], at: number, known?: W.Part): Found<Time> {
+function timeAt(
+  tokens: readonly Token[],
+  at: number,
+  { part: known, day }: { part?: W.Part | undefined; day?: Day | undefined } = {},
+): Found<Time> {
   const from = lookUp(tokens, at, W.FROM);
   let lead = from ?? lookUp(tokens, at, W.AT);
   if (from) lead = lookUp(tokens, from.end, W.AT) ?? from;
@@ -282,9 +332,15 @@ function timeAt(tokens: readonly Token[], at: number, known?: W.Part): Found<Tim
   const until = lookUp(tokens, end, W.UNTIL);
   const second = until && clockAt(tokens, lookUp(tokens, until.end, W.AT)?.end ?? until.end);
   const partLast = second && lookUp(tokens, second.end, W.DAY_PARTS);
-  // A bare number is only a time if something says so.
+  // A bare number is only a time if something says so, as in "Monday 9–17".
+  const range = day && second && lookUp(tokens, end, W.DASH);
   const marked =
-    lead ?? partBefore ?? partFirst ?? partLast ?? (first.value.marked || second?.value.marked);
+    range ??
+    lead ??
+    partBefore ??
+    partFirst ??
+    partLast ??
+    (first.value.marked || second?.value.marked);
   if (!marked || (from && !second && !first.value.marked && !partFirst)) return undefined;
 
   const part = partFirst?.value ?? partBefore?.value ?? partLast?.value ?? known;
@@ -321,11 +377,15 @@ function lengthAt(tokens: readonly Token[], at: number): Found<number> {
 interface Repeat {
   readonly position?: MonthPosition;
   readonly frequency: Frequency;
-  readonly weekday?: Weekday;
+  readonly weekdays?: readonly Weekday[];
 }
 function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
   const adverb = lookUp(tokens, at, W.ADVERBS);
   if (adverb) return { value: { frequency: adverb.value }, end: adverb.end };
+  const workdays = lookUp(tokens, at, W.WORKDAYS);
+  if (workdays) {
+    return { value: { frequency: 'weekly', weekdays: workdays.value }, end: workdays.end };
+  }
   const every = lookUp(tokens, at, W.EVERY);
   // "every first Monday", "the first Monday of every month", "every month on the first Monday"
   const month = lookUp(tokens, at, W.EVERY_MONTH);
@@ -344,8 +404,18 @@ function repeatAt(tokens: readonly Token[], at: number): Found<Repeat> {
     }
   }
   if (!every) return undefined;
-  const weekday = lookUp(tokens, every.end, W.WEEKDAYS);
-  if (weekday) return { value: { frequency: 'weekly', weekday: weekday.value }, end: weekday.end };
+  const weekdays: Weekday[] = [];
+  let { end } = every;
+  for (;;) {
+    // "Monday, Wednesday and every Friday"
+    const and = weekdays.length > 0 ? (lookUp(tokens, end, W.AND)?.end ?? end) : end;
+    const from = weekdays.length > 0 ? (lookUp(tokens, and, W.EVERY)?.end ?? and) : and;
+    const weekday = lookUp(tokens, from, W.WEEKDAYS);
+    if (!weekday) break;
+    weekdays.push(weekday.value);
+    ({ end } = weekday);
+  }
+  if (weekdays.length > 0) return { value: { frequency: 'weekly', weekdays }, end };
   const period = lookUp(tokens, every.end, W.PERIODS);
   return period && { value: { frequency: period.value }, end: period.end };
 }
@@ -380,7 +450,8 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
       const found = [at, ...(lead === undefined ? [] : [lead])]
         .map((from) =>
           from < tokens.length
-            ? (dateAt(tokens, from, options) ??
+            ? (rangeAt(tokens, from, options) ??
+              dateAt(tokens, from, options) ??
               distanceAt(tokens, from, options) ??
               weekdayAt(tokens, from, options) ??
               relativeAt(tokens, from, today))
@@ -398,21 +469,22 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
         continue;
       }
     }
-    if (!time && take(timeAt(tokens, at, part), (value) => (time = value))) continue;
+    if (!time && take(timeAt(tokens, at, { part, day }), (value) => (time = value))) continue;
     rest.push(tokens[at]!);
     at += 1;
   }
 
-  const { frequency, weekday, position } = repeat ?? {};
+  const { frequency, weekdays, position } = repeat ?? {};
+  if (day?.minute !== undefined) time ??= { start: day.minute };
   let first = day?.day;
   if (position) {
     // The position decides about the day, from the named one on.
     const from = first ?? (time && time.start <= minute ? today + 1 : today);
     first = nextPosition(day?.calendar ?? calendar, position, from);
   }
-  if (first === undefined && weekday !== undefined) {
-    first = today + ((weekday - engine.weekday(today) + 7) % 7);
-    if (first === today && time && time.start <= minute) first += 7;
+  if (first === undefined && weekdays) {
+    first = time && time.start <= minute ? today + 1 : today;
+    while (!weekdays.includes(engine.weekday(first))) first += 1;
   }
   if (first === undefined && (time || frequency)) {
     // The next time at which the clock shows this.
@@ -431,8 +503,10 @@ export function parseQuick(text: string, options: QuickOptions): QuickEntry {
           },
         }
       : {}),
+    ...(day?.last === undefined ? {} : { lastDay: day.last }),
     ...(frequency ? { frequency } : {}),
     ...(position ? { monthDay: position.nth === -1 ? 'last' : 'nth' } : {}),
+    ...(weekdays && weekdays.length > 1 ? { weekdays } : {}),
     calendar: day?.calendar ?? calendar,
   };
 }
