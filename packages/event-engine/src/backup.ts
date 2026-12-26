@@ -3,7 +3,7 @@ import type { PersonalChange } from './repository';
 import type {
   Category,
   Deletion,
-  Fast,
+  FastRecord,
   PersonalData,
   PersonalEvent,
   Phrase,
@@ -129,7 +129,7 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     templates.push(checked.value);
   }
-  const fasts: Fast[] = [];
+  const fasts: FastRecord[] = [];
   for (const entry of (file.fasts as unknown[] | undefined) ?? []) {
     const checked = checkFast(engine, entry);
     if ('problem' in checked) return { problem: 'invalid-entry' };

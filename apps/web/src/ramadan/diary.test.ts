@@ -1,6 +1,15 @@
-import { applyChange, type PersonalData } from '@rojan/event-engine';
+import { applyChange, invertChange, type PersonalData } from '@rojan/event-engine';
 import { expect, it } from 'vitest';
-import { nextState, openDays, stateAt, withState, type FastState } from './diary';
+import {
+  nextState,
+  openDays,
+  stateAt,
+  undated,
+  withOneLess,
+  withState,
+  withTotal,
+  type FastState,
+} from './diary';
 import { ramadanOf } from './model';
 
 const { first, length } = ramadanOf(1448);
@@ -39,4 +48,22 @@ it('lists what is to be made up, across the years', () => {
   // Not in Ramadan by the calendar, for example after a correction
   data = mark(data, first + length, 'missed');
   expect(openDays(data)).toEqual([ramadanOf(1447).first, first + 2, first + 4]);
+});
+
+it('corrects how many days are to be made up, and can undo it', () => {
+  const total = (data: PersonalData) => openDays(data).length + undated(data);
+  const diary = mark(mark(empty, first, 'missed'), first + 1, 'missed');
+  const more = applyChange(diary, withTotal(diary, 7, at('21')));
+  expect([undated(more), total(more)]).toEqual([5, 7]);
+  const fewer = withTotal(more, 1, at('22'));
+  const after = applyChange(more, fewer);
+  expect([undated(after), openDays(after)]).toEqual([0, [first + 1]]);
+  expect(total(applyChange(after, invertChange(more, fewer)))).toBe(7);
+
+  let data = more;
+  for (let left = 6; left >= 0; left -= 1) {
+    data = applyChange(data, withOneLess(data, at('23')));
+    expect(total(data)).toBe(left);
+  }
+  expect(data.fasts).toHaveLength(2);
 });

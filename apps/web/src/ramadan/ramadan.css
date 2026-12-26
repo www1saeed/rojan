@@ -164,3 +164,12 @@
 .ramadan-correct .hint {
   flex-basis: 100%;
 }
+.ramadan-undo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+}
+.ramadan-undo p {
+  margin: 0;
+}

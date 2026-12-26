@@ -21,8 +21,10 @@ import {
   continuesAt,
   LONGEST_TASK,
   MOST_TASKS,
+  fitted,
   planFor,
   READING,
+  restOf,
   tasksOn,
   tickOf,
   withoutTask,
@@ -45,12 +47,13 @@ export function DayPlan() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [daily, setDaily] = useState(true);
-  const [undo, setUndo] = useState<RamadanPlan>();
+  /** What was there before, and what has happened. */
+  const [undo, setUndo] = useState<{ plan: RamadanPlan; message: string }>();
   // The pages of the website are written without anybody's data.
   if (personal.status !== 'ready') return null;
 
   const number = chosen ?? current;
-  const plan = planFor(settings.ramadanPlan, year);
+  const plan = fitted(planFor(settings.ramadanPlan, year), length);
   const portion = plan.portions[number];
   const tasks = tasksOn(plan, number);
   const { primary } = settings;
@@ -68,14 +71,16 @@ export function DayPlan() {
   };
   const surahName = (surah: number) => SURAH_NAMES[l10n.locale][surah - 1]!;
   const versesOf = ({ from, to }: Portion) =>
-    from[0] === to[0]
-      ? text('one', { surah: surahName(from[0]), from: from[1], to: to[1] })
-      : text('several', {
-          first: surahName(from[0]),
-          from: from[1],
-          last: surahName(to[0]),
-          to: to[1],
-        });
+    compare(from, to) === 0
+      ? text('single', { surah: surahName(from[0]), verse: from[1] })
+      : from[0] === to[0]
+        ? text('one', { surah: surahName(from[0]), from: from[1], to: to[1] })
+        : text('several', {
+            first: surahName(from[0]),
+            from: from[1],
+            last: surahName(to[0]),
+            to: to[1],
+          });
   const nameOf = (item: Portion) => {
     const part = partOf(item);
     return part === undefined ? versesOf(item) : text('part', { part, verses: versesOf(item) });
@@ -87,7 +92,8 @@ export function DayPlan() {
     store({ ...plan, tasks: [...plan.tasks, task] });
   };
   const planned = Object.keys(plan.portions).map(Number);
-  const whole = compare(continuesAt(plan, current), START) === 0;
+  const rest = restOf(plan, current);
+  const whole = compare(rest.from, START) === 0;
   const ideas = IDEAS.map((idea) => text(idea)).filter(
     (idea) => !tasks.some((task) => task.text === idea),
   );
@@ -112,6 +118,15 @@ export function DayPlan() {
         />
       </div>
 
+      <div className="ramadan-undo">
+        <p role="status">{undo?.message}</p>
+        {undo && (
+          <button type="button" onClick={() => store(undo.plan)}>
+            <RotateCcw size={18} aria-hidden="true" />
+            {text('undo')}
+          </button>
+        )}
+      </div>
       {portion && (
         <ul className="checklist-tasks">
           <li>
@@ -186,7 +201,7 @@ export function DayPlan() {
                 label={text(day === undefined ? 'removeDaily' : 'remove', { name })}
                 onClick={() => {
                   store(withoutTask(plan, id));
-                  setUndo(plan);
+                  setUndo({ plan, message: text('removed', { name }) });
                 }}
               />
             </li>
@@ -239,25 +254,24 @@ export function DayPlan() {
       )}
 
       <h3>{text('all')}</h3>
-      <div className="actions">
-        <button
-          type="button"
-          onClick={() => {
-            store(withSpread(plan, current, length));
-            setUndo(plan);
-            setEditing(false);
-          }}
-        >
-          <BookOpen size={18} aria-hidden="true" />
-          {text(whole ? 'whole' : 'rest', { number: current })}
-        </button>
-        {undo && (
-          <button type="button" onClick={() => store(undo)}>
-            <RotateCcw size={18} aria-hidden="true" />
-            {text('undo')}
+      {rest.day <= length && (
+        <p>
+          <button
+            type="button"
+            onClick={() => {
+              store(withSpread(plan, current, length));
+              setUndo({ plan, message: text('spread') });
+              setEditing(false);
+            }}
+          >
+            <BookOpen size={18} aria-hidden="true" />
+            {text(whole ? 'whole' : 'rest', {
+              number: rest.day,
+              verse: `${surahName(rest.from[0])} ${l10n.number(rest.from[1])}`,
+            })}
           </button>
-        )}
-      </div>
+        </p>
+      )}
       {planned.length > 0 && (
         <details>
           <summary>

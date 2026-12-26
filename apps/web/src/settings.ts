@@ -96,8 +96,6 @@ export interface Settings {
   /** Whether the start page leads to the page about Ramadan. */
   readonly ramadan: boolean;
   readonly ramadanPlan: RamadanPlan;
-  /** Days of fasting to be made up that are not in the diary, for example from long ago. */
-  readonly fastsOwed: number;
   /** Only in Ramadan. */
   readonly saharAlert: SaharAlert;
   readonly iftarAlert: (typeof IFTAR_KINDS)[number];
@@ -159,7 +157,6 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     imsak: 0,
     ramadan: false,
     ramadanPlan: EMPTY_PLAN,
-    fastsOwed: 0,
     saharAlert: { kind: 'off', before: 45 },
     iftarAlert: 'off',
     azan: 'shia',
@@ -221,11 +218,6 @@ function parseAlerts(value: unknown): Settings['prayerAlerts'] {
   return alerts;
 }
 
-/** More than a hundred years of Ramadan. */
-export const MOST_OWED = 3000;
-export const isOwed = (value: unknown): value is number =>
-  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= MOST_OWED;
-
 /** Accepts stored data of any shape and replaces everything invalid with the default. */
 export function parseSettings(value: unknown, defaults: Settings): Settings {
   const stored = (typeof value === 'object' && value !== null ? value : {}) as Record<
@@ -274,7 +266,6 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     imsak: one('imsak', IMSAK_MINUTES, defaults.imsak),
     ramadan: one('ramadan', [true, false], defaults.ramadan),
     ramadanPlan: 'ramadanPlan' in stored ? parsePlan(stored['ramadanPlan']) : defaults.ramadanPlan,
-    fastsOwed: isOwed(stored['fastsOwed']) ? stored['fastsOwed'] : defaults.fastsOwed,
     saharAlert: 'saharAlert' in stored ? parseSahar(stored['saharAlert']) : defaults.saharAlert,
     iftarAlert: one('iftarAlert', IFTAR_KINDS, defaults.iftarAlert),
     azan: one('azan', AZANS, defaults.azan),

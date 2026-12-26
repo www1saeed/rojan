@@ -30,6 +30,8 @@ export function AboutView() {
               <a href={to('science', l10n.locale)}>{l10n.text('view.science')}</a>
               {' · '}
               <a href={to('history', l10n.locale)}>{l10n.text('view.history')}</a>
+              {' · '}
+              <a href={to('ramadan', l10n.locale)}>{l10n.text('view.ramadan')}</a>
             </p>
             <dl className="facts">
               <dt>{l10n.text('about.author')}</dt>

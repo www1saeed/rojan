@@ -174,9 +174,11 @@ test('plans what to read and to do on each day', async ({ page }) => {
 
   await page.reload();
   await expect(plan.getByRole('checkbox', { name: /Al-Kahf/ })).toBeChecked();
-  await plan.getByRole('button', { name: /^Spread the whole Quran/ }).click();
-  await expect(plan.getByRole('checkbox', { name: /Al-Kahf/ })).toHaveCount(0);
-  await plan.getByText('Read on 0 of').click();
+  await plan
+    .getByRole('button', { name: 'Spread the Quran from Maryam 1 on over the days from day 5 on' })
+    .click();
+  await expect(plan.getByRole('status')).toHaveText('The Quran is spread over the days.');
+  await plan.getByText('Read on 1 of').click();
   await expect(plan.locator('.ramadan-portions li').last()).toContainText('An-Nas 6');
   await plan.getByRole('button', { name: 'Undo' }).click();
   await expect(plan.getByRole('checkbox', { name: /Al-Kahf/ })).toBeChecked();
@@ -211,6 +213,11 @@ test('lets the user correct how many days are to be made up', async ({ page }) =
   await total(13);
   await enter('20');
   await page.reload();
+  await total(20);
+  await enter('3');
+  await total(3);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  // Those without a date come back, too.
   await total(20);
   await enter('0');
   await expect(diary.getByRole('heading', { name: 'Nothing to make up.' })).toBeVisible();

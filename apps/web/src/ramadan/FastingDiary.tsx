@@ -1,5 +1,5 @@
 import type { DayNumber } from '@rojan/calendar-core';
-import { dayToIso } from '@rojan/event-engine';
+import { dayToIso, MOST_OWED } from '@rojan/event-engine';
 import {
   BellPlus,
   Check,
@@ -18,9 +18,18 @@ import { useApp } from '../context';
 import { IconButton } from '../IconButton';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
-import { isOwed, MOST_OWED } from '../settings';
 import { DIARY_TEXTS } from './diary-texts';
-import { FAST_STATES, nextState, openDays, stateAt, withState, type FastState } from './diary';
+import {
+  FAST_STATES,
+  nextState,
+  openDays,
+  stateAt,
+  undated,
+  withOneLess,
+  withState,
+  withTotal,
+  type FastState,
+} from './diary';
 import { ramadanAt, ramadanOf } from './model';
 
 const ICONS = { fasted: Check, missed: Minus, madeUp: RotateCcw };
@@ -29,8 +38,7 @@ const YEARS = 20;
 
 /** Which days somebody has fasted, and how many are to be made up. */
 export function FastingDiary() {
-  const { l10nFor, settings, personal, today, change, changeSettings, openTask } = useApp();
-  const { fastsOwed: owed } = settings;
+  const { l10nFor, settings, personal, today, change, openTask } = useApp();
   const { l10n, text } = useScience(DIARY_TEXTS);
   // Until the next Ramadan has begun, the last one matters.
   const next = ramadanAt(today);
@@ -48,24 +56,18 @@ export function FastingDiary() {
   const states = new Map(days.map((day) => [day, stateAt(data, day)]));
   const empty = past.filter((day) => states.get(day) === 'none');
   const open = openDays(data);
+  const owed = undated(data);
   const total = open.length + owed;
   const { primary } = settings;
   const dated = (day: DayNumber) =>
     `${l10n.weekday(engine.weekday(day))}${l10n.locale === 'fa' ? '' : ','} ${l10nFor(primary).date(engine.fromDayNumber(day, primary))}`;
+  const moment = () => ({ now: new Date().toISOString(), today });
   const store = (marked: readonly DayNumber[], state: FastState, message: string) =>
-    void change(withState(data, marked, state, { now: new Date().toISOString(), today }), message);
-  /** The number that the user has typed. What is fewer than in the diary was made up. */
-  const correct = async (count: number) => {
+    void change(withState(data, marked, state, moment()), message);
+  const correct = (count: number) => {
     setCorrecting(false);
-    const fewer = open.length - count;
-    if (fewer > 0) {
-      const marked = withState(data, open.slice(0, fewer), 'madeUp', {
-        now: new Date().toISOString(),
-        today,
-      });
-      if (!(await change(marked, text('corrected', { count })))) return;
-    }
-    changeSettings({ fastsOwed: Math.max(0, -fewer) });
+    if (count === total) return;
+    void change(withTotal(data, count, moment()), text('corrected', { count }));
   };
   const mark = (day: DayNumber, state: FastState) =>
     store([day], state, text('changed', { date: dated(day), state: text(state) }));
@@ -141,7 +143,7 @@ export function FastingDiary() {
           onSubmit={(e) => {
             e.preventDefault();
             const count = Number(new FormData(e.currentTarget).get('count'));
-            if (isOwed(count)) void correct(count);
+            if (Number.isInteger(count) && count >= 0 && count <= MOST_OWED) correct(count);
           }}
         >
           <label>
@@ -182,9 +184,7 @@ export function FastingDiary() {
               type="button"
               className="primary"
               onClick={() =>
-                open[0] === undefined
-                  ? changeSettings({ fastsOwed: owed - 1 })
-                  : mark(open[0], 'madeUp')
+                void change(withOneLess(data, moment()), text('corrected', { count: total - 1 }))
               }
             >
               <Check size={18} aria-hidden="true" />

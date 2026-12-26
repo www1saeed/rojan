@@ -95,10 +95,39 @@ export function continuesAt({ portions }: RamadanPlan, day: number) {
   return START;
 }
 
-/** Spreads what is left of the Quran over the days from this one on. */
-export function withSpread(plan: RamadanPlan, day: number, length: number): RamadanPlan {
-  const portions = spread(continuesAt(plan, day), length - day + 1);
+/** What was not read yet: from which verse, and on which day it can begin. */
+export function restOf(plan: RamadanPlan, today: number) {
+  const read = Object.keys(plan.portions)
+    .map(Number)
+    .filter((day) => plan.done.includes(tickOf(day, READING)));
+  const last = Math.max(0, ...read);
+  return {
+    from: last > 0 ? after(plan.portions[last]!.to) : START,
+    // What was read today stays.
+    day: Math.max(today, last + 1),
+  };
+}
+
+/** Spreads it over the days until the end of the month. */
+export function withSpread(plan: RamadanPlan, today: number, length: number): RamadanPlan {
+  const { from, day } = restOf(plan, today);
   let next = plan;
   for (let number = day; number <= DAYS; number += 1) next = withPortion(next, number);
-  return portions.reduce((all, portion, index) => withPortion(all, day + index, portion), next);
+  return spread(from, length - day + 1).reduce(
+    (all, portion, index) => withPortion(all, day + index, portion),
+    next,
+  );
+}
+
+/** If the month turns out to have only 29 days, what was planned for the 30th moves to the last one. */
+export function fitted(plan: RamadanPlan, length: number): RamadanPlan {
+  if (length >= DAYS) return plan;
+  const { [length]: last, [DAYS]: late } = plan.portions;
+  const tasks = plan.tasks.map((task) => (task.day === DAYS ? { ...task, day: length } : task));
+  if (!late) return { ...plan, tasks };
+  const joined = last && compare(last.from, late.from) <= 0 ? last.from : late.from;
+  const portion = { from: joined, to: late.to };
+  // Both portions have to be read for a tick.
+  const cleared = withPortion(withPortion({ ...plan, tasks }, length), DAYS);
+  return withPortion(cleared, length, portion);
 }

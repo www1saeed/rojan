@@ -1,7 +1,7 @@
 import type {
   Category,
   Deletion,
-  Fast,
+  FastRecord,
   PersonalData,
   PersonalEvent,
   Phrase,
@@ -25,7 +25,7 @@ export interface PersonalChange {
   readonly lists?: RecordChange<TaskList>;
   readonly phrases?: RecordChange<Phrase>;
   readonly templates?: RecordChange<Template>;
-  readonly fasts?: RecordChange<Fast>;
+  readonly fasts?: RecordChange<FastRecord>;
   readonly deletions?: RecordChange<Deletion>;
 }
 

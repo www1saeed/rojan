@@ -2,9 +2,11 @@ import { expect, it } from 'vitest';
 import {
   continuesAt,
   EMPTY_PLAN,
+  fitted,
   parsePlan,
   planFor,
   READING,
+  restOf,
   tasksOn,
   tickOf,
   withoutTask,
@@ -42,16 +44,34 @@ it('spreads the whole Quran over any number of days', () => {
   expect(spread([78, 1], 5)).toEqual([{ from: [78, 1], to: [114, 6] }]);
 });
 
-it('goes on after what was planned before', () => {
+it('goes on after what was read', () => {
   const started = withPortion(plan, 2, { from: [2, 1], to: [2, 200] });
   expect(continuesAt(started, 2)).toEqual(START);
   expect(continuesAt(started, 5)).toEqual([2, 201]);
+  // Planned, but not read
+  expect(restOf(started, 5)).toEqual({ from: START, day: 5 });
   const read = withTick(started, tickOf(2, READING), true);
-  const next = withSpread(withTick(read, tickOf(9, READING), true), 5, 29);
+  const next = withSpread(read, 5, 29);
   expect(next.portions[2]).toEqual(started.portions[2]);
   expect(next.portions[5]!.from).toEqual([2, 201]);
   expect(next.portions[29]!.to).toEqual([114, 6]);
   expect(next.done).toEqual(['2:quran']);
+  // What was read today stays.
+  const today = withTick(next, tickOf(5, READING), true);
+  expect(restOf(today, 5).day).toBe(6);
+  expect(withSpread(today, 5, 29).portions[5]).toEqual(next.portions[5]);
+});
+
+it('loses nothing if the month is shorter than expected', () => {
+  const tasks = [{ id: 'a', text: 'Call', day: 30 }];
+  const long = withTick({ ...withSpread(plan, 1, 30), tasks }, '29:quran', true);
+  expect(fitted(long, 30)).toBe(long);
+  const short = fitted(long, 29);
+  expect(Object.keys(short.portions)).toHaveLength(29);
+  expect(short.portions[29]).toEqual({ from: [67, 1], to: [114, 6] });
+  expect(short.tasks[0]!.day).toBe(29);
+  expect(short.done).toEqual([]);
+  expect(fitted(short, 29)).toEqual(short);
 });
 
 it('has tasks for one day and for every day, which stay for the next year', () => {

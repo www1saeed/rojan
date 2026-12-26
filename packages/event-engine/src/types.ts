@@ -164,6 +164,18 @@ export interface Fast {
   readonly createdAt: string;
   readonly updatedAt: string;
 }
+/** Days of fasting to be made up of which nobody knows the date, for example from long ago. */
+export interface OwedFasts {
+  readonly id: typeof OWED_ID;
+  /** At least 1. */
+  readonly count: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+export const OWED_ID = 'fasts-owed';
+/** More than a hundred years of Ramadan. */
+export const MOST_OWED = 3000;
+export type FastRecord = Fast | OwedFasts;
 export const fastId = (date: IsoDate): string => `fast-${date}`;
 
 /** What is left of a deleted event, category, task, list, phrase, template or fast, so that another device can delete it, too. */
@@ -180,7 +192,7 @@ export interface PersonalData {
   readonly lists?: readonly TaskList[];
   readonly phrases?: readonly Phrase[];
   readonly templates?: readonly Template[];
-  readonly fasts?: readonly Fast[];
+  readonly fasts?: readonly FastRecord[];
   /** Missing if nothing was deleted. */
   readonly deletions?: readonly Deletion[];
 }

@@ -371,7 +371,11 @@ function Restore(props: {
         {(next.fasts.put ?? []).length > 0 && (
           <>
             <dt>{ownText('fasts')}</dt>
-            <dd>{l10n.number(next.fasts.put!.length)}</dd>
+            <dd>
+              {l10n.number(
+                next.fasts.put!.reduce((sum, fast) => sum + ('count' in fast ? fast.count : 1), 0),
+              )}
+            </dd>
           </>
         )}
         {comparison && comparison.stayDeleted > 0 && (

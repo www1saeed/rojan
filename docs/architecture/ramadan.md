@@ -24,7 +24,8 @@ The page `ramadan` (`apps/web/src/ramadan/`) is public and written in advance fo
   device leaves it out. It is for one lunar year; for the next one, only the tasks for every day stay.
 - `quran.ts` has only numbers: how many verses each surah has, and where the thirty parts (juz) begin. They were compared with the
   public data of alquran.cloud. Rojan has no text of the Quran.
-- "Spread" uses whole parts and goes on after the last portion before this day.
-- `fastsOwed` are days to be made up that have no date. Together with the open days of the diary, they are the number that the
+- "Spread" uses whole parts and goes on after the last portion that was ticked. If the month turns out to have only 29 days,
+  the last day also gets what was planned for the 30th.
+- The record `fasts-owed` in `fasts` counts days to be made up that have no date. Together with the open days of the diary, they are the number that the
   user sees. If the user enters fewer than the diary has, its oldest days count as made up.
 - The card on the start page appears only with the setting `ramadan`. The page itself is always public.
