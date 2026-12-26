@@ -1,5 +1,5 @@
 import { PencilRuler, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMinute } from '../browser-state';
 import { nowruzAt } from '../nowruz/model';
 import { useScience } from '../science/use-science';
@@ -23,6 +23,8 @@ import { FONT_IDS, isLoaded, loadFont } from './fonts';
 import { forgetStart, readStart } from './handover';
 import { OCCASION_GROUPS, STYLES, type Occasion, type OccasionGroup, type Style } from './motif';
 import { MOTIFS, motifsFor, type MotifId } from './motifs';
+import { ManyCards } from './ManyCards';
+import { detailFor, type Recipient } from './many';
 import {
   CardStatus,
   CopyAndSave,
@@ -171,6 +173,17 @@ export default function CardsView() {
     const parts = designOf(measuring(), design, card);
     await openDesigner({ id: newId(), occasion, format, design: parts });
   };
+  const designFor = useCallback(
+    (recipient: Recipient) =>
+      designOf(measuring(), design, {
+        ...card,
+        name: recipient.name,
+        detail: detailFor(card.detail, occasion, recipient, (count) =>
+          l10n.number(TEXTS[locale].years).replace('{count}', l10n.number(count)),
+        ),
+      }),
+    [design, card, occasion, l10n, locale],
+  );
   const { keep, store } = saved;
   useEffect(() => {
     if (!designing) store();
@@ -233,6 +246,7 @@ export default function CardsView() {
               {text('design')}
             </button>
           </div>
+          <ManyCards occasion={occasion} format={format} designFor={designFor} />
         </section>
         <div className="panel card-form">
           <div className="card-search">
