@@ -51,7 +51,7 @@ const en = {
   // In the file
   name: 'Public holidays in Iran',
   note: 'Public holiday in Iran',
-  unsure: 'Not final yet, can move by a day',
+  unsure: 'Date not officially confirmed, can differ by a day',
 };
 export type Texts = Record<keyof typeof en, string>;
 
@@ -105,7 +105,7 @@ const de: Texts = {
   calendar: 'Kalender {year} mit allen Feiertagen',
   name: 'Gesetzliche Feiertage im Iran',
   note: 'Gesetzlicher Feiertag im Iran',
-  unsure: 'Steht noch nicht endgültig fest, kann sich um einen Tag verschieben',
+  unsure: 'Datum nicht amtlich bestätigt, kann um einen Tag abweichen',
 };
 
 const fa: Texts = {
@@ -158,7 +158,7 @@ const fa: Texts = {
   calendar: 'تقویم {year} با همه تعطیلات',
   name: 'تعطیلات رسمی ایران',
   note: 'تعطیل رسمی در ایران',
-  unsure: 'هنوز قطعی نیست و ممکن است یک روز جابه‌جا شود',
+  unsure: 'تاریخ به‌طور رسمی تأیید نشده و ممکن است یک روز تفاوت داشته باشد',
 };
 
 export const TEXTS: Record<Locale, Texts> = { en, de, fa };
