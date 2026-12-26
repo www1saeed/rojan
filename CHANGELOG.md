@@ -7,6 +7,9 @@ App, data and schema versions are independent of each other.
 - Android: automatic backup to a folder of your choice, whenever something has changed. The files of the last seven days with changes are kept.
 - The start page says when much has changed and the last backup is long ago.
 - The Ramadan page has a diary: tick off which days you have fasted, and see how many are to be made up. Older versions of Rojan cannot read a backup with such entries.
+- The Ramadan page has a day plan: which verses of the Quran you want to read on each day, chosen by surah and verse or spread over the whole month, and what else you want to do, on one day or on every day. All of it can be ticked off.
+- How many days of fasting are to be made up can be corrected, for example to add days from long ago.
+- The start page leads to the Ramadan page only if you turn this on in the settings.
 - Text can be shared with Rojan from other apps, such as a message with an invitation. Rojan looks for day and time in it and opens the form for an event or a task. In the app for Android and in the website installed on Android.
 - All birthdays of a group can be shared as one link. The other person sees which of them are new and chooses the group. Older versions of Rojan cannot open such a link.
 

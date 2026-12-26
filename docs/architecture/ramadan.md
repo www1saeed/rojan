@@ -17,3 +17,14 @@ The page `ramadan` (`apps/web/src/ramadan/`) is public and written in advance fo
   Its ID is the date, so two devices mean the same day, and at an exchange the later entry counts. The date is that of the
   world and not the number of the day, so a corrected beginning of Ramadan moves no entry. Entries that then lie outside of
   Ramadan are kept, but not counted. A backup with a diary has version 8. Rojan counts and gives no religious advice.
+
+## Day plan
+
+- The plan (`plan.ts`) is a setting, like the checklist for Nowruz: it is part of a backup, but an exchange with another
+  device leaves it out. It is for one lunar year; for the next one, only the tasks for every day stay.
+- `quran.ts` has only numbers: how many verses each surah has, and where the thirty parts (juz) begin. They were compared with the
+  public data of alquran.cloud. Rojan has no text of the Quran.
+- "Spread" uses whole parts and goes on after the last portion before this day.
+- `fastsOwed` are days to be made up that have no date. Together with the open days of the diary, they are the number that the
+  user sees. If the user enters fewer than the diary has, its oldest days count as made up.
+- The card on the start page appears only with the setting `ramadan`. The page itself is always public.

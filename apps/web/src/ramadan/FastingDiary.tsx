@@ -8,7 +8,9 @@ import {
   ChevronRight,
   Minus,
   NotebookPen,
+  Pencil,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { engine } from '../calendar';
@@ -16,6 +18,7 @@ import { useApp } from '../context';
 import { IconButton } from '../IconButton';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
+import { isOwed, MOST_OWED } from '../settings';
 import { DIARY_TEXTS } from './diary-texts';
 import { FAST_STATES, nextState, openDays, stateAt, withState, type FastState } from './diary';
 import { ramadanAt, ramadanOf } from './model';
@@ -26,12 +29,14 @@ const YEARS = 20;
 
 /** Which days somebody has fasted, and how many are to be made up. */
 export function FastingDiary() {
-  const { l10nFor, settings, personal, today, change, openTask } = useApp();
+  const { l10nFor, settings, personal, today, change, changeSettings, openTask } = useApp();
+  const { fastsOwed: owed } = settings;
   const { l10n, text } = useScience(DIARY_TEXTS);
   // Until the next Ramadan has begun, the last one matters.
   const next = ramadanAt(today);
   const latest = next.first <= today ? next.year : next.year - 1;
   const [chosen, setYear] = useState<number>();
+  const [correcting, setCorrecting] = useState(false);
   const year = chosen ?? latest;
   // The pages of the website are written without anybody's data.
   if (personal.status !== 'ready') return null;
@@ -43,11 +48,25 @@ export function FastingDiary() {
   const states = new Map(days.map((day) => [day, stateAt(data, day)]));
   const empty = past.filter((day) => states.get(day) === 'none');
   const open = openDays(data);
+  const total = open.length + owed;
   const { primary } = settings;
   const dated = (day: DayNumber) =>
     `${l10n.weekday(engine.weekday(day))}${l10n.locale === 'fa' ? '' : ','} ${l10nFor(primary).date(engine.fromDayNumber(day, primary))}`;
   const store = (marked: readonly DayNumber[], state: FastState, message: string) =>
     void change(withState(data, marked, state, { now: new Date().toISOString(), today }), message);
+  /** The number that the user has typed. What is fewer than in the diary was made up. */
+  const correct = async (count: number) => {
+    setCorrecting(false);
+    const fewer = open.length - count;
+    if (fewer > 0) {
+      const marked = withState(data, open.slice(0, fewer), 'madeUp', {
+        now: new Date().toISOString(),
+        today,
+      });
+      if (!(await change(marked, text('corrected', { count })))) return;
+    }
+    changeSettings({ fastsOwed: Math.max(0, -fewer) });
+  };
   const mark = (day: DayNumber, state: FastState) =>
     store([day], state, text('changed', { date: dated(day), state: text(state) }));
 
@@ -114,11 +133,60 @@ export function FastingDiary() {
           {text('fill')}
         </button>
       )}
-      <h3>{open.length > 0 ? text('open', { count: open.length }) : text('nothing')}</h3>
-      {open.length > 0 && (
+      <h3>{total > 0 ? text('open', { count: total }) : text('nothing')}</h3>
+      {owed > 0 && open.length > 0 && <p className="hint">{text('undated', { count: owed })}</p>}
+      {correcting ? (
+        <form
+          className="ramadan-correct"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const count = Number(new FormData(e.currentTarget).get('count'));
+            if (isOwed(count)) void correct(count);
+          }}
+        >
+          <label>
+            {text('number')}
+            <input
+              name="count"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MOST_OWED}
+              required
+              autoFocus
+              defaultValue={total}
+            />
+          </label>
+          <button type="submit" className="primary">
+            <Check size={18} aria-hidden="true" />
+            {text('save')}
+          </button>
+          <button type="button" onClick={() => setCorrecting(false)}>
+            <X size={18} aria-hidden="true" />
+            {l10n.text('event.cancel')}
+          </button>
+          <p className="hint">{text('numberHint')}</p>
+        </form>
+      ) : (
+        <p>
+          <button type="button" onClick={() => setCorrecting(true)}>
+            <Pencil size={18} aria-hidden="true" />
+            {text('correct')}
+          </button>
+        </p>
+      )}
+      {total > 0 && !correcting && (
         <>
           <div className="actions">
-            <button type="button" className="primary" onClick={() => mark(open[0]!, 'madeUp')}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() =>
+                open[0] === undefined
+                  ? changeSettings({ fastsOwed: owed - 1 })
+                  : mark(open[0], 'madeUp')
+              }
+            >
               <Check size={18} aria-hidden="true" />
               {text('one')}
             </button>

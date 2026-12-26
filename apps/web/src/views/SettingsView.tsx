@@ -10,6 +10,7 @@ import { DeviceCalendarPanel } from '../DeviceCalendarPanel';
 import { ExchangePanel } from '../ExchangePanel';
 import { ReminderStatus } from '../ReminderStatus';
 import { ServicePanel } from '../share/ServicePanel';
+import { RamadanPanel } from '../ramadan/RamadanPanel';
 import { ThemePanel } from '../themes/ThemePanel';
 import { PrayerPanel } from '../PrayerPanel';
 import { PanelTitle } from '../PanelTitle';
@@ -124,6 +125,7 @@ export function SettingsView({ onChange }: { onChange: (change: Partial<Settings
             />
           </section>
           <ThemePanel />
+          <RamadanPanel />
           <PrayerPanel onChange={onChange} />
         </div>
         <div>
