@@ -76,7 +76,12 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
         // Files such as the map of the website are not views of the app.
         navigateFallbackDenylist: [/\.\w+$/],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses/*'],
-        globIgnores: ['notification-click.js', 'leave-old-version.js', 'share.png'],
+        globIgnores: [
+          'notification-click.js',
+          'leave-old-version.js',
+          'share.png',
+          'apple-touch-icon.png',
+        ],
         importScripts: ['notification-click.js', 'leave-old-version.js'],
         // The pictures of the history are large, so each is kept only after it has been shown.
         runtimeCaching: [
@@ -89,7 +94,11 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
       },
       manifest: {
         name: `${brand.name} · ${brand.nativeName}`,
-        short_name: brand.name,
+        short_name: brand.nativeName,
+        lang: 'fa',
+        dir: 'rtl',
+        // The same in all languages, so that the browser takes them for one app.
+        id: process.env.BASE_PATH ?? '/',
         description: brand.description,
         theme_color: brand.themeColor,
         background_color: brand.backgroundColor,

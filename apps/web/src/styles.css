@@ -118,6 +118,14 @@ select,
 textarea {
   border-color: var(--field);
 }
+@media (pointer: coarse) {
+  /* Safari on the iPhone zooms in on a field with smaller letters. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
 button,
 .button,
 .button-like {

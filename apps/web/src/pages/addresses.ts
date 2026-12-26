@@ -14,6 +14,7 @@ export const VIEWS = [
   'science',
   'history',
   'nowruz',
+  'install',
 ] as const;
 export type View = (typeof VIEWS)[number];
 
@@ -25,6 +26,7 @@ const PUBLIC = [
   'science',
   'history',
   'nowruz',
+  'install',
 ] as const satisfies View[];
 type PublicView = (typeof PUBLIC)[number];
 /** A view, or one of its chapters, such as "history/easter". */
@@ -42,6 +44,7 @@ export const PAGES: readonly Target[] = [
   'nowruz',
   'converter',
   'occasions',
+  'install',
   'about',
 ];
 
@@ -67,6 +70,10 @@ export function to(target: Target, locale: Locale, base = BASE): string {
   const home = locale === 'fa' ? base : `${base}${locale}/`;
   return target === 'month' ? home : `${home}#${target}`;
 }
+
+/** Each language has its own, because an app on the home screen of an iPhone starts without settings. */
+export const manifestOf = (locale: Locale, base = BASE): string =>
+  `${base}manifest${locale === 'fa' ? '' : `-${locale}`}.webmanifest`;
 
 /** The view of an address, whether it is written as a path or behind a "#". */
 export function placeOf(pathname: string, hash: string, base = BASE): Place {

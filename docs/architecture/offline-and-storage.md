@@ -14,3 +14,17 @@
 - Records are validated when they are read. Unreadable ones are kept and counted, never deleted.
 - Several tabs stay in step through a `BroadcastChannel`. If two tabs change the same event, the later
   change wins.
+
+## As an app on the home screen
+
+- The website can be installed. Each language has its own web manifest with its own start address, because
+  an app on the home screen of an iPhone has a **storage of its own** and starts without settings. All
+  manifests have the same `id`, so browsers take them for one app.
+- `platform.install` knows the device, whether Rojan runs as an app, and whether the browser lets a button
+  install it. It is missing in the Android app.
+- On an iPhone or iPad, files are handed over with the share sheet, and only the installed app can show
+  notifications (from iOS 16.4 on). Without a server, they appear only while it is open.
+- `e2e/iphone.spec.ts` runs in WebKit with the screen of an iPhone. It is not Safari itself: installing,
+  sharing and notifications have to be tried on a real device.
+- The page `install/` explains all this. The version, address and checksum of the Android app are in
+  `config/android-release.json`.

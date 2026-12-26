@@ -31,9 +31,15 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: 'iphone.spec.ts',
       // Local runs use the installed Edge, so that no browser download is needed. CI needs the full
       // Chromium, because the default headless shell always denies notifications.
       use: { ...devices['Desktop Chrome'], channel: process.env.CI ? 'chromium' : 'msedge' },
+    },
+    {
+      name: 'iphone',
+      testMatch: 'iphone.spec.ts',
+      use: { ...devices['iPhone 15'], locale: 'en-GB' },
     },
   ],
   webServer: {

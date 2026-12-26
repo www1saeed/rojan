@@ -38,6 +38,7 @@ import { applyCopyUpdate, copyUpdate, type CopyUpdate } from './device-copies';
 import { byTime, isFromDevice, withoutCopies } from './device-occurrence';
 import { EventDialog } from './EventDialog';
 import { MAX_CALENDAR_FILE } from './ImportPanel';
+import { InstallNotice } from './install/InstallNotice';
 import { NowruzNotice } from './nowruz/NowruzNotice';
 import { PeriodNavigation } from './PeriodNavigation';
 import { Footer } from './Footer';
@@ -54,7 +55,7 @@ import {
   occasionGroup,
 } from './settings';
 import { metaOf } from './pages/meta';
-import { to, type Target, type View } from './pages/addresses';
+import { manifestOf, to, type Target, type View } from './pages/addresses';
 import { Explore } from './Explore';
 import { createPersonalStore } from './storage/personal-store';
 import { AboutView } from './views/AboutView';
@@ -80,11 +81,19 @@ const WITHOUT_PERIOD: readonly View[] = [
   'science',
   'history',
   'nowruz',
+  'install',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
 const HistoryView = later(() => import('./history/HistoryView'));
 const NowruzView = later(() => import('./nowruz/NowruzView'));
+const InstallView = later(() => import('./install/InstallView'));
+const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
+  science: ScienceView,
+  history: HistoryView,
+  nowruz: NowruzView,
+  install: InstallView,
+};
 
 /** A view that is large, and not needed for the calendar itself. */
 function later(load: () => Promise<{ default: ComponentType }>) {
@@ -101,8 +110,7 @@ function later(load: () => Promise<{ default: ComponentType }>) {
 
 /** Loads what the first view needs, so that its text does not disappear for a moment. */
 export async function prepare(view: View): Promise<void> {
-  const needed = { science: ScienceView, history: HistoryView, nowruz: NowruzView }[view as string];
-  await needed?.get().catch(() => undefined);
+  await LATER[view]?.get().catch(() => undefined);
 }
 
 function NotLoaded() {
@@ -162,6 +170,9 @@ export function App({ initial }: { initial: Settings }) {
     document.documentElement.lang = locale;
     document.documentElement.dir = direction(locale);
     document.title = metaOf(target, locale).title;
+    // So that the app on the home screen begins in the language in which it was added.
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (manifest) manifest.href = manifestOf(locale);
   }, [locale, target]);
 
   // A view starts at its top, wherever the last one was scrolled to.
@@ -393,6 +404,7 @@ export function App({ initial }: { initial: Settings }) {
         {view === 'month' && (
           <>
             <NowruzNotice onChange={changeSettings} />
+            <InstallNotice onChange={changeSettings} />
             <div className="month-layout">
               <MonthView />
               <DayDetails />
@@ -409,11 +421,7 @@ export function App({ initial }: { initial: Settings }) {
         {view === 'converter' && <ConverterView />}
         {view === 'settings' && <SettingsView onChange={changeSettings} />}
         {view === 'about' && <AboutView />}
-        {(view === 'science' || view === 'history' || view === 'nowruz') && (
-          <Suspense fallback={<p role="status">…</p>}>
-            {{ science: ScienceView, history: HistoryView, nowruz: NowruzView }[view].show()}
-          </Suspense>
-        )}
+        {LATER[view] && <Suspense fallback={<p role="status">…</p>}>{LATER[view].show()}</Suspense>}
       </main>
       <Footer onLocale={changeLocale} />
       <BackToTop />

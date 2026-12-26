@@ -5,7 +5,7 @@ import { CHAPTERS as SCIENCE } from '../src/science/chapters';
 const LANGUAGES = ['fa', 'de', 'en'] as const;
 /** Written out here once more, because an address must never change by accident. */
 const PAGES = [
-  ...['science', 'history', 'nowruz', 'converter', 'occasions', 'about'],
+  ...['science', 'history', 'nowruz', 'converter', 'occasions', 'install', 'about'],
   ...SCIENCE.map((id) => `science/${id}`),
   ...HISTORY.map((id) => `history/${id}`),
 ];

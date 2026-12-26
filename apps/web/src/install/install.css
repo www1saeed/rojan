@@ -1,0 +1,151 @@
+.install {
+  display: grid;
+  gap: 1.2rem;
+}
+.install-hero {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.2rem, 4vw, 2.4rem);
+  text-align: center;
+}
+.install-hero p {
+  max-width: 44rem;
+}
+.install-hero .installed {
+  color: #f2b94b;
+  font-weight: 600;
+}
+.install-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem 1.2rem;
+  margin-block: 1.2rem;
+  counter-reset: step;
+}
+.install-steps li {
+  counter-increment: step;
+}
+.install-steps h3::before {
+  content: counter(step) '. ';
+}
+:lang(fa) .install-steps h3::before {
+  content: counter(step, persian) '. ';
+}
+.install-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.8rem;
+  padding-inline-start: 1.4rem;
+}
+ul.install-list {
+  list-style: disc;
+}
+ol.install-list {
+  list-style: decimal;
+}
+ol.install-list:lang(fa) {
+  list-style: persian;
+}
+.install-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+.install-ways > div {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.install code {
+  overflow-wrap: anywhere;
+}
+.phone {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  width: min(100%, 14rem);
+  height: 10rem;
+  margin-bottom: 0.8rem;
+  padding: 0.6rem;
+  border: 3px solid var(--field);
+  border-top: 0;
+  border-radius: 0 0 1.6rem 1.6rem;
+  background: var(--sunken);
+  font-size: 0.8rem;
+}
+.phone-page {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+.phone-bar,
+.phone-sheet > span {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+.phone-address,
+.phone-key {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.phone-address {
+  flex: 1;
+  font-size: 0.72rem;
+}
+.phone-key {
+  width: 2rem;
+}
+.phone-sheet {
+  display: grid;
+  gap: 0.35rem;
+}
+.phone-sheet > span {
+  justify-content: space-between;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+.phone-sheet > .phone-title {
+  justify-content: flex-end;
+  min-height: 0;
+  background: none;
+}
+.phone-sheet > .phone-app {
+  justify-content: flex-start;
+}
+.phone-app img {
+  border-radius: 0.5rem;
+}
+.phone-title b {
+  padding: 0.1rem 0.7rem;
+  border-radius: 1rem;
+}
+.phone [data-marked] {
+  outline: 3px solid var(--strong);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+.phone-switch {
+  position: relative;
+  width: 2rem;
+  height: 1.2rem;
+  border-radius: 1rem;
+  background: var(--strong);
+}
+.phone-switch::after {
+  position: absolute;
+  inset-block: 0.15rem;
+  inset-inline-end: 0.15rem;
+  width: 0.9rem;
+  border-radius: 50%;
+  background: var(--surface);
+  content: '';
+}

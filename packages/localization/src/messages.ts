@@ -13,6 +13,14 @@ const en = {
   'view.history': 'A history of the calendar',
   'science.link': 'How is this calculated?',
   'page.missing': 'This page does not exist.',
+  'view.install': 'Install Rojan',
+  'explore.install': 'For iPhone, Android and computer, with pictures for each step.',
+  'install.notice.ios':
+    'Rojan as an app on your iPhone or iPad: full screen, offline and with your data kept safely.',
+  'install.notice.android':
+    'Rojan as an app on your phone: with a widget, and reminders while it is closed.',
+  'install.how': 'How to do it',
+  'reminders.unsupported.ios': 'On iPhone and iPad, only the installed app can show notifications.',
   'view.nowruz': 'Nowruz',
   'explore.nowruz': 'When the Persian new year begins, with a countdown.',
   'explore.title': 'Behind the calendar',
@@ -469,6 +477,15 @@ const de: Record<MessageKey, string> = {
   'view.history': 'Geschichte des Kalenders',
   'science.link': 'Wie wird das berechnet?',
   'page.missing': 'Diese Seite gibt es nicht.',
+  'view.install': 'Rojan installieren',
+  'explore.install': 'Für iPhone, Android und Computer, mit Bildern zu jedem Schritt.',
+  'install.notice.ios':
+    'Rojan als App auf deinem iPhone oder iPad: im Vollbild, offline und mit sicher aufbewahrten Daten.',
+  'install.notice.android':
+    'Rojan als App auf deinem Handy: mit Widget und mit Erinnerungen, auch wenn sie geschlossen ist.',
+  'install.how': 'So geht es',
+  'reminders.unsupported.ios':
+    'Auf iPhone und iPad kann nur die installierte App Benachrichtigungen zeigen.',
   'view.nowruz': 'Nouruz',
   'explore.nowruz': 'Wann das persische Neujahr beginnt, mit Countdown.',
   'explore.title': 'Hinter dem Kalender',
@@ -934,6 +951,14 @@ const fa: Record<MessageKey, string> = {
   'view.history': 'تاریخ تقویم',
   'science.link': 'این چگونه حساب می‌شود؟',
   'page.missing': 'این صفحه وجود ندارد.',
+  'view.install': 'نصب روژان',
+  'explore.install': 'برای آیفون، اندروید و رایانه، گام‌به‌گام و با تصویر.',
+  'install.notice.ios':
+    'روژان به شکل برنامه روی آیفون یا آیپد: تمام‌صفحه، بدون اینترنت و با نگهداری مطمئن داده‌ها.',
+  'install.notice.android':
+    'روژان به شکل برنامه روی گوشی: با ابزارک، و با یادآوری حتی وقتی بسته است.',
+  'install.how': 'روش نصب',
+  'reminders.unsupported.ios': 'در آیفون و آیپد فقط برنامه نصب‌شده می‌تواند اعلان نشان دهد.',
   'view.nowruz': 'نوروز',
   'explore.nowruz': 'لحظه تحویل سال و شمارش معکوس.',
   'explore.title': 'پشت صفحه تقویم',

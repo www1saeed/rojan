@@ -1,0 +1,15 @@
+.install-notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-large);
+  background: var(--soft);
+}
+.install-notice p {
+  flex: 1;
+}
+.install-notice > svg {
+  color: var(--strong);
+}

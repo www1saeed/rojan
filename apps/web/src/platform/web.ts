@@ -1,10 +1,34 @@
 import { lazyDatabase } from '../storage/database';
 import { createIndexedDbRepository } from '../storage/indexed-db-repository';
 import { createReminderLog } from '../storage/reminder-log';
-import type { Platform } from './types';
+import type { Files, Platform } from './types';
+import { listenForPrompt, webInstaller } from './web-installer';
 import { webNotifier } from './web-notifier';
 
 const DATABASE = 'rojan';
+
+const save: Files['save'] = ({ name, text, type }) => {
+  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  // The browser needs the address until the download has started.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return Promise.resolve();
+};
+
+/** On the iPhone, an app on the home screen has no list of downloads, but it can hand files over. */
+const share: Files['share'] = async (file) => {
+  const files = [new File([file.text], file.name, { type: file.type })];
+  if (!navigator.canShare?.({ files })) return save(file);
+  try {
+    await navigator.share({ files });
+  } catch (error) {
+    // The user has closed the list without a choice.
+    if ((error as DOMException).name !== 'AbortError') throw error;
+  }
+};
 
 export const platform: Platform = {
   showsOffline: true,
@@ -28,16 +52,8 @@ export const platform: Platform = {
   notifier: webNotifier,
   files: {
     accept: { backup: '.json,application/json', calendar: '.ics,text/calendar' },
-    save({ name, text, type }) {
-      const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = name;
-      link.click();
-      // The browser needs the address until the download has started.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      return Promise.resolve();
-    },
+    save,
+    ...(webInstaller.device() === 'ios' ? { share } : {}),
   },
   locate: () =>
     new Promise((resolve, reject) =>
@@ -53,5 +69,6 @@ export const platform: Platform = {
       reminders: createReminderLog(DATABASE, database),
     };
   },
-  start: () => undefined,
+  install: webInstaller,
+  start: listenForPrompt,
 };

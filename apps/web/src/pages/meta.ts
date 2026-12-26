@@ -11,7 +11,10 @@ export interface Meta {
 }
 
 /** For the start page, and for pages without a text of their own that could be shown in a list. */
-const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about', Meta>> = {
+const TEXTS: Record<
+  Locale,
+  Record<'month' | 'converter' | 'occasions' | 'install' | 'about', Meta>
+> = {
   fa: {
     month: {
       title: 'روژان: تقویم شمسی، میلادی و قمری با مناسبت‌ها و اوقات شرعی',
@@ -27,6 +30,11 @@ const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about'
       title: 'تعطیلات رسمی و مناسبت‌های سال',
       description:
         'فهرست تعطیلات رسمی و مناسبت‌های ملی، مذهبی، باستانی و جهانی سال با تاریخ شمسی، میلادی و قمری، با منبع.',
+    },
+    install: {
+      title: 'نصب روژان روی آیفون، اندروید و رایانه',
+      description:
+        'روش نصب گام‌به‌گام تقویم روژان: افزودن به صفحه اصلی آیفون و آیپد، دانلود برنامه اندروید و نصب روی رایانه. رایگان و بدون حساب کاربری.',
     },
     about: {
       title: 'درباره روژان',
@@ -50,6 +58,11 @@ const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about'
       description:
         'Gesetzliche Feiertage Irans und nationale, religiöse, altiranische und internationale Anlässe, mit persischem, gregorianischem und islamischem Datum und Quellen.',
     },
+    install: {
+      title: 'Rojan installieren: iPhone, Android und Computer',
+      description:
+        'Schritt für Schritt: den persischen Kalender Rojan zum Home-Bildschirm von iPhone und iPad hinzufügen, die Android-App herunterladen oder ihn am Computer installieren. Kostenlos und ohne Konto.',
+    },
     about: {
       title: 'Über Rojan',
       description:
@@ -71,6 +84,11 @@ const TEXTS: Record<Locale, Record<'month' | 'converter' | 'occasions' | 'about'
       title: 'Iranian public holidays and occasions of the year',
       description:
         'Public holidays of Iran and national, religious, ancient and international occasions, with Persian, Gregorian and Islamic dates and their sources.',
+    },
+    install: {
+      title: 'Install Rojan on iPhone, Android and computer',
+      description:
+        'Step by step: add the Persian calendar Rojan to the home screen of an iPhone or iPad, download the Android app, or install it on a computer. Free and without an account.',
     },
     about: {
       title: 'About Rojan',
@@ -126,7 +144,7 @@ export function metaOf(target: Target, locale: Locale): Meta {
     }
     return { title: `${title} | ${name}`, description: l10n.number(texts['lead']!) };
   }
-  if (view === 'converter' || view === 'occasions' || view === 'about') {
+  if (view === 'converter' || view === 'occasions' || view === 'install' || view === 'about') {
     const { title, description } = TEXTS[locale][view];
     return { title: title.includes(name) ? title : `${title} | ${name}`, description };
   }
