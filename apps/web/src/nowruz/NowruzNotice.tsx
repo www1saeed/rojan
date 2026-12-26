@@ -6,6 +6,8 @@ import { to } from '../pages/addresses';
 import { useScience } from '../science/use-science';
 import '../science/sky.css';
 import type { Settings } from '../settings';
+import { tasksOf } from './list';
+import { LIST_TEXTS } from './list-texts';
 import { DAY, noticeAt, nowruzAt, remaining, unitName } from './model';
 import './notice.css';
 import { TEXTS } from './texts';
@@ -30,6 +32,10 @@ function Notice({ onChange }: { onChange: OnChange }) {
   const { begun, ...nowruz } = nowruzAt(now);
   const { year, time } = nowruz;
   const reminder = useNowruzReminder(nowruz);
+  const { settings } = useApp();
+  const { text: listText } = useScience(LIST_TEXTS);
+  const tasks = tasksOf(settings.nowruzList, nowruz);
+  const done = tasks.filter((task) => task.done).length;
   const left = remaining(now, time);
   const clock = [left.hours, left.minutes, left.seconds]
     .map((value) => String(value).padStart(2, '0'))
@@ -48,6 +54,14 @@ function Notice({ onChange }: { onChange: OnChange }) {
                 ? `${l10n.number(left.days)} ${unitName(left.days, 'days', l10n.locale)}`
                 : l10n.number(clock)}
             </strong>
+            {tasks.length > 0 && (
+              <>
+                {' · '}
+                <a href={to('nowruz', l10n.locale)}>
+                  {listText('link')}: {listText('progress', { done, count: tasks.length })}
+                </a>
+              </>
+            )}
           </>
         )}
       </p>

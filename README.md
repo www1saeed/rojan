@@ -3,7 +3,7 @@
 An offline-first calendar for Persian (Solar Hijri), Gregorian and Islamic (Lunar Hijri) dates.
 No account, no server, no tracking.
 
-**Version 0.20** contains year, month, week and day views, personal and repeating events with reminders, an
+**Version 0.21** contains year, month, week and day views, personal and repeating events with reminders, an
 agenda, events typed as one sentence, birthdays with groups, greeting cards, a list of occasions, a date and age calculator, explanations of how the calendars are calculated, backups,
 and import and export of calendar files (.ics), in Persian, English and German. A
 [browser extension](docs/architecture/extension.md) shows today and converts dates. A page counts down to Nowruz,

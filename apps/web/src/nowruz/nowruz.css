@@ -160,3 +160,56 @@
   top: 87%;
   left: 47%;
 }
+
+.nowruz .checklist {
+  margin-top: 1.2rem;
+}
+.checklist progress {
+  width: 100%;
+  height: 0.7rem;
+  accent-color: var(--strong);
+}
+.nowruz .panel .checklist-tasks {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.checklist-tasks li {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.checklist-tasks label {
+  display: flex;
+  flex: 1;
+  gap: 0.7rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.checklist-tasks label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.checklist-tasks small {
+  display: block;
+  color: var(--muted);
+}
+.checklist-tasks input:checked + span > bdi {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.checklist form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+}
+.checklist form label {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 0.3rem;
+}

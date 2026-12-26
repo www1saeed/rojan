@@ -16,6 +16,7 @@ import {
 } from '@rojan/calendar-core';
 import { EVENT_CATEGORIES, type CalendarEvent, type EventCategory } from '@rojan/calendar-data';
 import { LOCALES, type DigitStyle, type Locale } from '@rojan/localization';
+import { EMPTY_LIST, parseList, type NowruzList } from './nowruz/list';
 import { parseOrder, THEME_GROUPS, type ThemeGroup } from './themes/groups';
 
 export const TIME_ZONES = ['system', 'Asia/Tehran'] as const;
@@ -64,6 +65,8 @@ export interface Settings {
   readonly prayerAlerts: Readonly<Partial<Record<PrayerName, PrayerAlert>>>;
   /** The notice about Nowruz that was hidden last, such as "1406-countdown". */
   readonly nowruzHidden: string;
+  /** The checklist before Nowruz. */
+  readonly nowruzList: NowruzList;
   /** IDs of the events whose days are counted down on the start page. */
   readonly countdowns: readonly string[];
   /** Kinds of days with a theme on the start page: the first one decides if there are several. */
@@ -119,6 +122,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     nightRule: 'middle',
     prayerAlerts: {},
     nowruzHidden: '',
+    nowruzList: EMPTY_LIST,
     countdowns: [],
     themeOrder: THEME_GROUPS,
     themesOff: [],
@@ -209,6 +213,7 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       typeof stored['nowruzHidden'] === 'string' && stored['nowruzHidden'].length < 30
         ? stored['nowruzHidden']
         : defaults.nowruzHidden,
+    nowruzList: 'nowruzList' in stored ? parseList(stored['nowruzList']) : defaults.nowruzList,
     countdowns: Array.isArray(stored['countdowns'])
       ? stored['countdowns'].filter((id): id is string => typeof id === 'string').slice(-100)
       : defaults.countdowns,
