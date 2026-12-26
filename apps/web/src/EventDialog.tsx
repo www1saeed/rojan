@@ -33,13 +33,15 @@ import { TimeInput } from './TimeInput';
 interface Props {
   /** Day of a new event. */
   day?: DayNumber;
+  /** What is known about a new event already. */
+  draft?: EventDraft;
   /** Occurrence of an existing event. */
   occurrence?: PersonalOccurrence;
   onClose: () => void;
 }
 
 /** Creates or edits an event. For a series, it first asks what to change. */
-export function EventDialog({ day, occurrence, onClose }: Props) {
+export function EventDialog({ day, draft, occurrence, onClose }: Props) {
   const { l10n, change, personal, today } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const [scope, setScope] = useState<'ask' | 'one' | 'all'>(
@@ -132,6 +134,7 @@ export function EventDialog({ day, occurrence, onClose }: Props) {
       ) : (
         <EventForm
           {...(day === undefined ? {} : { day })}
+          {...(draft ? { filled: draft } : {})}
           {...(occurrence ? { occurrence } : {})}
           single={scope === 'one'}
           onEdit={() => (dirty.current = true)}
@@ -159,6 +162,7 @@ function withoutStep({ event, step }: PersonalOccurrence) {
 
 function EventForm(props: {
   day?: DayNumber;
+  filled?: EventDraft;
   occurrence?: PersonalOccurrence;
   /** Edit one occurrence of a series on its own. */
   single: boolean;
@@ -178,7 +182,7 @@ function EventForm(props: {
       number: l10n.number,
       weekStart: settings.weekStart,
     };
-    if (!occurrence) return newDraft(day, options);
+    if (!occurrence) return props.filled ?? newDraft(day, options);
     return draftOf(occurrence.event, options, single ? occurrence.eventDay : undefined);
   });
   const [draft, setDraft] = useState(initial);

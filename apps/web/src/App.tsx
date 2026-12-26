@@ -63,6 +63,7 @@ import { createPersonalStore } from './storage/personal-store';
 import { AboutView } from './views/AboutView';
 import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
+import type { EventDraft } from './event-draft';
 import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
@@ -157,7 +158,9 @@ interface Message {
   readonly removed?: readonly DeviceCopy[];
 }
 
-type OpenDialog = { readonly day: DayNumber } | { readonly occurrence: PersonalOccurrence };
+type OpenDialog =
+  | { readonly day: DayNumber; readonly draft?: EventDraft }
+  | { readonly occurrence: PersonalOccurrence };
 
 export function App({ initial }: { initial: Settings }) {
   const [stored, setSettings] = useState(initial);
@@ -362,7 +365,7 @@ export function App({ initial }: { initial: Settings }) {
     incoming,
     incomingShown: () => setIncoming(undefined),
     change,
-    createEvent: (day) => setDialog({ day }),
+    createEvent: (day, draft) => setDialog({ day, ...(draft ? { draft } : {}) }),
     openEvent: (occurrence) => {
       if (!isFromDevice(occurrence)) setDialog({ occurrence });
       else {

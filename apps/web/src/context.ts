@@ -1,3 +1,4 @@
+import type { EventDraft } from './event-draft';
 import type { CalendarKind, DayNumber } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
 import type { Category, PersonalChange, PersonalOccurrence } from '@rojan/event-engine';
@@ -27,7 +28,8 @@ export interface AppState {
   readonly incoming: { readonly file: File | null } | undefined;
   incomingShown(): void;
   change(change: PersonalChange, message: string): Promise<boolean>;
-  createEvent(day: DayNumber): void;
+  /** Opens the form for a new event, which can be filled in already. */
+  createEvent(day: DayNumber, draft?: EventDraft): void;
   openEvent(occurrence: PersonalOccurrence): void;
 }
 
