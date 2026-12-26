@@ -42,9 +42,11 @@ const encoded = async ({ name, type, data }: ImageFile): Promise<EncodedFile> =>
 /** FilesPlugin.java */
 interface FilesPlugin {
   save(file: TextFile | EncodedFile): Promise<{ saved: boolean }>;
-  share(file: TextFile | EncodedFile): Promise<void>;
+  /** Without the wanted app, the list of all apps appears. */
+  share(file: (TextFile | EncodedFile) & { readonly app?: string }): Promise<void>;
   take(options: { most: number }): Promise<{ name?: string; data?: string }>;
-  shareText(options: { text: string }): Promise<void>;
+  shareText(options: { text: string; app?: string }): Promise<void>;
+  installed(options: { names: readonly string[] }): Promise<{ names: string[] }>;
   addListener(event: 'incoming', listener: () => void): Promise<PluginListenerHandle>;
   addListener(
     event: 'link',
@@ -147,6 +149,11 @@ export const platform: Platform = {
     },
   },
   shareLink: ({ title, url }) => files.shareText({ text: `${title}\n${url}` }),
+  apps: {
+    installed: async (names) => (await files.installed({ names })).names,
+    sendLink: ({ title, url }, app) => files.shareText({ text: `${title}\n${url}`, app }),
+    sendImage: async (file, app) => files.share({ ...(await encoded(file)), app }),
+  },
   copyText: (text) => navigator.clipboard.writeText(text),
   onLink(listener) {
     const handle = files.addListener('link', ({ address }) => listener(address));

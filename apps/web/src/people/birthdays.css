@@ -24,7 +24,7 @@
 }
 .birthday-list > li {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) auto auto;
+  grid-template-columns: 7.5rem minmax(0, 1fr) repeat(3, auto);
   gap: 0.4rem 1rem;
   align-items: start;
 }
@@ -76,7 +76,13 @@
 }
 @media (max-width: 40rem) {
   .birthday-list > li {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  }
+  .birthday-list > li > div {
+    grid-column: 1 / -1;
+  }
+  .birthday-list > li > div + button {
+    grid-column-start: 2;
   }
   .birthday-when {
     display: flex;

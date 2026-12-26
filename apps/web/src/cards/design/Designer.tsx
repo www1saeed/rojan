@@ -31,10 +31,10 @@ import type { Occasion } from '../motif';
 import { MOTIFS, motifsFor } from '../motifs';
 import {
   CardStatus,
-  CopyAndSave,
+  SaveCard,
   Group,
   MotifButton,
-  ShareButton,
+  ShareCard,
   Swatch,
   useCardFiles,
 } from '../parts';
@@ -304,7 +304,7 @@ export function Designer(props: {
             >
               <Palette size={20} aria-hidden="true" />
             </Tool>
-            <ShareButton files={files} />
+            <ShareCard files={files} />
           </div>
           <input
             ref={picker}
@@ -462,7 +462,7 @@ export function Designer(props: {
             </p>
           </section>
           <div className="card-actions designer-files">
-            <CopyAndSave files={files} />
+            <SaveCard files={files} />
           </div>
           {hasName(design) && (
             <ManyCards occasion={occasion} format={format} designFor={designFor} />

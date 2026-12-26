@@ -98,6 +98,7 @@ export function AboutView() {
             )}
             <License name="persian-holidays" file="persian-holidays.txt" />
             <License name="d3-celestial" file="d3-celestial.txt" />
+            <License name="Simple Icons, Dashboard Icons" file="service-marks.txt" />
           </section>
         </div>
       </div>

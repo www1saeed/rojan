@@ -172,4 +172,25 @@
                 android:resource="@xml/shared_files" />
         </provider>
     </application>
+
+    <!-- Sharing offers only apps that are there. Android hides them from the app unless they are named here. -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="ir.nasim" />
+        <package android:name="ir.eitaa.messenger" />
+        <package android:name="ch.threema.app" />
+        <package android:name="ch.threema.app.work" />
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
 </manifest>

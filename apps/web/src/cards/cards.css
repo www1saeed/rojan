@@ -33,18 +33,17 @@
   box-shadow: var(--shadow-high);
   object-fit: contain;
 }
-.card-actions,
 .card-choice > div,
 .card-line [role='group'] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.card-actions button {
+.cards .card-actions button {
   flex: 1;
   justify-content: center;
 }
-.card-actions .card-share {
+.cards .card-actions .card-share {
   flex-basis: 100%;
   min-height: 3.1rem;
   font-size: 1.05rem;
@@ -148,16 +147,19 @@
     background: var(--ground);
   }
   /* Sharing comes first, and the two others need no words here. */
-  .card-actions {
+  .cards .card-actions {
     flex-wrap: nowrap;
   }
-  .card-actions .card-share {
+  .cards .card-actions .card-share {
     flex-basis: auto;
   }
-  .card-actions button:not(.card-share) {
+  .cards .card-actions button:not(.card-share) {
     flex: 0 0 3.4rem;
   }
-  .card-actions button:not(.card-share) span {
+  .cards .card-own button:not(.card-share) {
+    flex: 1;
+  }
+  .cards .card-actions button:not(.card-share) span {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -43,7 +43,6 @@ const en = {
   hint: 'Your mosque or community may use slightly different times. When in doubt, follow theirs.',
   print: 'Print or save as PDF',
   share: 'Share as a picture',
-  shared: 'The picture has been saved.',
   failed: 'That did not work. Please try again.',
   card: 'Ramadan greeting card',
 };
@@ -94,7 +93,6 @@ export const TEXTS: Record<Locale, Texts> = {
     hint: 'Deine Moschee oder Gemeinde kann leicht andere Zeiten verwenden. Richte dich im Zweifel nach ihr.',
     print: 'Drucken oder als PDF speichern',
     share: 'Als Bild teilen',
-    shared: 'Das Bild wurde gespeichert.',
     failed: 'Das hat nicht geklappt. Bitte versuche es noch einmal.',
     card: 'Grußkarte zum Ramadan',
   },
@@ -141,7 +139,6 @@ export const TEXTS: Record<Locale, Texts> = {
     hint: 'مسجد محل شما شاید زمان‌های کمی متفاوت داشته باشد. در صورت تردید از آن پیروی کنید.',
     print: 'چاپ یا ذخیره PDF',
     share: 'هم‌رسانی به‌صورت تصویر',
-    shared: 'تصویر ذخیره شد.',
     failed: 'انجام نشد. لطفاً دوباره امتحان کنید.',
     card: 'کارت تبریک ماه رمضان',
   },

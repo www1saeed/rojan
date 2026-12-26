@@ -19,9 +19,10 @@ device: no picture is loaded, and no text leaves it before the user shares the c
   digits of Noto Nastaliq Urdu have Urdu shapes, so lines with digits use Markazi Text.
 - **Handover:** another view passes the occasion, the name and the age through the storage of the tab
   (`handover.ts`), never through the address.
-- **Sharing:** the button is always there. The website uses the dialog of the browser where it takes pictures; elsewhere
-  it copies the picture, and if that is not possible either, it saves it. In the Android app, `FilesPlugin.java` gets the
-  picture in Base64. The format for a status or story (1080 × 1920) puts the card in front of its own colors.
+- **Sharing:** the dialog is the one for links (`share/ShareDialog.tsx`). The picture is made when it opens, because browsers share
+  and copy only shortly after a click. No address of a service can carry a picture. On a computer, it is therefore copied and the
+  service opens in a new tab; in the Android app, `FilesPlugin.java` hands it to the app of the service, or shows the list of all
+  apps if that one is missing. On a phone in the browser, the list of the system is the way. The format for a status or story (1080 × 1920) puts the card in front of its own colors.
 
 ## Ways to a card
 

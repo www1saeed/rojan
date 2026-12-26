@@ -154,6 +154,14 @@ export interface Platform {
   readonly install?: Installer;
   /** Hands an address to another app. Missing where only copying makes sense. */
   shareLink?(link: { title: string; url: string }): Promise<void>;
+  /** Other apps by their Android names. Missing in a browser, which cannot see them. */
+  readonly apps?: {
+    /** Which of these are there. "mailto:" stands for any app that takes such an address. */
+    installed(names: readonly string[]): Promise<readonly string[]>;
+    /** Hand something to one app. If it is gone, the list of all apps appears. */
+    sendLink(link: { title: string; url: string }, app: string): Promise<void>;
+    sendImage(file: ImageFile, app: string): Promise<void>;
+  };
   copyText(text: string): Promise<void>;
   /** Calls back with an address of the website that the system has opened in the app. */
   onLink?(listener: (address: string) => void): () => void;

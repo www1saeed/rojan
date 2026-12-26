@@ -19,6 +19,7 @@ import {
   type Entry,
   type GroupNumbers,
 } from './model';
+import { ShareEvent } from '../share/ShareEvent';
 import { PersonDialog } from './PersonDialog';
 import { groupNamed, TEXTS } from './texts';
 
@@ -220,6 +221,12 @@ function Card({ entry: { event, group, next } }: { entry: Entry }) {
       >
         <Gift size={18} aria-hidden="true" />
       </button>
+      <ShareEvent
+        event={event}
+        className="quiet"
+        label={`${text('share')}: ${event.title}`}
+        iconOnly
+      />
       {next && (
         <button
           type="button"

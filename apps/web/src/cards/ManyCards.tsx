@@ -1,8 +1,9 @@
 import { platform } from '@platform';
-import { Download, Share2, UsersRound } from 'lucide-react';
+import { Download, UsersRound } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context';
 import { useFiles } from '../files';
+import { ShareButton } from '../share/ShareButton';
 import { IconButton } from '../IconButton';
 import { groupsOf, isKnownGroup } from '../people/model';
 import { TEXTS as PEOPLE } from '../people/texts';
@@ -83,7 +84,7 @@ export function ManyCards(props: {
       setBusy(false);
     }
   };
-  const { shareImage, save } = files;
+  const { save } = files;
   const { saveAll } = platform.files;
   const groups = groupsOf(events).filter((group) => known.some((item) => item.group === group));
   const add = (wanted: readonly Recipient[]) =>
@@ -161,14 +162,16 @@ export function ManyCards(props: {
                     <span className="many-empty" />
                   )}
                   <bdi>{name}</bdi>
-                  {shareImage && (
-                    <IconButton
-                      icon={Share2}
-                      label={text('manyShareOne', { name })}
-                      disabled={busy}
-                      onClick={() => void attempt(async () => shareImage(await fileFor(recipient)))}
-                    />
-                  )}
+                  <ShareButton
+                    title={name}
+                    className="icon-button"
+                    label={text('manyShareOne', { name })}
+                    iconOnly
+                    content={() => ({
+                      name: fileNameOf(occasion, name),
+                      picture: async () => (await fileFor(recipient)).data,
+                    })}
+                  />
                   <IconButton
                     icon={Download}
                     label={text('manySaveOne', { name })}

@@ -14,8 +14,8 @@ async function addDinner(page: Page) {
 async function linkOf(page: Page, name: string): Promise<string> {
   await page.getByRole('button', { name }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'Share as a link' }).click();
-  const link = await dialog.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+  const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
   expect(link.startsWith(`${SITE}en/event/#`)).toBe(true);
   return link;
 }
@@ -23,8 +23,10 @@ async function linkOf(page: Page, name: string): Promise<string> {
 test('brings an event to the calendar of somebody else', async ({ page, browser }) => {
   await addDinner(page);
   const link = await linkOf(page, 'شام Dinner');
-  await expect(page.getByRole('dialog')).toContainText('not stored on a server');
-  const target = page.getByRole('dialog').getByRole('link', { name: 'WhatsApp' });
+  const sharing = page.getByRole('dialog', { name: 'Share “' });
+  await expect(sharing).toContainText('not stored on a server');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const target = sharing.getByRole('link', { name: 'WhatsApp' });
   expect(decodeURIComponent((await target.getAttribute('href'))!)).toContain(link);
   // Whoever has sent it has it already.
   await page.goto(local(link));
@@ -83,9 +85,10 @@ test('copies the link, and has a place to paste one', async ({ page, context }) 
   await addDinner(page);
   await page.getByRole('button', { name: 'شام Dinner' }).first().click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: 'Share as a link' }).click();
-  await dialog.getByRole('button', { name: 'Copy link' }).click();
-  await expect(dialog).toContainText('The link is copied.');
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+  const sharing = page.getByRole('dialog', { name: 'Share “' });
+  await sharing.getByRole('button', { name: 'Copy link' }).click();
+  await expect(sharing).toContainText('The link is copied.');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('/en/event/#');
 });
@@ -95,9 +98,9 @@ test('does not share an old version while there are changes', async ({ page }) =
   await page.getByRole('button', { name: 'شام Dinner' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Title').fill('Lunch');
-  await dialog.getByRole('button', { name: 'Share as a link' }).click();
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
   await expect(dialog).toContainText('Please save your changes first');
-  await expect(dialog.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
 });
 
 test('gives a copy of a list to somebody else', async ({ page, browser }) => {
@@ -110,7 +113,7 @@ test('gives a copy of a list to somebody else', async ({ page, browser }) => {
     await page.locator('.task-new').getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.locator('.task-list')).toContainText([title.split(' ')[0]!]);
   }
-  await page.getByRole('button', { name: 'Share as a link' }).click();
+  await page.locator('.tasks').getByRole('button', { name: 'Share', exact: true }).click();
   const link = await page.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
   await page.goto(local(link));
   await expect(page.locator('.shared-event')).toContainText('You have these tasks already');
@@ -135,7 +138,37 @@ test('does not share a task as it was before a change', async ({ page }) => {
   await page.locator('.task-list').getByRole('button', { name: 'Tea' }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Tomorrow' }).click();
-  await dialog.getByRole('button', { name: 'Share as a link' }).click();
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
   await expect(dialog).toContainText('save your changes first');
-  await expect(dialog.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
+});
+
+test('offers the services that the user has chosen, also for a birthday', async ({ page }) => {
+  await page.goto('./#settings');
+  const services = page.getByRole('group', { name: 'Services in the list' });
+  await expect(services.getByRole('checkbox', { name: 'WhatsApp' })).toBeChecked();
+  await expect(services.getByRole('checkbox', { checked: true })).toHaveCount(3);
+  await services.getByRole('checkbox', { name: 'Bale' }).check();
+  await services.getByRole('checkbox', { name: 'Telegram' }).uncheck();
+  await page.goto('./#birthdays');
+  await page.getByRole('button', { name: 'Add a birthday' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Name', { exact: true }).fill('Sara');
+  await form.getByLabel('Year', { exact: true }).fill('1990');
+  await form.getByLabel('Day', { exact: true }).first().fill('12');
+  await form.getByRole('combobox', { name: 'Month', exact: true }).selectOption({ label: 'March' });
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole('button', { name: 'Share: Sara' }).click();
+  const sharing = page.getByRole('dialog', { name: /^Share “.*Sara/ });
+  await expect(sharing.getByRole('link')).toHaveText(['WhatsApp', 'Bale', 'Email']);
+  const link = await sharing.getByRole('textbox', { name: 'Link', exact: true }).inputValue();
+  const href = await sharing.getByRole('link', { name: 'Bale' }).getAttribute('href');
+  expect(new URL(href!).searchParams.get('url')).toBe(link);
+  await page.setViewportSize({ width: 360, height: 700 });
+  expect(await sharing.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
+  await sharing.getByRole('button', { name: 'Close' }).click();
+  await expect(sharing).toHaveCount(0);
+  await page.goto(local(link));
+  await expect(page.locator('.shared-event')).toContainText('Sara');
 });
