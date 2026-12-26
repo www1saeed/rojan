@@ -40,6 +40,9 @@ const sharesImages = (): boolean =>
   typeof File !== 'undefined' &&
   (navigator.canShare?.({ files: [new File([''], 'card.png', { type: 'image/png' })] }) ?? false);
 
+const copiesImages = (): boolean =>
+  typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function';
+
 export const platform: Platform = {
   showsOffline: true,
   texts: {
@@ -65,6 +68,13 @@ export const platform: Platform = {
     save,
     ...(webInstaller.device() === 'ios' ? { share } : {}),
     ...(sharesImages() ? { shareImage: share } : {}),
+    // Safari asks for the promise itself, because the click counts only for a moment.
+    ...(copiesImages()
+      ? {
+          copyImage: (picture) =>
+            navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]),
+        }
+      : {}),
   },
   locate: () =>
     new Promise((resolve, reject) =>

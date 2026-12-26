@@ -17,10 +17,14 @@ import {
   type Context,
 } from './draw';
 
-import { MIDDLE, type Motif } from './motif';
+import { MIDDLE, type Motif, type Occasion } from './motif';
+import * as feasts from './motifs-feasts';
+import * as nature from './motifs-nature';
+import * as persian from './motifs-persian';
 
 const confetti: Motif = {
-  fits: ['birthday'],
+  styles: ['party'],
+  fits: ['birthday', 'graduation', 'newyear', 'baby'],
   text: { x: MIDDLE, y: 300, w: 700, h: 750 },
   palettes: [
     {
@@ -105,7 +109,8 @@ function cloud(ctx: Context, x: number, y: number, size: number, color: string):
 }
 
 const balloons: Motif = {
-  fits: ['birthday'],
+  styles: ['party'],
+  fits: ['birthday', 'baby', 'graduation', 'recovery'],
   text: { x: MIDDLE, y: 745, w: 840, h: 540 },
   palettes: [
     {
@@ -193,7 +198,8 @@ const balloons: Motif = {
 };
 
 const garden: Motif = {
-  fits: ['anniversary', 'birthday', 'nowruz'],
+  styles: ['flowers'],
+  fits: ['anniversary', 'birthday', 'nowruz', 'mother', 'wedding', 'thanks', 'recovery'],
   text: { x: MIDDLE, y: 350, w: 640, h: 650 },
   palettes: [
     {
@@ -272,7 +278,8 @@ const garden: Motif = {
 };
 
 const rings: Motif = {
-  fits: ['anniversary'],
+  styles: ['party'],
+  fits: ['anniversary', 'wedding'],
   text: { x: MIDDLE, y: 640, w: 820, h: 620 },
   palettes: [
     {
@@ -333,7 +340,8 @@ const rings: Motif = {
 };
 
 const spring: Motif = {
-  fits: ['nowruz'],
+  styles: ['flowers', 'persian'],
+  fits: ['nowruz', 'easter'],
   text: { x: MIDDLE, y: 130, w: 840, h: 610 },
   palettes: [
     {
@@ -447,24 +455,28 @@ const spring: Motif = {
 };
 
 const tiles: Motif = {
-  fits: ['nowruz', 'anniversary', 'birthday', 'yalda'],
+  styles: ['persian', 'religious'],
+  fits: ['nowruz', 'fitr', 'mawlid', 'adha', 'ghadir', 'mahdi', 'anniversary', 'yalda'],
   text: { x: MIDDLE, y: 390, w: 620, h: 700 },
   palettes: [
     {
       paper: ['#0d5c7d', '#0b7f8c'],
       parts: ['#0e3f73', '#f6efe0', '#e7b44c', '#18a0a0', '#fdf8ec'],
+      panel: '#fdf8ec',
       ink: '#123a56',
       accent: '#0b6f7a',
     },
     {
       paper: ['#8f2f1f', '#b5492a'],
       parts: ['#5d1c1c', '#f8ead2', '#eab04a', '#d9743f', '#fff8ea'],
+      panel: '#fff8ea',
       ink: '#4c1c18',
       accent: '#a23a20',
     },
     {
       paper: ['#121a3a', '#23306b'],
       parts: ['#0b1130', '#d9b45f', '#f1d999', '#3a4d9b', '#0f1734'],
+      panel: '#0f1734',
       ink: '#f5ead0',
       accent: '#e8c777',
     },
@@ -608,7 +620,8 @@ function cutPomegranate(ctx: Context, x: number, y: number, r: number, colors: s
 }
 
 const pomegranates: Motif = {
-  fits: ['yalda'],
+  styles: ['persian', 'nature'],
+  fits: ['yalda', 'mehregan'],
   text: { x: MIDDLE, y: 120, w: 860, h: 610 },
   palettes: [
     {
@@ -673,7 +686,8 @@ function cypress(ctx: Context, x: number, y: number, height: number, color: stri
 }
 
 const night: Motif = {
-  fits: ['yalda', 'anniversary'],
+  styles: ['nature'],
+  fits: ['yalda', 'ramadan', 'anniversary', 'condolence'],
   text: { x: MIDDLE, y: 400, w: 860, h: 600 },
   palettes: [
     {
@@ -772,15 +786,20 @@ export const MOTIFS = {
   tiles,
   pomegranates,
   night,
+  ...persian,
+  ...nature,
+  ...feasts,
 } satisfies Record<string, Motif>;
 export type MotifId = keyof typeof MOTIFS;
 export const MOTIF_IDS = Object.keys(MOTIFS) as MotifId[];
 
-/** All motifs, those that suit the occasion best first. */
-export const motifsFor = (occasion: Occasion): readonly MotifId[] => {
-  const rank = (id: MotifId) => {
-    const place = (MOTIFS[id].fits as readonly Occasion[]).indexOf(occasion);
-    return place < 0 ? 9 : place;
-  };
-  return [...MOTIF_IDS].sort((a, b) => rank(a) - rank(b));
+const place = (id: MotifId, occasion: Occasion) => {
+  const found = MOTIFS[id].fits.indexOf(occasion);
+  return found < 0 ? 99 : found;
 };
+/** All motifs, those that suit the occasion best first. */
+export const motifsFor = (occasion: Occasion): readonly MotifId[] =>
+  [...MOTIF_IDS].sort((a, b) => place(a, occasion) - place(b, occasion));
+
+export const fitting = (occasion: Occasion): readonly MotifId[] =>
+  motifsFor(occasion).filter((id) => MOTIFS[id].fits.includes(occasion));

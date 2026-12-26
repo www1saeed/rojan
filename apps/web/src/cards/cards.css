@@ -34,6 +34,34 @@
   flex: 1;
   justify-content: center;
 }
+.card-actions .card-share {
+  flex-basis: 100%;
+  min-height: 3.1rem;
+  font-size: 1.05rem;
+}
+.card-label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-weight: 650;
+}
+.card-search,
+.card-search label,
+.card-occasion {
+  display: grid;
+  gap: 0.4rem;
+}
+.card-search input,
+.card-occasion select {
+  width: 100%;
+}
+.card-motifs small {
+  display: block;
+  color: var(--muted);
+}
+.card-more {
+  justify-content: center;
+}
 .card-form {
   display: grid;
   gap: 1rem;
@@ -108,6 +136,23 @@
     margin-inline: -0.75rem;
     padding: 0.75rem;
     background: var(--ground);
+  }
+  /* Sharing comes first, and the two others need no words here. */
+  .card-actions {
+    flex-wrap: nowrap;
+  }
+  .card-actions .card-share {
+    flex-basis: auto;
+  }
+  .card-actions button:not(.card-share) {
+    flex: 0 0 3.4rem;
+  }
+  .card-actions button:not(.card-share) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .card-preview canvas {
     width: auto;

@@ -63,7 +63,7 @@ test('keeps own words when the occasion changes', async ({ page }) => {
   const greeting = page.getByRole('textbox', { name: 'Greeting' });
   const message = page.getByRole('textbox', { name: 'Message' });
   await message.fill('See you at seven');
-  await page.getByRole('button', { name: 'Nowruz', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Occasion' }).selectOption('Nowruz');
   await expect(greeting).toHaveValue('Happy Nowruz');
   await expect(message).toHaveValue('See you at seven');
   await expect(page.getByRole('textbox', { name: 'Age or year' })).toHaveValue('1406');
@@ -71,6 +71,60 @@ test('keeps own words when the occasion changes', async ({ page }) => {
     'aria-pressed',
     'true',
   );
+});
+
+test('finds a template and changes picture, occasion and format', async ({ page }) => {
+  await page.goto('./#cards');
+  const search = page.getByRole('searchbox', { name: 'Search templates' });
+  const pictures = page.locator('.card-motifs button');
+  await expect(pictures).toHaveCount(12);
+  await page.getByRole('button', { name: /^Show all \d+ pictures$/ }).click();
+  await expect(pictures).toHaveCount(31);
+  await page.getByRole('button', { name: 'Persian classics' }).click();
+  await expect(pictures.filter({ hasText: 'Persian carpet' })).toBeVisible();
+  await expect(pictures.filter({ hasText: 'Sunflowers' })).toHaveCount(0);
+
+  await search.fill('Weihnachten');
+  await expect(page.getByText(/^Templates found: \d+$/)).toBeVisible();
+  await changes(page, () => page.getByRole('button', { name: 'Christmas tree' }).click());
+  await expect(page.getByRole('textbox', { name: 'Greeting' })).toHaveValue('Merry Christmas');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await search.fill('qwertz');
+  await expect(page.getByText('No template found')).toBeVisible();
+  await search.fill('');
+  await expect(page.getByRole('combobox', { name: 'Occasion' })).toHaveValue('christmas');
+
+  await page.getByRole('button', { name: 'Status or story' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save picture' }).click();
+  const content = await readFile(await (await download).path());
+  expect([content.readUInt32BE(16), content.readUInt32BE(20)]).toEqual([1080, 1920]);
+});
+
+test('shares the picture, or copies it where a browser cannot share', async ({ page, context }) => {
+  const share = page.getByRole('button', { name: 'Share', exact: true });
+  await page.addInitScript(() => {
+    const shared = () => ((window as { shared?: string }).shared = 'yes');
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: ({ files }: { files: File[] }) => {
+        if (files[0]?.type === 'image/png') shared();
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.goto('./#cards');
+  await share.click();
+  await expect.poll(() => page.evaluate(() => (window as { shared?: string }).shared)).toBe('yes');
+
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const other = await context.newPage();
+  await other.addInitScript(() => Object.assign(navigator, { canShare: () => false }));
+  await other.goto('./#cards');
+  await other.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(other.getByText('The picture is copied')).toBeVisible();
+  const types = await other.evaluate(async () => (await navigator.clipboard.read())[0]?.types);
+  expect(types).toEqual(['image/png']);
 });
 
 checkAccessibility(['cards']);

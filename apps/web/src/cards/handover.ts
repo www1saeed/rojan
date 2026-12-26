@@ -1,6 +1,6 @@
 import type { Locale } from '@rojan/localization';
 import { to } from '../pages/addresses';
-import { OCCASIONS, type Occasion } from './motifs';
+import { OCCASIONS, type Occasion } from './motif';
 
 /** What another view knows about the card already. */
 export interface CardStart {

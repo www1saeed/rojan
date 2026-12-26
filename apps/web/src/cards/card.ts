@@ -118,6 +118,13 @@ function layout(ctx: Context, text: CardText, font: FontId, width: number, scale
 export const fontsFor = (font: FontId): readonly FontId[] =>
   font === 'calligraphy' ? ['calligraphy', 'classic'] : [font];
 
+/** For a card, and for the high pictures of a status or story. */
+export const FORMATS = {
+  card: { width: WIDTH, height: HEIGHT },
+  story: { width: 1080, height: 1920 },
+} as const;
+export type Format = keyof typeof FORMATS;
+
 let paper: { readonly key: string; readonly canvas: HTMLCanvasElement } | undefined;
 /** The motif alone. It is kept, because it stays the same while somebody types. */
 function paperOf(motif: MotifId, palette: number): HTMLCanvasElement {
@@ -158,4 +165,40 @@ export function drawCard(ctx: Context, { motif, palette, font }: CardDesign, tex
       x -= ctx.measureText(part).width;
     }
   }
+}
+
+/** The card in front of its own colors, out of focus. */
+export function drawStory(ctx: Context, design: CardDesign, text: CardText): void {
+  const { width, height } = FORMATS.story;
+  // Halved to a tiny copy and doubled again, a picture gets soft. Safari has no filter for that.
+  const resized = (source: HTMLCanvasElement, w: number, h: number, from = 0) => {
+    const copy = document.createElement('canvas');
+    [copy.width, copy.height] = [w, h];
+    const cut = source.width - 2 * from;
+    copy.getContext('2d')!.drawImage(source, from, 0, cut, source.height, 0, 0, w, h);
+    return copy;
+  };
+  const beside = (WIDTH - (HEIGHT * width) / height) / 2;
+  let soft = resized(paperOf(design.motif, design.palette), width / 2, height / 2, beside);
+  while (soft.width > 12)
+    soft = resized(soft, Math.ceil(soft.width / 2), Math.ceil(soft.height / 2));
+  while (soft.width < width / 2) soft = resized(soft, soft.width * 2, soft.height * 2);
+  ctx.drawImage(soft, 0, 0, width, height);
+  ctx.fillStyle = '#0000002e';
+  ctx.fillRect(0, 0, width, height);
+  const scale = 0.9;
+  ctx.save();
+  ctx.translate((width - WIDTH * scale) / 2, (height - HEIGHT * scale) / 2);
+  ctx.scale(scale, scale);
+  ctx.beginPath();
+  ctx.roundRect(0, 0, WIDTH, HEIGHT, 48);
+  ctx.save();
+  ctx.shadowColor = '#00000066';
+  ctx.shadowBlur = 60;
+  ctx.shadowOffsetY = 20;
+  ctx.fill();
+  ctx.restore();
+  ctx.clip();
+  drawCard(ctx, design, text);
+  ctx.restore();
 }
