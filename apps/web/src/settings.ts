@@ -52,6 +52,8 @@ export interface Settings {
   readonly nightRule: NightRule;
   /** Without an entry, nothing happens. */
   readonly prayerAlerts: Readonly<Partial<Record<PrayerName, PrayerAlert>>>;
+  /** The notice about Nowruz that was hidden last, such as "1406-countdown". */
+  readonly nowruzHidden: string;
 }
 
 /** What is usual in a language. It can be changed independently. */
@@ -93,6 +95,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     prayerMethod: 'tehran',
     nightRule: 'middle',
     prayerAlerts: {},
+    nowruzHidden: '',
   };
 }
 
@@ -172,6 +175,10 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
     nightRule: one('nightRule', NIGHT_RULE_NAMES, defaults.nightRule),
     prayerAlerts:
       'prayerAlerts' in stored ? parseAlerts(stored['prayerAlerts']) : defaults.prayerAlerts,
+    nowruzHidden:
+      typeof stored['nowruzHidden'] === 'string' && stored['nowruzHidden'].length < 30
+        ? stored['nowruzHidden']
+        : defaults.nowruzHidden,
   };
 }
 

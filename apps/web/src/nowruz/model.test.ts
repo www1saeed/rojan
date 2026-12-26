@@ -3,6 +3,7 @@ import { engine } from '../calendar';
 import {
   IRAN,
   localTime,
+  noticeAt,
   nowruzAt,
   nowruzEvent,
   nowruzOf,
@@ -23,6 +24,20 @@ describe('nowruzAt', () => {
     expect(nowruzAt(TIME)).toMatchObject({ year: 1406, begun: true, time: TIME });
     expect(nowruzAt(TIME + 12 * 86_400_000)).toMatchObject({ year: 1406, begun: true });
     expect(nowruzAt(TIME + 13 * 86_400_000)).toMatchObject({ year: 1407, begun: false });
+  });
+});
+
+describe('noticeAt', () => {
+  it('starts thirty days before, and greets for thirteen days', () => {
+    const at = (days: number) => noticeAt(TIME + days * 86_400_000);
+    expect([-31, -30, -1, 0, 12, 13].map(at)).toEqual([
+      undefined,
+      '1406-countdown',
+      '1406-countdown',
+      '1406-greeting',
+      '1406-greeting',
+      undefined,
+    ]);
   });
 });
 

@@ -1,11 +1,12 @@
 import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { checkAccessibility } from './accessibility';
 
 test('counts down to the new year and then greets', async ({ page }) => {
   await page.clock.install({ time: new Date('2027-03-19T19:24:40Z') });
   await page.goto('./');
-  await page.getByRole('link', { name: /^Nowruz/ }).click();
+  await page.getByRole('link', { name: /When the Persian new year begins/ }).click();
   await expect(page).toHaveURL(/\/en\/nowruz\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nowruz 1406');
   const timer = page.getByRole('timer');
@@ -48,6 +49,33 @@ test('puts the moment into the events and into a file', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'In your events' })).toBeDisabled();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Add to my events' })).toBeEnabled();
+});
+
+test('counts down on the start page, greets, and can be hidden', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-02-18T12:00:00Z') });
+  await page.goto('./');
+  const notice = page.getByRole('region', { name: 'Nowruz 1406' });
+  await expect(page.getByRole('grid')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  await page.clock.setSystemTime(new Date('2027-03-10T12:00:00Z'));
+  await page.reload();
+  await expect(notice).toContainText('Nowruz 1406 begins in 10 days');
+  expect((await new AxeBuilder({ page }).include('.nowruz-notice').analyze()).violations).toEqual(
+    [],
+  );
+  await notice.getByRole('button', { name: 'Remind me' }).click();
+  await expect(notice.getByRole('button', { name: 'In your events' })).toBeDisabled();
+  await notice.getByRole('button', { name: 'Close' }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('grid')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  // The greeting is something else than the countdown.
+  await page.clock.setSystemTime(new Date('2027-03-21T09:00:00Z'));
+  await page.reload();
+  await expect(notice).toContainText('Nowruz 1406 has begun. Happy new year!');
 });
 
 checkAccessibility(['nowruz']);

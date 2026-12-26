@@ -6,6 +6,8 @@ App, data and schema versions are independent of each other.
 
 - A page about Nowruz: a countdown to the moment at which the Persian year begins, to the second as announced in the official
   calendar, the time in cities all over the world, a reminder, a calendar file, and the next years.
+- In the thirty days before Nowruz, the start page counts down and offers a reminder, and then it greets for thirteen days.
+  Both can be hidden.
 
 ## App 0.15.0 (2026-12-26)
 
