@@ -150,6 +150,8 @@ public class AlarmService extends Service {
         }
         File file = AzanFile.get(this);
         if (azan && file.exists() && play(Uri.fromFile(file), false)) return;
+        // The one of the app, if the user has no other or it is broken.
+        if (azan && play(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.azan), false)) return;
         Uri uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM);
         if (uri != null && play(uri, true)) return;
         // The user has none, or it cannot be read before the device is unlocked.
