@@ -1,5 +1,5 @@
 import { platform } from '@platform';
-import { CopyPlus, Download, FolderOpen, Share2, Trash2, Undo2 } from 'lucide-react';
+import { CopyPlus, Download, FolderOpen, Images, Share2, Trash2, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { engine } from '../../calendar';
 import { useApp } from '../../context';
@@ -82,7 +82,7 @@ export function useSavedCards() {
   return { cards, state, setState, keep, store, reload, settled };
 }
 
-/** What has been designed before. */
+/** What has been designed before. A button opens it, so that the templates come first. */
 export function SavedCards(props: {
   cards: readonly SavedCard[];
   onOpen: (card: OpenCard, selected?: string) => void;
@@ -97,6 +97,7 @@ export function SavedCards(props: {
   const [deleted, setDeleted] = useState<DeletedCard>();
   const [failed, setFailed] = useState(false);
   const [report, setReport] = useState<{ readonly text: string; readonly problem?: true }>();
+  const dialog = useRef<HTMLDialogElement>(null);
   const { today } = useApp();
   const { save, share, problem } = useFiles();
 
@@ -154,96 +155,112 @@ export function SavedCards(props: {
     });
   };
   return (
-    <section className="saved-cards" aria-labelledby="saved-cards">
-      <h2 id="saved-cards">{text('mine')}</h2>
-      {cards.length > 0 && (
-        <ul>
-          {cards.map((card) => {
-            const name = nameOf(card.design) || cardText(`occasion.${card.occasion}`);
-            return (
-              <li key={card.id}>
-                <button type="button" className="saved-card" onClick={() => onOpen(card)}>
-                  <img src={card.thumbnail} width={108} height={135} alt="" />
-                  <span>{name}</span>
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        <Images size={18} aria-hidden="true" />
+        {text('mine')}
+        {cards.length > 0 && <span className="saved-count">{l10n.number(cards.length)}</span>}
+      </button>
+      <dialog ref={dialog} aria-labelledby="saved-cards">
+        <div className="saved-cards">
+          <header>
+            <h2 id="saved-cards">{text('mine')}</h2>
+            <IconButton
+              icon={X}
+              label={l10n.text('dismiss')}
+              onClick={() => dialog.current?.close()}
+            />
+          </header>
+          {cards.length > 0 && (
+            <ul>
+              {cards.map((card) => {
+                const name = nameOf(card.design) || cardText(`occasion.${card.occasion}`);
+                return (
+                  <li key={card.id}>
+                    <button type="button" className="saved-card" onClick={() => onOpen(card)}>
+                      <img src={card.thumbnail} width={108} height={135} alt="" />
+                      <span>{name}</span>
+                    </button>
+                    <div>
+                      <IconButton
+                        icon={CopyPlus}
+                        label={text('forSomebody', { name })}
+                        onClick={() => copy(card)}
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        label={text('deleteCard', { name })}
+                        onClick={() =>
+                          void attempt(async () => setDeleted(await cardStore.remove(card.id)))
+                        }
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p role="status" className="saved-deleted">
+            {deleted && (
+              <>
+                {text('deleted')}
+                <button
+                  type="button"
+                  onClick={() =>
+                    void attempt(async () => {
+                      await cardStore.save(deleted.card, deleted.photos);
+                      setDeleted(undefined);
+                    })
+                  }
+                >
+                  <Undo2 size={16} aria-hidden="true" />
+                  {l10n.text('undo')}
                 </button>
-                <div>
-                  <IconButton
-                    icon={CopyPlus}
-                    label={text('forSomebody', { name })}
-                    onClick={() => copy(card)}
-                  />
-                  <IconButton
-                    icon={Trash2}
-                    label={text('deleteCard', { name })}
-                    onClick={() =>
-                      void attempt(async () => setDeleted(await cardStore.remove(card.id)))
-                    }
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <p role="status" className="saved-deleted">
-        {deleted && (
-          <>
-            {text('deleted')}
-            <button
-              type="button"
-              onClick={() =>
-                void attempt(async () => {
-                  await cardStore.save(deleted.card, deleted.photos);
-                  setDeleted(undefined);
-                })
-              }
-            >
-              <Undo2 size={16} aria-hidden="true" />
-              {l10n.text('undo')}
-            </button>
-          </>
-        )}
-      </p>
-      <p role="alert" className="error">
-        {failed && text('keepFailed')}
-      </p>
-      <div className="saved-file">
-        {cards.length > 0 && (
-          <>
-            <button type="button" onClick={() => void hand(save)}>
-              <Download size={18} aria-hidden="true" />
-              {text('file.save')}
-            </button>
-            {share && (
-              <button type="button" onClick={() => void hand(share)}>
-                <Share2 size={18} aria-hidden="true" />
-                {text('file.share')}
-              </button>
+              </>
             )}
-          </>
-        )}
-        <label className="file button-like">
-          <FolderOpen size={18} aria-hidden="true" />
-          {text('file.load')}
-          <input
-            className="visually-hidden"
-            type="file"
-            accept={platform.files.accept?.backup}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              // Allow choosing the same file again.
-              e.target.value = '';
-              if (file) void load(file);
-            }}
-          />
-        </label>
-      </div>
-      <p role="status">{!report?.problem && report?.text}</p>
-      <p role="alert" className="error">
-        {report?.problem ? report.text : problem}
-      </p>
-      <p className="hint">{text('mineHint')}</p>
-    </section>
+          </p>
+          <p role="alert" className="error">
+            {failed && text('keepFailed')}
+          </p>
+          <div className="saved-file">
+            {cards.length > 0 && (
+              <>
+                <button type="button" onClick={() => void hand(save)}>
+                  <Download size={18} aria-hidden="true" />
+                  {text('file.save')}
+                </button>
+                {share && (
+                  <button type="button" onClick={() => void hand(share)}>
+                    <Share2 size={18} aria-hidden="true" />
+                    {text('file.share')}
+                  </button>
+                )}
+              </>
+            )}
+            <label className="file button-like">
+              <FolderOpen size={18} aria-hidden="true" />
+              {text('file.load')}
+              <input
+                className="visually-hidden"
+                type="file"
+                accept={platform.files.accept?.backup}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  // Allow choosing the same file again.
+                  e.target.value = '';
+                  if (file) void load(file);
+                }}
+              />
+            </label>
+          </div>
+          <p role="status">{!report?.problem && report?.text}</p>
+          <p role="alert" className="error">
+            {report?.problem ? report.text : problem}
+          </p>
+          <p className="hint">{text('mineHint')}</p>
+        </div>
+      </dialog>
+    </>
   );
 }
 
