@@ -15,6 +15,7 @@ import {
   Orbit,
   Printer,
   Rss,
+  Search,
   SlidersHorizontal,
   SquareCheckBig,
   Sparkles,
@@ -51,10 +52,19 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   cards: Gift,
   event: CalendarPlus,
   tasks: SquareCheckBig,
+  search: Search,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];
-const MORE_VIEWS: readonly View[] = ['tasks', 'birthdays', 'occasions', 'converter', 'settings'];
+const MORE_VIEWS: readonly View[] = [
+  'search',
+  'tasks',
+  'birthdays',
+  'occasions',
+  // Small phones have no room for it: there, the way leads through the start page and the search.
+  'converter',
+  'settings',
+];
 
 function ViewLink({ view, current, label }: { view: View; current: View; label: string }) {
   const { l10n } = useApp();
@@ -64,6 +74,7 @@ function ViewLink({ view, current, label }: { view: View; current: View; label: 
       href={to(view, l10n.locale)}
       aria-current={view === current ? 'page' : undefined}
       data-tip={label}
+      data-view={view}
     >
       <Icon size={20} aria-hidden="true" />
       <span className="label">{label}</span>

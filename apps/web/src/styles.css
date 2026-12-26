@@ -481,6 +481,20 @@ html[dir='rtl'] [dir='auto']:placeholder-shown {
   background: var(--soft);
   color: var(--strong);
 }
+/* The less used views show only their icon, with a tooltip. In German, all names never fit. */
+.nav-more .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.app-header .nav-more a {
+  position: relative;
+  justify-content: center;
+  min-width: 2.6rem;
+  padding: 0;
+}
 
 /* Messages */
 .notices {
@@ -1319,22 +1333,6 @@ body:has(.to-top) .app-footer {
   color: var(--strong);
 }
 
-@media (max-width: 78rem) {
-  /* The less used views show only their icon, with a tooltip. */
-  .nav-more .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .app-header .nav-more a {
-    position: relative;
-    justify-content: center;
-    min-width: 2.6rem;
-    padding: 0;
-  }
-}
 @media (max-width: 56rem) {
   .app-header .nav-main a {
     gap: 0.3rem;
@@ -1372,6 +1370,34 @@ body:has(.to-top) .app-footer {
     justify-content: center;
     padding: 0.2rem;
     font-size: 0.78rem;
+  }
+}
+@media (max-width: 30rem) {
+  .app-header {
+    column-gap: 0.5rem;
+  }
+  .app-header .nav-more a {
+    min-width: 2.3rem;
+  }
+  .app-header .nav-more [data-view='converter'] {
+    display: none;
+  }
+  /* The logo is enough where the note about the connection needs the room. */
+  .app-header:has(.offline) .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 22rem) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (max-width: 40rem) {

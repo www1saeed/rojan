@@ -2,6 +2,7 @@ import { platform } from '@platform';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowLeftRight,
   Calendar1,
   Gift,
   Hourglass,
@@ -71,6 +72,14 @@ export function Explore() {
         <span>
           <strong>{l10n.text('view.ramadan')}</strong>
           {l10n.text('explore.ramadan')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
+      <a className="explore-about" href={to('converter', l10n.locale)}>
+        <ArrowLeftRight size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.converter')}</strong>
+          {l10n.text('explore.converter')}
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>
