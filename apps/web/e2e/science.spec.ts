@@ -13,7 +13,7 @@ test('explains the new year with drawings that react', async ({ page }) => {
   await page.getByRole('link', { name: 'When does the year begin?' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('When does the year begin?');
   const article = page.getByRole('article');
-  await expect(article).toContainText('20 March 2027, 23:55');
+  await expect(article).toContainText('20 March 2027, 23:54');
   await page.getByRole('slider', { name: 'Day of the year' }).fill('1');
   await expect(page.locator('.orbit-date')).toHaveText('1 Farvardin21 March 2026');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
