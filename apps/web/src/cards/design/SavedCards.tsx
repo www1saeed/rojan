@@ -1,0 +1,175 @@
+import { CopyPlus, Trash2, Undo2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useScience } from '../../science/use-science';
+import { IconButton } from '../../IconButton';
+import { TEXTS } from '../texts';
+import { newId, type Design } from './model';
+import { loadFont } from '../fonts';
+import { fontsOf, thumbnailOf } from './paint';
+import { cardStore, type DeletedCard, type SavedCard } from './store';
+import { DESIGN_TEXTS } from './texts';
+
+/** A card in the designer. It is stored with its first change. */
+export type OpenCard = Omit<SavedCard, 'changed' | 'thumbnail'>;
+
+const REST = 500;
+
+/** The cards of this device, and the one that is being changed. */
+export function useSavedCards() {
+  const [cards, setCards] = useState<readonly SavedCard[]>([]);
+  const [state, setState] = useState<'saved' | 'failed'>();
+  const waiting = useRef<OpenCard>(undefined);
+  const timer = useRef<number>(undefined);
+
+  const reload = useCallback(
+    () =>
+      cardStore.list().then(setCards, () => {
+        // Without storage, for example in a private window, cards can still be made and shared.
+      }),
+    [],
+  );
+  useEffect(() => void reload(), [reload]);
+
+  // One after the other, so that an older state never replaces a newer one.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const store = useCallback(() => {
+    window.clearTimeout(timer.current);
+    const card = waiting.current;
+    if (!card) return;
+    waiting.current = undefined;
+    queue.current = queue.current.then(async () => {
+      try {
+        await cardStore.save({ ...card, changed: Date.now(), thumbnail: thumbnailOf(card.design) });
+        setState('saved');
+      } catch {
+        setState('failed');
+      }
+      await reload();
+    });
+  }, [reload]);
+  /** Stores a card as soon as nothing changes for a moment. */
+  const keep = useCallback(
+    (card: OpenCard) => {
+      waiting.current = card;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(store, REST);
+    },
+    [store],
+  );
+  useEffect(() => {
+    // Nothing is lost when the page goes away.
+    window.addEventListener('pagehide', store);
+    return () => {
+      window.removeEventListener('pagehide', store);
+      store();
+    };
+  }, [store]);
+
+  /** Waits until everything is stored. */
+  const settled = useCallback(async () => {
+    store();
+    await queue.current;
+  }, [store]);
+
+  return { cards, state, setState, keep, store, reload, settled };
+}
+
+/** What has been designed before. */
+export function SavedCards(props: {
+  cards: readonly SavedCard[];
+  onOpen: (card: OpenCard, selected?: string) => void;
+  onReload: () => Promise<void>;
+  settled: () => Promise<void>;
+}) {
+  const { cards, onOpen, onReload, settled } = props;
+  const { text: cardText } = useScience(TEXTS);
+  const { l10n, text } = useScience(DESIGN_TEXTS);
+  const [deleted, setDeleted] = useState<DeletedCard>();
+  const [failed, setFailed] = useState(false);
+
+  const attempt = async (task: () => Promise<unknown>) => {
+    setFailed(false);
+    try {
+      // Otherwise a card that is still being stored would come back.
+      await settled();
+      await task();
+    } catch {
+      setFailed(true);
+    }
+    await onReload();
+  };
+  /** The texts keep their places, and the name is the first one to change. */
+  const copy = (card: SavedCard) => {
+    const { parts } = card.design;
+    const texts = parts.filter((part) => part.kind === 'text');
+    const first = texts.find(({ role }) => role === 'name') ?? texts[0];
+    onOpen({ ...card, id: newId() }, first?.id);
+  };
+  if (cards.length === 0 && !deleted) return null;
+  return (
+    <section className="saved-cards" aria-labelledby="saved-cards">
+      <h2 id="saved-cards">{text('mine')}</h2>
+      <ul>
+        {cards.map((card) => {
+          const name = nameOf(card.design) || cardText(`occasion.${card.occasion}`);
+          return (
+            <li key={card.id}>
+              <button type="button" className="saved-card" onClick={() => onOpen(card)}>
+                <img src={card.thumbnail} width={108} height={135} alt="" />
+                <span>{name}</span>
+              </button>
+              <div>
+                <IconButton
+                  icon={CopyPlus}
+                  label={text('forSomebody', { name })}
+                  onClick={() => copy(card)}
+                />
+                <IconButton
+                  icon={Trash2}
+                  label={text('deleteCard', { name })}
+                  onClick={() =>
+                    void attempt(async () => setDeleted(await cardStore.remove(card.id)))
+                  }
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p role="status" className="saved-deleted">
+        {deleted && (
+          <>
+            {text('deleted')}
+            <button
+              type="button"
+              onClick={() =>
+                void attempt(async () => {
+                  await cardStore.save(deleted.card, deleted.photos);
+                  setDeleted(undefined);
+                })
+              }
+            >
+              <Undo2 size={16} aria-hidden="true" />
+              {l10n.text('undo')}
+            </button>
+          </>
+        )}
+      </p>
+      <p role="alert" className="error">
+        {failed && text('keepFailed')}
+      </p>
+      <p className="hint">{text('mineHint')}</p>
+    </section>
+  );
+}
+
+/** The name on the card, or its first words. */
+function nameOf({ parts }: Design): string {
+  const texts = parts.filter((part) => part.kind === 'text');
+  const part = texts.find(({ role, text }) => role === 'name' && text.trim()) ?? texts[0];
+  return part?.text.trim().replace(/\s+/g, ' ') ?? '';
+}
+
+/** Photos and fonts have to be there before a card can be drawn. */
+export const ready = (design: Design) =>
+  Promise.all([cardStore.recall(design).catch(() => undefined), ...fontsOf(design).map(loadFont)]);

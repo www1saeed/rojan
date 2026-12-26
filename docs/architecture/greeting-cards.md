@@ -40,3 +40,7 @@ device: no picture is loaded, and no text leaves it before the user shares the c
   except as a part of the finished picture. Formats that the browser cannot read, such as HEIC outside Safari, lead to a
   message. A photo can stand in one of seven frames (`frames.ts`) or behind everything. Then a veil in the color of the
   paper keeps the text readable.
+- **Storage** (`store.ts`): a designed card is stored with its first change, half a second after the last one. Cards and
+  photos lie in their own database `rojan-cards`, apart from the events. A photo is stored once, even if several cards show
+  it, and deleted with the last of them. Cards with parts that this version does not know stay stored, but are not listed.
+  The backup file does not contain cards, because photos would make it too large; the app says so next to the list.

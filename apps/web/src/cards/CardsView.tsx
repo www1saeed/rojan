@@ -16,8 +16,9 @@ import {
 } from './card';
 import './cards.css';
 import { Designer } from './design/Designer';
-import { designOf, type Design } from './design/model';
+import { designOf, newId } from './design/model';
 import { blobOf, measuring } from './design/paint';
+import { ready, SavedCards, useSavedCards, type OpenCard } from './design/SavedCards';
 import { FONT_IDS, isLoaded, loadFont } from './fonts';
 import { forgetStart, readStart } from './handover';
 import { OCCASION_GROUPS, STYLES, type Occasion, type OccasionGroup, type Style } from './motif';
@@ -136,15 +137,30 @@ export default function CardsView() {
 
   const files = useCardFiles(`rojan-${occasion}.png`, () => blobOf(canvas.current!));
 
-  const [own, setOwn] = useState<Design>();
+  const saved = useSavedCards();
+  const [own, setOwn] = useState<{ card: OpenCard; selected?: string | undefined }>();
   // The back button leads from the designer to the templates, and not out of the cards.
   useEffect(() => {
     const leave = () => setDesigning(false);
     window.addEventListener('popstate', leave);
     return () => window.removeEventListener('popstate', leave);
   }, []);
-  const openDesigner = async (next: Promise<Design> | Design) => {
-    setOwn(await next);
+  /** Counts the ways into the designer, because only the last one counts. */
+  const opening = useRef(0);
+  useEffect(() => {
+    opening.current = 0;
+    return () => void (opening.current = -1);
+  }, []);
+  const openDesigner = async (wanted: OpenCard, selected?: string) => {
+    if (opening.current < 0) return;
+    const turn = (opening.current += 1);
+    // The list may not know the last change yet.
+    const opened = own?.card.id === wanted.id ? own.card : wanted;
+    await ready(opened.design);
+    // Somebody has left the cards, or has pressed again.
+    if (opening.current !== turn) return;
+    setOwn({ card: opened, selected });
+    saved.setState(undefined);
     history.pushState(null, '');
     setDesigning(true);
     window.scrollTo(0, 0);
@@ -152,18 +168,32 @@ export default function CardsView() {
   /** The places of the parts depend on the fonts. */
   const fromTemplate = async () => {
     await Promise.all(fontsFor(design.font).map(loadFont));
-    return designOf(measuring(), design, card);
+    const parts = designOf(measuring(), design, card);
+    await openDesigner({ id: newId(), occasion, format, design: parts });
+  };
+  const { keep, store } = saved;
+  useEffect(() => {
+    if (!designing) store();
+  }, [designing, store]);
+  const changeOwn = (change: Partial<OpenCard>) => {
+    if (!own) return;
+    const next = { ...own.card, ...change };
+    setOwn({ ...own, card: next });
+    keep(next);
   };
   const written = CARD_LINES.map((line) => card[line].trim()).filter(Boolean);
 
   if (designing && own) {
     return (
       <Designer
-        start={own}
-        occasion={occasion}
-        format={format}
-        onFormat={setFormat}
-        onChange={setOwn}
+        key={own.card.id}
+        start={own.card.design}
+        selected={own.selected}
+        occasion={own.card.occasion}
+        format={own.card.format}
+        kept={saved.state}
+        onFormat={(next) => changeOwn({ format: next })}
+        onChange={(next) => changeOwn({ design: next })}
         onClose={() => history.back()}
       />
     );
@@ -174,6 +204,12 @@ export default function CardsView() {
         <h1 className="page-title">{text('title')}</h1>
         <p>{text('lead')}</p>
       </header>
+      <SavedCards
+        cards={saved.cards}
+        onOpen={(opened, selected) => void openDesigner(opened, selected)}
+        onReload={saved.reload}
+        settled={saved.settled}
+      />
       <div className="cards-layout">
         <section className="card-preview" aria-label={text('preview')}>
           <canvas
@@ -189,15 +225,10 @@ export default function CardsView() {
           </div>
           <CardStatus files={files} />
           <div className="card-actions card-own">
-            <button type="button" onClick={() => void openDesigner(fromTemplate())}>
+            <button type="button" onClick={() => void fromTemplate()}>
               <PencilRuler size={18} aria-hidden="true" />
               {text('design')}
             </button>
-            {own && (
-              <button type="button" onClick={() => void openDesigner(own)}>
-                {text('designOn')}
-              </button>
-            )}
           </div>
         </section>
         <div className="panel card-form">

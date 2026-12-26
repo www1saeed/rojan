@@ -73,13 +73,17 @@ type Panel = 'parts' | 'stickers' | 'ground';
 /** Moves, turns and changes every part of a card. */
 export function Designer(props: {
   start: Design;
+  /** The part to begin with. */
+  selected?: string | undefined;
+  /** Whether the last change is stored on the device. */
+  kept: 'saved' | 'failed' | undefined;
   occasion: Occasion;
   format: Format;
   onFormat: (format: Format) => void;
   onChange: (design: Design) => void;
   onClose: () => void;
 }) {
-  const { start, occasion, format, onFormat, onChange, onClose } = props;
+  const { start, kept, occasion, format, onFormat, onChange, onClose } = props;
   const { text: cardText } = useScience(TEXTS);
   const { l10n, text } = useScience(DESIGN_TEXTS);
   const [history, step] = useReducer(follow<Design>, {
@@ -88,14 +92,19 @@ export function Designer(props: {
     future: [],
   } satisfies History<Design>);
   const design = history.now;
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState(props.selected);
   const [panel, setPanel] = useState<Panel>('parts');
   const [fonts, setFonts] = useState(0);
   const [missing, setMissing] = useState(false);
   const words = useRef<HTMLTextAreaElement>(null);
-  const focusWords = useRef(false);
+  const focusWords = useRef(props.selected !== undefined);
 
-  useEffect(() => onChange(design), [design, onChange]);
+  const told = useRef(start);
+  useEffect(() => {
+    if (design === told.current) return;
+    told.current = design;
+    onChange(design);
+  }, [design, onChange]);
   const needed = fontsOf(design).join();
   useEffect(() => {
     let current = true;
@@ -299,7 +308,10 @@ export function Designer(props: {
             }}
           />
           <p role="alert" className="error">
-            {unreadable && text('photoFailed')}
+            {unreadable ? text('photoFailed') : kept === 'failed' && text('keepFailed')}
+          </p>
+          <p role="status" className="hint designer-kept">
+            {kept === 'saved' && text('kept')}
           </p>
           <CardStatus files={files} />
         </section>

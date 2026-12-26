@@ -73,7 +73,7 @@ const en = {
     'The times are calculated on this device from the position of the sun. Your mosque or a local institution may use slightly different ones.',
   'privacy.title': 'Privacy',
   'privacy.local':
-    'Your events, settings and location stay on this device. There is no account, no advertising and no tracking.',
+    'Your events, cards, photos, settings and location stay on this device. There is no account, no advertising and no tracking.',
   'privacy.web':
     'This website is hosted by GitHub Pages. Like every web server, GitHub sees your IP address when the page loads and may store it in logs.',
   'privacy.web.links':
@@ -606,7 +606,7 @@ const de: Record<MessageKey, string> = {
     'Die Zeiten werden auf diesem Gerät aus dem Stand der Sonne berechnet. Deine Moschee oder eine Einrichtung vor Ort kann leicht andere verwenden.',
   'privacy.title': 'Datenschutz',
   'privacy.local':
-    'Deine Termine, Einstellungen und dein Standort bleiben auf diesem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.',
+    'Deine Termine, Karten, Fotos, Einstellungen und dein Standort bleiben auf diesem Gerät. Es gibt kein Konto, keine Werbung und kein Tracking.',
   'privacy.web':
     'Diese Website liegt bei GitHub Pages. Wie jeder Webserver sieht GitHub beim Laden der Seite deine IP-Adresse und kann sie in Protokollen speichern.',
   'privacy.web.links':
@@ -1145,7 +1145,7 @@ const fa: Record<MessageKey, string> = {
     'این اوقات روی همین دستگاه و از موقعیت خورشید محاسبه می‌شود. ممکن است مسجد یا نهاد محل شما اوقات کمی متفاوتی داشته باشد.',
   'privacy.title': 'حریم خصوصی',
   'privacy.local':
-    'رویدادها، تنظیمات و مکان شما روی همین دستگاه می‌ماند. حساب کاربری، تبلیغات و ردیابی وجود ندارد.',
+    'رویدادها، کارت‌ها، عکس‌ها، تنظیمات و مکان شما روی همین دستگاه می‌ماند. حساب کاربری، تبلیغات و ردیابی وجود ندارد.',
   'privacy.web':
     'این وب‌سایت روی GitHub Pages میزبانی می‌شود. گیت‌هاب مانند هر کارساز وب، هنگام بارگذاری صفحه نشانی IP شما را می‌بیند و ممکن است آن را ثبت کند.',
   'privacy.web.links':

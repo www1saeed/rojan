@@ -105,3 +105,14 @@ export const blobOf = (canvas: HTMLCanvasElement): Promise<Blob> =>
 export const fontsOf = ({ parts }: Design): readonly FontId[] => [
   ...new Set(parts.flatMap((part) => (part.kind === 'text' ? fontsFor(part.font) : []))),
 ];
+
+/** A small picture for the list of cards. */
+export function thumbnailOf(design: Design): string {
+  const scale = 0.2;
+  const canvas = newCanvas(WIDTH * scale, HEIGHT * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.scale(scale, scale);
+  drawDesign(ctx, design);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}

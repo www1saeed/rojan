@@ -88,7 +88,11 @@ test('changes the background, keeps the design and saves it', async ({ page }) =
       (canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(5, 5, 1, 1).data[3],
     );
   expect(await corner).toBe(255);
-  await page.getByRole('button', { name: 'Continue my design' }).click();
+  // The card is also there after a new start.
+  await page.reload();
+  const mine = page.getByRole('region', { name: 'My cards' });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await mine.getByRole('button', { name: 'Sara', exact: true }).click();
   await expect(part(page, 'See you soon')).toBeVisible();
 
   await page.getByRole('button', { name: 'Status or story' }).click();
@@ -167,6 +171,35 @@ test('says when a file is not a picture that it can open', async ({ page }) => {
   const file = { name: 'photo.heic', mimeType: 'image/heic', buffer: Buffer.from('no picture') };
   await (await chooser).setFiles(file);
   await expect(page.getByRole('alert').filter({ hasText: 'cannot be opened here' })).toBeVisible();
+});
+
+test('uses a card with a photo for somebody else, deletes it and brings it back', async ({
+  page,
+}) => {
+  await open(page);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  await (await chooser).setFiles(await photo(page));
+  await expect(page.getByText('Saved on this device.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to the templates' }).click();
+
+  const mine = page.getByRole('region', { name: 'My cards' });
+  await mine.getByRole('button', { name: 'Use for somebody else: Sara' }).click();
+  // The name is selected, so it only has to be typed.
+  await expect(page.getByRole('textbox', { name: 'Text' })).toBeFocused();
+  await page.keyboard.type('Reza');
+  await page.goBack();
+  await expect(mine.getByRole('listitem')).toHaveCount(2);
+
+  await mine.getByRole('button', { name: 'Delete the card: Sara' }).click();
+  await expect(mine.getByRole('listitem')).toHaveCount(1);
+  await mine.getByRole('button', { name: 'Undo' }).click();
+  await expect(mine.getByRole('listitem')).toHaveCount(2);
+
+  // Photos come from the storage after a new start.
+  await page.reload();
+  await mine.getByRole('button', { name: 'Reza', exact: true }).click();
+  await expect.poll(() => colorAt(page, 0.4, 0.55)).toBe('red');
 });
 
 test.describe('with two fingers', () => {

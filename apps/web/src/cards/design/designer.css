@@ -217,3 +217,58 @@
     padding-inline: 0.4rem;
   }
 }
+.designer-kept {
+  min-height: 1.4em;
+  text-align: center;
+}
+.saved-cards {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.saved-cards h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.saved-cards ul {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+}
+.saved-cards li {
+  display: grid;
+  flex: none;
+  gap: 0.3rem;
+  width: 7.75rem;
+}
+.saved-cards li > div {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+}
+.saved-card {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 0.4rem;
+  font-size: 0.85rem;
+}
+.saved-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.45rem;
+}
+.saved-card span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-deleted:not(:empty) {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
