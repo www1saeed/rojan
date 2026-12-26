@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.20.0 (2026-12-26)
 
 - A designer for greeting cards: every text can be moved, resized, turned and changed on its own, with a finger, the mouse
   or the keyboard. New texts and 21 small pictures can be added, from a nightingale to a pomegranate. Every step can be
