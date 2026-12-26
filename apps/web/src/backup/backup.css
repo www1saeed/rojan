@@ -29,3 +29,9 @@
   display: grid;
   min-width: 0;
 }
+.backup-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}

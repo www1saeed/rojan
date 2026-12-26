@@ -102,7 +102,7 @@ export function BackupPanel({ onSettings }: { onSettings: (settings: Settings) =
         </p>
       ))}
       <div>
-        <label className="check">
+        <label className="backup-check">
           <input
             type="checkbox"
             checked={password !== null}
