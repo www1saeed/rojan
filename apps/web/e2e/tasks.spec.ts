@@ -140,3 +140,34 @@ test('remembers texts, offers them while typing and lets the user manage them', 
   await saved.getByText('Saved texts (2)').click();
   await expect(saved.locator('li')).toHaveText(['Call grandmother', 'Basmati rice']);
 });
+
+test('brings a repeating task back on its next day', async ({ page }) => {
+  await open(page);
+  await add(page, 'Water the plants every day');
+  const item = page.locator('.task-list > li');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('Daily');
+  await expect(page.locator('[data-group="today"]')).toContainText('Water the plants');
+  await page.getByRole('checkbox', { name: 'Done: Water the plants' }).click();
+  await expect(page.locator('[data-group="coming"]')).toContainText('Water the plants');
+  await expect(page.getByText('Done (1)')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('[data-group="today"]')).toContainText('Water the plants');
+  await expect(page.getByText('Done (1)')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Skip this time: Water the plants' }).click();
+  await expect(page.locator('[data-group="coming"]')).toContainText('Water the plants');
+
+  // The rule can be changed, also in another calendar.
+  await item.getByRole('button', { name: /^Water the plants/ }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Repeat', exact: true }).selectOption('Monthly');
+  await dialog
+    .getByRole('combobox', { name: 'Repeat by the calendar' })
+    .selectOption('Solar Hijri');
+  await dialog.getByLabel('Interval').fill('2');
+  expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([]);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(item).toContainText('Monthly (Solar Hijri), interval: 2');
+  await page.reload();
+  await expect(item).toContainText('Monthly (Solar Hijri), interval: 2');
+});

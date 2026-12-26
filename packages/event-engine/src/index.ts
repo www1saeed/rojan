@@ -52,5 +52,5 @@ export {
   type RestoreMode,
 } from './backup';
 
-export { dayOfPosition } from './occurrences';
+export { dayOfPosition, nextOf } from './occurrences';
 export { MONTH_POSITIONS, type MonthPosition } from './types';

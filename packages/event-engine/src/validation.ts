@@ -260,6 +260,14 @@ export const checkTask = (engine: CalendarEngine, input: unknown): Checked<Task>
       due && f.reminder !== undefined
         ? integer(f.reminder, time ? 0 : 1 - DAY_MINUTES, MAX_REMINDER_MINUTES, 'reminder')
         : undefined;
+    let recurrence: Task['recurrence'];
+    if (due && f.recurrence !== undefined) {
+      const { createdAt, updatedAt } = f;
+      const event = { id: 'x', title: 'x', startDate: due, endDate: due, createdAt, updatedAt };
+      const checked = checkEvent(engine, { ...event, recurrence: f.recurrence });
+      if ('problem' in checked) throw new Rejected(checked.problem);
+      recurrence = checked.value.recurrence;
+    }
     const listed = f.steps === undefined ? [] : f.steps;
     if (!Array.isArray(listed) || listed.length > MAX_STEPS) throw new Rejected('malformed');
     const steps = listed.map((step): Step => {
@@ -279,6 +287,7 @@ export const checkTask = (engine: CalendarEngine, input: unknown): Checked<Task>
       ...(due ? { due } : {}),
       ...(time ? { time } : {}),
       ...(reminder === undefined ? {} : { reminder }),
+      ...(recurrence ? { recurrence } : {}),
       ...(steps.length > 0 ? { steps } : {}),
       ...(isEmpty(f.doneAt) ? {} : { doneAt: timestamp(f.doneAt) }),
       createdAt: timestamp(f.createdAt),

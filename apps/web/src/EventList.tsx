@@ -18,7 +18,7 @@ export function EventList(props: {
   /** Offers greeting cards for birthdays. */
   cards?: boolean;
 }) {
-  const { l10n, category, openEvent, personal, change } = useApp();
+  const { l10n, category, openEvent, personal, change, today } = useApp();
   const { text } = useScience(TEXTS);
   const { day, occurrences, cards } = props;
   const timeOn = ({ time, firstDay, lastDay }: PersonalOccurrence): string => {
@@ -44,7 +44,8 @@ export function EventList(props: {
             data-color={found?.color ?? 'none'}
             style={eventColor(occurrence)}
           >
-            {task && (
+            {/* Of a repeating task, what is still to come cannot be done yet. */}
+            {task && (step === 0 || occurrence.eventDay <= today) && (
               <input
                 type="checkbox"
                 className="task-tick"
@@ -52,7 +53,11 @@ export function EventList(props: {
                 checked={false}
                 onChange={() =>
                   void change(
-                    withDone(task, true, new Date().toISOString()),
+                    withDone(task, true, personal.data, {
+                      now: new Date().toISOString(),
+                      today,
+                      day: occurrence.eventDay,
+                    }),
                     text('ticked', { title: task.title }),
                   )
                 }

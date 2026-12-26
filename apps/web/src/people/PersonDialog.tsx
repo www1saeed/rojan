@@ -24,7 +24,7 @@ import {
   withCalendar,
   type EventDraft,
 } from '../event-draft';
-import { DateFieldset, Labelled } from '../EventDialog';
+import { DateFieldset, Labelled } from '../RepeatFields';
 import { askForReminders } from '../notification-state';
 import { ReminderFields } from '../ReminderFields';
 import { useScience } from '../science/use-science';

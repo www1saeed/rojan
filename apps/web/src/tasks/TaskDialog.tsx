@@ -1,14 +1,35 @@
-import { checkTask, dayToIso, MAX_STEPS, type Step, type Task } from '@rojan/event-engine';
+import { CALENDAR_KINDS } from '@rojan/calendar-core';
+import {
+  checkTask,
+  dayToIso,
+  FREQUENCIES,
+  MAX_STEPS,
+  type Checked,
+  type Problem,
+  type Recurrence,
+  type Step,
+  type Task,
+} from '@rojan/event-engine';
 import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { engine } from '../calendar';
 import { Choice } from '../Choice';
 import { useApp } from '../context';
 import { DateInput } from '../DateInput';
-import { dateFields, tryReadDate, type DateFields } from '../event-draft';
+import {
+  buildEvent,
+  dateFields,
+  draftOf,
+  newDraft,
+  tryReadDate,
+  withCalendar,
+  type DateFields,
+  type EventDraft,
+} from '../event-draft';
 import { IconButton } from '../IconButton';
 import { askForReminders } from '../notification-state';
 import { ReminderStatus } from '../ReminderStatus';
+import { RepeatFields } from '../RepeatFields';
 import { useScience } from '../science/use-science';
 import { viewerZone } from '../settings';
 import { TimeInput } from '../TimeInput';
@@ -19,6 +40,7 @@ import { TEXTS } from './texts';
 import './tasks.css';
 
 const NONE = 'none';
+const REPEATS = ['never', ...FREQUENCIES] as const;
 const ALL_DAY = [NONE, -540, 900] as const;
 const TIMED = [NONE, 0, 10, 30, 60, 1440] as const;
 type Reminder = (typeof ALL_DAY)[number] | (typeof TIMED)[number];
@@ -46,12 +68,28 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
     const day = dayOf(task as Task);
     return day === undefined ? null : fields(day);
   });
+  const [initialRepeat] = useState<EventDraft>(() => {
+    const options = {
+      calendar: primary,
+      zone: viewerZone(settings),
+      number: l10n.number,
+      weekStart: settings.weekStart,
+    };
+    const { due, recurrence } = task;
+    if (!due || !recurrence) return newDraft(dayOf(task) ?? today, options);
+    const times = { createdAt: '', updatedAt: '' };
+    return draftOf(
+      { id: '', title: '', startDate: due, endDate: due, recurrence, ...times },
+      options,
+    );
+  });
+  const [repeat, setRepeat] = useState(initialRepeat);
   const [time, setTime] = useState(task.time?.at ?? '');
   const [reminder, setReminder] = useState<Reminder>((task.reminder ?? NONE) as Reminder);
   const [notes, setNotes] = useState(task.notes ?? '');
   const [steps, setSteps] = useState<readonly Step[]>(task.steps ?? []);
   const [draft, setDraft] = useState('');
-  const [problem, setProblem] = useState<'title' | 'date' | 'time' | 'malformed' | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
 
   const known: readonly Reminder[] = time ? TIMED : ALL_DAY;
   // A choice for a time makes no sense without one, and the other way round.
@@ -67,18 +105,45 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
     return text('before', { count: option });
   };
 
+  const typedDay = date ? tryReadDate(date, primary) : undefined;
+  // The day of the task is where the series begins.
+  const begin =
+    typedDay === undefined ? undefined : dateFields(typedDay, repeat.calendar, l10n.number);
+  const series: EventDraft = begin ? { ...repeat, start: begin, end: begin } : repeat;
+  const byMonth = repeat.frequency === 'monthly' || repeat.frequency === 'yearly';
+  /** The rule as it is to be stored. */
+  const readRule = (day: number, now: string): Checked<Recurrence | undefined> => {
+    if (repeat.frequency === 'never') return { value: undefined };
+    const old = task.recurrence;
+    const sameDay = old !== undefined && day === dayOf(task);
+    if (sameDay && JSON.stringify(repeat) === JSON.stringify(initialRepeat)) return { value: old };
+    const built = buildEvent({ ...series, title: '-' }, { id: '-', now });
+    if ('problem' in built) return built;
+    const rule = built.value.recurrence!;
+    // The 31st stays the 31st, even if this month ended before it.
+    const keeps =
+      sameDay &&
+      byMonth &&
+      (['calendar', 'frequency', 'position'] as const).every(
+        (part) => JSON.stringify(rule[part]) === JSON.stringify(old[part]),
+      );
+    return { value: keeps ? { ...rule, anchor: old.anchor } : rule };
+  };
+
   const add = (texts: readonly string[]) => {
     setSteps((current) => [...current, ...newSteps(texts)].slice(0, MAX_STEPS));
     setDraft('');
   };
   const save = async () => {
-    const day = date ? tryReadDate(date, primary) : undefined;
+    const day = typedDay;
     if (!title.trim()) return setProblem('title');
     if (date && day === undefined) return setProblem('date');
     // A time that cannot be read must not get lost without a word.
     const typed = ref.current?.querySelector<HTMLInputElement>('input.time')?.value ?? '';
     if (date && typed.trim() && !time) return setProblem('time');
     const now = new Date().toISOString();
+    const rule = day === undefined ? { value: undefined } : readRule(day, now);
+    if ('problem' in rule) return setProblem(rule.problem);
     const checked = checkTask(engine, {
       id: task.id ?? crypto.randomUUID(),
       title,
@@ -90,6 +155,7 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
         ? { time: time === task.time?.at ? task.time : { at: time, zone: viewerZone(settings) } }
         : {}),
       ...(remind === NONE ? {} : { reminder: remind }),
+      recurrence: rule.value,
       steps: [...steps.filter((step) => step.text.trim()), ...newSteps([draft])].slice(
         0,
         MAX_STEPS,
@@ -301,6 +367,34 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
               onChange={setReminder}
             />
             {remind !== NONE && <ReminderStatus />}
+            <Choice
+              label={l10n.text('event.repeat')}
+              value={repeat.frequency}
+              options={REPEATS}
+              name={(frequency) => l10n.text(`event.repeat.${frequency}`)}
+              onChange={(frequency) => setRepeat({ ...repeat, frequency })}
+            />
+            {repeat.frequency !== 'never' && (
+              <div className="task-repeat">
+                {byMonth && (
+                  <Choice
+                    label={text('repeatIn')}
+                    value={repeat.calendar}
+                    options={CALENDAR_KINDS}
+                    name={(calendar) => l10n.text(`calendar.${calendar}`)}
+                    onChange={(calendar) =>
+                      setRepeat(withCalendar(series, calendar, typedDay ?? today, l10n.number))
+                    }
+                  />
+                )}
+                <RepeatFields
+                  draft={series}
+                  problem={problem}
+                  set={(part) => setRepeat({ ...repeat, ...part })}
+                />
+                <p className="hint">{text('repeatHint')}</p>
+              </div>
+            )}
           </>
         )}
         <label>

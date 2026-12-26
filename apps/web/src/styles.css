@@ -813,6 +813,7 @@ dialog::backdrop {
   justify-content: start;
 }
 .event-form > label,
+.task-repeat > label,
 .with-link > label,
 .fields label {
   display: grid;

@@ -213,3 +213,12 @@
   flex: 1;
   min-width: 0;
 }
+.task-repeat {
+  display: grid;
+  gap: 0.75rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--soft);
+}
+.task-repeat .hint {
+  margin: 0;
+}
