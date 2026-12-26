@@ -49,7 +49,8 @@ of the tab and not through the address, which others could see.
 - **Storage** (`store.ts`): a designed card is stored with its first change, half a second after the last one. Cards and
   photos lie in their own database `rojan-cards`, apart from the events. A photo is stored once, even if several cards show
   it, and deleted with the last of them. Cards with parts that this version does not know stay stored, but are not listed.
-  The backup file does not contain cards, because photos would make it too large; the app says so next to the list.
+  The backup file does not contain cards, because photos would make it too large; the app says so next to the list. The
+  list opens in a dialog, so that it takes no room from the templates.
 
 ## Cards as a file
 

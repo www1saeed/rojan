@@ -13,6 +13,7 @@ App, data and schema versions are independent of each other.
 - "My cards" can be saved as a file, with their photos, and loaded on another device. Of the same card, the newer one stays.
 - One card for many people: type names or take a group from the birthday list, and everybody gets a picture with their own
   name and, if it is known, their own age.
+- "My cards" open in a window of their own, so that the templates come first.
 
 ## App 0.20.0 (2026-12-26)
 
