@@ -172,6 +172,8 @@ export interface Platform {
   locate(): Promise<{ readonly latitude: number; readonly longitude: number }>;
   /** Opens the window for printing; the name is offered for a PDF. */
   print(name: string): Promise<void>;
+  /** Colors what the system shows around the page, for light and dark screens; without colors, as usual. */
+  colorBars?(colors?: readonly [light: string, dark: string]): Promise<void>;
   /** Shows a place in the map app of the user. Missing where a link to a website does. */
   openMap?(place: string): Promise<void>;
   /** The calendars of other apps, if the device shares them. */
