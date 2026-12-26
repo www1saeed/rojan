@@ -5,4 +5,7 @@
     <string name="widget_open">Open Rojan once to see today here.</string>
     <string name="widget_sample_weekday">Sunday</string>
     <string name="widget_sample_date">1 Farvardin 1406</string>
+    <string name="month_name">Rojan: month</string>
+    <string name="month_description">The whole month with holidays</string>
+    <string name="month_sample">Farvardin 1406</string>
 </resources>

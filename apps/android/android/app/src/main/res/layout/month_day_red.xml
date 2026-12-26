@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A holiday. One layout for each kind of day, so that the home screen can switch between light and dark. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_margin="1dp"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/month_number"
+        style="@style/MonthNumber"
+        android:textColor="@color/red" />
+
+    <LinearLayout
+        android:id="@+id/month_line"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/month_small"
+            style="@style/MonthSmall"
+            android:textColor="@color/muted" />
+
+        <TextView
+            android:id="@+id/month_dot"
+            style="@style/MonthSmall"
+            android:paddingHorizontal="2dp"
+            android:text="●"
+            android:textColor="@color/strong"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

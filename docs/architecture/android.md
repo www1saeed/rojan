@@ -65,7 +65,9 @@ Android would treat the app as a different one.
   calendar calculation. When the days run out, the widget asks to open the app. Events are written to the
   file only if the user has chosen to show them, and so are prayer times, without the name of the place. A
   small widget shows only the next one. The widget draws itself again at midnight, at prayer times, when an event
-  ends and when the clock or the time zone changes, without waking the device.
+  ends and when the clock or the time zone changes, without waking the device. `MonthWidget.java` shows the
+  whole month from the same file (`widget-months.ts`). If the user shows events, it has dots, or on a low
+  widget underlined numbers, and never a title.
 - **Back button:** closes the dialog, then goes back through the views, then leaves the app.
 - **Versions:** the version of `apps/android/package.json` is the name; `versionCode` follows from it, as
   major · 10000 + minor · 100 + patch.

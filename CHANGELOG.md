@@ -7,6 +7,7 @@ App, data and schema versions are independent of each other.
 - The start page is black only on days of mourning that are public holidays. The others can be added in the settings.
 - Reminders in Ramadan: some time before Sahar ends, on Android also as an alarm, and at Iftar, also with the azan.
 - Android: the app has an azan of its own. Another recording can still be chosen.
+- Android: a second widget shows the whole month with holidays, a second calendar and, if you like, dots for your events.
 
 ## App 0.21.1 (2026-12-26)
 

@@ -149,11 +149,11 @@ export interface Platform {
   readonly files: Files;
   /** Missing in the Android app, which is installed already. */
   readonly install?: Installer;
-  /** The widget on the home screen, if there can be one. */
+  /** The widgets on the home screen, if there can be one. */
   readonly widget?: {
     update(content: WidgetContent): Promise<void>;
     /** Asks the home screen to add it. Some home screens cannot; then nothing happens. */
-    add(): Promise<void>;
+    add(kind: 'today' | 'month'): Promise<void>;
   };
   /** Shows alerts for prayer times, also while the app is closed. Missing where that is impossible. */
   readonly prayerAlerts?: {

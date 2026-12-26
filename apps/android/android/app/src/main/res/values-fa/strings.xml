@@ -5,4 +5,7 @@
     <string name="widget_open">برای دیدن امروز، یک بار روژان را باز کنید.</string>
     <string name="widget_sample_weekday">یکشنبه</string>
     <string name="widget_sample_date">۱ فروردین ۱۴۰۶</string>
+    <string name="month_name">روژان: ماه</string>
+    <string name="month_description">همه ماه با تعطیلات</string>
+    <string name="month_sample">فروردین ۱۴۰۶</string>
 </resources>

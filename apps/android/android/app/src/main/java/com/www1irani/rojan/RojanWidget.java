@@ -62,6 +62,24 @@ public class RojanWidget extends AppWidgetProvider {
             }
         }
         refresh(context);
+        MonthWidget.refresh(context);
+    }
+
+    /** Null if the app was never opened or the file is damaged. */
+    static JSONObject read(Context context) {
+        try {
+            byte[] stored;
+            synchronized (LOCK) {
+                stored = file(context).readFully();
+            }
+            JSONObject content = new JSONObject(new String(stored, StandardCharsets.UTF_8));
+            // Fail here rather than later.
+            zone(content);
+            LocalDate.parse(content.optString("first"));
+            return content;
+        } catch (IOException | JSONException | DateTimeException error) {
+            return null;
+        }
     }
 
     private static AtomicFile file(Context context) {
@@ -97,20 +115,7 @@ public class RojanWidget extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, RojanWidget.class));
         if (ids.length == 0) return;
 
-        JSONObject content = null;
-        try {
-            byte[] stored;
-            synchronized (LOCK) {
-                stored = file(context).readFully();
-            }
-            content = new JSONObject(new String(stored, StandardCharsets.UTF_8));
-            // Fail here rather than below.
-            zone(content);
-            LocalDate.parse(content.optString("first"));
-        } catch (IOException | JSONException | DateTimeException error) {
-            // The app was never opened, or the file is damaged: ask to open the app.
-            content = null;
-        }
+        JSONObject content = read(context);
         long now = System.currentTimeMillis();
         ZoneId zone = zone(content);
         LocalDate today = LocalDate.now(zone);
@@ -123,19 +128,27 @@ public class RojanWidget extends AppWidgetProvider {
             manager.updateAppWidget(id, views(context, content, day, prayer, event, today, height == 0 ? Integer.MAX_VALUE : height));
         }
 
-        long next = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+        long next = midnightAfter(today, zone);
         if (event != null) next = Math.min(next, event.optLong("until"));
         if (prayer != null) next = Math.min(next, prayer.optLong("at"));
-        // Does not wake the device; it is drawn when somebody can see it.
+        drawAgain(context, next, refreshIntent(context));
+    }
+
+    static long midnightAfter(LocalDate today, ZoneId zone) {
+        return today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
+    }
+
+    /** Does not wake the device; it is drawn when somebody can see it. */
+    static void drawAgain(Context context, long at, PendingIntent intent) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
-            alarms.setExact(AlarmManager.RTC, next, refreshIntent(context));
+            alarms.setExact(AlarmManager.RTC, at, intent);
         } else {
-            alarms.set(AlarmManager.RTC, next, refreshIntent(context));
+            alarms.set(AlarmManager.RTC, at, intent);
         }
     }
 
-    private static ZoneId zone(JSONObject content) {
+    static ZoneId zone(JSONObject content) {
         String name = content == null ? "system" : content.optString("zone", "system");
         return name.equals("system") ? ZoneId.systemDefault() : ZoneId.of(name);
     }
@@ -202,7 +215,7 @@ public class RojanWidget extends AppWidgetProvider {
      * The times of events are texts for one zone. After a journey, the app has to be opened first.
      * Compares the rules, because the page and Android know some zones by different names.
      */
-    private static boolean sameZone(JSONObject content) {
+    static boolean sameZone(JSONObject content) {
         try {
             return ZoneId.of(content.optString("eventZone")).getRules().equals(zone(content).getRules());
         } catch (DateTimeException error) {
@@ -226,12 +239,7 @@ public class RojanWidget extends AppWidgetProvider {
         int height
     ) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE));
-        boolean rtl = content == null
-            ? context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
-            : content.optBoolean("rtl");
-        views.setInt(R.id.widget, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        boolean rtl = prepare(context, views, content);
 
         String weekday = day == null ? context.getString(R.string.app_name) : day.optString("weekday");
         boolean red = day != null && day.optBoolean("red");
@@ -256,6 +264,17 @@ public class RojanWidget extends AppWidgetProvider {
         return views;
     }
 
+    /** A tap opens the app. Returns whether the language is written from right to left. */
+    static boolean prepare(Context context, RemoteViews views, JSONObject content) {
+        Intent open = new Intent(context, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        views.setOnClickPendingIntent(R.id.widget, PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE));
+        boolean rtl = content == null
+            ? context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+            : content.optBoolean("rtl");
+        views.setInt(R.id.widget, "setLayoutDirection", rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        return rtl;
+    }
+
     private static String line(JSONObject content, JSONObject event, LocalDate today) {
         int order = LocalDate.parse(event.optString("day")).compareTo(today);
         String time = event.optString("time");
@@ -266,7 +285,7 @@ public class RojanWidget extends AppWidgetProvider {
         return start.isEmpty() ? title : start + "  " + title;
     }
 
-    private static void show(RemoteViews views, int id, CharSequence text, boolean rtl) {
+    static void show(RemoteViews views, int id, CharSequence text, boolean rtl) {
         // The invisible mark decides the order of words, whatever the text starts with.
         views.setTextViewText(id, TextUtils.concat(rtl ? "\u200f" : "\u200e", text));
         views.setViewVisibility(id, text.length() == 0 ? View.GONE : View.VISIBLE);
