@@ -147,6 +147,7 @@ export function EventDialog({ day, draft, occurrence, onCountdown, onClose }: Pr
           {...(occurrence ? { occurrence } : {})}
           single={scope === 'one'}
           onEdit={() => (dirty.current = true)}
+          edited={() => dirty.current}
           onSave={(next, { id, title }, counted) =>
             void store(next, l10n.text('event.saved', { title })).then((stored) => {
               if (stored) onCountdown(id, counted);
@@ -180,6 +181,8 @@ function EventForm(props: {
   /** Edit one occurrence of a series on its own. */
   single: boolean;
   onEdit: () => void;
+  /** Whether that has happened. */
+  edited: () => boolean;
   onSave: (change: PersonalChange, event: PersonalEvent, counted: boolean) => void;
   onDelete?: () => void;
   /** Saves the stored event, without changes made in the form. */
@@ -366,7 +369,9 @@ function EventForm(props: {
         />
       </Labelled>
       {occurrence && !single && <DeviceCopy event={occurrence.event} />}
-      {occurrence && !occurrence.event.recurrence && <ShareEvent event={occurrence.event} />}
+      {occurrence && !occurrence.event.recurrence && (
+        <ShareEvent event={occurrence.event} unsaved={props.edited} />
+      )}
       <p role="alert" className="error">
         {problem && l10n.text(`problem.${problem}`)}
       </p>

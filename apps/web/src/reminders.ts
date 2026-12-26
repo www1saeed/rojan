@@ -7,7 +7,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { engine } from './calendar';
 import { platform } from '@platform';
-import { useNotificationState } from './notification-state';
+import { ICON, useNotificationState } from './notification-state';
 import type { PlannedReminder } from './platform/planned';
 import type { OpenReminder, ReminderLog } from './storage/reminder-log';
 
@@ -81,7 +81,7 @@ export function useReminders(options: Options): Reminders {
           if (!occurrence || now - reminder.at > NOTIFY_WITHIN) continue;
           await platform.notifier.show(titled(occurrence), {
             body: describe(occurrence),
-            icon: './icon-192.png',
+            icon: ICON,
             // One tag per reminder: a notification that replaces another one makes no sound.
             tag: `${reminder.eventId}:${reminder.at}`,
           });

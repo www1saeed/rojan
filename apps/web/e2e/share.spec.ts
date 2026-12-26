@@ -87,3 +87,13 @@ test('copies the link, and has a place to paste one', async ({ page, context }) 
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('/en/event/#');
 });
+
+test('does not share an old version while there are changes', async ({ page }) => {
+  await addDinner(page);
+  await page.getByRole('button', { name: 'شام Dinner' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Title').fill('Lunch');
+  await dialog.getByRole('button', { name: 'Share as a link' }).click();
+  await expect(dialog).toContainText('Please save your changes first');
+  await expect(dialog.getByRole('textbox', { name: 'Link', exact: true })).toHaveCount(0);
+});

@@ -258,7 +258,7 @@ export function PersonDialog(props: {
           />
         </Labelled>
         {event && <DeviceCopy event={event} />}
-        {event && <ShareEvent event={event} />}
+        {event && <ShareEvent event={event} unsaved={() => dirty.current} />}
         <p role="alert" className="error">
           {problem === 'future'
             ? text('problem.future')
