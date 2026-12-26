@@ -8,6 +8,8 @@ App, data and schema versions are independent of each other.
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
 - Events on the first Monday or the last Friday of a month, in each of the three calendars. Such events are also imported
   from calendar files now, and written to them.
+- The question about years without a day appears only for days that some years lack: 29 February, 30 Esfand and the 30th
+  of a lunar month.
 
 ## App 0.18.0 (2026-12-26)
 

@@ -139,9 +139,26 @@ describe('event form', () => {
   it('asks about missing days only where it matters', () => {
     expect(canLackDay({ ...draft, frequency: 'yearly' })).toBe(true);
     expect(canLackDay({ ...draft, frequency: 'weekly' })).toBe(false);
-    expect(
-      canLackDay({ ...draft, frequency: 'yearly', start: { ...draft.start, day: '۱۰' } }),
-    ).toBe(false);
+  });
+
+  it.each([
+    ['yearly', 'gregorian', 2, '29', true],
+    ['yearly', 'gregorian', 2, '28', false],
+    ['yearly', 'gregorian', 1, '31', false],
+    ['yearly', 'solar-hijri', 12, '۳۰', true],
+    ['yearly', 'solar-hijri', 12, '۲۹', false],
+    ['yearly', 'solar-hijri', 6, '31', false],
+    ['yearly', 'lunar-hijri', 9, '30', true],
+    ['yearly', 'lunar-hijri', 9, '29', false],
+    ['monthly', 'gregorian', 1, '29', true],
+    ['monthly', 'gregorian', 1, '28', false],
+    ['monthly', 'solar-hijri', 1, '29', false],
+    ['monthly', 'solar-hijri', 1, '30', true],
+    ['monthly', 'lunar-hijri', 1, '30', true],
+    ['yearly', 'gregorian', 2, '', false],
+  ] as const)('%s, %s, month %i, day %s: %s', (frequency, calendar, month, day, expected) => {
+    const start = { year: '', month, day };
+    expect(canLackDay({ ...draft, frequency, calendar, start })).toBe(expected);
   });
 
   it.each([

@@ -240,9 +240,22 @@ export function monthDayOf(draft: EventDraft): MonthDay {
   return positions[draft.monthDay] ? draft.monthDay : positions.nth ? 'nth' : 'date';
 }
 
+/** Months that lose their last day in some years. Every lunar month can have 29 or 30 days. */
+const LEAP_DAYS: Record<CalendarKind, (month: number, day: number) => boolean> = {
+  gregorian: (month, day) => month === 2 && day === 29,
+  'solar-hijri': (month, day) => month === 12 && day === 30,
+  'lunar-hijri': (_, day) => day === 30,
+};
+
 /** Whether a month or year can lack the chosen day, so that the policy matters. */
-export const canLackDay = (draft: EventDraft): boolean =>
-  byMonth(draft) && monthDayOf(draft) === 'date' && (parseInteger(draft.start.day) ?? 0) >= 29;
+export function canLackDay(draft: EventDraft): boolean {
+  if (!byMonth(draft) || monthDayOf(draft) !== 'date') return false;
+  const { calendar, start, frequency } = draft;
+  const day = parseInteger(start.day) ?? 0;
+  if (frequency === 'yearly') return LEAP_DAYS[calendar](start.month, day);
+  // Every month comes: only February has less than 29 days.
+  return day <= 31 && day > (calendar === 'gregorian' ? 28 : 29);
+}
 
 /** The weekday on which the event starts always belongs to a weekly series. */
 export function startWeekday({ start, calendar }: EventDraft): Weekday | undefined {
