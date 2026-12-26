@@ -38,7 +38,8 @@ export function TaskDialog({ task, onClose }: { task: Partial<Task>; onClose: ()
 
   const fields = (day: number): DateFields => dateFields(day, primary, l10n.number);
   const [title, setTitle] = useState(task.title ?? '');
-  const [listId, setListId] = useState(task.listId ?? '');
+  // The list can be gone, if another device has deleted it.
+  const [listId, setListId] = useState(lists.find(({ id }) => id === task.listId)?.id ?? '');
   const [date, setDate] = useState<DateFields | null>(() => {
     const day = dayOf(task as Task);
     return day === undefined ? null : fields(day);
