@@ -6,6 +6,7 @@ App, data and schema versions are independent of each other.
 
 - Android: automatic backup to a folder of your choice, whenever something has changed. The files of the last seven days with changes are kept.
 - The start page says when much has changed and the last backup is long ago.
+- The Ramadan page has a diary: tick off which days you have fasted, and see how many are to be made up. Older versions of Rojan cannot read a backup with such entries.
 
 ## App 0.23.0 (2026-12-26)
 

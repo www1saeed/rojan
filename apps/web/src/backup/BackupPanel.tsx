@@ -296,6 +296,7 @@ function Restore(props: {
   onClose: () => void;
 }) {
   const { l10n, settings, personal, change } = useApp();
+  const { text: ownText } = useScience(TEXTS);
   const { backup, onSettings, onClose } = props;
   const [mode, setMode] = useState<Mode>('merge');
   const [withSettings, setWithSettings] = useState(false);
@@ -365,6 +366,12 @@ function Restore(props: {
           <>
             <dt>{l10n.text('backup.preview.tasks')}</dt>
             <dd>{l10n.number(next.tasks.put!.length)}</dd>
+          </>
+        )}
+        {(next.fasts.put ?? []).length > 0 && (
+          <>
+            <dt>{ownText('fasts')}</dt>
+            <dd>{l10n.number(next.fasts.put!.length)}</dd>
           </>
         )}
         {comparison && comparison.stayDeleted > 0 && (

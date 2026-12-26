@@ -3,6 +3,7 @@ import type { PersonalChange } from './repository';
 import type {
   Category,
   Deletion,
+  Fast,
   PersonalData,
   PersonalEvent,
   Phrase,
@@ -14,6 +15,7 @@ import {
   checkCategory,
   checkDeletion,
   checkEvent,
+  checkFast,
   checkTask,
   checkTaskList,
   checkTemplate,
@@ -23,22 +25,24 @@ export const BACKUP_FORMAT = 'rojan-backup';
 /**
  * Raise this when an older app could misread a new backup. 2: several weekdays, reminders. 3: persons.
  * 4: encrypted with a password. The app encrypts and decrypts; this package only sees what is inside.
- * 5: the first Monday of a month. 6: tasks. 7: tasks that repeat, templates.
+ * 5: the first Monday of a month. 6: tasks. 7: tasks that repeat, templates. 8: fasts.
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 /** A file with a password; what is inside has a version of its own. */
 export const ENCRYPTED_VERSION = 4;
 /** Older apps can still read a backup without anything that is new. */
-const versionFor = ({ events, tasks, lists, phrases, templates }: PersonalData): number =>
-  templates?.length || tasks?.some(({ recurrence }) => recurrence)
-    ? 7
-    : tasks?.length || lists?.length || phrases?.length
-      ? 6
-      : events.some(({ recurrence }) => recurrence?.position)
-        ? 5
-        : events.some(({ person }) => person)
-          ? 3
-          : 2;
+const versionFor = ({ events, tasks, lists, phrases, templates, fasts }: PersonalData): number =>
+  fasts?.length
+    ? 8
+    : templates?.length || tasks?.some(({ recurrence }) => recurrence)
+      ? 7
+      : tasks?.length || lists?.length || phrases?.length
+        ? 6
+        : events.some(({ recurrence }) => recurrence?.position)
+          ? 5
+          : events.some(({ person }) => person)
+            ? 3
+            : 2;
 
 export interface Backup {
   readonly createdAt: string;
@@ -91,7 +95,14 @@ export function readBackup(
     categories.push(checked.value);
   }
   // Older backups have none of these.
-  for (const list of [file.tasks, file.lists, file.phrases, file.templates, file.deletions]) {
+  for (const list of [
+    file.tasks,
+    file.lists,
+    file.phrases,
+    file.templates,
+    file.fasts,
+    file.deletions,
+  ]) {
     if (list !== undefined && !Array.isArray(list)) return { problem: 'invalid-entry' };
   }
   const tasks: Task[] = [];
@@ -118,13 +129,19 @@ export function readBackup(
     if ('problem' in checked) return { problem: 'invalid-entry' };
     templates.push(checked.value);
   }
+  const fasts: Fast[] = [];
+  for (const entry of (file.fasts as unknown[] | undefined) ?? []) {
+    const checked = checkFast(engine, entry);
+    if ('problem' in checked) return { problem: 'invalid-entry' };
+    fasts.push(checked.value);
+  }
   const deletions: Deletion[] = [];
   for (const entry of (file.deletions as unknown[] | undefined) ?? []) {
     const checked = checkDeletion(entry);
     if ('problem' in checked) return { problem: 'invalid-entry' };
     deletions.push(checked.value);
   }
-  for (const list of [events, categories, tasks, lists, phrases, templates, deletions]) {
+  for (const list of [events, categories, tasks, lists, phrases, templates, fasts, deletions]) {
     if (new Set(list.map(({ id }) => id)).size !== list.length) return { problem: 'invalid-entry' };
   }
   const data = {
@@ -134,6 +151,7 @@ export function readBackup(
     ...(lists.length > 0 ? { lists } : {}),
     ...(phrases.length > 0 ? { phrases } : {}),
     ...(templates.length > 0 ? { templates } : {}),
+    ...(fasts.length > 0 ? { fasts } : {}),
     ...(deletions.length > 0 ? { deletions } : {}),
   };
   return { backup: { createdAt, data, settings } };
@@ -184,6 +202,7 @@ export function restoreChange(
       lists: dated(current.lists, backup.lists),
       phrases: dated(current.phrases, backup.phrases),
       templates: dated(current.templates, backup.templates),
+      fasts: dated(current.fasts, backup.fasts),
     };
   }
   return {
@@ -198,5 +217,6 @@ export function restoreChange(
     lists: dated(current.lists, backup.lists),
     phrases: dated(current.phrases, backup.phrases),
     templates: dated(current.templates, backup.templates),
+    fasts: dated(current.fasts, backup.fasts),
   };
 }

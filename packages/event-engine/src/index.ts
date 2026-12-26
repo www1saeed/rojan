@@ -19,6 +19,7 @@ export {
   checkCategory,
   checkDeletion,
   checkEvent,
+  checkFast,
   checkTask,
   checkTaskList,
   checkTemplate,

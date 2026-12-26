@@ -13,3 +13,7 @@ The page `ramadan` (`apps/web/src/ramadan/`) is public and written in advance fo
 - **Reminders** (`alerts.ts`) before the end of Sahar and at Iftar are planned together with those for the prayer times, until the
   end of the current or next Ramadan. If Maghrib has an alert too, only the louder one of both remains. A website reminds only
   while it is open, and only with notifications.
+- **The diary** (`diary.ts`, records `fasts` next to the events) has one entry per day: fasted, missed, or missed and made up later.
+  Its ID is the date, so two devices mean the same day, and at an exchange the later entry counts. The date is that of the
+  world and not the number of the day, so a corrected beginning of Ramadan moves no entry. Entries that then lie outside of
+  Ramadan are kept, but not counted. A backup with a diary has version 8. Rojan counts and gives no religious advice.

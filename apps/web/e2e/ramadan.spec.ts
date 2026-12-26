@@ -86,3 +86,46 @@ test('reminds before the end of Sahar while the page is open', async ({ page, co
     .poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown))
     .toEqual([expect.stringMatching(/^Sahar ends at 0\d:\d\d$/)]);
 });
+
+test('keeps a diary and counts what is to be made up', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-11T12:00:00Z'));
+  await page.goto('./en/ramadan/');
+  const diary = page.locator('.ramadan-diary');
+  await expect(diary.getByRole('heading', { name: 'Ramadan 1448' })).toBeVisible();
+  const day = (number: number) => diary.getByRole('button', { name: `Day ${number},` });
+  await expect(day(4)).toHaveAttribute('aria-current', 'date');
+  await expect(day(5)).toBeDisabled();
+  await expect(diary.getByRole('heading', { name: 'Nothing to make up.' })).toBeVisible();
+
+  await day(2).click();
+  await expect(day(2)).toHaveAccessibleName('Day 2, Tuesday, 9 February 2027: fasted');
+  await day(2).click();
+  await expect(day(2)).toHaveAccessibleName(/: not fasted$/);
+  await diary.getByRole('button', { name: 'Empty days until today: fasted' }).click();
+  await expect(diary.locator('.ramadan-counts li')).toHaveText([
+    'fasted: 3',
+    'not fasted: 1',
+    'made up: 0',
+  ]);
+  const open = diary.getByRole('heading', { name: 'To make up from all years: 1' });
+  await expect(open).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.reload();
+  await expect(open).toBeVisible();
+  await diary.getByRole('button', { name: 'Create a reminder' }).click();
+  const task = page.getByRole('dialog');
+  await expect(task.locator('input').first()).toHaveValue('Make up a day of fasting');
+  await page.keyboard.press('Escape');
+  await expect(task).toHaveCount(0);
+
+  await diary.getByRole('button', { name: 'Made up one day' }).click();
+  await expect(day(2)).toHaveAccessibleName(/: made up$/);
+  await expect(diary.getByRole('heading', { name: 'Nothing to make up.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(open).toBeVisible();
+
+  await diary.getByRole('button', { name: 'Earlier year' }).click();
+  await expect(diary.getByRole('heading', { name: 'Ramadan 1447' })).toBeVisible();
+  await expect(day(29)).toBeEnabled();
+});
