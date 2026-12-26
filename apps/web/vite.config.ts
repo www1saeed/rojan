@@ -81,6 +81,8 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
           'leave-old-version.js',
           'share.png',
           'apple-touch-icon.png',
+          // Only the greeting cards need these.
+          '**/{noto-nastaliq,markazi,lalezar,playfair,dancing}*.woff2',
         ],
         importScripts: ['notification-click.js', 'leave-old-version.js'],
         // The pictures of the history are large, so each is kept only after it has been shown.
@@ -89,6 +91,11 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
             urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.endsWith('.webp'),
             handler: 'CacheFirst',
             options: { cacheName: 'pictures', expiration: { maxEntries: 40 } },
+          },
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.endsWith('.woff2'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 20 } },
           },
         ],
       },

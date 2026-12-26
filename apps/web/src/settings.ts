@@ -54,6 +54,8 @@ export interface Settings {
   readonly prayerAlerts: Readonly<Partial<Record<PrayerName, PrayerAlert>>>;
   /** The notice about Nowruz that was hidden last, such as "1406-countdown". */
   readonly nowruzHidden: string;
+  /** IDs of the events whose days are counted down on the start page. */
+  readonly countdowns: readonly string[];
   /** Whether the notice about the app for the home screen was hidden. */
   readonly installHidden: boolean;
 }
@@ -98,6 +100,7 @@ export function defaultSettings(locale: Locale = LOCALES[0]!): Settings {
     nightRule: 'middle',
     prayerAlerts: {},
     nowruzHidden: '',
+    countdowns: [],
     installHidden: false,
   };
 }
@@ -182,6 +185,9 @@ export function parseSettings(value: unknown, defaults: Settings): Settings {
       typeof stored['nowruzHidden'] === 'string' && stored['nowruzHidden'].length < 30
         ? stored['nowruzHidden']
         : defaults.nowruzHidden,
+    countdowns: Array.isArray(stored['countdowns'])
+      ? stored['countdowns'].filter((id): id is string => typeof id === 'string').slice(-100)
+      : defaults.countdowns,
     installHidden: one('installHidden', [true, false], defaults.installHidden),
   };
 }

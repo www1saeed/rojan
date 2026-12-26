@@ -148,7 +148,7 @@ public class FilesPlugin extends Plugin {
     }
 
     /**
-     * Writes the text to the cache and drops it from the call: Android keeps the call while another
+     * Writes the text, or the picture in Base64, to the cache and drops it from the call: Android keeps the call while another
      * app is in front, and a large text would be too much for that. Every file has its own folder,
      * because another app may read a shared file much later.
      */
@@ -159,9 +159,11 @@ public class FilesPlugin extends Plugin {
         File file = file(call);
         if (!file.getParentFile().mkdirs()) throw new IOException("No room for the file");
         try (OutputStream out = new FileOutputStream(file)) {
-            out.write(call.getString("text").getBytes(StandardCharsets.UTF_8));
+            String data = call.getString("data");
+            out.write(data == null ? call.getString("text").getBytes(StandardCharsets.UTF_8) : Base64.decode(data, Base64.DEFAULT));
         }
         call.getData().remove("text");
+        call.getData().remove("data");
         return file;
     }
 

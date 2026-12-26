@@ -40,10 +40,20 @@ export interface TextFile {
   readonly type: string;
 }
 
+export interface ImageFile {
+  readonly name: string;
+  readonly type: 'image/png';
+  readonly data: Blob;
+}
+
 export interface Files {
-  save(file: TextFile): Promise<void>;
+  save(file: TextFile | ImageFile): Promise<void>;
   /** Hands the file to another app. Missing where saving is enough. */
   share?(file: TextFile): Promise<void>;
+  /** A picture is mostly meant for somebody else, so it is shared wherever that is possible. */
+  shareImage?(file: ImageFile): Promise<void>;
+  /** Missing where the clipboard takes no pictures. The picture may still be in the making. */
+  copyImage?(picture: Promise<Blob>): Promise<void>;
   /**
    * Calls back with a calendar file that another app has handed over, or with null if it cannot be
    * read. At most "most" bytes and one more are read.

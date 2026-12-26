@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar1,
+  Gift,
   Hourglass,
   Info,
   Leaf,
@@ -69,6 +70,14 @@ export function Explore() {
         <span>
           <strong>{l10n.text('view.age')}</strong>
           {l10n.text('explore.age')}
+        </span>
+        <Forward size={20} aria-hidden="true" />
+      </a>
+      <a className="explore-about" href={to('cards', l10n.locale)}>
+        <Gift size={24} aria-hidden="true" />
+        <span>
+          <strong>{l10n.text('view.cards')}</strong>
+          {l10n.text('explore.cards')}
         </span>
         <Forward size={20} aria-hidden="true" />
       </a>

@@ -14,6 +14,7 @@ import type {
   DeviceCalendar,
   DeviceCopy,
   DeviceEvent,
+  ImageFile,
   Platform,
   TextFile,
 } from './types';
@@ -21,10 +22,26 @@ import type {
 const DATABASE = 'rojan.db';
 const database = registerPlugin<SqlDatabase>('Database');
 
+/** A file that is not a text, in Base64. */
+interface EncodedFile {
+  readonly name: string;
+  readonly type: string;
+  readonly data: string;
+}
+const encoded = async ({ name, type, data }: ImageFile): Promise<EncodedFile> => {
+  const bytes = new Uint8Array(await data.arrayBuffer());
+  let text = '';
+  // All bytes at once would be too many arguments.
+  for (let i = 0; i < bytes.length; i += 8192) {
+    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return { name, type, data: btoa(text) };
+};
+
 /** FilesPlugin.java */
 interface FilesPlugin {
-  save(file: TextFile): Promise<{ saved: boolean }>;
-  share(file: TextFile): Promise<void>;
+  save(file: TextFile | EncodedFile): Promise<{ saved: boolean }>;
+  share(file: TextFile | EncodedFile): Promise<void>;
   take(options: { most: number }): Promise<{ name?: string; data?: string }>;
   addListener(event: 'incoming', listener: () => void): Promise<PluginListenerHandle>;
 }
@@ -102,8 +119,9 @@ export const platform: Platform = {
   },
   notifier: androidNotifier,
   files: {
-    save: async (file) => void (await files.save(file)),
+    save: async (file) => void (await files.save('data' in file ? await encoded(file) : file)),
     share: (file) => files.share(file),
+    shareImage: async (file) => files.share(await encoded(file)),
     onIncoming(listener, most) {
       const take = async () => {
         const { name = '', data } = await files.take({ most });

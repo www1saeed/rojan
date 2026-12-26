@@ -17,6 +17,7 @@ import {
   Sparkles,
   Sun,
   WifiOff,
+  Gift,
   Grid3x3,
   type LucideIcon,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ const VIEW_ICONS: Record<View, LucideIcon> = {
   print: Printer,
   birthdays: Cake,
   age: Hourglass,
+  cards: Gift,
 };
 /** On small screens these are at the bottom, within reach of the thumb. */
 const MAIN_VIEWS: readonly View[] = ['year', 'month', 'week', 'day', 'agenda'];

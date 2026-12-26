@@ -1,20 +1,29 @@
 import { useState } from 'react';
 import { platform } from '@platform';
 import { useApp } from './context';
-import type { TextFile } from './platform/types';
+import type { ImageFile, TextFile } from './platform/types';
 
 /** Saves or shares a file, with a message if that fails. */
 export function useFiles() {
   const { l10n } = useApp();
   const [failed, setFailed] = useState(false);
-  const run = (task: Promise<void>) => {
+  /** Tells whether it worked. */
+  const run = (task: Promise<void>): Promise<boolean> => {
     setFailed(false);
-    task.catch(() => setFailed(true));
+    return task.then(
+      () => true,
+      () => {
+        setFailed(true);
+        return false;
+      },
+    );
   };
-  const { share } = platform.files;
+  const { share, shareImage, copyImage } = platform.files;
   return {
     problem: failed ? l10n.text('file.failed') : '',
-    save: (file: TextFile) => run(platform.files.save(file)),
-    share: share && ((file: TextFile) => run(share(file))),
+    save: (file: TextFile | ImageFile) => void run(platform.files.save(file)),
+    share: share && ((file: TextFile) => void run(share(file))),
+    shareImage: shareImage && ((file: ImageFile) => void run(shareImage(file))),
+    copyImage: copyImage && ((picture: Promise<Blob>) => run(copyImage(picture))),
   };
 }

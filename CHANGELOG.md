@@ -2,7 +2,7 @@
 
 App, data and schema versions are independent of each other.
 
-## Unreleased
+## App 0.19.0 (2026-12-26)
 
 - Events in one sentence, such as "Tomorrow 2 pm team meeting" or "۱۲ فروردین پیک‌نیک", in Persian, German and English
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
@@ -10,6 +10,13 @@ App, data and schema versions are independent of each other.
   from calendar files now, and written to them.
 - The question about years without a day appears only for days that some years lack: 29 February, 30 Esfand and the 30th
   of a lunar month.
+- Greeting cards with 31 pictures in three colors each: Persian classics such as a carpet, a miniature painting, rose and
+  nightingale, illumination and colored windows, and also flowers, landscapes, religious motifs and feasts.
+- 23 occasions from birthdays and Nowruz to Ramadan, the Eids, Christmas, New Year, Easter, Valentine's Day and Halloween,
+  each with ideas for the words. A search finds templates in all three languages.
+- Four styles of writing for the cards, including Nastaliq, and own words. The card is drawn on the device, and shared,
+  copied or saved as a picture, also in the high format of a status or story.
+- A countdown on the start page for events that matter: "42 days left".
 
 ## App 0.18.0 (2026-12-26)
 

@@ -47,6 +47,7 @@ test('fits the screen, and fields do not make it zoom in', async ({ page }) => {
     './#week',
     './#agenda',
     './#settings',
+    './#cards',
     'en/converter/',
     'fa/install/',
   ]) {
@@ -76,4 +77,23 @@ test('fits the screen, and fields do not make it zoom in', async ({ page }) => {
         .map((field) => field.outerHTML.slice(0, 90)),
     );
   expect(small).toEqual([]);
+});
+
+test.describe('in Persian', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('puts the example of an empty field on the side where Persian starts', async ({ page }) => {
+    for (const [view, field] of [
+      ['cards', '.card-search input'],
+      ['agenda', '.quick input'],
+    ] as const) {
+      await page.goto(`./#${view}`);
+      const input = page.locator(field).first();
+      await expect(input).toHaveCSS('direction', 'rtl');
+      await input.fill('Rosen');
+      await expect(input).toHaveCSS('direction', 'ltr');
+      await input.fill('گل');
+      await expect(input).toHaveCSS('direction', 'rtl');
+    }
+  });
 });

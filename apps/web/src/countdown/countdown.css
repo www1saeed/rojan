@@ -1,0 +1,40 @@
+.countdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+.countdowns li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--soft);
+}
+.countdowns li > svg {
+  flex: none;
+  color: var(--strong);
+}
+.countdowns li > button:not(.icon-button) {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.7rem;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  font-weight: 450;
+  text-align: start;
+  white-space: normal;
+}
+.countdowns strong {
+  color: var(--strong);
+}
+.countdowns bdi {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}

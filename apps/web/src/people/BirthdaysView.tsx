@@ -1,9 +1,10 @@
 import { CALENDAR_KINDS } from '@rojan/calendar-core';
 import { firstDayOf, MAX_GROUP } from '@rojan/event-engine';
-import { Cake, CalendarHeart, Pencil, PartyPopper, UserPlus } from 'lucide-react';
+import { Cake, CalendarHeart, Gift, Pencil, PartyPopper, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { engine } from '../calendar';
 import { useApp } from '../context';
+import { openCards } from '../cards/handover';
 import { PanelTitle } from '../PanelTitle';
 import { useScience } from '../science/use-science';
 import './birthdays.css';
@@ -201,6 +202,24 @@ function Card({ entry: { event, group, next } }: { entry: Entry }) {
           </details>
         )}
       </div>
+      <button
+        type="button"
+        className="quiet"
+        aria-label={`${text('card')}: ${event.title}`}
+        data-tip={text('card')}
+        onClick={() =>
+          openCards(
+            {
+              occasion: kind,
+              name: event.title,
+              ...(yearKnown && next && next.step > 0 ? { years: next.step } : {}),
+            },
+            l10n.locale,
+          )
+        }
+      >
+        <Gift size={18} aria-hidden="true" />
+      </button>
       {next && (
         <button
           type="button"
