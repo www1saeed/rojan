@@ -64,6 +64,7 @@ function ViewLink({ view, current, label }: { view: View; current: View; label: 
       href={to(view, l10n.locale)}
       aria-current={view === current ? 'page' : undefined}
       data-tip={label}
+      data-view={view}
     >
       <Icon size={20} aria-hidden="true" />
       <span className="label">{label}</span>
