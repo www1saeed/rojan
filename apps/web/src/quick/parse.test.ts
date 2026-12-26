@@ -1,4 +1,5 @@
 import { dayToIso } from '@rojan/event-engine';
+import { createLocalizer } from '@rojan/localization';
 import { describe, expect, it } from 'vitest';
 import { engine } from '../calendar';
 import { parseQuick } from './parse';
@@ -20,6 +21,18 @@ const read = (text: string, calendar: 'gregorian' | 'solar-hijri' = 'gregorian')
 };
 
 describe('quick entry', () => {
+  it('understands the example that it gives', () => {
+    for (const [locale, title] of [
+      ['en', 'team meeting'],
+      ['de', 'Teambesprechung'],
+      ['fa', 'جلسه کاری'],
+    ] as const) {
+      expect(read(createLocalizer(locale, 'latin').text('quick.example'))).toBe(
+        `${title} | 2026-12-27 | 14:00-15:00`,
+      );
+    }
+  });
+
   it.each([
     ['فردا ساعت ۵ دندانپزشک', 'دندانپزشک | 2026-12-27 | 17:00-18:00'],
     ['پس‌فردا ساعت ۹ صبح جلسه با سارا', 'جلسه با سارا | 2026-12-28 | 09:00-10:00'],
