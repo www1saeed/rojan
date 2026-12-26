@@ -1,5 +1,5 @@
 import { titleOf } from './people/titles';
-import { CALENDAR_KINDS, type DayNumber } from '@rojan/calendar-core';
+import { CALENDAR_KINDS, type DayNumber, type Weekday } from '@rojan/calendar-core';
 import type { EventOccurrence } from '@rojan/calendar-data';
 import {
   dayToIso,
@@ -11,7 +11,9 @@ import {
 import { createLocalizer, direction } from '@rojan/localization';
 import { prayerTimes } from '@rojan/prayer-times';
 import { clampDay, engine, isRestDay } from './calendar';
+import { daysOf } from './period';
 import { digitsFor, viewerZone, type Settings } from './settings';
+import { widgetMonths, type WidgetMonth } from './widget-months';
 
 /** Without opening the app for longer, the widget asks to open it. */
 export const WIDGET_DAYS = 400;
@@ -43,6 +45,9 @@ export interface WidgetContent {
       readonly at: number;
     }[];
   }[];
+  /** For the widget with the whole month: the names of the days of the week, and the months. */
+  readonly weekdays: readonly string[];
+  readonly months: readonly WidgetMonth[];
   /** The texts of the events are for this zone. */
   readonly eventZone: string;
   /** There are more events than the list has. */
@@ -75,7 +80,9 @@ export function widgetContent(
   const isolate = (text: string) => `\u2068${text}\u2069`;
 
   const found = new Map<DayNumber, EventOccurrence[]>();
-  for (const occurrence of occasions(first, last)) {
+  const { year, month } = engine.fromDayNumber(first, primary);
+  const monthStart = clampDay(daysOf(primary, year, month).first);
+  for (const occurrence of occasions(monthStart, last)) {
     found.set(occurrence.day, [...(found.get(occurrence.day) ?? []), occurrence]);
   }
   const date = (day: DayNumber, calendar: Settings['primary']) => {
@@ -95,6 +102,9 @@ export function widgetContent(
       }),
     );
   const coming = comingEvents(settings.widgetEvent ? events : [], today, last, zone);
+  const busy = busyDays(settings.widgetEvent ? events : [], monthStart, last, zone);
+  const isRed = (day: DayNumber) =>
+    isRestDay(day, primary) || (found.get(day) ?? []).some(({ event }) => event.isHoliday);
   const others = CALENDAR_KINDS.filter((kind) => kind !== primary && secondary.includes(kind));
 
   return {
@@ -113,10 +123,14 @@ export function widgetContent(
         date: date(day, primary),
         others: others.map((calendar) => isolate(date(day, calendar))).join(' · '),
         occasions: here.map(({ event }) => event.title[locale]).join(separator),
-        red: isRestDay(day, primary) || here.some(({ event }) => event.isHoliday),
+        red: isRed(day),
         ...(settings.widgetPrayer && place ? { prayers: prayers(day, place) } : {}),
       };
     }),
+    weekdays: Array.from({ length: 7 }, (_, i) =>
+      l10n.weekday(((settings.weekStart + i) % 7) as Weekday, 'short'),
+    ),
+    months: widgetMonths(settings, others, [first, last], isRed, (day) => busy.has(day)),
     eventZone: zone,
     moreEvents: coming.more,
     events: coming.events.map((occurrence) => {
@@ -130,6 +144,19 @@ export function widgetContent(
       };
     }),
   };
+}
+
+function busyDays(
+  events: readonly PersonalEvent[],
+  first: DayNumber,
+  last: DayNumber,
+  zone: string,
+): ReadonlySet<DayNumber> {
+  const days = new Set<DayNumber>();
+  for (const { firstDay, lastDay } of occurrencesBetween(engine, events, first, last, zone)) {
+    for (let day = Math.max(first, firstDay); day <= Math.min(last, lastDay); day++) days.add(day);
+  }
+  return days;
 }
 
 /** Looks only as far as needed; a daily event has hundreds of occurrences. */

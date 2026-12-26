@@ -50,7 +50,7 @@ const files = registerPlugin<FilesPlugin>('Files');
 /** WidgetPlugin.java */
 interface WidgetPlugin {
   update(options: { content: string }): Promise<void>;
-  add(): Promise<void>;
+  add(options: { kind: 'today' | 'month' }): Promise<void>;
 }
 const widget = registerPlugin<WidgetPlugin>('Widget');
 
@@ -139,7 +139,7 @@ export const platform: Platform = {
   },
   widget: {
     update: (content) => widget.update({ content: JSON.stringify(content) }),
-    add: () => widget.add(),
+    add: (kind) => widget.add({ kind }),
   },
   prayerAlerts: {
     plan: (plan) => prayerAlerts.plan({ plan: JSON.stringify(plan) }),

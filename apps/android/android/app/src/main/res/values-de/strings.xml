@@ -5,4 +5,7 @@
     <string name="widget_open">Öffne Rojan einmal, um hier den heutigen Tag zu sehen.</string>
     <string name="widget_sample_weekday">Sonntag</string>
     <string name="widget_sample_date">1. Farwardin 1406</string>
+    <string name="month_name">Rojan: Monat</string>
+    <string name="month_description">Der ganze Monat mit Feiertagen</string>
+    <string name="month_sample">Farwardin 1406</string>
 </resources>

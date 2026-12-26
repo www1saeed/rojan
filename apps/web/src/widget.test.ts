@@ -112,6 +112,32 @@ describe('widget', () => {
     expect(content({ widgetEvent: true }, [event({})]).moreEvents).toBe(false);
   });
 
+  it('has whole months, with holidays and, on request, days with events', () => {
+    const own = [event({ startDate: '2026-12-25', endDate: '2026-12-26' })];
+    const { months, weekdays } = content({ widgetEvent: true, weekStart: 1 }, own);
+    expect(weekdays).toHaveLength(7);
+    expect(months.length).toBeGreaterThanOrEqual(13);
+    // 1 December 2026 is a Tuesday.
+    expect(months[0]).toMatchObject({ title: 'December 2026', first: '2026-12-01', offset: 1 });
+    expect(months[0]!.others).toContain('Azar – Dey 1405');
+    expect(months[0]!.numbers).toHaveLength(31);
+    // 24 December is 3 Dey.
+    expect(months[0]!.small[23]).toBe('3');
+    expect(months[0]!.red).toEqual(expect.arrayContaining([5, 12, 19, 22, 26]));
+    expect(months[0]!.dots).toEqual([24, 25]);
+    expect(months[1]!.first).toBe('2027-01-01');
+    expect(content({}, own).months[0]!.dots).toEqual([]);
+    const persian = content(defaultSettings('fa')).months[0]!;
+    expect(persian).toMatchObject({ first: '2026-12-22', numbers: expect.arrayContaining(['۱']) });
+  });
+
+  it('is ready quickly, also with many events', () => {
+    const many = Array.from({ length: 1000 }, (_, i) => event({ id: `e${i}` }));
+    const start = performance.now();
+    content({ widgetEvent: true }, many);
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+
   it('ends with the range of the calendars', () => {
     const last = engine.toDayNumber({ calendar: 'solar-hijri', year: 1500, month: 12, day: 1 });
     expect(content({}, [], last).days.length).toBeLessThan(40);

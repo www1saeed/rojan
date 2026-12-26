@@ -25,9 +25,10 @@ public class WidgetPlugin extends Plugin {
     /** The home screen asks the user where to put it. */
     @PluginMethod
     public void add(PluginCall call) {
+        Class<?> widget = "month".equals(call.getString("kind")) ? MonthWidget.class : RojanWidget.class;
         AppWidgetManager manager = AppWidgetManager.getInstance(getContext());
         if (manager.isRequestPinAppWidgetSupported()) {
-            manager.requestPinAppWidget(new ComponentName(getContext(), RojanWidget.class), null, null);
+            manager.requestPinAppWidget(new ComponentName(getContext(), widget), null, null);
         }
         call.resolve();
     }
