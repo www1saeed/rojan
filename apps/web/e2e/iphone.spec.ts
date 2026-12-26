@@ -47,6 +47,7 @@ test('fits the screen, and fields do not make it zoom in', async ({ page }) => {
     './#week',
     './#agenda',
     './#settings',
+    './#cards',
     'en/converter/',
     'fa/install/',
   ]) {

@@ -4,6 +4,7 @@ import {
   FREQUENCIES,
   MISSING_DAY_POLICIES,
   type PersonalChange,
+  type PersonalEvent,
   type PersonalOccurrence,
   type Problem,
 } from '@rojan/event-engine';
@@ -37,13 +38,15 @@ interface Props {
   day?: DayNumber;
   /** What is known about a new event already. */
   draft?: EventDraft;
+  /** Chooses whether the days until an event are counted on the start page. */
+  onCountdown: (id: string, shown: boolean) => void;
   /** Occurrence of an existing event. */
   occurrence?: PersonalOccurrence;
   onClose: () => void;
 }
 
 /** Creates or edits an event. For a series, it first asks what to change. */
-export function EventDialog({ day, draft, occurrence, onClose }: Props) {
+export function EventDialog({ day, draft, occurrence, onCountdown, onClose }: Props) {
   const { l10n, change, personal, today } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const [scope, setScope] = useState<'ask' | 'one' | 'all'>(
@@ -58,7 +61,9 @@ export function EventDialog({ day, draft, occurrence, onClose }: Props) {
   }, []);
 
   const store = async (next: PersonalChange, message: string) => {
-    if (await change(next, message)) onClose();
+    const stored = await change(next, message);
+    if (stored) onClose();
+    return stored;
   };
   const remove = (only: 'one' | 'all') => {
     if (!occurrence) return;
@@ -140,7 +145,11 @@ export function EventDialog({ day, draft, occurrence, onClose }: Props) {
           {...(occurrence ? { occurrence } : {})}
           single={scope === 'one'}
           onEdit={() => (dirty.current = true)}
-          onSave={(next, title) => void store(next, l10n.text('event.saved', { title }))}
+          onSave={(next, { id, title }, counted) =>
+            void store(next, l10n.text('event.saved', { title })).then((stored) => {
+              if (stored) onCountdown(id, counted);
+            })
+          }
           onClose={onClose}
           {...(occurrence ? { onDelete: () => remove(scope) } : {})}
           {...(occurrence && !occurrence.event.recurrence ? { onExport: exportEvent } : {})}
@@ -169,7 +178,7 @@ function EventForm(props: {
   /** Edit one occurrence of a series on its own. */
   single: boolean;
   onEdit: () => void;
-  onSave: (change: PersonalChange, title: string) => void;
+  onSave: (change: PersonalChange, event: PersonalEvent, counted: boolean) => void;
   onDelete?: () => void;
   /** Saves the stored event, without changes made in the form. */
   onExport?: () => void;
@@ -188,6 +197,9 @@ function EventForm(props: {
     return draftOf(occurrence.event, options, single ? occurrence.eventDay : undefined);
   });
   const [draft, setDraft] = useState(initial);
+  const [counted, setCounted] = useState(
+    () => !single && occurrence !== undefined && settings.countdowns.includes(occurrence.event.id),
+  );
   const [problem, setProblem] = useState<Problem | null>(null);
   const [zones] = useState(() => [
     ...new Set([initial.zone, viewerZone(settings), ...Intl.supportedValuesOf('timeZone')]),
@@ -212,7 +224,7 @@ function EventForm(props: {
       return;
     }
     const put = detached ? [withoutStep(occurrence), built.value] : [built.value];
-    onSave({ events: { put } }, built.value.title);
+    onSave({ events: { put } }, built.value, counted);
   };
 
   const repeats = draft.frequency !== 'never';
@@ -310,6 +322,17 @@ function EventForm(props: {
         </>
       )}
       <ReminderFields draft={draft} set={set} />
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={counted}
+          onChange={(e) => {
+            onEdit();
+            setCounted(e.target.checked);
+          }}
+        />
+        {l10n.text('countdown.choose')}
+      </label>
       <Labelled label={l10n.text('event.category')}>
         <select value={draft.categoryId} onChange={(e) => set({ categoryId: e.target.value })}>
           <option value="">{l10n.text('event.category.none')}</option>

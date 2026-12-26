@@ -21,6 +21,7 @@ export const VIEWS = [
   'print',
   'birthdays',
   'age',
+  'cards',
 ] as const;
 export type View = (typeof VIEWS)[number];
 

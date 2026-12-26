@@ -1,6 +1,6 @@
 import type { DayNumber } from '@rojan/calendar-core';
 import { bundledData } from '@rojan/calendar-data';
-import { BellRing, CalendarRange, Check, Download, Globe2 } from 'lucide-react';
+import { BellRing, CalendarRange, Check, Download, Gift, Globe2 } from 'lucide-react';
 import { useState } from 'react';
 import { calendarFile } from '../calendar-file';
 import { engine } from '../calendar';
@@ -14,6 +14,7 @@ import { ReminderStatus } from '../ReminderStatus';
 import { useScience } from '../science/use-science';
 import '../science/sky.css';
 import { viewerZone } from '../settings';
+import { openCards } from '../cards/handover';
 import { Customs } from './Customs';
 import { writeDate } from './dates';
 import {
@@ -203,6 +204,10 @@ function Reminder({ nowruz }: { nowruz: Nowruz }) {
         >
           <Download size={18} aria-hidden="true" />
           {text('file')}
+        </button>
+        <button type="button" onClick={() => openCards({ occasion: 'nowruz' }, l10n.locale)}>
+          <Gift size={18} aria-hidden="true" />
+          {text('card')}
         </button>
       </div>
       {files.problem && <p role="alert">{files.problem}</p>}

@@ -8,6 +8,9 @@ App, data and schema versions are independent of each other.
   and in all three calendars. Rojan shows what it understood before it saves, and nothing leaves the device.
 - Events on the first Monday or the last Friday of a month, in each of the three calendars. Such events are also imported
   from calendar files now, and written to them.
+- Greeting cards for birthdays, anniversaries, Nowruz and Yalda: eight pictures in three colors each, four styles of
+  writing including Nastaliq, and own words. The card is drawn on the device and shared or saved as a picture.
+- A countdown on the start page for events that matter: "42 days left".
 
 ## App 0.18.0 (2026-12-26)
 

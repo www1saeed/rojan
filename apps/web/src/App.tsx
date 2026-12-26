@@ -64,6 +64,8 @@ import { AboutView } from './views/AboutView';
 import { AgendaView } from './views/AgendaView';
 import { ConverterView } from './views/ConverterView';
 import type { EventDraft } from './event-draft';
+import { Countdowns } from './countdown/Countdowns';
+import { withCountdown } from './countdown/model';
 import { DayDetails } from './views/DayDetails';
 import { MonthView } from './views/MonthView';
 import { EMPTY_SEARCH, OccasionsView } from './views/OccasionsView';
@@ -91,6 +93,7 @@ const WITHOUT_PERIOD: readonly View[] = [
   'print',
   'birthdays',
   'age',
+  'cards',
 ];
 
 const ScienceView = later(() => import('./science/ScienceView'));
@@ -101,6 +104,7 @@ const CalendarPage = later(() => import('./year/CalendarPage'));
 const SubscribeView = later(() => import('./subscribe/SubscribeView'));
 const AgeView = later(() => import('./dates/AgeView'));
 const BirthdaysView = later(() => import('./people/BirthdaysView'));
+const CardsView = later(() => import('./cards/CardsView'));
 const PrintView = later(() => import('./print/PrintView'));
 const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   science: ScienceView,
@@ -112,6 +116,7 @@ const LATER: Partial<Record<View, ReturnType<typeof later>>> = {
   print: PrintView,
   birthdays: BirthdaysView,
   age: AgeView,
+  cards: CardsView,
 };
 
 /** A view that is large, and not needed for the calendar itself. */
@@ -432,6 +437,7 @@ export function App({ initial }: { initial: Settings }) {
         {view === 'month' && (
           <>
             <NowruzNotice onChange={changeSettings} />
+            <Countdowns onChange={changeSettings} />
             <InstallNotice onChange={changeSettings} />
             <div className="month-layout">
               <MonthView />
@@ -466,6 +472,9 @@ export function App({ initial }: { initial: Settings }) {
           <EventDialog
             key={'day' in dialog ? 'new' : dialog.occurrence.event.id}
             {...dialog}
+            onCountdown={(id, shown) =>
+              changeSettings({ countdowns: withCountdown(settings.countdowns, id, shown) })
+            }
             onClose={() => setDialog(null)}
           />
         ))}

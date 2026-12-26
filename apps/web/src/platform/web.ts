@@ -1,14 +1,17 @@
 import { lazyDatabase } from '../storage/database';
 import { createIndexedDbRepository } from '../storage/indexed-db-repository';
 import { createReminderLog } from '../storage/reminder-log';
-import type { Files, Platform } from './types';
+import type { Files, ImageFile, Platform, TextFile } from './types';
 import { listenForPrompt, webInstaller } from './web-installer';
 import { webNotifier } from './web-notifier';
 
 const DATABASE = 'rojan';
 
-const save: Files['save'] = ({ name, text, type }) => {
-  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+const save: Files['save'] = (file) => {
+  const { name } = file;
+  const url = URL.createObjectURL(
+    'data' in file ? file.data : new Blob([file.text], { type: `${file.type};charset=utf-8` }),
+  );
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
@@ -19,8 +22,9 @@ const save: Files['save'] = ({ name, text, type }) => {
 };
 
 /** On the iPhone, an app on the home screen has no list of downloads, but it can hand files over. */
-const share: Files['share'] = async (file) => {
-  const files = [new File([file.text], file.name, { type: file.type })];
+const share = async (file: TextFile | ImageFile): Promise<void> => {
+  const content = 'data' in file ? file.data : file.text;
+  const files = [new File([content], file.name, { type: file.type })];
   if (!navigator.canShare?.({ files })) return save(file);
   try {
     await navigator.share({ files });
@@ -29,6 +33,12 @@ const share: Files['share'] = async (file) => {
     if ((error as DOMException).name !== 'AbortError') throw error;
   }
 };
+
+/** Also true on many computers. The static pages are written where there is no browser. */
+const sharesImages = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  typeof File !== 'undefined' &&
+  (navigator.canShare?.({ files: [new File([''], 'card.png', { type: 'image/png' })] }) ?? false);
 
 export const platform: Platform = {
   showsOffline: true,
@@ -54,6 +64,7 @@ export const platform: Platform = {
     accept: { backup: '.json,application/json', calendar: '.ics,text/calendar' },
     save,
     ...(webInstaller.device() === 'ios' ? { share } : {}),
+    ...(sharesImages() ? { shareImage: share } : {}),
   },
   locate: () =>
     new Promise((resolve, reject) =>

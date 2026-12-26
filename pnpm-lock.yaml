@@ -307,6 +307,21 @@ importers:
       '@fontsource-variable/vazirmatn':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/dancing-script':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lalezar':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/markazi-text':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/noto-nastaliq-urdu':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/playfair-display':
+        specifier: 5.3.1
+        version: 5.3.1
       '@rojan/calendar-core':
         specifier: workspace:*
         version: link:../../packages/calendar-core
@@ -1076,6 +1091,21 @@ packages:
 
   '@fontsource-variable/vazirmatn@5.3.1':
     resolution: {integrity: sha512-xchDk3DMPwF9kN3YiGnj7sVgc6SwHxtsbdYijPyBX9S6O24lw+SNt4EdUZkBABy9RyMPRBPqp5x0CwdUgIbZqg==}
+
+  '@fontsource/dancing-script@5.3.1':
+    resolution: {integrity: sha512-BwWzi5Q+zNZkjrGdO0Ttwjnp5VgM6O3tSyeiyZzZFhTmXI2l2CLC3cpqYwBnstcCYezylbgK6dJPbwur6NkW2Q==}
+
+  '@fontsource/lalezar@5.3.1':
+    resolution: {integrity: sha512-Tlu6oqTWyOfZV4FmSZ28yxSDCv8hHR79liWRIP636Ev95MLHRMiAOXuheL2cN8UAgJfJv2qH8WBVVVPjoXwisA==}
+
+  '@fontsource/markazi-text@5.3.1':
+    resolution: {integrity: sha512-LyfnMQf0dD+ySkVQm5PV870zQq0gMh7Ijar2JO+lCp5MoUA3TiB9eBs670jcaJaUlxH5NEycm8IS1Rh+ANItNA==}
+
+  '@fontsource/noto-nastaliq-urdu@5.3.1':
+    resolution: {integrity: sha512-Ie9n3oPY2oJSjX7+P00pjwErOjgLClWDve/5caTf1vU8OC7cf31b68TXEWO29sSZeu93r0yUIqylqkOlitOsxg==}
+
+  '@fontsource/playfair-display@5.3.1':
+    resolution: {integrity: sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4156,6 +4186,16 @@ snapshots:
       levn: 0.4.1
 
   '@fontsource-variable/vazirmatn@5.3.1': {}
+
+  '@fontsource/dancing-script@5.3.1': {}
+
+  '@fontsource/lalezar@5.3.1': {}
+
+  '@fontsource/markazi-text@5.3.1': {}
+
+  '@fontsource/noto-nastaliq-urdu@5.3.1': {}
+
+  '@fontsource/playfair-display@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
