@@ -16,7 +16,7 @@ import {
   WIDTH,
   type Context,
 } from './draw';
-
+import { cutPomegranate, cypress, pomegranate } from './figures';
 import { MIDDLE, type Motif, type Occasion } from './motif';
 import * as feasts from './motifs-feasts';
 import * as nature from './motifs-nature';
@@ -553,72 +553,6 @@ const tiles: Motif = {
   },
 };
 
-/** A whole pomegranate, with its crown. */
-function pomegranate(
-  ctx: Context,
-  x: number,
-  y: number,
-  r: number,
-  turn: number,
-  colors: string[],
-) {
-  const [skin, shade, shine] = colors as [string, string, string];
-  at(ctx, x, y, turn, () => {
-    ctx.fillStyle = shade;
-    polygon(ctx, [
-      [-r * 0.2, -r * 0.88],
-      [-r * 0.34, -r * 1.38],
-      [-r * 0.14, -r * 1.16],
-      [0, -r * 1.45],
-      [r * 0.14, -r * 1.16],
-      [r * 0.34, -r * 1.38],
-      [r * 0.2, -r * 0.88],
-    ]);
-    ctx.fill();
-    const fill = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.05, 0, 0, r * 1.05);
-    fill.addColorStop(0, shine);
-    fill.addColorStop(0.35, skin);
-    fill.addColorStop(1, shade);
-    disc(ctx, 0, 0, r, fill);
-  });
-}
-
-function cutPomegranate(ctx: Context, x: number, y: number, r: number, colors: string[]): void {
-  const [skin, shade, seed, seedLight] = colors as [string, string, string, string];
-  const random = randomFrom(Math.round(x + r));
-  pomegranate(ctx, x, y, r, 0.12, [skin, shade, skin]);
-  disc(ctx, x, y, r * 0.92, '#ffeacb');
-  disc(ctx, x, y, r * 0.84, '#f8d3a0');
-  for (let part = 0; part < 6; part += 1) {
-    const middle = ((part + 0.5) / 6) * TAU;
-    for (const [far, count, size] of [
-      [0.68, 5, 0.115],
-      [0.46, 4, 0.1],
-      [0.27, 2, 0.085],
-    ] as const) {
-      for (let i = 0; i < count; i += 1) {
-        const angle = middle + ((i + 0.5) / count - 0.5) * (TAU / 6) * 0.86;
-        const [sx, sy] = [x + Math.cos(angle) * r * far, y + Math.sin(angle) * r * far];
-        const s = r * size * between(random, 0.92, 1.12);
-        at(ctx, sx, sy, angle + Math.PI / 2, () => {
-          const fill = ctx.createRadialGradient(-s * 0.3, -s * 0.4, 0, 0, 0, s * 1.3);
-          fill.addColorStop(0, seedLight);
-          fill.addColorStop(0.5, seed);
-          fill.addColorStop(1, shade);
-          ctx.fillStyle = fill;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, s * 0.82, s * 1.12, 0, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = '#ffffffaa';
-          ctx.beginPath();
-          ctx.ellipse(-s * 0.25, -s * 0.5, s * 0.12, s * 0.24, 0.4, 0, TAU);
-          ctx.fill();
-        });
-      }
-    }
-  }
-}
-
 const pomegranates: Motif = {
   styles: ['persian', 'nature'],
   fits: ['yalda', 'mehregan'],
@@ -677,13 +611,6 @@ const pomegranates: Motif = {
     cutPomegranate(ctx, 865, 1310, 136, cut);
   },
 };
-
-function cypress(ctx: Context, x: number, y: number, height: number, color: string): void {
-  at(ctx, x, y, 0, () => {
-    leaf(ctx, height, height * 0.17, color);
-    ctx.fillRect(-height * 0.02, -height * 0.1, height * 0.04, height * 0.16);
-  });
-}
 
 const night: Motif = {
   styles: ['nature'],

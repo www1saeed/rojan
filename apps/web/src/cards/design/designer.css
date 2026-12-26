@@ -1,0 +1,208 @@
+.designer-back {
+  justify-self: start;
+}
+.stage {
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc((100dvh - 13rem) * 0.8));
+  aspect-ratio: 1080 / 1350;
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-high);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card-preview .stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.stage-part {
+  position: absolute;
+}
+.stage-part > button {
+  position: absolute;
+  /* Small parts can still be touched. */
+  inset: min(0px, calc((100% - 2.75rem) / 2));
+  min-height: 0;
+  padding: 0;
+  border: 1px dashed transparent;
+  border-radius: 0.25rem;
+  cursor: move;
+}
+.card-preview .stage-part > button {
+  background: none;
+  box-shadow: none;
+}
+.stage-part > button:hover {
+  border-color: #ffffffb0;
+  outline: 1px dashed #00000070;
+}
+.stage-part[data-chosen] {
+  z-index: 1;
+}
+.stage-part[data-chosen] > button {
+  border: 2px solid #fff;
+  outline: 2px solid #0f6b66;
+}
+.stage-handle {
+  position: absolute;
+  right: -1.4rem;
+  bottom: -1.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  cursor: nwse-resize;
+}
+.stage-handle svg {
+  box-sizing: content-box;
+  padding: 0.35rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #0f6b66;
+  color: #fff;
+}
+.stage-line {
+  position: absolute;
+  background: #ff3d9a;
+  pointer-events: none;
+}
+.stage-line[data-line='x'] {
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+}
+.stage-line[data-line='y'] {
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+}
+/* Left stays left, also in Persian. */
+[dir='rtl'] .designer-sides > div {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+.designer .card-preview {
+  grid-template-columns: minmax(0, 1fr);
+}
+.designer-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.designer-tools {
+  display: flex;
+  gap: 0.3rem;
+  justify-content: center;
+}
+.designer-tools button {
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+}
+.designer-tools button[aria-pressed='true'] {
+  border-color: var(--strong);
+  color: var(--strong);
+}
+.designer-side,
+.designer-words {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.designer-words textarea {
+  width: 100%;
+}
+.designer-title {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.designer-title h2 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.designer-title button {
+  flex: none;
+}
+.designer-part {
+  overflow: hidden;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.designer-inks button {
+  padding: 0.35rem;
+}
+.designer-inks button span {
+  display: block;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--field);
+  border-radius: 50%;
+}
+.designer-color {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.designer-color[data-pressed] {
+  border-color: var(--strong);
+  color: var(--strong);
+}
+.designer-color input {
+  width: 2.2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.designer-slider {
+  display: grid;
+  gap: 0.2rem;
+}
+.designer-slider > span:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.designer-slider input {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  accent-color: var(--strong);
+}
+@media (max-width: 800px) {
+  .stage {
+    width: min(100%, calc(42dvh * 0.8));
+  }
+  .designer > header p {
+    display: none;
+  }
+  .designer-files button:not(.card-share) {
+    flex: 1;
+  }
+  .designer-files button:not(.card-share) span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+@media (max-height: 560px) {
+  .stage {
+    width: min(100%, calc((100dvh - 5rem) * 0.8));
+  }
+}

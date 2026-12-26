@@ -1,9 +1,7 @@
-import { Copy, Download, Search, Share2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PencilRuler, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMinute } from '../browser-state';
-import { useFiles } from '../files';
 import { nowruzAt } from '../nowruz/model';
-import type { ImageFile } from '../platform/types';
 import { useScience } from '../science/use-science';
 import {
   CARD_LINES,
@@ -11,20 +9,31 @@ import {
   drawStory,
   fontsFor,
   FORMATS,
+  paperOf,
   type CardDesign,
   type CardText,
   type Format,
 } from './card';
 import './cards.css';
-import { HEIGHT, WIDTH } from './draw';
+import { Designer } from './design/Designer';
+import { designOf, type Design } from './design/model';
+import { blobOf, measuring } from './design/paint';
 import { FONT_IDS, isLoaded, loadFont } from './fonts';
 import { forgetStart, readStart } from './handover';
 import { OCCASION_GROUPS, STYLES, type Occasion, type OccasionGroup, type Style } from './motif';
 import { MOTIFS, motifsFor, type MotifId } from './motifs';
+import {
+  CardStatus,
+  CopyAndSave,
+  Group,
+  MotifButton,
+  ShareButton,
+  Swatch,
+  useCardFiles,
+} from './parts';
 import { findTemplates } from './search';
 import { IDEAS, TEXTS } from './texts';
 
-const SMALL = 216;
 /** So many pictures are enough to begin with. */
 const FEW = 12;
 const GROUPS = Object.keys(OCCASION_GROUPS) as OccasionGroup[];
@@ -110,7 +119,9 @@ export default function CardsView() {
     const draw = () => {
       const ctx = canvas.current?.getContext('2d');
       if (!current || !ctx) return;
-      (format === 'story' ? drawStory : drawCard)(ctx, design, card);
+      if (format === 'story') {
+        drawStory(ctx, paperOf(design.motif, design.palette), () => drawCard(ctx, design, card));
+      } else drawCard(ctx, design, card);
     };
     // Until a font has arrived, the one of the app takes its place.
     if (!fontsFor(design.font).every(isLoaded)) draw();
@@ -121,41 +132,41 @@ export default function CardsView() {
     return () => void (current = false);
   }, [design, card, format]);
 
-  const files = useFiles();
-  const [failed, setFailed] = useState(false);
-  const [done, setDone] = useState<'copied' | 'saved'>();
-  const picture = () =>
-    new Promise<Blob>((resolve, reject) =>
-      canvas.current!.toBlob(
-        (data) => (data ? resolve(data) : reject(new Error('No picture'))),
-        'image/png',
-      ),
-    );
-  const hand = (action: (file: ImageFile) => void) => {
-    setFailed(false);
-    setDone(undefined);
-    picture().then(
-      (data) => action({ name: `rojan-${occasion}.png`, type: 'image/png', data }),
-      () => setFailed(true),
-    );
+  const files = useCardFiles(`rojan-${occasion}.png`, () => blobOf(canvas.current!));
+
+  const [own, setOwn] = useState<Design>();
+  const [designing, setDesigning] = useState(false);
+  // The back button leads from the designer to the templates, and not out of the cards.
+  useEffect(() => {
+    const leave = () => setDesigning(false);
+    window.addEventListener('popstate', leave);
+    return () => window.removeEventListener('popstate', leave);
+  }, []);
+  const openDesigner = async (next: Promise<Design> | Design) => {
+    setOwn(await next);
+    history.pushState(null, '');
+    setDesigning(true);
+    window.scrollTo(0, 0);
   };
-  const copy = async () => {
-    setFailed(false);
-    setDone(undefined);
-    if (await files.copyImage!(picture())) setDone('copied');
-  };
-  const share = () => {
-    if (files.shareImage) hand(files.shareImage);
-    else if (files.copyImage) void copy();
-    else {
-      hand((file) => {
-        files.save(file);
-        setDone('saved');
-      });
-    }
+  /** The places of the parts depend on the fonts. */
+  const fromTemplate = async () => {
+    await Promise.all(fontsFor(design.font).map(loadFont));
+    return designOf(measuring(), design, card);
   };
   const written = CARD_LINES.map((line) => card[line].trim()).filter(Boolean);
 
+  if (designing && own) {
+    return (
+      <Designer
+        start={own}
+        occasion={occasion}
+        format={format}
+        onFormat={setFormat}
+        onChange={setOwn}
+        onClose={() => history.back()}
+      />
+    );
+  }
   return (
     <div className="cards">
       <header>
@@ -172,25 +183,21 @@ export default function CardsView() {
             aria-label={`${text(`motif.${design.motif}`)}: ${written.join(' · ')}`}
           />
           <div className="card-actions">
-            <button type="button" className="primary card-share" onClick={share}>
-              <Share2 size={20} aria-hidden="true" />
-              {text('share')}
+            <ShareButton files={files} />
+            <CopyAndSave files={files} />
+          </div>
+          <CardStatus files={files} />
+          <div className="card-actions card-own">
+            <button type="button" onClick={() => void openDesigner(fromTemplate())}>
+              <PencilRuler size={18} aria-hidden="true" />
+              {text('design')}
             </button>
-            {files.copyImage && (
-              <button type="button" onClick={() => void copy()}>
-                <Copy size={18} aria-hidden="true" />
-                <span>{text('copy')}</span>
+            {own && (
+              <button type="button" onClick={() => void openDesigner(own)}>
+                {text('designOn')}
               </button>
             )}
-            <button type="button" onClick={() => hand(files.save)}>
-              <Download size={18} aria-hidden="true" />
-              <span>{text('save')}</span>
-            </button>
           </div>
-          <p role="status">{done && text(done)}</p>
-          <p role="alert" className="error">
-            {failed ? text('failed') : files.problem}
-          </p>
         </section>
         <div className="panel card-form">
           <div className="card-search">
@@ -361,65 +368,3 @@ export default function CardsView() {
     </div>
   );
 }
-
-function Group(props: { label: string; className?: string; children: ReactNode }) {
-  const { label, className = '', children } = props;
-  return (
-    <fieldset className={`card-choice ${className}`}>
-      <legend>{label}</legend>
-      <div>{children}</div>
-    </fieldset>
-  );
-}
-
-function MotifButton(props: {
-  motif: MotifId;
-  name: string;
-  note?: string;
-  pressed: boolean;
-  onClick: () => void;
-}) {
-  const { motif, name, note, pressed, onClick } = props;
-  return (
-    <button type="button" aria-pressed={pressed} onClick={onClick}>
-      <Thumbnail motif={motif} />
-      <span>
-        {name}
-        {note && <small>{note}</small>}
-      </span>
-    </button>
-  );
-}
-
-/** A small picture of the motif, without text. It is drawn when it comes into sight. */
-function Thumbnail({ motif }: { motif: MotifId }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-        observer.disconnect();
-        const ctx = canvas.getContext('2d')!;
-        ctx.setTransform(SMALL / WIDTH, 0, 0, SMALL / WIDTH, 0, 0);
-        MOTIFS[motif].paint(ctx, MOTIFS[motif].palettes[0]);
-      },
-      { rootMargin: '200px' },
-    );
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [motif]);
-  return <canvas ref={ref} width={SMALL} height={(SMALL * HEIGHT) / WIDTH} aria-hidden="true" />;
-}
-
-const Swatch = ({ colors }: { colors: readonly string[] }) =>
-  useMemo(
-    () => (
-      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-        {colors.map((color, i) => (
-          <rect key={i} x={i * 10} width="10.5" height="40" fill={color} />
-        ))}
-      </svg>
-    ),
-    [colors],
-  );

@@ -79,40 +79,110 @@ export function balanced(text: string, width: number, measure: (line: string) =>
     });
 }
 
-interface Line {
-  readonly text: string;
+export type CardLine = (typeof CARD_LINES)[number];
+
+/** A text with the breaks and the font that it is drawn with. */
+export interface SetText {
+  readonly lines: readonly string[];
   readonly font: string;
-  readonly accent: boolean;
-  readonly y: number;
+  /** The height of one line. */
+  readonly line: number;
+  readonly height: number;
+  /** The width of the longest line. */
+  readonly widest: number;
 }
 
-/** Places the lines in a box of this width, with y from the top of the text. */
-function layout(ctx: Context, text: CardText, font: FontId, width: number, scale: number) {
-  const lines: Line[] = [];
-  let y = 0;
-  let widest = 0;
-  for (const key of CARD_LINES) {
-    const value = text[key].trim();
-    if (!value) continue;
-    const style = STYLE[key];
-    // Nastaliq is written downhill, so it needs far more height, and smaller letters. Its digits have
-    // the shapes of Urdu, so lines with digits get the classic font.
-    const arabic = ARABIC.test(value);
-    const family = font === 'calligraphy' && arabic && /[\d۰-۹]/.test(value) ? 'classic' : font;
-    const nastaliq = family === 'calligraphy' && arabic;
-    const size = style.size * scale * (nastaliq ? 0.78 : family === 'classic' && arabic ? 1.2 : 1);
-    const height = size * (nastaliq ? 2.25 : key === 'message' ? 1.5 : 1.35);
-    const set = `${style.bold && family === 'modern' ? 750 : 400} ${size}px ${familyOf(family)}`;
-    ctx.font = set;
-    if (lines.length > 0) y += style.gap * style.size * scale;
-    for (const line of balanced(value, width, (part) => widthOf(ctx, part))) {
-      widest = Math.max(widest, widthOf(ctx, line));
-      lines.push({ text: line, font: set, accent: style.accent, y: y + height / 2 });
-      y += height;
-    }
-  }
-  return { lines, height: y, widest };
+/** Sets a text in lines that fit the width. The size is that of Latin letters. */
+export function setText(
+  ctx: Context,
+  text: string,
+  look: { readonly font: FontId; readonly size: number; readonly role?: CardLine | undefined },
+  width: number,
+): SetText {
+  // Nastaliq is written downhill, so it needs far more height, and smaller letters. Its digits have
+  // the shapes of Urdu, so lines with digits get the classic font.
+  const arabic = ARABIC.test(text);
+  const family =
+    look.font === 'calligraphy' && arabic && /[\d۰-۹]/.test(text) ? 'classic' : look.font;
+  const nastaliq = family === 'calligraphy' && arabic;
+  const size = look.size * (nastaliq ? 0.78 : family === 'classic' && arabic ? 1.2 : 1);
+  const line = size * (nastaliq ? 2.25 : look.role === 'message' ? 1.5 : 1.35);
+  const bold = look.role ? STYLE[look.role].bold : true;
+  const font = `${bold && family === 'modern' ? 750 : 400} ${size}px ${familyOf(family)}`;
+  ctx.font = font;
+  const lines = balanced(text, width, (part) => widthOf(ctx, part));
+  const widest = Math.max(...lines.map((part) => widthOf(ctx, part)));
+  return { lines, font, line, height: line * lines.length, widest };
 }
+
+export type Align = 'left' | 'center' | 'right';
+
+/** Draws a text around x, from the top down. */
+export function drawText(
+  ctx: Context,
+  { lines, font, line, widest }: SetText,
+  { x, top, align, color }: { x: number; top: number; align: Align; color: string },
+): void {
+  ctx.textBaseline = 'middle';
+  ctx.font = font;
+  ctx.fillStyle = color;
+  lines.forEach((text, i) => {
+    const direction = directionOf(text);
+    ctx.direction = direction;
+    ctx.textAlign = direction === 'rtl' ? 'right' : 'left';
+    const width = widthOf(ctx, text);
+    const left =
+      align === 'center'
+        ? x - width / 2
+        : align === 'left'
+          ? x - widest / 2
+          : x + widest / 2 - width;
+    let from = direction === 'rtl' ? left + width : left;
+    for (const part of partsOf(text)) {
+      ctx.fillText(part, from, top + line * (i + 0.5));
+      // The next part stands behind this one.
+      from += (direction === 'rtl' ? -1 : 1) * ctx.measureText(part).width;
+    }
+  });
+}
+
+export interface Block {
+  readonly key: CardLine;
+  readonly text: string;
+  readonly size: number;
+  /** From the top of the first block. */
+  readonly y: number;
+  readonly set: SetText;
+}
+
+/** Puts the texts below each other, as large as the box of the motif allows. */
+export function arrange(ctx: Context, { motif, font }: CardDesign, text: CardText) {
+  const box = MOTIFS[motif].text;
+  const place = (scale: number) => {
+    const blocks: Block[] = [];
+    let y = 0;
+    for (const key of CARD_LINES) {
+      const value = text[key].trim();
+      if (!value) continue;
+      const size = STYLE[key].size * scale;
+      const set = setText(ctx, value, { font, size, role: key }, box.w);
+      if (blocks.length > 0) y += STYLE[key].gap * size;
+      blocks.push({ key, text: value, size, y, set });
+      y += set.height;
+    }
+    return { blocks, height: y, widest: Math.max(0, ...blocks.map(({ set }) => set.widest)) };
+  };
+  // A short text does not have to fill the box.
+  let scale = 1.4;
+  let found = place(scale);
+  while ((found.height > box.h || found.widest > box.w) && scale > 0.2) {
+    scale -= 0.04;
+    found = place(scale);
+  }
+  return { blocks: found.blocks, box, top: box.y + (box.h - found.height) / 2 };
+}
+
+export const isAccent = (key: CardLine): boolean => STYLE[key].accent;
 
 /** The fonts that a text needs in a style; see the digits above. */
 export const fontsFor = (font: FontId): readonly FontId[] =>
@@ -127,7 +197,7 @@ export type Format = keyof typeof FORMATS;
 
 let paper: { readonly key: string; readonly canvas: HTMLCanvasElement } | undefined;
 /** The motif alone. It is kept, because it stays the same while somebody types. */
-function paperOf(motif: MotifId, palette: number): HTMLCanvasElement {
+export function paperOf(motif: MotifId, palette: number): HTMLCanvasElement {
   const key = `${motif}-${palette}`;
   if (paper?.key !== key) {
     const canvas = document.createElement('canvas');
@@ -139,39 +209,20 @@ function paperOf(motif: MotifId, palette: number): HTMLCanvasElement {
   return paper.canvas;
 }
 
-export function drawCard(ctx: Context, { motif, palette, font }: CardDesign, text: CardText): void {
-  const { text: box, palettes } = MOTIFS[motif];
-  const { ink, accent } = palettes[palette]!;
-  ctx.drawImage(paperOf(motif, palette), 0, 0);
-  ctx.textBaseline = 'middle';
-  // As large as the box allows, but a short text does not have to fill it.
-  let scale = 1.4;
-  let found = layout(ctx, text, font, box.w, scale);
-  while ((found.height > box.h || found.widest > box.w) && scale > 0.2) {
-    scale -= 0.04;
-    found = layout(ctx, text, font, box.w, scale);
-  }
-  const top = box.y + (box.h - found.height) / 2;
-  for (const line of found.lines) {
-    ctx.font = line.font;
-    ctx.fillStyle = line.accent ? accent : ink;
-    const direction = directionOf(line.text);
-    ctx.direction = direction;
-    ctx.textAlign = direction === 'rtl' ? 'right' : 'left';
-    const width = widthOf(ctx, line.text);
-    let x = box.x + (direction === 'rtl' ? width : -width) / 2;
-    for (const part of partsOf(line.text)) {
-      ctx.fillText(part, x, top + line.y);
-      x -= ctx.measureText(part).width;
-    }
+export function drawCard(ctx: Context, design: CardDesign, text: CardText): void {
+  const { ink, accent } = MOTIFS[design.motif].palettes[design.palette]!;
+  ctx.drawImage(paperOf(design.motif, design.palette), 0, 0);
+  const { blocks, box, top } = arrange(ctx, design, text);
+  for (const { key, set, y } of blocks) {
+    const color = isAccent(key) ? accent : ink;
+    drawText(ctx, set, { x: box.x, top: top + y, align: 'center', color });
   }
 }
 
 let backdrop: { readonly paper: HTMLCanvasElement; readonly soft: HTMLCanvasElement } | undefined;
 /** The colors of a card, out of focus. They are kept like the paper. */
-function backdropOf(motif: MotifId, palette: number): HTMLCanvasElement {
+function backdropOf(sharp: HTMLCanvasElement): HTMLCanvasElement {
   const { width, height } = FORMATS.story;
-  const sharp = paperOf(motif, palette);
   if (backdrop?.paper === sharp) return backdrop.soft;
   // Halved to a tiny copy and doubled again, a picture gets soft. Safari has no filter for that.
   const resized = (source: HTMLCanvasElement, w: number, h: number, from = 0) => {
@@ -191,9 +242,9 @@ function backdropOf(motif: MotifId, palette: number): HTMLCanvasElement {
 }
 
 /** The card in front of its own colors. */
-export function drawStory(ctx: Context, design: CardDesign, text: CardText): void {
+export function drawStory(ctx: Context, sharp: HTMLCanvasElement, draw: () => void): void {
   const { width, height } = FORMATS.story;
-  ctx.drawImage(backdropOf(design.motif, design.palette), 0, 0, width, height);
+  ctx.drawImage(backdropOf(sharp), 0, 0, width, height);
   ctx.fillStyle = '#0000002e';
   ctx.fillRect(0, 0, width, height);
   const scale = 0.9;
@@ -209,6 +260,6 @@ export function drawStory(ctx: Context, design: CardDesign, text: CardText): voi
   ctx.fill();
   ctx.restore();
   ctx.clip();
-  drawCard(ctx, design, text);
+  draw();
   ctx.restore();
 }

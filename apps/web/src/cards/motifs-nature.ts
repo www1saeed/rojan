@@ -18,9 +18,9 @@ import {
   WIDTH,
   type Context,
 } from './draw';
+import { butterfly, sunflower } from './figures';
 import { MIDDLE, type Motif } from './motif';
 
-type Four = [string, string, string, string];
 type Five = [string, string, string, string, string];
 
 const mix = (ctx: Context, from: number, to: number, colors: readonly string[]) => {
@@ -272,7 +272,7 @@ export const sunflowers: Motif = {
       flower(ctx, [x, y, 17], { outer: petal, inner: light, heart }, 9);
     }
     hills(ctx, 1065, { height: 14, length: 160, shift: 2 }, green);
-    const sunflower = (x: number, y: number, r: number, turn: number) => {
+    const grow = (x: number, y: number, r: number, turn: number) => {
       stem(ctx, [x + turn * 60, HEIGHT + 40, x, y], r * 0.13, green);
       for (const [side, dy] of [
         [-1, 1.7],
@@ -283,32 +283,12 @@ export const sunflowers: Motif = {
         );
       }
       at(ctx, x, y, turn, () => {
-        for (const [size, color, count, shift] of [
-          [1.02, petal, 22, 0],
-          [0.92, light, 22, 0.5],
-        ] as const) {
-          for (let i = 0; i < count; i += 1) {
-            at(ctx, 0, 0, ((i + shift) / count) * TAU, () => leaf(ctx, r * size, r * 0.17, color));
-          }
-        }
-        disc(ctx, 0, 0, r * 0.47, heart);
-        // Seeds stand in spirals, as in a real one.
-        for (let i = 4; i < 190; i += 1) {
-          const angle = i * 2.39996;
-          const far = r * 0.45 * Math.sqrt(i / 190);
-          disc(
-            ctx,
-            Math.cos(angle) * far,
-            Math.sin(angle) * far,
-            r * 0.0145,
-            i < 60 ? pale : i % 3 === 0 ? petal : '#a8662c',
-          );
-        }
+        sunflower(ctx, r, [petal, light, heart, pale]);
       });
     };
-    sunflower(170, 900, 150, -0.2);
-    sunflower(930, 880, 158, 0.3);
-    sunflower(555, 1010, 232, 0.1);
+    grow(170, 900, 150, -0.2);
+    grow(930, 880, 158, 0.3);
+    grow(555, 1010, 232, 0.1);
   },
 };
 
@@ -418,31 +398,6 @@ export const blossom: Motif = {
     ctx.globalAlpha = 1;
   },
 };
-
-function butterfly(ctx: Context, x: number, y: number, size: number, turn: number, colors: Four) {
-  const [wing, light, spot, body] = colors;
-  at(ctx, x, y, turn, () => {
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      at(ctx, 2, 4, 2.2, () => leaf(ctx, size * 0.72, size * 0.4, light));
-      at(ctx, 2, 0, 0.95, () => leaf(ctx, size, size * 0.52, wing));
-      at(ctx, 6, -4, 0.95, () => leaf(ctx, size * 0.7, size * 0.3, light));
-      disc(ctx, size * 0.6, -size * 0.44, size * 0.08, spot);
-      ctx.strokeStyle = body;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -size * 0.24);
-      ctx.quadraticCurveTo(size * 0.05, -size * 0.5, size * 0.2, -size * 0.58);
-      ctx.stroke();
-      ctx.restore();
-    }
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, size * 0.05, size * 0.3, 0, 0, TAU);
-    ctx.fill();
-  });
-}
 
 export const meadow: Motif = {
   styles: ['flowers', 'nature'],

@@ -20,6 +20,7 @@ import {
   WIDTH,
   type Context,
 } from './draw';
+import { boteh, gazelle, nightingale } from './figures';
 import { MIDDLE, type Motif } from './motif';
 
 type Five = [string, string, string, string, string];
@@ -188,62 +189,6 @@ function blossomTree(
     const r = size * between(random, 0.022, 0.036);
     flower(ctx, [bx, by, r], { outer: petal, inner: '#ffffff', heart }, 5, random() * TAU);
   }
-}
-
-function gazelle(ctx: Context, x: number, y: number, size: number, side: 1 | -1, color: string) {
-  at(ctx, x, y, 0, () => {
-    ctx.scale(size * side, size);
-    ctx.fillStyle = color;
-    ctx.strokeStyle = color;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-0.5, -0.58);
-    ctx.bezierCurveTo(-0.2, -0.7, 0.15, -0.6, 0.32, -0.68);
-    ctx.bezierCurveTo(0.42, -0.78, 0.46, -0.98, 0.5, -1.12);
-    ctx.lineTo(0.62, -1.17);
-    ctx.lineTo(0.82, -1.03);
-    ctx.lineTo(0.78, -0.98);
-    ctx.lineTo(0.64, -1);
-    ctx.bezierCurveTo(0.62, -0.8, 0.58, -0.6, 0.44, -0.46);
-    ctx.bezierCurveTo(0.2, -0.3, -0.2, -0.36, -0.42, -0.32);
-    ctx.bezierCurveTo(-0.62, -0.34, -0.62, -0.52, -0.5, -0.58);
-    ctx.fill();
-    const line = (width: number, points: readonly (readonly [number, number])[]) => {
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      for (const [px, py] of points) ctx.lineTo(px, py);
-      ctx.stroke();
-    };
-    for (const [from, knee, foot] of [
-      [-0.48, -0.56, -0.5],
-      [-0.36, -0.36, -0.32],
-      [0.28, 0.24, 0.28],
-      [0.4, 0.5, 0.44],
-    ] as const) {
-      line(0.055, [
-        [from, -0.42],
-        [knee, -0.2],
-        [foot, 0],
-      ]);
-    }
-    line(0.05, [
-      [-0.55, -0.54],
-      [-0.66, -0.42],
-    ]);
-    line(0.06, [
-      [0.52, -1.12],
-      [0.42, -1.2],
-    ]);
-    ctx.lineWidth = 0.035;
-    for (const lean of [0, 0.07]) {
-      ctx.beginPath();
-      ctx.moveTo(0.57 + lean, -1.15);
-      ctx.bezierCurveTo(0.5 + lean, -1.3, 0.64 + lean, -1.42, 0.5 + lean, -1.58);
-      ctx.stroke();
-    }
-    disc(ctx, 0.66, -1.08, 0.022, '#ffffff');
-  });
 }
 
 /** The long clouds with curls that Persian painters took over from China. */
@@ -445,67 +390,6 @@ export const miniature: Motif = {
     }
   },
 };
-
-/** The bird of the poems, who sings for the rose. */
-function nightingale(ctx: Context, colors: readonly [string, string, string, string]): void {
-  const [back, belly, wing, tip] = colors;
-  // The tail
-  for (const [angle, length] of [
-    [2.18, 150],
-    [2.06, 168],
-    [1.95, 158],
-  ] as const) {
-    at(ctx, -62, 34, -angle, () => leaf(ctx, length, 17, wing));
-    at(ctx, -62, 34, -angle, () => leaf(ctx, length * 0.8, 6, tip));
-  }
-  const fill = ctx.createLinearGradient(0, -90, 20, 80);
-  fill.addColorStop(0, back);
-  fill.addColorStop(0.5, back);
-  fill.addColorStop(1, belly);
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.moveTo(-90, 48);
-  ctx.bezierCurveTo(-60, -20, -5, -50, 22, -80);
-  ctx.bezierCurveTo(38, -124, 104, -122, 108, -72);
-  ctx.bezierCurveTo(112, -20, 92, 62, 14, 74);
-  ctx.bezierCurveTo(-30, 80, -60, 66, -90, 48);
-  ctx.fill();
-  ctx.fillStyle = belly;
-  ctx.beginPath();
-  ctx.moveTo(106, -62);
-  ctx.bezierCurveTo(110, -10, 86, 58, 14, 74);
-  ctx.bezierCurveTo(50, 30, 60, -20, 106, -62);
-  ctx.fill();
-  // The wing, feather by feather
-  for (let i = 0; i < 6; i += 1) {
-    at(ctx, 34 - i * 5, -26 + i * 6, -1.98 - i * 0.05, () => {
-      leaf(ctx, 148 - i * 15, 24, i % 2 ? tip : wing);
-      ctx.strokeStyle = `${back}88`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.lineTo(0, -12);
-      ctx.lineTo(0, -120 + i * 14);
-      ctx.stroke();
-    });
-  }
-  ctx.fillStyle = '#4a3226';
-  ctx.beginPath();
-  ctx.moveTo(104, -92);
-  ctx.lineTo(146, -80);
-  ctx.lineTo(105, -70);
-  ctx.fill();
-  disc(ctx, 80, -86, 10, '#ffffff');
-  disc(ctx, 82, -86, 7, '#1c1414');
-  disc(ctx, 84, -89, 2.4, '#ffffff');
-  ctx.strokeStyle = '#4a3226';
-  ctx.lineWidth = 6;
-  for (const x of [0, 26]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 70);
-    ctx.lineTo(x + 6, 104);
-    ctx.stroke();
-  }
-}
 
 export const lacquer: Motif = {
   styles: ['persian', 'flowers'],
@@ -713,17 +597,6 @@ export const illumination: Motif = {
     oval(0, 16, 0.05, panel!);
   },
 };
-
-function boteh(ctx: Context): void {
-  ctx.beginPath();
-  ctx.moveTo(0.38, -1);
-  ctx.bezierCurveTo(-0.15, -1, -0.56, -0.45, -0.56, 0.05);
-  ctx.bezierCurveTo(-0.56, 0.4, -0.3, 0.62, 0, 0.62);
-  ctx.bezierCurveTo(0.33, 0.62, 0.56, 0.38, 0.56, 0.08);
-  ctx.bezierCurveTo(0.56, -0.24, 0.34, -0.34, 0.18, -0.5);
-  ctx.bezierCurveTo(0.04, -0.66, 0.1, -0.86, 0.38, -1);
-  ctx.closePath();
-}
 
 export const paisley: Motif = {
   styles: ['persian'],
