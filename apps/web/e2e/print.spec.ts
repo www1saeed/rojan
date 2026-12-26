@@ -14,6 +14,8 @@ test('prints a year on one sheet and its months on twelve', async ({ page }) => 
   const sheet = page.locator('.sheet');
   await expect(sheet).toHaveCount(1);
   await expect(sheet.getByRole('heading', { level: 3 })).toHaveText('1406');
+  // The main calendar of the settings is Gregorian here, and stays on the sheet.
+  await expect(page.getByLabel('Gregorian', { exact: true })).toBeChecked();
   await expect(sheet).toContainText('21 March Nowruz');
   expect(await pages(page)).toBe(1);
 
@@ -30,6 +32,7 @@ test('prints a year on one sheet and its months on twelve', async ({ page }) => 
   await expect(sheet.getByRole('heading', { level: 3 })).toHaveText('Ordibehesht 1406');
   await page.getByLabel('Main calendar').selectOption({ label: 'Gregorian' });
   await expect(sheet.getByRole('heading', { level: 3 })).toHaveText('April 2027');
+  await expect(page.getByLabel('Solar Hijri', { exact: true })).toBeChecked();
 });
 
 test('prints own events only on request', async ({ page }) => {
